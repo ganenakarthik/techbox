@@ -21,7 +21,7 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8f9fa] text-[#1a1e24] flex flex-col justify-between p-4 sm:p-8 font-sans antialiased">
+    <div data-maintenance="true" className="min-h-screen bg-[#f8f9fa] text-[#1a1e24] flex flex-col justify-between p-4 sm:p-8 font-sans antialiased">
       {/* Top Brand Bar */}
       <header className="max-w-4xl w-full mx-auto flex items-center justify-between py-4 border-b border-slate-200">
         <div className="flex items-center gap-3">

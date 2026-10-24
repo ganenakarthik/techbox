@@ -76,6 +76,11 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
+body:has([data-maintenance="true"]) footer,
+body:has([data-maintenance="true"]) nav {
+  display: none !important;
+}
+
 .site-shell {
   min-height: 100vh;
   background: var(--bg);

@@ -57,6 +57,10 @@ export const Navbar: React.FC = () => {
     }
   };
 
+  if (pathname === "/maintenance") {
+    return null;
+  }
+
   return (
     <>
       {/* 👑 Developer Preview Mode Indicator (shown only when owner has bypassed maintenance mode) */}
@@ -293,7 +297,11 @@ export const Navbar: React.FC = () => {
           <div className="wrap flex items-center gap-1 overflow-x-auto py-2 text-xs font-bold uppercase tracking-wider scrollbar-none">
             {subNavLinks.map((link) => {
               const isActive = pathname === link.href;
-              return (
+              if (pathname === "/maintenance") {
+    return null;
+  }
+
+  return (
                 <Link
                   key={link.href}
                   href={link.href}
