@@ -230,7 +230,7 @@ export const Navbar: React.FC = () => {
 
             {/* Theme Toggle */}
             <button
-              className="theme-toggle shrink-0"
+              className="theme-toggle shrink-0 hidden sm:flex"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
             >
@@ -332,6 +332,17 @@ export const Navbar: React.FC = () => {
                   👑 Exclusive Admin Desk
                 </Link>
               )}
+
+              {/* Mobile Drawer Theme Switcher */}
+              <div className="flex items-center justify-between pt-3 mt-2 border-t border-[var(--line)]">
+                <span className="text-xs font-bold text-[var(--muted)]">Appearance</span>
+                <button
+                  onClick={toggleTheme}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
+                >
+                  <span>{theme === "dark" ? "☀️ Switch to Light" : "🌙 Switch to Dark"}</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -353,7 +364,7 @@ export const Navbar: React.FC = () => {
       </header>
 
       {/* App-like Sticky Bottom Bar for Mobile Devices */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--line)] px-2 py-1.5 flex items-center justify-around sm:hidden shadow-lg">
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--line)] px-2 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex items-center justify-around sm:hidden shadow-lg">
         <Link
           href="/"
           className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold transition-colors ${

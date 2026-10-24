@@ -113,10 +113,11 @@ export default function HomePage() {
       <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 py-2.5 px-4 text-black text-xs font-black shadow-md">
         <div className="wrap flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-md bg-black px-2 py-0.5 text-white font-mono uppercase text-[10px]">
+            <span className="rounded-md bg-black px-2 py-0.5 text-white font-mono uppercase text-[10px] shrink-0">
               ⚡ Flash Deal
             </span>
-            <span>ESP32 & Raspberry Pi Pico W Hardware Sale – Extra 15% OFF with coupon <strong className="underline">PARTSLY10</strong></span>
+            <span className="hidden md:inline">ESP32 &amp; Raspberry Pi Pico W Hardware Sale – Extra 15% OFF with coupon <strong className="underline">PARTSLY10</strong></span>
+            <span className="md:hidden text-[11px]">15% OFF with coupon <strong className="underline">PARTSLY10</strong></span>
           </div>
           <div className="flex items-center gap-3 font-mono">
             <span>Ends in:</span>
@@ -137,7 +138,7 @@ export default function HomePage() {
         </div>
         <div className="hero-panel space-y-4">
           <p className="eyebrow font-mono text-xs uppercase text-amber-500 font-bold tracking-wider">{activeSlideData.eyebrow}</p>
-          <h1 id="hero-title" className="text-3xl sm:text-5xl font-black tracking-tight leading-tight text-[var(--text)]">
+          <h1 id="hero-title" className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-[var(--text)]">
             {activeSlideData.title}
           </h1>
           <p className="text-xs sm:text-sm text-[var(--muted)] max-w-md">

@@ -90,6 +90,13 @@ a:focus-visible {
   margin-inline: auto;
 }
 
+@media (max-width: 640px) {
+  .wrap,
+  .topbar {
+    width: calc(100% - 20px);
+  }
+}
+
 .topbar {
   height: 82px;
   display: flex;
@@ -237,6 +244,15 @@ a:focus-visible {
 
 :root[data-theme="dark"] .hero-photo::after {
   background: linear-gradient(90deg, rgba(15, 17, 23, 0.95) 0%, rgba(15, 17, 23, 0.75) 45%, transparent 100%);
+}
+
+@media (max-width: 640px) {
+  .hero-photo::after {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(255, 255, 255, 0.88) 65%, rgba(255, 255, 255, 0.4) 100%);
+  }
+  :root[data-theme="dark"] .hero-photo::after {
+    background: linear-gradient(180deg, rgba(15, 17, 23, 0.97) 0%, rgba(15, 17, 23, 0.88) 65%, rgba(15, 17, 23, 0.4) 100%);
+  }
 }
 
 .hero-panel {
