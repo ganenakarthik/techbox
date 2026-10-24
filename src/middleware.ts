@@ -1,0 +1,65 @@
+import { NextRequest, NextResponse } from "next/server";
+
+export function middleware(req: NextRequest) {
+  const { pathname, searchParams } = req.nextUrl;
+
+  // 1. Secret query bypass: e.g. /?secret=ganen2026 or /?dev=ganen
+  const querySecret = searchParams.get("secret") || searchParams.get("dev");
+  const VALID_SECRETS = ["ganen2026", "partsly2026", "ganen", "admin123", "9014808515"];
+
+  if (querySecret && VALID_SECRETS.includes(querySecret.toLowerCase())) {
+    const url = req.nextUrl.clone();
+    url.searchParams.delete("secret");
+    url.searchParams.delete("dev");
+    url.pathname = "/";
+    const response = NextResponse.redirect(url);
+    response.cookies.set("partsly_dev_bypass", "true", {
+      path: "/",
+      maxAge: 30 * 24 * 60 * 60, // 30 days
+      sameSite: "lax",
+    });
+    return response;
+  }
+
+  // 2. Public bypass paths that should never be blocked
+  if (
+    pathname.startsWith("/_next") ||
+    pathname.startsWith("/api/bypass") ||
+    pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/admin") ||
+    pathname === "/maintenance" ||
+    pathname === "/favicon.ico" ||
+    pathname === "/favicon.png" ||
+    pathname === "/logo.png" ||
+    pathname === "/icon.png" ||
+    pathname === "/pa-logo.png" ||
+    pathname === "/hero-team.jpg" ||
+    pathname === "/robots.txt" ||
+    pathname === "/sitemap.xml"
+  ) {
+    return NextResponse.next();
+  }
+
+  // 3. Check for Developer Bypass Cookie or Active Admin Session
+  const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
+  const sessionCookie = req.cookies.get("partsly_session")?.value;
+
+  if (devBypassCookie === "true" || sessionCookie) {
+    return NextResponse.next();
+  }
+
+  // 4. Default: Redirect all public visitors to /maintenance
+  const maintenanceUrl = req.nextUrl.clone();
+  maintenanceUrl.pathname = "/maintenance";
+  return NextResponse.redirect(maintenanceUrl);
+}
+
+export const config = {
+  matcher: [
+    /*
+     * Match all request paths except static files, favicon, etc.
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+  ],
+};

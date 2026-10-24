@@ -29,6 +29,13 @@ export const Navbar: React.FC = () => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [tempPincode, setTempPincode] = useState(pincode);
   const [selectedSearchCategory, setSelectedSearchCategory] = useState("All");
+  const [isDevBypass, setIsDevBypass] = useState(false);
+
+  React.useEffect(() => {
+    if (typeof document !== "undefined") {
+      setIsDevBypass(document.cookie.includes("partsly_dev_bypass=true"));
+    }
+  }, []);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -52,6 +59,24 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {/* 👑 Developer Preview Mode Indicator (shown only when owner has bypassed maintenance mode) */}
+      {isDevBypass && (
+        <div className="bg-amber-400 text-black py-1.5 px-4 text-xs font-black shadow-md border-b border-amber-500">
+          <div className="wrap flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5">
+              <span>👑</span>
+              <span>Developer Preview Active — Public visitors are redirected to the Maintenance Page</span>
+            </span>
+            <a
+              href="/api/bypass?logout=true"
+              className="rounded bg-black px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-neutral-800 transition-colors"
+            >
+              Test Public Maintenance Mode →
+            </a>
+          </div>
+        </div>
+      )}
+
       {/* 🚀 Top Announcement & Customer Desk Bar */}
       <div className="bg-[#0f1115] border-b border-neutral-800 text-neutral-300 py-1.5 px-4 text-[11px] font-medium hidden sm:block">
         <div className="wrap flex items-center justify-between">
