@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { calculatePCBQuotePrice } from "@/lib/manufacturingCalculations";
 
 interface PCBQuoteCalculatorProps {
   onAddToCart?: (item: {
@@ -23,12 +24,14 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
   const [gerberFile, setGerberFile] = useState<File | null>(null);
   const [isAdded, setIsAdded] = useState(false);
 
-  // Dynamic price math
-  const areaSqMm = width * height;
-  const basePricePerBoard = (areaSqMm / 1000) * (layers === 1 ? 12 : layers === 2 ? 18 : layers === 4 ? 35 : 65);
-  const setupFee = layers > 2 ? 800 : 350;
-  const finishMultiplier = surfaceFinish.includes("ENIG") ? 1.35 : 1.0;
-  const estimatedPrice = Math.round((basePricePerBoard * quantity + setupFee) * finishMultiplier);
+  // Centralized price calculation engine
+  const estimatedPrice = calculatePCBQuotePrice({
+    layers,
+    widthMm: width,
+    heightMm: height,
+    quantity,
+    surfaceFinish,
+  });
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

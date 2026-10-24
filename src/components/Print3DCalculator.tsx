@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 
 interface Print3DCalculatorProps {
   onAddToCart?: (item: {
@@ -21,13 +22,14 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
   const [stlFile, setStlFile] = useState<File | null>(null);
   const [isAdded, setIsAdded] = useState(false);
 
-  // Price calculations
-  const pricePerGram =
-    material === "PLA Tough" ? 8 : material === "PETG Pro" ? 12 : material === "ABS Heat Resistant" ? 14 : 28; // Resin/SLA
-  const infillMultiplier = 1 + infill / 100;
-  const finishCost = finish === "Sanded & Polished" ? 250 : finish === "Vapor Smooth Finish" ? 400 : 0;
-  const baseCost = Math.round(estimatedWeight * pricePerGram * infillMultiplier);
-  const totalPrice = Math.max(199, (baseCost + finishCost) * quantity);
+  // Centralized price calculation engine
+  const totalPrice = calculatePrint3DQuotePrice({
+    material,
+    infillPercent: infill,
+    estimatedWeightGrams: estimatedWeight,
+    quantity,
+    finish,
+  });
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {

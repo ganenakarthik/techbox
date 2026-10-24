@@ -1,0 +1,92 @@
+-- ====================================================================
+-- PARTSLY HARDWARE NETWORK — PRODUCTION DATABASE SCHEMA (POSTGRESQL / NEON)
+-- ====================================================================
+
+CREATE TABLE IF NOT EXISTS users (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL,
+  phone VARCHAR(32),
+  role VARCHAR(32) NOT NULL DEFAULT 'customer' CHECK (role IN ('admin', 'customer')),
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(LOWER(email));
+
+CREATE TABLE IF NOT EXISTS products (
+  id VARCHAR(64) PRIMARY KEY,
+  name VARCHAR(255) NOT NULL,
+  category VARCHAR(64) NOT NULL,
+  manufacturer VARCHAR(128) NOT NULL,
+  sku VARCHAR(64) UNIQUE NOT NULL,
+  price NUMERIC(10, 2) NOT NULL,
+  original_price NUMERIC(10, 2),
+  badge VARCHAR(64),
+  stock VARCHAR(32) NOT NULL DEFAULT 'In Stock',
+  in_stock_count INT NOT NULL DEFAULT 0,
+  specs TEXT NOT NULL,
+  rating NUMERIC(3, 2) NOT NULL DEFAULT 5.0,
+  review_count INT NOT NULL DEFAULT 0,
+  image TEXT NOT NULL,
+  datasheet_url TEXT,
+  volume_tiers JSONB,
+  tech_specs JSONB NOT NULL DEFAULT '{}'::jsonb,
+  whats_included JSONB NOT NULL DEFAULT '[]'::jsonb,
+  compatible_with JSONB NOT NULL DEFAULT '[]'::jsonb,
+  description TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_products_category ON products(category);
+CREATE INDEX IF NOT EXISTS idx_products_sku ON products(sku);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id VARCHAR(64) PRIMARY KEY,
+  customer_name VARCHAR(255) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  phone VARCHAR(32),
+  address TEXT NOT NULL,
+  gstin VARCHAR(32),
+  items JSONB NOT NULL,
+  subtotal NUMERIC(10, 2) NOT NULL,
+  discount_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  gst_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  shipping_fee NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  grand_total NUMERIC(10, 2) NOT NULL,
+  utr_number VARCHAR(64) NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'UTR_PENDING' CHECK (status IN ('UTR_PENDING', 'VERIFIED', 'PACKING', 'DISPATCHED', 'DELIVERED', 'REJECTED')),
+  payment_method VARCHAR(32) NOT NULL DEFAULT 'upi',
+  tracking_number VARCHAR(64),
+  courier_partner VARCHAR(64),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_orders_email ON orders(LOWER(email));
+CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
+CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS rfqs (
+  id VARCHAR(64) PRIMARY KEY,
+  bom_items JSONB NOT NULL,
+  total_target_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+  contact_email VARCHAR(255) NOT NULL,
+  contact_phone VARCHAR(32),
+  status VARCHAR(32) NOT NULL DEFAULT 'SUBMITTED' CHECK (status IN ('SUBMITTED', 'IN_REVIEW', 'QUOTED', 'CLOSED')),
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS security_logs (
+  id VARCHAR(64) PRIMARY KEY,
+  timestamp TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  event_type VARCHAR(64) NOT NULL,
+  email VARCHAR(255) NOT NULL,
+  details TEXT NOT NULL,
+  ip VARCHAR(64) NOT NULL DEFAULT '127.0.0.1',
+  severity VARCHAR(32) NOT NULL DEFAULT 'LOW' CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH', 'CRITICAL'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_security_logs_timestamp ON security_logs(timestamp DESC);
