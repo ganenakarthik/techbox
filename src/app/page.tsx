@@ -1,83 +1,32 @@
 "use client";
 
-import React, { useRef, useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
-const heroSlides = [
-  {
-    eyebrow: "Factory Direct Hardware Supply",
-    title: "Build without bottlenecks.",
-    subtitle: "Over 50,000+ genuine microcontrollers, sensors, passive components & ICs in ready stock.",
-    photo: "/hero-team.jpg",
-    ctaText: "Shop Catalog",
-    ctaLink: "/catalog",
-  },
-  {
-    eyebrow: "Express Rapid Prototyping",
-    title: "Custom PCB Fab in 24 Hours.",
-    subtitle: "Upload Gerber files for instant 2-layer & 4-layer FR-4 circuit board quotes.",
-    photo: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1800&q=90",
-    ctaText: "Instant PCB Quote",
-    ctaLink: "/pcb",
-  },
-  {
-    eyebrow: "On-Demand Manufacturing",
-    title: "3D Printing & Custom Parts.",
-    subtitle: "High precision PLA, PETG, ABS & SLA Tough Resin enclosures for hardware startups.",
-    photo: "https://images.unsplash.com/photo-1603732551658-5fabbafa84eb?auto=format&fit=crop&w=1800&q=90",
-    ctaText: "Upload 3D STL Model",
-    ctaLink: "/3d-printing",
-  },
+const categories = [
+  { id: "Electronics", name: "Electronics", count: "120+ products", icon: "⚡" },
+  { id: "Microcontrollers", name: "Microcontrollers", count: "230+ products", icon: "🎛️" },
+  { id: "Sensors", name: "Sensors", count: "180+ products", icon: "📡" },
+  { id: "Modules", name: "Modules", count: "140+ products", icon: "🧩" },
+  { id: "Connectors", name: "Connectors", count: "180+ products", icon: "🔌" },
+  { id: "ICs", name: "ICs & Chips", count: "530+ products", icon: "💾" },
+  { id: "Power", name: "Power & Batts", count: "230+ products", icon: "🔋" },
+  { id: "Tools", name: "Tools & Fab", count: "120+ products", icon: "🛠️" },
 ];
-
-function Mark() {
-  return (
-    <span className="brand-mark inline-block h-6 w-6 align-middle" aria-hidden="true">
-      <img src="/logo.png" alt="Partsly" className="h-full w-full object-contain rounded" />
-    </span>
-  );
-}
 
 export default function HomePage() {
   const { addToCart, wishlist, toggleWishlist } = useCart();
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [selectedFilter, setSelectedFilter] = useState("All");
-  const [showAllProducts, setShowAllProducts] = useState(false);
-  const offersRef = useRef<HTMLDivElement>(null);
-
-  // Flash Sale Ticking Countdown Timer
-  const [timeLeft, setTimeLeft] = useState({ hours: 3, minutes: 42, seconds: 15 });
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 };
-        if (prev.minutes > 0) return { ...prev, minutes: 59, seconds: 59 };
-        if (prev.hours > 0) return { hours: prev.hours - 1, minutes: 59, seconds: 59 };
-        return { hours: 3, minutes: 59, seconds: 59 };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Auto Hero Slider
-  useEffect(() => {
-    const slideTimer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(slideTimer);
-  }, []);
-
-  const scrollOffers = (direction: number) => {
-    offersRef.current?.scrollBy({ left: direction * 520, behavior: "smooth" });
-  };
-
-  const activeSlideData = heroSlides[currentSlide];
+  const [sourcingPart, setSourcingPart] = useState("");
+  const [sourcingQty, setSourcingQty] = useState("");
+  const [sourcingDesc, setSourcingDesc] = useState("");
+  const [sourcingSent, setSourcingSent] = useState(false);
 
   // Dynamic filter logic
-  const filteredCatalog = COMPONENTS_CATALOG.filter((item) => {
+  const filteredProducts = COMPONENTS_CATALOG.filter((item) => {
+    if (selectedFilter === "All") return true;
     if (selectedFilter === "Microcontrollers") {
       return item.category === "Microcontrollers" || item.category === "Development Boards";
     }
@@ -87,300 +36,228 @@ export default function HomePage() {
     if (selectedFilter === "Motors") {
       return item.category === "Motors";
     }
-    if (selectedFilter === "Passives") {
-      return item.category === "Passives & Connectors" || item.category === "ICs & Semiconductors";
+    if (selectedFilter === "PCB Fab") {
+      return item.category === "Passives & Connectors";
     }
     if (selectedFilter === "3D Printing") {
       return item.category === "3D Printing";
     }
-    if (selectedFilter === "Fast Delivery") {
-      return item.inStockCount > 200;
-    }
-    if (selectedFilter === "Under ₹500") {
-      return item.price <= 500;
-    }
-    if (selectedFilter === "Top Rated") {
-      return item.rating >= 4.8;
-    }
     return true;
   });
 
-  const featuredProducts = filteredCatalog.slice(0, showAllProducts ? filteredCatalog.length : 8);
+  const handleSourcingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSourcingSent(true);
+    setTimeout(() => {
+      setSourcingPart("");
+      setSourcingQty("");
+      setSourcingDesc("");
+      setSourcingSent(false);
+    }, 4000);
+  };
 
   return (
-    <div className="space-y-12">
-      {/* 🚀 Amazon Style Flash Deal Bar */}
-      <div className="bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 py-2.5 px-4 text-black text-xs font-black shadow-md">
-        <div className="wrap flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="rounded-md bg-black px-2 py-0.5 text-white font-mono uppercase text-[10px] shrink-0">
-              ⚡ Flash Deal
-            </span>
-            <span className="hidden md:inline">ESP32 &amp; Raspberry Pi Pico W Hardware Sale – Extra 15% OFF with coupon <strong className="underline">PARTSLY10</strong></span>
-            <span className="md:hidden text-[11px]">15% OFF with coupon <strong className="underline">PARTSLY10</strong></span>
-          </div>
-          <div className="flex items-center gap-3 font-mono">
-            <span>Ends in:</span>
-            <span className="rounded bg-black/80 px-2 py-0.5 text-white font-bold">
-              {String(timeLeft.hours).padStart(2, "0")}h : {String(timeLeft.minutes).padStart(2, "0")}m : {String(timeLeft.seconds).padStart(2, "0")}s
-            </span>
-            <Link href="/catalog" className="hidden sm:inline-block underline hover:text-white font-bold">
-              Shop Now →
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-10 sm:space-y-16 pb-20 sm:pb-16 pt-2 sm:pt-4">
+      {/* 1. Hero Section (Matches Reference media_1791349848075.jpg) */}
+      <section className="wrap">
+        <div className="relative overflow-hidden rounded-3xl border border-neutral-200/80 bg-gradient-to-br from-neutral-50 via-white to-orange-50/40 p-6 sm:p-10 lg:p-12 shadow-sm">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            {/* Left Content */}
+            <div className="lg:col-span-7 space-y-4 sm:space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full bg-orange-100 text-[var(--accent)] px-3 py-1 text-xs font-bold uppercase tracking-wider">
+                <span>Engineering Hardware Store</span>
+              </div>
 
-      {/* Hero Section Carousel */}
-      <section className="hero wrap relative overflow-hidden rounded-3xl border border-[var(--line)] bg-[var(--surface)]" aria-labelledby="hero-title">
-        <div className="hero-photo" aria-hidden="true">
-          <img src={activeSlideData.photo} alt={activeSlideData.title} className="transition-all duration-700 object-cover" />
-        </div>
-        <div className="hero-panel space-y-4">
-          <p className="eyebrow font-mono text-xs uppercase text-amber-500 font-bold tracking-wider">{activeSlideData.eyebrow}</p>
-          <h1 id="hero-title" className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-[var(--text)]">
-            {activeSlideData.title}
-          </h1>
-          <p className="text-xs sm:text-sm text-[var(--muted)] max-w-md">
-            {activeSlideData.subtitle}
-          </p>
-          <div className="hero-actions pt-2 flex flex-wrap gap-3">
-            <Link href={activeSlideData.ctaLink} className="button button-primary inline-flex items-center justify-center font-bold text-xs py-3 px-6 rounded-xl">
-              {activeSlideData.ctaText} →
-            </Link>
-            <Link href="/pcb" className="button button-outline inline-flex items-center justify-center gap-2 font-bold text-xs py-3 px-6 rounded-xl border border-[var(--line)] bg-[var(--surface-2)]">
-              <Mark />
-              Instant PCB Quote
-            </Link>
-          </div>
-        </div>
+              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-neutral-900 leading-[1.08]">
+                Everything for <br className="hidden sm:inline" />
+                your <span className="text-[var(--accent)]">project.</span>
+              </h1>
 
-        {/* Carousel Slide Indicators */}
-        <div className="absolute bottom-4 right-6 flex items-center gap-2">
-          {heroSlides.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => setCurrentSlide(idx)}
-              className={`h-2.5 rounded-full transition-all ${
-                currentSlide === idx ? "w-8 bg-[var(--accent)]" : "w-2.5 bg-[var(--line)] hover:bg-[var(--muted)]"
-              }`}
-            />
-          ))}
-          <span className="ml-2 font-mono text-xs text-[var(--muted)]">0{currentSlide + 1} / 0{heroSlides.length}</span>
-        </div>
-      </section>
+              <p className="text-sm sm:text-base text-neutral-600 max-w-lg leading-relaxed">
+                Find the exact parts, components and hardware you need. Build, repair, innovate &mdash; with Partsly.
+              </p>
 
-      {/* Brand highlight strip */}
-      <div className="brand-strip wrap flex flex-wrap justify-between items-center py-4 border-y border-[var(--line)] text-[11px] font-mono font-bold text-[var(--muted)] gap-4">
-        {[
-          "50,000+ COMPONENT SKUS",
-          "AUTHORIZED ESPRESSIF & ST DISTRIBUTOR",
-          "UPI / UTR INSTANT VERIFICATION",
-          "SAME-DAY DISPATCH ACROSS INDIA",
-          "2-LAYER / 4-LAYER PCB FAB",
-          "3D PRINTING STL SERVICE",
-          "100% GENUINE GUARANTEE",
-          "GST TAX INVOICE",
-        ].map((highlight) => (
-          <span key={highlight} className="hover:text-[var(--accent)] cursor-pointer">✓ {highlight}</span>
-        ))}
-      </div>
+              {/* Quick Search Input */}
+              <div className="pt-2 max-w-lg">
+                <Link
+                  href="/catalog"
+                  className="flex items-center justify-between gap-3 rounded-full border border-neutral-300 bg-white px-4 sm:px-5 py-3 text-xs sm:text-sm text-neutral-500 shadow-sm hover:border-[var(--accent)] hover:shadow transition-all group"
+                >
+                  <div className="flex items-center gap-3 truncate">
+                    <svg className="w-4 h-4 text-neutral-400 group-hover:text-[var(--accent)] transition-colors" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    <span className="truncate">Search components, modules, ICs, tools...</span>
+                  </div>
+                  <span className="flex items-center justify-center w-8 h-8 rounded-full bg-[var(--accent)] text-white shrink-0 group-hover:scale-105 transition-transform">
+                    <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </span>
+                </Link>
+              </div>
 
-      {/* Discover Section */}
-      <section className="discover wrap space-y-6">
-        <div>
-          <p className="eyebrow text-xs uppercase font-bold text-[var(--accent)]">Everything for your next hardware build</p>
-          <h2 className="text-2xl font-black text-[var(--text)]">Explore Engineering Categories</h2>
-        </div>
-
-        <div className="audience-tabs flex gap-2 overflow-x-auto pb-2 border-b border-[var(--line)]" role="tablist">
-          {[
-            { id: "All", label: "🔥 All Categories" },
-            { id: "Microcontrollers", label: "⚡ Microcontrollers" },
-            { id: "Sensors", label: "📡 Sensors & IMU" },
-            { id: "Motors", label: "⚙️ Motors & Actuators" },
-            { id: "Passives", label: "🔌 ICs & Passives" },
-            { id: "3D Printing", label: "🧊 3D Filament" },
-          ].map((item) => (
-            <button
-              key={item.id}
-              className={`px-4 py-2 text-xs font-bold rounded-xl transition-all whitespace-nowrap ${
-                selectedFilter === item.id ? "bg-[var(--accent)] text-white shadow-md" : "bg-[var(--surface-2)] text-[var(--muted)] hover:text-[var(--text)]"
-              }`}
-              onClick={() => setSelectedFilter(item.id)}
-              role="tab"
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-4 sm:gap-4">
-          <Link href="/catalog?category=Microcontrollers" className="category-card p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] transition-all space-y-2 block shadow-sm">
-            <div className="text-2xl sm:text-3xl">⚡</div>
-            <div>
-              <strong className="text-xs sm:text-sm font-bold text-[var(--text)] block">Microcontrollers &amp; MCUs</strong>
-              <small className="text-[10px] sm:text-xs text-[var(--muted)] line-clamp-1">ESP32, STM32, RP2040, Arduino</small>
-            </div>
-            <span className="text-[11px] sm:text-xs text-[var(--accent)] font-bold">Browse 240+ Items →</span>
-          </Link>
-
-          <Link href="/catalog?category=Sensors" className="category-card p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] transition-all space-y-2 block shadow-sm">
-            <div className="text-2xl sm:text-3xl">📡</div>
-            <div>
-              <strong className="text-xs sm:text-sm font-bold text-[var(--text)] block">Sensors &amp; IMU Modules</strong>
-              <small className="text-[10px] sm:text-xs text-[var(--muted)] line-clamp-1">MPU6050, Temp, Motion, Cameras</small>
-            </div>
-            <span className="text-[11px] sm:text-xs text-[var(--accent)] font-bold">Browse 180+ Items →</span>
-          </Link>
-
-          <Link href="/pcb" className="category-card p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] transition-all space-y-2 block shadow-sm">
-            <div className="text-2xl sm:text-3xl">📟</div>
-            <div>
-              <strong className="text-xs sm:text-sm font-bold text-[var(--text)] block">Custom PCB Fab Desk</strong>
-              <small className="text-[10px] sm:text-xs text-[var(--muted)] line-clamp-1">1-6 Layer FR-4 Instant Quote</small>
-            </div>
-            <span className="text-[11px] sm:text-xs text-[var(--accent)] font-bold">Calculate Instant Quote →</span>
-          </Link>
-
-          <Link href="/3d-printing" className="category-card p-4 sm:p-5 rounded-2xl border border-[var(--line)] bg-[var(--surface)] hover:border-[var(--accent)] transition-all space-y-2 block shadow-sm">
-            <div className="text-2xl sm:text-3xl">🧊</div>
-            <div>
-              <strong className="text-xs sm:text-sm font-bold text-[var(--text)] block">3D Printing Prototyping</strong>
-              <small className="text-[10px] sm:text-xs text-[var(--muted)] line-clamp-1">PLA, PETG, ABS &amp; Tough Resin</small>
-            </div>
-            <span className="text-[11px] sm:text-xs text-[var(--accent)] font-bold">Upload STL File →</span>
-          </Link>
-        </div>
-      </section>
-
-      {/* Offers Section */}
-      <section className="offers-section wrap space-y-6" id="offers">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="eyebrow text-xs uppercase font-bold text-[var(--accent)]">Fast-Moving Hardware Stock</p>
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text)]">Ready to Ship Components</h2>
-          </div>
-          <div className="flex gap-2">
-            <button onClick={() => scrollOffers(-1)} className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]">←</button>
-            <button onClick={() => scrollOffers(1)} className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]">→</button>
-          </div>
-        </div>
-
-        <div className="offer-row flex gap-3 sm:gap-4 overflow-x-auto pb-4 scrollbar-none" ref={offersRef}>
-          {COMPONENTS_CATALOG.map((item) => (
-            <div key={item.id} className="offer-card min-w-[220px] sm:min-w-[260px] rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 sm:p-4 space-y-2.5 shrink-0 shadow-sm hover:border-[var(--accent)] transition-all">
-              <div className="aspect-video overflow-hidden rounded-xl bg-[var(--surface-2)] relative">
-                <img src={item.image} alt={item.name} className="h-full w-full object-cover" />
-                <span className="absolute top-2 left-2 rounded-full bg-emerald-500 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-white uppercase">
-                  {item.stock}
+              {/* Trust badges */}
+              <div className="flex flex-wrap items-center gap-4 pt-2 text-xs font-semibold text-neutral-500">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  Same-Day Dispatch Across India
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+                  100% Genuine Certified Stock
+                </span>
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-amber-500" />
+                  GST Invoicing for Startups
                 </span>
               </div>
-              <div className="space-y-1">
-                <p className="text-[9px] sm:text-[10px] text-[var(--muted)] uppercase font-bold">{item.manufacturer}</p>
-                <h4 className="text-xs font-bold text-[var(--text)] line-clamp-1">{item.name}</h4>
-                <div className="flex items-baseline justify-between pt-1">
-                  <span className="text-sm font-extrabold text-[var(--accent)]">₹{item.price}</span>
-                  <span className="text-[10px] text-[var(--muted)]">Stock: {item.inStockCount} Pcs</span>
+            </div>
+
+            {/* Right Visual Image */}
+            <div className="lg:col-span-5 relative">
+              <div className="relative rounded-2xl overflow-hidden border border-neutral-200/80 shadow-md bg-white">
+                <img
+                  src="/hero-team.jpg"
+                  alt="Partsly Hardware Engineering Lab"
+                  className="w-full h-64 sm:h-80 object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-4">
+                  <div className="text-white">
+                    <div className="text-xs font-bold uppercase tracking-wider text-amber-300">Robotics &amp; IoT Lab</div>
+                    <div className="text-sm font-semibold">Four engineers building with genuine Partsly components</div>
+                  </div>
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Categories Row (Panel 1 in Reference media_1791349848075.jpg) */}
+      <section className="wrap">
+        <div className="flex items-center justify-between pb-3 sm:pb-4">
+          <h2 className="text-lg sm:text-xl font-bold text-neutral-900">Explore by Category</h2>
+          <Link href="/catalog" className="text-xs font-bold text-[var(--accent)] hover:underline">
+            All categories &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5 sm:gap-3">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/catalog?category=${encodeURIComponent(cat.id)}`}
+              className="flex flex-col items-center justify-center text-center p-3 sm:p-4 rounded-2xl border border-neutral-200/80 bg-white hover:border-[var(--accent)] hover:shadow-sm transition-all group"
+            >
+              <span className="text-2xl sm:text-3xl mb-1.5 transition-transform group-hover:scale-110">
+                {cat.icon}
+              </span>
+              <span className="text-xs font-bold text-neutral-900 group-hover:text-[var(--accent)] transition-colors truncate w-full">
+                {cat.name}
+              </span>
+              <span className="text-[10px] text-neutral-500 mt-0.5">
+                {cat.count}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
 
-      {/* Amazon / Shopcart Style Product Catalog Grid */}
-      <section className="products-section wrap space-y-6" id="products">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
+      {/* 3. Popular Components Product Grid (Panel 1 & 2 in Reference media_1791349848075.jpg) */}
+      <section className="wrap space-y-4 sm:space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="eyebrow text-xs uppercase font-bold text-[var(--accent)]">Top Rated Hardware</p>
-            <h2 className="text-xl sm:text-2xl font-black text-[var(--text)]">Components Engineers Trust</h2>
+            <h2 className="text-xl sm:text-2xl font-bold text-neutral-900">Popular Components</h2>
+            <p className="text-xs text-neutral-500">In-stock hardware ready for instant dispatch</p>
           </div>
-          <p className="text-xs text-[var(--muted)] hidden sm:block">Tested with flying probe electrical certification &amp; guaranteed 100% genuine.</p>
+          <Link href="/catalog" className="text-xs font-bold text-[var(--accent)] hover:underline">
+            View all ({COMPONENTS_CATALOG.length}) &rarr;
+          </Link>
         </div>
 
-        {/* Filter Pills Row (Shopcart Mockup Standard) */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none text-xs">
-          {[
-            { id: "All", label: "🏷️ All Items" },
-            { id: "Microcontrollers", label: "⚡ Microcontrollers" },
-            { id: "Sensors", label: "📡 Sensors & IMU" },
-            { id: "Motors", label: "⚙️ Motors & Actuators" },
-            { id: "Passives", label: "🔌 ICs & Passives" },
-            { id: "3D Printing", label: "🧊 3D Filament" },
-            { id: "Fast Delivery", label: "🚀 Same-Day Dispatch" },
-            { id: "Under ₹500", label: "💰 Under ₹500" },
-            { id: "Top Rated", label: "⭐ 4.8+ Rated" },
-          ].map((pill) => (
+        {/* Filter Chips Bar */}
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs">
+          {["All", "Microcontrollers", "Sensors", "Motors", "PCB Fab", "3D Printing"].map((filter) => (
             <button
-              key={pill.id}
-              onClick={() => setSelectedFilter(pill.id)}
-              className={`shrink-0 px-3 py-1.5 rounded-full font-bold transition-all border text-[11px] sm:text-xs ${
-                selectedFilter === pill.id
+              key={filter}
+              onClick={() => setSelectedFilter(filter)}
+              className={`shrink-0 px-3.5 py-1.5 rounded-full font-bold transition-all text-xs border ${
+                selectedFilter === filter
                   ? "bg-[var(--accent)] text-white border-[var(--accent)] shadow-sm"
-                  : "bg-[var(--surface)] text-[var(--muted)] border-[var(--line)] hover:border-[var(--accent)] hover:text-[var(--text)]"
+                  : "bg-white text-neutral-600 border-neutral-200 hover:border-neutral-300"
               }`}
             >
-              {pill.label}
+              {filter}
             </button>
           ))}
         </div>
 
-        {/* 2-Column on Mobile, 3-Column on Tablet, 4-Column on Desktop */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 sm:gap-5">
-          {featuredProducts.map((product) => {
+        {/* 2-Column on Mobile, 4-Column on Desktop Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+          {filteredProducts.map((product) => {
             const isFav = wishlist.includes(product.id);
-            const discountPct = product.originalPrice
-              ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-              : null;
-
             return (
-              <article key={product.id} className="product-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 sm:p-4 space-y-2.5 shadow-sm hover:shadow-lg transition-all relative flex flex-col justify-between group">
-                <div className="space-y-2">
-                  <div className="aspect-square overflow-hidden rounded-xl bg-[var(--surface-2)] relative">
-                    <Link href={`/product/${product.id}`} className="block h-full w-full">
-                      <img src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
-                    </Link>
-                    {product.badge && (
-                      <span className="absolute top-1.5 left-1.5 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-white shadow">
-                        {product.badge}
-                      </span>
-                    )}
-                    {discountPct && (
-                      <span className="absolute bottom-1.5 left-1.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
-                        {discountPct}% OFF
-                      </span>
-                    )}
-                    <button
-                      onClick={() => toggleWishlist(product.id)}
-                      className={`absolute top-1.5 right-1.5 h-7 w-7 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs flex items-center justify-center transition-all ${
-                        isFav ? "text-red-500 font-bold bg-red-500/10 border-red-500/30" : "text-[var(--muted)] hover:text-red-500"
-                      }`}
-                      aria-label="Save to Wishlist"
-                    >
-                      {isFav ? "♥" : "♡"}
-                    </button>
-                  </div>
+              <div
+                key={product.id}
+                className="rounded-2xl border border-neutral-200/80 bg-white p-3 sm:p-4 flex flex-col justify-between hover:shadow-md hover:border-neutral-300 transition-all relative group"
+              >
+                {/* Top: Wishlist + Badge */}
+                <div className="flex items-center justify-between mb-2">
+                  <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5">
+                    {product.stock}
+                  </span>
+                  <button
+                    onClick={() => toggleWishlist(product.id)}
+                    className="p-1 rounded-full text-neutral-400 hover:text-red-500 transition-colors"
+                    aria-label="Wishlist"
+                  >
+                    <svg className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "fill-none stroke-current stroke-2"}`} viewBox="0 0 24 24">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                    </svg>
+                  </button>
+                </div>
 
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-[var(--muted)]">
-                      <span className="truncate max-w-[90px]">{product.manufacturer}</span>
-                      <span className="shrink-0 font-bold text-amber-500">⭐ {product.rating}</span>
-                    </div>
-                    <h3 className="text-xs sm:text-sm font-bold text-[var(--text)] line-clamp-2 hover:text-[var(--accent)] leading-snug">
-                      <Link href={`/product/${product.id}`}>{product.name}</Link>
+                {/* Center Image */}
+                <Link href={`/product/${product.id}`} className="block my-2 overflow-hidden rounded-xl bg-neutral-50 h-32 sm:h-44 flex items-center justify-center p-2">
+                  <img
+                    src={product.image}
+                    alt={product.name}
+                    className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+                  />
+                </Link>
+
+                {/* Info */}
+                <div className="space-y-1 pt-1">
+                  <div className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider truncate">
+                    {product.manufacturer}
+                  </div>
+                  <Link href={`/product/${product.id}`}>
+                    <h3 className="text-xs sm:text-sm font-bold text-neutral-900 line-clamp-2 hover:text-[var(--accent)] transition-colors leading-snug">
+                      {product.name}
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[var(--muted)] line-clamp-1">{product.specs}</p>
+                  </Link>
+                  <div className="flex items-center gap-1 text-[11px] text-amber-500 font-semibold pt-0.5">
+                    <span>★</span>
+                    <span>{product.rating}</span>
+                    <span className="text-neutral-400">({product.reviewCount})</span>
                   </div>
                 </div>
 
-                <div className="border-t border-[var(--line)] pt-2.5 flex items-center justify-between gap-1 mt-1">
-                  <div className="leading-tight">
-                    <div className="text-sm sm:text-base font-black text-[var(--accent)]">₹{product.price}</div>
+                {/* Bottom: Price + Quick Add Button */}
+                <div className="flex items-center justify-between pt-3 mt-2 border-t border-neutral-100">
+                  <div>
+                    <div className="text-base sm:text-lg font-black text-neutral-900">
+                      ₹{product.price}
+                    </div>
                     {product.originalPrice && (
-                      <div className="text-[10px] text-[var(--muted)] line-through">₹{product.originalPrice}</div>
+                      <div className="text-[10px] text-neutral-400 line-through">
+                        ₹{product.originalPrice}
+                      </div>
                     )}
                   </div>
+
                   <button
                     onClick={() =>
                       addToCart({
@@ -391,64 +268,156 @@ export default function HomePage() {
                         image: product.image,
                       })
                     }
-                    className="rounded-xl bg-[var(--accent)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-white hover:opacity-90 transition-transform active:scale-95 shadow shrink-0"
+                    className="w-8 h-8 rounded-full bg-[var(--accent)] text-white flex items-center justify-center hover:bg-[var(--accent-hover)] active:scale-95 transition-all shadow-sm"
+                    aria-label={`Add ${product.name} to cart`}
                   >
-                    + Add
+                    <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
                   </button>
                 </div>
-              </article>
+              </div>
             );
           })}
         </div>
+      </section>
 
-        <div className="text-center pt-4">
-          <button
-            onClick={() => setShowAllProducts((prev) => !prev)}
-            className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-6 py-2.5 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)] transition-all"
-          >
-            {showAllProducts ? "Show Fewer Products" : `Load Complete Catalog (${COMPONENTS_CATALOG.length} Items) →`}
-          </button>
+      {/* 4. Our Services (Panel 5 in Reference media_1791349848075.jpg) */}
+      <section className="wrap space-y-4 sm:space-y-6">
+        <div>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900">Our Services</h2>
+          <p className="text-xs sm:text-sm text-neutral-500">More than just components. We help you build.</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+          {/* PCB Card */}
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6 space-y-4 hover:shadow-md transition-all">
+            <div className="h-36 rounded-xl overflow-hidden bg-neutral-100">
+              <img src="/products/pcb-fab.jpg" alt="PCB Manufacturing" className="w-full h-full object-cover" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-bold text-neutral-900">PCB Manufacturing</h3>
+              <p className="text-xs text-neutral-500">
+                From prototype to production. Instant Gerber file upload, 2-layer &amp; 4-layer FR-4 circuit boards with electrical flying probe test.
+              </p>
+            </div>
+            <Link
+              href="/pcb"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
+            >
+              <span>Get Quote</span>
+              <span>&rarr;</span>
+            </Link>
+          </div>
+
+          {/* 3D Printing Card */}
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6 space-y-4 hover:shadow-md transition-all">
+            <div className="h-36 rounded-xl overflow-hidden bg-neutral-100">
+              <img src="/products/petg-filament.jpg" alt="3D Printing & Enclosures" className="w-full h-full object-cover" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-bold text-neutral-900">3D Printing</h3>
+              <p className="text-xs text-neutral-500">
+                Custom parts &amp; enclosures. Precision SLA tough resin, PETG, PLA and engineering filaments for drone brackets and IoT sensor cases.
+              </p>
+            </div>
+            <Link
+              href="/3d-printing"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
+            >
+              <span>Get Quote</span>
+              <span>&rarr;</span>
+            </Link>
+          </div>
+
+          {/* Sourcing Card */}
+          <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 sm:p-6 space-y-4 hover:shadow-md transition-all">
+            <div className="h-36 rounded-xl overflow-hidden bg-neutral-100">
+              <img src="/hero-components.png" alt="BOM Sourcing" className="w-full h-full object-cover" />
+            </div>
+            <div className="space-y-1.5">
+              <h3 className="text-base font-bold text-neutral-900">Project Sourcing &amp; BOM</h3>
+              <p className="text-xs text-neutral-500">
+                Rare parts &amp; bulk orders. Upload your spreadsheet Bill of Materials (BOM) to leverage our authorized distributor network with GST invoicing.
+              </p>
+            </div>
+            <Link
+              href="/sourcing"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[var(--accent)] hover:underline"
+            >
+              <span>Request</span>
+              <span>&rarr;</span>
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* Engineering Customer Testimonials */}
-      <section className="wrap rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 space-y-6">
-        <div className="text-center space-y-2">
-          <span className="rounded-full bg-[var(--accent)]/10 px-3 py-1 text-xs font-bold text-[var(--accent)]">
-            ⭐ Verified Engineering Reviews
-          </span>
-          <h2 className="text-2xl font-black text-[var(--text)]">Trusted by 2,500+ Hardware Innovators across India</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-5 space-y-3 text-xs">
-            <div className="flex items-center gap-1 text-amber-400">⭐⭐⭐⭐⭐</div>
-            <p className="text-[var(--text)] italic">
-              &quot;Partsly sourced rare STM32 microcontrollers for our IoT EV charger prototype in 48 hours. The UTR payment verification was instant!&quot;
+      {/* 5. Can't Find What You Need? Sourcing Form (Panel 7 in Reference media_1791349848075.jpg) */}
+      <section className="wrap">
+        <div className="rounded-3xl border border-neutral-200/80 bg-gradient-to-br from-neutral-50 via-white to-orange-50/30 p-6 sm:p-10 shadow-sm">
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-xl sm:text-3xl font-black text-neutral-900">Can&apos;t find what you need?</h2>
+            <p className="text-xs sm:text-sm text-neutral-600">
+              Tell us what you&apos;re looking for. We&apos;ll check our factory supplier network and get back to you with competitive pricing in 24 hours.
             </p>
-            <div className="font-bold text-[var(--text)]">
-              — Rajesh V., Hardware Lead @ Ather Electronics
-            </div>
-          </div>
 
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-5 space-y-3 text-xs">
-            <div className="flex items-center gap-1 text-amber-400">⭐⭐⭐⭐⭐</div>
-            <p className="text-[var(--text)] italic">
-              &quot;The 2-layer custom PCB fab instant calculator is super smooth. Gerber files uploaded seamlessly and boards arrived in 3 days with electrical test report.&quot;
-            </p>
-            <div className="font-bold text-[var(--text)]">
-              — Ananya Sharma, Robotics Researcher @ IISc Bangalore
-            </div>
-          </div>
+            {sourcingSent ? (
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-bold text-emerald-800">
+                ✓ Sourcing request submitted! Our procurement engineering desk will contact you shortly.
+              </div>
+            ) : (
+              <form onSubmit={handleSourcingSubmit} className="pt-2 space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Part Number / Component Name
+                    </label>
+                    <input
+                      type="text"
+                      value={sourcingPart}
+                      onChange={(e) => setSourcingPart(e.target.value)}
+                      placeholder="e.g. STM32F401RET6 or ESP32-S3-WROOM"
+                      required
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-xs text-neutral-900 focus:border-[var(--accent)] focus:outline-none shadow-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                      Required Quantity
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      value={sourcingQty}
+                      onChange={(e) => setSourcingQty(e.target.value)}
+                      placeholder="e.g. 50"
+                      required
+                      className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2.5 text-xs text-neutral-900 focus:border-[var(--accent)] focus:outline-none shadow-sm"
+                    />
+                  </div>
+                </div>
 
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-5 space-y-3 text-xs">
-            <div className="flex items-center gap-1 text-amber-400">⭐⭐⭐⭐⭐</div>
-            <p className="text-[var(--text)] italic">
-              &quot;BOM Sourcing tool saved us over ₹45,000 on bulk component orders. Official GST tax invoices provided directly for business accounting.&quot;
-            </p>
-            <div className="font-bold text-[var(--text)]">
-              — Vikram Malhotra, Co-Founder @ DroneTech Labs
-            </div>
+                <div>
+                  <label className="block text-xs font-semibold text-neutral-700 mb-1">
+                    Description &amp; Specifications (Optional)
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={sourcingDesc}
+                    onChange={(e) => setSourcingDesc(e.target.value)}
+                    placeholder="Package footprint (QFP64), target budget, or required lead time..."
+                    className="w-full rounded-xl border border-neutral-200 bg-white px-3.5 py-2 text-xs text-neutral-900 focus:border-[var(--accent)] focus:outline-none shadow-sm"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-bold text-white hover:bg-[var(--accent-hover)] transition-all shadow-sm"
+                >
+                  Request Sourcing &rarr;
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>

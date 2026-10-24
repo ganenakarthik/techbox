@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { COMPONENTS_CATALOG, ComponentItem } from "../data/componentsCatalog";
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSelectProduct: (product: ComponentItem) => void;
+  onSelectProduct?: (product: ComponentItem) => void;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSelectProduct }) => {
+  const router = useRouter();
   const [query, setQuery] = useState("");
 
   useEffect(() => {
@@ -72,7 +74,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               <div
                 key={item.id}
                 onClick={() => {
-                  onSelectProduct(item);
+                  if (onSelectProduct) {
+                    onSelectProduct(item);
+                  } else {
+                    router.push(`/product/${item.id}`);
+                  }
                   onClose();
                 }}
                 className="group flex cursor-pointer items-center justify-between py-3 transition-colors hover:bg-[var(--surface-2)] px-3 rounded-lg"

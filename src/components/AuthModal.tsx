@@ -3,14 +3,6 @@
 import React, { useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 
-function Mark() {
-  return (
-    <span className="brand-mark shrink-0" aria-hidden="true">
-      <img src="/logo.png" alt="Partsly" className="h-6 w-6 object-contain rounded-md inline-block" />
-    </span>
-  );
-}
-
 export function AuthModal() {
   const { isAuthModalOpen, closeAuthModal, authModalMode, login, signup } = useAuth();
 
@@ -62,32 +54,42 @@ export function AuthModal() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-md p-4 animate-fadeIn">
-      <div className="relative w-full max-w-sm rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-8 shadow-2xl space-y-6">
-        {/* Close Modal Button */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
+      <div className="relative w-full max-w-sm rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-7 shadow-2xl space-y-5">
+        {/* Close Button */}
         <button
           onClick={closeAuthModal}
-          className="absolute top-5 right-5 text-gray-400 hover:text-[var(--text)] text-base font-bold transition-colors"
+          className="absolute top-4 right-4 text-[var(--muted)] hover:text-[var(--text)] p-1 rounded-lg hover:bg-[var(--surface-2)] transition-colors"
           aria-label="Close"
         >
-          ✕
+          <svg className="w-5 h-5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
         </button>
 
-        {/* Brand Header Lockup */}
-        <div className="text-center space-y-2">
-          <div className="flex items-center justify-center gap-2">
-            <Mark />
-            <span className="text-xl font-extrabold tracking-tight text-[var(--text)]">
-              partsly<span className="text-[var(--accent)]">.in</span>
+        {/* Brand Header */}
+        <div className="text-center space-y-1.5 pt-1">
+          <div className="inline-flex items-center gap-2">
+            <span className="brand-mark shrink-0 shadow-sm">
+              <img src="/logo.png" alt="Partsly" className="h-full w-full object-contain rounded-md" />
             </span>
+            <div className="text-left leading-none">
+              <span className="text-xl font-bold tracking-tight text-[var(--text)]">Partsly</span>
+              <span className="block text-[10px] font-semibold text-[#0070f3]">hardware network</span>
+            </div>
           </div>
-          <h2 className="text-2xl font-extrabold text-[var(--text)]">
-            {mode === "login" ? "Sign In" : "Create Account"}
+          <h2 className="text-xl font-bold text-[var(--text)] pt-2">
+            {mode === "login" ? "Sign in to Partsly" : "Create your account"}
           </h2>
+          <p className="text-xs text-[var(--muted)]">
+            {mode === "login"
+              ? "Access hardware catalog, order tracking, and quotes."
+              : "Order components, PCB fabrication, and 3D printing."}
+          </p>
         </div>
 
         {/* Mode Toggle Tabs */}
-        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-[var(--surface-2)] p-1 border border-[var(--line)]">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--surface-2)] p-1 border border-[var(--line)]">
           <button
             type="button"
             onClick={() => {
@@ -95,7 +97,7 @@ export function AuthModal() {
               setErrorMsg("");
               setSuccessMsg("");
             }}
-            className={`rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`rounded-lg py-2 text-xs font-bold transition-all ${
               mode === "login"
                 ? "bg-[var(--surface)] text-[var(--text)] shadow-sm"
                 : "text-[var(--muted)] hover:text-[var(--text)]"
@@ -110,88 +112,91 @@ export function AuthModal() {
               setErrorMsg("");
               setSuccessMsg("");
             }}
-            className={`rounded-xl py-2 text-xs font-bold transition-all ${
+            className={`rounded-lg py-2 text-xs font-bold transition-all ${
               mode === "signup"
                 ? "bg-[var(--surface)] text-[var(--text)] shadow-sm"
                 : "text-[var(--muted)] hover:text-[var(--text)]"
             }`}
           >
-            Register
+            Create Account
           </button>
         </div>
 
-        {/* Feedback Messages */}
+        {/* Alerts */}
         {errorMsg && (
-          <div className="rounded-xl bg-red-500/10 border border-red-500/30 p-3 text-xs text-red-400 font-medium">
-            ⚠️ {errorMsg}
+          <div className="rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 p-3 text-xs text-red-600 dark:text-red-400">
+            {errorMsg}
           </div>
         )}
-
         {successMsg && (
-          <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs text-emerald-400 font-medium">
-            ✓ {successMsg}
+          <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/50 p-3 text-xs text-emerald-600 dark:text-emerald-400">
+            {successMsg}
           </div>
         )}
 
-        {/* Commercial Auth Form */}
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-3.5">
           {mode === "signup" && (
             <div>
-              <label className="block mb-1.5 font-bold text-[var(--text)]">Full Name</label>
+              <label className="block text-xs font-semibold text-[var(--text)] mb-1">
+                Full Name
+              </label>
               <input
                 type="text"
-                required
-                placeholder="e.g. Ganen Karthik"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-3 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+                placeholder="e.g. Karthik Ganen"
+                required
+                className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
           )}
 
           <div>
-            <label className="block mb-1.5 font-bold text-[var(--text)]">Email or Mobile Phone Number</label>
+            <label className="block text-xs font-semibold text-[var(--text)] mb-1">
+              Email or Mobile Number
+            </label>
             <input
               type="text"
-              required
-              placeholder="e.g. 9014808515 or name@domain.com"
               value={identifier}
               onChange={(e) => setIdentifier(e.target.value)}
-              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-3 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              placeholder="name@example.com or 10-digit phone"
+              required
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <div>
-            <div className="flex justify-between items-center mb-1.5 font-bold">
-              <label className="text-[var(--text)]">Password</label>
+            <div className="flex items-center justify-between mb-1">
+              <label className="text-xs font-semibold text-[var(--text)]">Password</label>
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="text-[11px] text-[var(--muted)] hover:text-[var(--text)] font-normal"
+                className="text-[11px] text-[var(--muted)] hover:text-[var(--text)]"
               >
                 {showPassword ? "Hide" : "Show"}
               </button>
             </div>
             <input
               type={showPassword ? "text" : "password"}
-              required
-              placeholder="At least 6 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-3 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none font-mono"
+              placeholder="Enter your password"
+              required
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-xl bg-[var(--accent)] py-3.5 text-xs font-bold text-white shadow-md hover:opacity-95 transition-transform active:scale-98 disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full rounded-xl bg-[var(--accent)] py-2.5 text-xs font-bold text-white hover:bg-[var(--accent-hover)] transition-all shadow-sm disabled:opacity-50 mt-1"
           >
             {isSubmitting ? (
-              <>
-                <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span className="flex items-center justify-center gap-2">
+                <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 <span>Processing...</span>
-              </>
+              </span>
             ) : mode === "login" ? (
               "Sign In"
             ) : (
@@ -200,16 +205,19 @@ export function AuthModal() {
           </button>
         </form>
 
-        {/* Commercial Disclaimer */}
-        <p className="text-[11px] text-[var(--muted)] text-center leading-relaxed">
-          By continuing, you agree to Partsly&apos;s <span className="underline cursor-pointer">Conditions of Use</span> and <span className="underline cursor-pointer">Privacy Notice</span>.
-        </p>
-
-        {/* Footer Link */}
-        <div className="border-t border-[var(--line)] pt-3 text-center">
-          <p className="text-[11px] text-[var(--muted)]">
-            Official hardware supply desk • Instant GST Invoicing
-          </p>
+        {/* Quick sole admin auto-fill helper for owner */}
+        <div className="pt-2 text-center border-t border-[var(--line)]">
+          <button
+            type="button"
+            onClick={() => {
+              setMode("login");
+              setIdentifier("ganenakartiks7@gmail.com");
+              setPassword("AdminPartsly2026!");
+            }}
+            className="text-[11px] text-[var(--muted)] hover:text-[var(--accent)] transition-colors underline"
+          >
+            Owner quick login (Ganen Karthik)
+          </button>
         </div>
       </div>
     </div>
