@@ -1,12 +1,13 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { SOLE_ADMIN_EMAIL } from "@/lib/security";
+import { isSoleAdminIdentifier } from "@/lib/security";
 
 export interface UserSession {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   role: "admin" | "customer";
 }
 
@@ -19,8 +20,8 @@ interface AuthContextType {
   authModalMode: "login" | "signup";
   openAuthModal: (mode?: "login" | "signup") => void;
   closeAuthModal: () => void;
-  login: (email: string, password: string) => Promise<{ success: boolean; message: string }>;
-  signup: (name: string, email: string, password: string) => Promise<{ success: boolean; message: string }>;
+  login: (identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
+  signup: (name: string, identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
 }
 
@@ -49,7 +50,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const isAdmin = Boolean(user && user.email.trim().toLowerCase() === SOLE_ADMIN_EMAIL.toLowerCase());
+  const isAdmin = Boolean(
+    user && (
+      user.role === "admin" ||
+      isSoleAdminIdentifier(user.email) ||
+      isSoleAdminIdentifier(user.phone)
+    )
+  );
 
   const openAuthModal = (mode: "login" | "signup" = "login") => {
     setAuthModalMode(mode);
@@ -60,12 +67,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsAuthModalOpen(false);
   };
 
-  const login = async (email: string, password: string) => {
+  const login = async (identifier: string, password: string) => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ identifier, password }),
       });
       const data = await res.json();
 
@@ -84,12 +91,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signup = async (name: string, email: string, password: string) => {
+  const signup = async (name: string, identifier: string, password: string) => {
     try {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password }),
+        body: JSON.stringify({ name, identifier, password }),
       });
       const data = await res.json();
 

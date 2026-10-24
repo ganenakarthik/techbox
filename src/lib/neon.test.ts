@@ -69,6 +69,22 @@ describe("Database & Persistence Ledger (Neon & In-Memory)", () => {
       const admin = await getUserByEmailFromDB("GANENAKARTIKS7@GMAIL.COM");
       expect(admin).not.toBeNull();
       expect(admin?.role).toBe("admin");
+      expect(admin?.phone).toBe("9014808515");
+    });
+
+    it("should find seed admin user by mobile phone number 9014808515", async () => {
+      const admin = await getUserByEmailFromDB("9014808515");
+      expect(admin).not.toBeNull();
+      expect(admin?.email).toBe("ganenakartiks7@gmail.com");
+      expect(admin?.role).toBe("admin");
+    });
+
+    it("should verify admin default password admin123 against stored hash", async () => {
+      const { verifyPassword } = await import("./security");
+      const admin = await getUserByEmailFromDB("ganenakartiks7@gmail.com");
+      expect(admin).not.toBeNull();
+      const isValid = await verifyPassword("admin123", admin!.passwordHash);
+      expect(isValid).toBe(true);
     });
 
     it("should register a new user in database and return clean record", async () => {
@@ -76,6 +92,7 @@ describe("Database & Persistence Ledger (Neon & In-Memory)", () => {
       const newUser = await createUserInDB({
         name: "Test Engineer",
         email,
+        phone: "9876543210",
         role: "customer",
         passwordHash: "dummyhash123",
       });

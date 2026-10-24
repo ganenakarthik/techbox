@@ -1,18 +1,23 @@
 import { NextResponse } from "next/server";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
-import { isSoleAdminEmail, hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { isSoleAdminIdentifier, hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
     const rawName = body.name || "";
-    const rawIdentifier = body.identifier || body.email || "";
+    const rawIdentifier = body.identifier || body.email || body.phone || "";
     const rawPassword = body.password || "";
 
     const name = sanitizeInput(rawName.trim());
-    const email = sanitizeInput(rawIdentifier.trim().toLowerCase());
+    const rawClean = rawIdentifier.trim().toLowerCase();
+    const digitsOnly = rawClean.replace(/\D/g, "");
+    const isPhoneNumber = digitsOnly.length >= 10 && !rawClean.includes("@");
 
-    if (!name || !email || !rawPassword) {
+    const email = isPhoneNumber ? `${digitsOnly}@customer.partsly.in` : sanitizeInput(rawClean);
+    const phone = isPhoneNumber ? digitsOnly : body.phone ? sanitizeInput(String(body.phone)) : undefined;
+
+    if (!name || !rawClean || !rawPassword) {
       return NextResponse.json(
         { success: false, message: "Name, Email or Mobile Number, and Password are required fields." },
         { status: 400 }
@@ -27,7 +32,7 @@ export async function POST(req: Request) {
     }
 
     // Check if user already exists
-    const existingUser = await getUserByEmailFromDB(email);
+    const existingUser = await getUserByEmailFromDB(rawClean);
     if (existingUser) {
       return NextResponse.json(
         { success: false, message: "An account with this Email or Mobile Number already exists. Please sign in." },
@@ -35,14 +40,18 @@ export async function POST(req: Request) {
       );
     }
 
-    // Dynamic Admin Check: Only ganenakartiks7@gmail.com becomes Admin
-    const role: "admin" | "customer" = isSoleAdminEmail(email) ? "admin" : "customer";
+    // Dynamic Admin Check: Strictly ganenakartiks7@gmail.com or 9014808515 becomes Admin
+    const role: "admin" | "customer" =
+      isSoleAdminIdentifier(email) || isSoleAdminIdentifier(phone) || isSoleAdminIdentifier(rawClean)
+        ? "admin"
+        : "customer";
 
     const passwordHash = await hashPassword(rawPassword);
 
     const newUser = await createUserInDB({
       name,
       email,
+      phone,
       role,
       passwordHash,
     });
@@ -63,6 +72,7 @@ export async function POST(req: Request) {
         id: newUser.id,
         name: newUser.name,
         email: newUser.email,
+        phone: newUser.phone,
         role: newUser.role,
       },
       token,

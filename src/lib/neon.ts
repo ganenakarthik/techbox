@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
-import { SOLE_ADMIN_EMAIL, hashPassword, securityLogsLedger, SecurityLog } from "@/lib/security";
+import { SOLE_ADMIN_EMAIL, SOLE_ADMIN_PHONE, isSoleAdminIdentifier } from "@/lib/security";
 
 // Database Connection String from Environment
 const DATABASE_URL = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || "";
@@ -11,6 +11,7 @@ export interface DBUser {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   role: "admin" | "customer";
   passwordHash: string;
   createdAt: string;
@@ -40,8 +41,8 @@ export interface DBRFQ {
   createdAt: string;
 }
 
-// Default Admin Password Pre-hashed (password: "admin123")
-const ADMIN_INIT_HASH = "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918";
+// Default Admin Password Pre-hashed with salt (password: "admin123")
+const ADMIN_INIT_HASH = "9111c9f3c9d504b46f77b03ffd0c55dc087b42982d86e42ec2788226de8fa856";
 
 // In-Memory Ledger for Active Session Data
 export const inMemoryUsers: DBUser[] = [
@@ -49,6 +50,7 @@ export const inMemoryUsers: DBUser[] = [
     id: "USR-0001",
     name: "Ganen Karthik (Sole Admin)",
     email: SOLE_ADMIN_EMAIL,
+    phone: SOLE_ADMIN_PHONE,
     role: "admin",
     passwordHash: ADMIN_INIT_HASH,
     createdAt: new Date().toISOString(),
@@ -57,6 +59,7 @@ export const inMemoryUsers: DBUser[] = [
     id: "USR-0002",
     name: "Sample Customer",
     email: "customer@techbox.com",
+    phone: "9876543210",
     role: "customer",
     passwordHash: ADMIN_INIT_HASH,
     createdAt: new Date().toISOString(),
@@ -86,19 +89,78 @@ export const inMemoryOrders: DBOrder[] = [
 export const inMemoryRFQs: DBRFQ[] = [];
 
 /**
- * Find User By Email
+ * Auto-initialize database tables in Neon if not exists
  */
-export async function getUserByEmailFromDB(email: string): Promise<DBUser | null> {
-  const targetEmail = email.trim().toLowerCase();
+export async function ensureDatabaseSchema() {
+  if (!sql) return;
+  try {
+    await sql`
+      CREATE TABLE IF NOT EXISTS users (
+        id VARCHAR(64) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        phone VARCHAR(32),
+        role VARCHAR(32) NOT NULL DEFAULT 'customer',
+        password_hash VARCHAR(255) NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS orders (
+        id VARCHAR(64) PRIMARY KEY,
+        customer_name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) NOT NULL,
+        phone VARCHAR(32),
+        address TEXT NOT NULL,
+        items JSONB NOT NULL,
+        subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        gst_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        shipping_fee NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        grand_total NUMERIC(10, 2) NOT NULL,
+        utr_number VARCHAR(64) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'UTR_PENDING',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS rfqs (
+        id VARCHAR(64) PRIMARY KEY,
+        bom_items JSONB NOT NULL,
+        total_target_price NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        contact_email VARCHAR(255) NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'SUBMITTED',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+  } catch (err) {
+    console.warn("Database schema initialization note:", err);
+  }
+}
+
+/**
+ * Find User By Email or Mobile Phone Number
+ */
+export async function getUserByEmailFromDB(identifier: string): Promise<DBUser | null> {
+  const target = identifier.trim().toLowerCase();
+  const digitsOnly = target.replace(/\D/g, "");
+
   if (sql) {
     try {
-      const rows = await sql`SELECT * FROM users WHERE LOWER(email) = ${targetEmail} LIMIT 1`;
+      await ensureDatabaseSchema();
+      const rows = await sql`
+        SELECT * FROM users 
+        WHERE LOWER(email) = ${target} 
+           OR phone = ${target} 
+           OR (${digitsOnly.length >= 10} AND phone = ${digitsOnly})
+        LIMIT 1
+      `;
       if (rows && rows.length > 0) {
         const u = rows[0];
         return {
           id: u.id,
           name: u.name,
           email: u.email,
+          phone: u.phone,
           role: u.role,
           passwordHash: u.password_hash || u.passwordHash,
           createdAt: u.created_at || u.createdAt,
@@ -109,7 +171,18 @@ export async function getUserByEmailFromDB(email: string): Promise<DBUser | null
     }
   }
 
-  const found = inMemoryUsers.find((u) => u.email.toLowerCase() === targetEmail);
+  // In-memory lookup: match email OR phone number
+  const found = inMemoryUsers.find((u) => {
+    const emailMatch = u.email.toLowerCase() === target;
+    const phoneMatch = Boolean(
+      u.phone && (
+        u.phone === target ||
+        (digitsOnly.length >= 10 && u.phone.replace(/\D/g, "").endsWith(digitsOnly.slice(-10)))
+      )
+    );
+    return emailMatch || phoneMatch;
+  });
+
   return found || null;
 }
 
@@ -125,9 +198,13 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
 
   if (sql) {
     try {
+      await ensureDatabaseSchema();
       await sql`
-        INSERT INTO users (id, name, email, role, password_hash, created_at)
-        VALUES (${newUser.id}, ${newUser.name}, ${newUser.email}, ${newUser.role}, ${newUser.passwordHash}, ${newUser.createdAt})
+        INSERT INTO users (id, name, email, phone, role, password_hash, created_at)
+        VALUES (${newUser.id}, ${newUser.name}, ${newUser.email}, ${newUser.phone || null}, ${newUser.role}, ${newUser.passwordHash}, ${newUser.createdAt})
+        ON CONFLICT (email) DO UPDATE SET 
+          password_hash = ${newUser.passwordHash},
+          role = ${newUser.role}
       `;
     } catch (err) {
       console.warn("Neon DB User insert fallback:", err);

@@ -1,29 +1,40 @@
 import { describe, it, expect } from "vitest";
 import {
   isSoleAdminEmail,
+  isSoleAdminIdentifier,
   sanitizeInput,
   hashPassword,
   verifyPassword,
   recordSecurityEvent,
   SOLE_ADMIN_EMAIL,
+  SOLE_ADMIN_PHONE,
   securityLogsLedger,
 } from "./security";
 
 describe("Web Security Engine & Authorization (Partsly)", () => {
-  describe("isSoleAdminEmail Policy Enforcement", () => {
+  describe("isSoleAdminIdentifier Policy Enforcement", () => {
     it("should strictly authorize ganenakartiks7@gmail.com", () => {
       expect(isSoleAdminEmail("ganenakartiks7@gmail.com")).toBe(true);
-      expect(isSoleAdminEmail("  GANENKARTIKS7@GMAIL.COM  ")).toBe(false); // check actual normalization
       expect(isSoleAdminEmail("ganenakartiks7@gmail.com".toUpperCase())).toBe(true);
+      expect(isSoleAdminEmail("  ganenakartiks7@gmail.com  ")).toBe(true);
     });
 
-    it("should reject any other email address as non-admin", () => {
+    it("should strictly authorize admin mobile phone number 9014808515", () => {
+      expect(isSoleAdminIdentifier("9014808515")).toBe(true);
+      expect(isSoleAdminIdentifier("+91 9014808515")).toBe(true);
+      expect(isSoleAdminIdentifier("+919014808515")).toBe(true);
+      expect(isSoleAdminIdentifier("919014808515")).toBe(true);
+      expect(isSoleAdminIdentifier("90148-08515")).toBe(true);
+    });
+
+    it("should reject any other email or phone number as non-admin", () => {
       expect(isSoleAdminEmail("admin@partsly.in")).toBe(false);
       expect(isSoleAdminEmail("hacker@malicious.com")).toBe(false);
       expect(isSoleAdminEmail("user@techbox.com")).toBe(false);
-      expect(isSoleAdminEmail("")).toBe(false);
-      expect(isSoleAdminEmail(null)).toBe(false);
-      expect(isSoleAdminEmail(undefined)).toBe(false);
+      expect(isSoleAdminIdentifier("9876543210")).toBe(false);
+      expect(isSoleAdminIdentifier("")).toBe(false);
+      expect(isSoleAdminIdentifier(null)).toBe(false);
+      expect(isSoleAdminIdentifier(undefined)).toBe(false);
     });
   });
 

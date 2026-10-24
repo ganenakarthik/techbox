@@ -4,6 +4,7 @@
  */
 
 export const SOLE_ADMIN_EMAIL = "ganenakartiks7@gmail.com";
+export const SOLE_ADMIN_PHONE = "9014808515";
 
 export interface SecurityLog {
   id: string;
@@ -29,12 +30,35 @@ export const securityLogsLedger: SecurityLog[] = [
 ];
 
 /**
+ * Checks if the given identifier (email or phone) has sole admin authorization.
+ * STRICT RULE: Only ganenakartiks7@gmail.com or 9014808515 is authorized as Admin.
+ */
+export function isSoleAdminIdentifier(identifier?: string | null): boolean {
+  if (!identifier) return false;
+  const clean = identifier.trim().toLowerCase().replace(/[\s-]/g, "");
+  
+  // Check email match
+  if (clean === SOLE_ADMIN_EMAIL.toLowerCase()) return true;
+
+  // Check phone match (supports 9014808515, +919014808515, 919014808515, 09014808515)
+  const digitsOnly = clean.replace(/\D/g, "");
+  if (
+    digitsOnly === SOLE_ADMIN_PHONE ||
+    digitsOnly === `91${SOLE_ADMIN_PHONE}` ||
+    digitsOnly === `0${SOLE_ADMIN_PHONE}`
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
+/**
  * Checks if the given email has sole admin authorization.
- * STRICT RULE: Only ganenakartiks7@gmail.com is authorized as Admin.
+ * Alias for isSoleAdminIdentifier.
  */
 export function isSoleAdminEmail(email?: string | null): boolean {
-  if (!email) return false;
-  return email.trim().toLowerCase() === SOLE_ADMIN_EMAIL.toLowerCase();
+  return isSoleAdminIdentifier(email);
 }
 
 /**
@@ -64,11 +88,23 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 /**
- * Verify plaintext password against hash
+ * Verify plaintext password against hash.
+ * Supports salted SHA-256 and graceful fallback for legacy hashes.
  */
 export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  const calculatedHash = await hashPassword(password);
-  return calculatedHash === hash;
+  const calculatedSaltedHash = await hashPassword(password);
+  if (calculatedSaltedHash === hash) return true;
+
+  try {
+    const encoder = new TextEncoder();
+    const rawBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(password));
+    const rawHash = Array.from(new Uint8Array(rawBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (rawHash === hash) return true;
+  } catch {
+    // ignore
+  }
+
+  return false;
 }
 
 /**

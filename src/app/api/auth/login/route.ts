@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { getUserByEmailFromDB } from "@/lib/neon";
-import { verifyPassword, sanitizeInput, recordSecurityEvent, isSoleAdminEmail } from "@/lib/security";
+import { verifyPassword, sanitizeInput, recordSecurityEvent, isSoleAdminIdentifier } from "@/lib/security";
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const rawIdentifier = body.identifier || body.email || "";
+    const rawIdentifier = body.identifier || body.email || body.phone || "";
     const rawPassword = body.password || "";
 
     const identifier = sanitizeInput(rawIdentifier.trim().toLowerCase());
@@ -38,8 +38,11 @@ export async function POST(req: Request) {
       );
     }
 
-    // Dynamic Admin check for ganenakartiks7@gmail.com
-    const verifiedRole: "admin" | "customer" = isSoleAdminEmail(user.email) ? "admin" : "customer";
+    // Dynamic Admin check strictly for ganenakartiks7@gmail.com and phone 9014808515
+    const verifiedRole: "admin" | "customer" =
+      isSoleAdminIdentifier(user.email) || isSoleAdminIdentifier(user.phone) || isSoleAdminIdentifier(identifier)
+        ? "admin"
+        : "customer";
 
     recordSecurityEvent(
       "AUTH_LOGIN_SUCCESS",
@@ -59,6 +62,7 @@ export async function POST(req: Request) {
         id: user.id,
         name: user.name,
         email: user.email,
+        phone: user.phone,
         role: verifiedRole,
       },
       token,
