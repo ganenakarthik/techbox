@@ -32,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-theme="dark">
+    <html lang="en" data-theme="light">
       <body>
         <ThemeProvider>
           <AuthProvider>
@@ -40,7 +40,7 @@ export default function RootLayout({
               <div className="site-shell min-h-screen flex flex-col justify-between">
                 <div>
                   <Navbar />
-                  <main>{children}</main>
+                  <main className="pb-16 sm:pb-0">{children}</main>
                 </div>
 
                 {/* Commercial E-Commerce Footer */}

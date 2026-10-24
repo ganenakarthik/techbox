@@ -38,6 +38,7 @@ export default function CatalogPage() {
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("popular");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   useEffect(() => {
     fetch(`/api/products${selectedCategory !== "All Categories" ? `?category=${selectedCategory}` : ""}`)
@@ -129,9 +130,9 @@ export default function CatalogPage() {
       </div>
 
       {/* Main Catalog Layout (Sidebar Filters + Catalog Grid) */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Left Sidebar Filter Panel */}
-        <aside className="space-y-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 h-fit shadow-sm">
+        <aside className={`${showMobileFilters ? "block" : "hidden lg:block"} space-y-6 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 h-fit shadow-sm`}>
           <div className="flex items-center justify-between border-b border-[var(--line)] pb-3">
             <h3 className="text-xs font-black uppercase tracking-wider text-[var(--text)]">⚡ Sliders & Filters</h3>
             <button onClick={resetFilters} className="text-[11px] font-bold text-[var(--accent)] hover:underline">
@@ -225,20 +226,34 @@ export default function CatalogPage() {
         {/* Right Product Grid */}
         <main className="lg:col-span-3 space-y-6">
           {/* Top Sort Controls & Active Filter Pills */}
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm">
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              <span className="font-bold text-[var(--muted)]">Sort By:</span>
-              <select
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text)] cursor-pointer"
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-3 sm:p-4 shadow-sm">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setShowMobileFilters(!showMobileFilters)}
+                className="lg:hidden flex items-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1.5 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
               >
-                <option value="popular">Most Popular</option>
-                <option value="price-asc">Price: Low to High</option>
-                <option value="price-desc">Price: High to Low</option>
-                <option value="rating">Highest Customer Rating</option>
-                <option value="newest">Newest Stock</option>
-              </select>
+                <span>🎛️</span>
+                <span>{showMobileFilters ? "Hide Filters" : "Filters"}</span>
+              </button>
+
+              <div className="flex items-center gap-2 text-xs">
+                <span className="font-bold text-[var(--muted)] hidden sm:inline">Sort:</span>
+                <select
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value)}
+                  className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-2.5 sm:px-3 py-1.5 text-xs font-bold text-[var(--text)] cursor-pointer"
+                >
+                  <option value="popular">Most Popular</option>
+                  <option value="price-asc">Price: Low to High</option>
+                  <option value="price-desc">Price: High to Low</option>
+                  <option value="rating">Highest Rated</option>
+                  <option value="newest">Newest Stock</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="text-xs font-bold text-[var(--muted)]">
+              <span className="text-[var(--accent)] font-mono">{filtered.length}</span> items
             </div>
           </div>
 
@@ -256,47 +271,59 @@ export default function CatalogPage() {
               </button>
             </div>
           ) : viewMode === "grid" ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-5">
               {filtered.map((product) => {
                 const isFav = wishlist.includes(product.id);
+                const discountPct = product.originalPrice
+                  ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+                  : null;
+
                 return (
-                  <article key={product.id} className="product-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-3 shadow-sm hover:shadow-xl transition-all relative flex flex-col justify-between">
-                    <div className="space-y-3">
+                  <article key={product.id} className="product-card rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-2.5 sm:p-4 space-y-2.5 shadow-sm hover:shadow-lg transition-all relative flex flex-col justify-between group">
+                    <div className="space-y-2">
                       <div className="aspect-square overflow-hidden rounded-xl bg-[var(--surface-2)] relative">
-                        <Link href={`/product/${product.id}`}>
-                          <img src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform hover:scale-105" />
+                        <Link href={`/product/${product.id}`} className="block h-full w-full">
+                          <img src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" />
                         </Link>
                         {product.badge && (
-                          <span className="absolute top-2 left-2 rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[10px] font-extrabold text-white shadow">
+                          <span className="absolute top-1.5 left-1.5 rounded-full bg-[var(--accent)] px-2 py-0.5 text-[9px] sm:text-[10px] font-extrabold text-white shadow">
                             {product.badge}
+                          </span>
+                        )}
+                        {discountPct && (
+                          <span className="absolute bottom-1.5 left-1.5 rounded-full bg-emerald-600 px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                            {discountPct}% OFF
                           </span>
                         )}
                         <button
                           onClick={() => toggleWishlist(product.id)}
-                          className={`absolute top-2 right-2 h-8 w-8 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs flex items-center justify-center transition-all ${
+                          className={`absolute top-1.5 right-1.5 h-7 w-7 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs flex items-center justify-center transition-all ${
                             isFav ? "text-red-500 font-bold bg-red-500/10 border-red-500/30" : "text-[var(--muted)] hover:text-red-500"
                           }`}
+                          aria-label="Save to Wishlist"
                         >
                           {isFav ? "♥" : "♡"}
                         </button>
                       </div>
 
                       <div className="space-y-1">
-                        <div className="flex items-center justify-between text-[10px] text-[var(--muted)]">
-                          <span>{product.manufacturer}</span>
-                          <span>⭐ {product.rating}</span>
+                        <div className="flex items-center justify-between text-[9px] sm:text-[10px] text-[var(--muted)]">
+                          <span className="truncate max-w-[90px]">{product.manufacturer}</span>
+                          <span className="shrink-0 font-bold text-amber-500">⭐ {product.rating}</span>
                         </div>
-                        <h3 className="text-xs font-bold text-[var(--text)] line-clamp-2 hover:text-[var(--accent)]">
+                        <h3 className="text-xs sm:text-sm font-bold text-[var(--text)] line-clamp-2 hover:text-[var(--accent)] leading-snug">
                           <Link href={`/product/${product.id}`}>{product.name}</Link>
                         </h3>
-                        <p className="text-[11px] text-[var(--muted)] line-clamp-1">{product.specs}</p>
+                        <p className="text-[10px] sm:text-[11px] text-[var(--muted)] line-clamp-1">{product.specs}</p>
                       </div>
                     </div>
 
-                    <div className="border-t border-[var(--line)] pt-3 flex items-center justify-between mt-2">
-                      <div>
-                        <span className="text-base font-extrabold text-[var(--accent)]">₹{product.price}</span>
-                        {product.originalPrice && <del className="ml-2 text-xs text-[var(--muted)]">₹{product.originalPrice}</del>}
+                    <div className="border-t border-[var(--line)] pt-2.5 flex items-center justify-between gap-1 mt-1">
+                      <div className="leading-tight">
+                        <div className="text-sm sm:text-base font-black text-[var(--accent)]">₹{product.price}</div>
+                        {product.originalPrice && (
+                          <div className="text-[10px] text-[var(--muted)] line-through">₹{product.originalPrice}</div>
+                        )}
                       </div>
                       <button
                         onClick={() =>
@@ -308,7 +335,7 @@ export default function CatalogPage() {
                             image: product.image,
                           })
                         }
-                        className="rounded-xl bg-[var(--accent)] px-3.5 py-2 text-xs font-bold text-white hover:opacity-90 transition-transform active:scale-95 shadow"
+                        className="rounded-xl bg-[var(--accent)] px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold text-white hover:opacity-90 transition-transform active:scale-95 shadow shrink-0"
                       >
                         + Add
                       </button>

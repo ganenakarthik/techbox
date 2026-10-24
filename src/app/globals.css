@@ -3,42 +3,47 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
-  --bg: #151515;
-  --surface: #1d1d1d;
-  --surface-2: #242424;
-  --text: #f7f7f4;
-  --muted: #aaa9a5;
-  --line: #424242;
-  --inverse: #111;
-  --inverse-text: #fff;
+  color-scheme: light;
+  --bg: #f8f9fa;
+  --surface: #ffffff;
+  --surface-2: #f1f3f5;
+  --text: #1a1e24;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --inverse: #111827;
+  --inverse-text: #ffffff;
   --accent: #ff4b17;
-  --shadow: rgba(0, 0, 0, 0.28);
-  --campaign-bg: #151515;
-  --campaign-text: #fff;
-  --campaign-muted: #aaa;
-  --campaign-primary: #fff;
-  --campaign-primary-text: #111;
-  font-family: Arial, Helvetica, sans-serif;
+  --accent-hover: #e03a08;
+  --campaign-bg: #ffffff;
+  --campaign-text: #1a1e24;
+  --campaign-muted: #64748b;
+  --campaign-primary: #ff4b17;
+  --campaign-primary-text: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
   font-synthesis: none;
 }
 
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg: #f7f7f3;
-  --surface: #ffffff;
-  --surface-2: #ededE8;
-  --text: #11110f;
-  --muted: #696965;
-  --line: #c6c6bf;
-  --inverse: #111;
-  --inverse-text: #fff;
-  --shadow: rgba(30, 30, 20, 0.12);
-  --campaign-bg: rgba(255, 255, 255, 0.96);
-  --campaign-text: #111;
-  --campaign-muted: #666;
-  --campaign-primary: #111;
-  --campaign-primary-text: #fff;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1117;
+  --surface: #181b22;
+  --surface-2: #212631;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: #334155;
+  --inverse: #f8fafc;
+  --inverse-text: #0f172a;
+  --accent: #ff4b17;
+  --accent-hover: #ff6438;
+  --campaign-bg: #181b22;
+  --campaign-text: #f1f5f9;
+  --campaign-muted: #94a3b8;
+  --campaign-primary: #ff4b17;
+  --campaign-primary-text: #ffffff;
+  --shadow: rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -196,10 +201,15 @@ a:focus-visible {
 
 .hero {
   position: relative;
-  min-height: 458px;
+  min-height: 380px;
   overflow: hidden;
-  border-radius: 0 0 22px 22px;
-  background: #9d866a;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #f8faff 0%, #edf2f7 100%);
+  border: 1px solid var(--line);
+}
+
+:root[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #131720 0%, #1e2430 100%);
 }
 
 .hero-photo {
@@ -215,87 +225,113 @@ a:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center;
+  opacity: 0.85;
 }
 
 .hero-photo::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), transparent 60%);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.75) 45%, transparent 100%);
+}
+
+:root[data-theme="dark"] .hero-photo::after {
+  background: linear-gradient(90deg, rgba(15, 17, 23, 0.95) 0%, rgba(15, 17, 23, 0.75) 45%, transparent 100%);
 }
 
 .hero-panel {
   position: relative;
   z-index: 1;
-  width: min(735px, calc(100% - 48px));
-  margin: 26px 0 0 25px;
-  padding: 41px 42px 38px;
-  border-radius: 0 0 22px 22px;
-  background: var(--campaign-bg);
-  color: var(--campaign-text);
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.2);
+  max-width: 600px;
+  width: 100%;
+  margin: 32px 0 32px 32px;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text);
+  box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 640px) {
+  .hero-panel {
+    margin: 16px;
+    padding: 20px 16px;
+    max-width: calc(100% - 32px);
+  }
 }
 
 .eyebrow {
-  margin: 0 0 19px;
-  color: var(--muted);
-  font-size: 17px;
+  margin: 0 0 10px;
+  color: var(--accent);
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.2px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .hero-panel .eyebrow {
-  color: var(--campaign-muted);
+  color: var(--accent);
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(40px, 4vw, 58px);
-  font-weight: 400;
-  line-height: 1.05;
-  letter-spacing: -2.6px;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -1px;
 }
 
 .hero-actions {
   display: flex;
-  gap: 24px;
-  margin-top: 32px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
 }
 
 .button {
-  height: 54px;
-  border-radius: 999px;
-  padding: 0 38px;
-  border: 1.5px solid var(--campaign-text);
-  font-weight: 750;
-  cursor: pointer;
-  transition:
-    transform 170ms ease,
-    background 170ms ease;
-}
-
-.button:hover {
-  transform: translateY(-2px);
-}
-
-.button-primary {
-  min-width: 225px;
-  background: var(--campaign-primary);
-  color: var(--campaign-primary-text);
-}
-
-.button-outline {
-  min-width: 295px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  background: transparent;
-  color: var(--campaign-text);
+  height: 46px;
+  border-radius: 12px;
+  padding: 0 22px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms ease;
+  white-space: nowrap;
+}
+
+.button:hover {
+  transform: translateY(-1px);
+}
+
+.button-primary {
+  background: var(--accent);
+  color: #ffffff;
+  border: 1px solid transparent;
+  box-shadow: 0 4px 14px rgba(255, 75, 23, 0.3);
+}
+
+.button-primary:hover {
+  background: var(--accent-hover);
+  color: #ffffff;
+}
+
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
 }
 
 .button-outline:hover {
-  background: color-mix(in srgb, var(--campaign-text) 8%, transparent);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .button .brand-mark {
@@ -363,42 +399,54 @@ a:focus-visible {
 
 .audience-tabs {
   display: flex;
-  gap: 32px;
-  margin-top: 38px;
+  gap: 16px;
+  margin-top: 24px;
   border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+  white-space: nowrap;
+  padding-bottom: 2px;
+}
+
+.audience-tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .audience-tabs button {
   position: relative;
-  padding: 0 0 16px;
+  padding: 8px 16px;
   border: 0;
   background: none;
-  font-size: 16px;
-  font-weight: 750;
+  font-size: 14px;
+  font-weight: 700;
   cursor: pointer;
+  color: var(--muted);
+  border-radius: 10px;
+  transition: all 180ms ease;
 }
 
-.audience-tabs button::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  background: var(--text);
-  transform: scaleX(0);
-  transition: transform 180ms ease;
+.audience-tabs button:hover {
+  color: var(--text);
+  background: var(--surface-2);
 }
 
-.audience-tabs button.active::after {
-  transform: scaleX(1);
+.audience-tabs button.active {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
 }
 
 .category-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 9px;
-  margin-top: 26px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (min-width: 768px) {
+  .category-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
 }
 
 .category-card {

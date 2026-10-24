@@ -296,21 +296,6 @@ export const Navbar: React.FC = () => {
         {/* Mobile Navigation Drawer */}
         {isMobileMenuOpen && (
           <div className="lg:hidden border-t border-[var(--line)] bg-[var(--surface)] px-4 py-4 space-y-4 animate-fadeIn">
-            {/* Mobile Search Input */}
-            <div
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                setIsSearchOpen(true);
-              }}
-              className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs text-[var(--muted)] cursor-pointer"
-            >
-              <svg className="w-4 h-4 fill-none stroke-current stroke-2 text-[var(--muted)]" viewBox="0 0 24 24">
-                <circle cx="11" cy="11" r="8" />
-                <path d="m21 21-4.35-4.35" />
-              </svg>
-              <span>Search products, ICs, MCUs...</span>
-            </div>
-
             {/* Mobile Pincode Selector */}
             <button
               onClick={() => {
@@ -350,7 +335,76 @@ export const Navbar: React.FC = () => {
             </div>
           </div>
         )}
+
+        {/* Mobile Quick Search Bar (Prominent e-commerce search on mobile) */}
+        <div className="sm:hidden px-3 pb-2 pt-1 border-t border-[var(--line)]/60 bg-[var(--surface)]">
+          <div
+            onClick={() => setIsSearchOpen(true)}
+            className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)] cursor-pointer shadow-inner"
+          >
+            <svg className="w-4 h-4 fill-none stroke-current stroke-2 text-[var(--accent)] shrink-0" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+            <span className="truncate flex-1 font-medium text-[11px]">Search ESP32, STM32, Sensors, ICs...</span>
+            <span className="text-[10px] bg-[var(--accent)] text-white font-bold px-2 py-0.5 rounded-lg shrink-0">Search</span>
+          </div>
+        </div>
       </header>
+
+      {/* App-like Sticky Bottom Bar for Mobile Devices */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-[var(--surface)]/95 backdrop-blur-md border-t border-[var(--line)] px-2 py-1.5 flex items-center justify-around sm:hidden shadow-lg">
+        <Link
+          href="/"
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold transition-colors ${
+            pathname === "/" ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"
+          }`}
+        >
+          <span className="text-base">🏠</span>
+          <span>Home</span>
+        </Link>
+        <Link
+          href="/catalog"
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold transition-colors ${
+            pathname.startsWith("/catalog") ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"
+          }`}
+        >
+          <span className="text-base">🏬</span>
+          <span>Store</span>
+        </Link>
+        <Link
+          href="/pcb"
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold transition-colors ${
+            pathname === "/pcb" ? "text-[var(--accent)]" : "text-[var(--muted)] hover:text-[var(--text)]"
+          }`}
+        >
+          <span className="text-base">⚡</span>
+          <span>Fab Quotes</span>
+        </Link>
+        <button
+          onClick={() => setIsCartOpen(true)}
+          className="relative flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold text-[var(--muted)] hover:text-[var(--text)]"
+        >
+          <span className="text-base">🛒</span>
+          {totalItems > 0 && (
+            <span className="absolute top-0 right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)] text-[9px] font-black text-white">
+              {totalItems}
+            </span>
+          )}
+          <span>Cart</span>
+        </button>
+        <Link
+          href={isAdmin ? "/admin" : user ? "/account" : "/login"}
+          className={`flex flex-col items-center justify-center py-1 px-2 rounded-lg text-[10px] font-bold transition-colors ${
+            pathname === "/account" || pathname === "/admin" || pathname === "/login"
+              ? "text-[var(--accent)]"
+              : "text-[var(--muted)] hover:text-[var(--text)]"
+          }`}
+        >
+          <span className="text-base">{isAdmin ? "👑" : "👤"}</span>
+          <span>{isAdmin ? "Admin" : user ? "Account" : "Login"}</span>
+        </Link>
+      </nav>
 
       {/* Auth Modal */}
       <AuthModal />
