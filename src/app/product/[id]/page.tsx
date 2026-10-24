@@ -2,17 +2,20 @@
 
 import React, { use, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getProductById, calculateTierPrice } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const product = getProductById(resolvedParams.id);
+  const router = useRouter();
   const { addToCart, pincode, setPincode, wishlist, toggleWishlist } = useCart();
 
   const [quantity, setQuantity] = useState(1);
   const [localPincode, setLocalPincode] = useState(pincode);
-  const [deliveryStatus, setDeliveryStatus] = useState("Delivered by Tomorrow via Express Air Courier");
+  const [deliveryStatus, setDeliveryStatus] = useState("Delivered by Tomorrow via Express Courier");
+  const [addedToast, setAddedToast] = useState(false);
 
   if (!product) {
     return (
@@ -35,8 +38,33 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     e.preventDefault();
     if (localPincode.length === 6) {
       setPincode(localPincode);
-      setDeliveryStatus(`Express Courier Delivery confirmed to Pincode ${localPincode} (24-48 Hours)`);
+      setDeliveryStatus(`Express Delivery confirmed to Pincode ${localPincode} (24-48 Hours)`);
     }
+  };
+
+  const handleAddToCart = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: unitPrice,
+      specs: product.specs,
+      image: product.image,
+      quantity,
+    });
+    setAddedToast(true);
+    setTimeout(() => setAddedToast(false), 2000);
+  };
+
+  const handleBuyNow = () => {
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: unitPrice,
+      specs: product.specs,
+      image: product.image,
+      quantity,
+    });
+    router.push("/cart");
   };
 
   return (
@@ -56,24 +84,34 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       <div className="grid grid-cols-1 gap-8 md:grid-cols-2 rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 shadow-sm">
         {/* Product Image Viewer */}
         <div className="space-y-4">
-          <div className="aspect-square overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] relative">
-            <img src={product.image} alt={product.name} className="h-full w-full object-cover" />
+          <div className="aspect-square overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] relative group">
+            <img src={product.image} alt={product.name} className="h-full w-full object-cover transition-transform group-hover:scale-105 duration-300" />
             <button
               onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-4 right-4 h-10 w-10 rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm flex items-center justify-center transition-all ${
+              className={`absolute top-4 right-4 h-10 w-10 rounded-full border border-[var(--line)] bg-[var(--surface)] text-sm flex items-center justify-center transition-all shadow-md ${
                 isFav ? "text-red-500 font-bold bg-red-500/10 border-red-500/30" : "text-[var(--muted)] hover:text-red-500"
               }`}
             >
               {isFav ? "♥" : "♡"}
             </button>
+            {product.badge && (
+              <span className="absolute top-4 left-4 rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-black text-white shadow">
+                {product.badge}
+              </span>
+            )}
           </div>
         </div>
 
         {/* Product Meta & Pricing Panel */}
         <div className="space-y-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
-              {product.manufacturer} • MPN: {product.sku}
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+                {product.manufacturer} • MPN: {product.sku}
+              </span>
+              <span className="flex items-center gap-1 text-xs font-bold text-amber-400">
+                ⭐ {product.rating} ({product.reviewCount} verified reviews)
+              </span>
             </div>
             <h1 className="mt-2 text-2xl font-black tracking-tight text-[var(--text)]">{product.name}</h1>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">{product.description}</p>
@@ -82,14 +120,17 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           {/* Volume Tier Discount Table */}
           {product.volumeTiers && (
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-4 space-y-2">
-              <h4 className="text-xs font-bold uppercase text-[var(--muted)]">Bulk Tier Pricing Table</h4>
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold uppercase text-[var(--muted)]">Bulk Tier Pricing Table</h4>
+                <span className="text-[10px] text-emerald-400 font-bold">Automatic Volume Discount</span>
+              </div>
               <div className="grid grid-cols-3 gap-2 text-center text-xs">
                 {product.volumeTiers.map((tier, idx) => (
                   <div
                     key={idx}
-                    className={`rounded-xl border p-2 transition-all ${
+                    className={`rounded-xl border p-2.5 transition-all ${
                       quantity >= tier.minQty && (tier.maxQty === null || quantity <= tier.maxQty)
-                        ? "border-[var(--accent)] bg-[var(--accent)]/10 font-bold text-[var(--accent)] shadow"
+                        ? "border-[var(--accent)] bg-[var(--accent)]/15 font-bold text-[var(--accent)] shadow"
                         : "border-[var(--line)] bg-[var(--surface)] text-[var(--text)]"
                     }`}
                   >
@@ -107,7 +148,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-4 space-y-2 text-xs">
             <div className="flex justify-between items-center">
               <span className="font-bold text-[var(--text)]">📍 Pincode Delivery Checker</span>
-              <span className="text-emerald-500 font-bold">✓ In Stock ({product.inStockCount} Pcs)</span>
+              <span className="text-emerald-500 font-bold">✓ In Stock ({product.inStockCount} Pcs in Bengaluru)</span>
             </div>
             <form onSubmit={handlePincodeCheck} className="flex gap-2">
               <input
@@ -128,7 +169,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             <p className="text-[11px] text-[var(--muted)]">{deliveryStatus}</p>
           </div>
 
-          {/* Quantity Selector & Add to Cart */}
+          {/* Quantity Selector & Dual Buy Action */}
           <div className="border-t border-[var(--line)] pt-4 space-y-4">
             <div className="flex items-baseline justify-between">
               <div>
@@ -148,44 +189,88 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="flex items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-1.5">
                 <button
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="h-8 w-8 rounded-lg bg-[var(--surface)] text-xs font-bold text-[var(--text)]"
+                  className="h-8 w-8 rounded-lg bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--line)]"
                 >
                   -
                 </button>
                 <span className="w-8 text-center text-xs font-bold font-mono text-[var(--text)]">{quantity}</span>
                 <button
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="h-8 w-8 rounded-lg bg-[var(--surface)] text-xs font-bold text-[var(--text)]"
+                  className="h-8 w-8 rounded-lg bg-[var(--surface)] text-xs font-bold text-[var(--text)] hover:bg-[var(--line)]"
                 >
                   +
                 </button>
               </div>
             </div>
 
-            <button
-              onClick={() =>
-                addToCart({
-                  id: product.id,
-                  name: product.name,
-                  price: unitPrice,
-                  specs: product.specs,
-                  image: product.image,
-                  quantity,
-                })
-              }
-              className="w-full rounded-2xl bg-[var(--accent)] py-4 text-sm font-extrabold text-white shadow-lg transition-transform hover:opacity-90 active:scale-98"
-            >
-              + Add {quantity} Pcs of {product.name} to Cart (₹{totalPrice.toLocaleString()})
-            </button>
+            {/* Added Toast */}
+            {addedToast && (
+              <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-2.5 text-xs text-emerald-400 font-bold text-center animate-fadeIn">
+                ✓ Added {quantity} Pcs to your Cart!
+              </div>
+            )}
+
+            {/* Dual Amazon/Flipkart CTA Buttons */}
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                onClick={handleAddToCart}
+                className="w-full rounded-2xl border-2 border-[var(--accent)] bg-transparent py-3.5 text-xs font-extrabold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-transform active:scale-98"
+              >
+                🛒 Add to Cart
+              </button>
+              <button
+                onClick={handleBuyNow}
+                className="w-full rounded-2xl bg-[var(--accent)] py-3.5 text-xs font-extrabold text-white shadow-lg transition-transform hover:opacity-90 active:scale-98"
+              >
+                ⚡ Buy Now →
+              </button>
+            </div>
           </div>
         </div>
+      </div>
+
+      {/* Package Contents & Compatibility Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {product.whatsIncluded && product.whatsIncluded.length > 0 && (
+          <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text)]">
+              📦 What&apos;s Included in the Box
+            </h3>
+            <ul className="space-y-2 text-xs text-[var(--muted)]">
+              {product.whatsIncluded.map((item, idx) => (
+                <li key={idx} className="flex items-center gap-2">
+                  <span className="text-emerald-400">✓</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {product.compatibleWith && product.compatibleWith.length > 0 && (
+          <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-3">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text)]">
+              🔌 Compatible Hardware &amp; Modules
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {product.compatibleWith.map((mod, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3 py-1 text-xs font-mono text-[var(--text)]"
+                >
+                  {mod}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Datasheet & Tech Specs Table */}
       <div className="rounded-3xl border border-[var(--line)] bg-[var(--surface)] p-6 sm:p-8 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
           <div>
-            <h3 className="text-lg font-black text-[var(--text)]">Technical Parameters & Specifications</h3>
+            <h3 className="text-lg font-black text-[var(--text)]">Technical Parameters &amp; Specifications</h3>
             <p className="text-xs text-[var(--muted)]">Certified factory datasheet parameters for engineering design integration.</p>
           </div>
 

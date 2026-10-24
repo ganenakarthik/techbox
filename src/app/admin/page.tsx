@@ -29,10 +29,12 @@ export default function AdminPage() {
     if (!isAdmin || !user) return;
     setIsLoading(true);
 
+    const adminIdentifier = user.email || user.phone || "";
+
     try {
       const [ordersRes, logsRes] = await Promise.all([
-        fetch(`/api/admin/orders?adminEmail=${encodeURIComponent(user.email)}`),
-        fetch(`/api/admin/logs?adminEmail=${encodeURIComponent(user.email)}`),
+        fetch(`/api/admin/orders?adminEmail=${encodeURIComponent(adminIdentifier)}`),
+        fetch(`/api/admin/logs?adminEmail=${encodeURIComponent(adminIdentifier)}`),
       ]);
 
       const ordersData = await ordersRes.json();
@@ -62,13 +64,14 @@ export default function AdminPage() {
     if (!user) return;
 
     try {
+      const adminIdentifier = user.email || user.phone || "";
       const res = await fetch("/api/admin/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId,
           newStatus,
-          adminEmail: user.email,
+          adminEmail: adminIdentifier,
         }),
       });
 
