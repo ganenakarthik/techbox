@@ -34,20 +34,35 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<"login" | "signup">("login");
 
-  // Load session from LocalStorage on initial load
+  // Load session from secure HTTP-only cookie on mount
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem("partsly_user_session");
-      const savedToken = localStorage.getItem("partsly_auth_token");
-      if (savedUser && savedToken) {
-        setUser(JSON.parse(savedUser));
-        setToken(savedToken);
+    async function verifySession() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success && data.user) {
+            setUser(data.user);
+            return;
+          }
+        }
+        // Fallback to saved local session if offline
+        const savedUser = localStorage.getItem("partsly_user_session");
+        if (savedUser) {
+          setUser(JSON.parse(savedUser));
+        }
+      } catch {
+        // Fallback
+        const savedUser = localStorage.getItem("partsly_user_session");
+        if (savedUser) {
+          setUser(JSON.parse(savedUser));
+        }
+      } finally {
+        setIsLoading(false);
       }
-    } catch {
-      // Ignore storage errors
-    } finally {
-      setIsLoading(false);
     }
+
+    verifySession();
   }, []);
 
   const isAdmin = Boolean(
@@ -115,11 +130,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
     setUser(null);
     setToken(null);
     localStorage.removeItem("partsly_user_session");
     localStorage.removeItem("partsly_auth_token");
+    try {
+      await fetch("/api/auth/logout", { method: "POST" });
+    } catch {
+      // ignore
+    }
   };
 
   return (

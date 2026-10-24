@@ -53,7 +53,7 @@ export async function POST(req: Request) {
 
     const token = `token_${Buffer.from(`${user.id}:${user.email}:${Date.now()}`).toString("base64")}`;
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: verifiedRole === "admin"
         ? "Signed in as Administrator"
@@ -67,6 +67,17 @@ export async function POST(req: Request) {
       },
       token,
     });
+
+    // Security Rule A5: Store session in secure, HTTP-only, SameSite cookie
+    response.cookies.set("partsly_session", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
+    });
+
+    return response;
   } catch (err: any) {
     recordSecurityEvent("AUTH_LOGIN_FAILED", "unknown", `Login exception: ${err.message}`, "HIGH");
     return NextResponse.json(

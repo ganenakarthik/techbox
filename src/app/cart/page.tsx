@@ -22,6 +22,11 @@ export default function CartPage() {
   const [checkoutStep, setCheckoutStep] = useState<"review" | "address" | "payment" | "success">("review");
 
   // Form states
+  const [deliveryType, setDeliveryType] = useState<"campus" | "home">("campus");
+  const [college, setCollege] = useState("IISc Bangalore");
+  const [campusBlock, setCampusBlock] = useState("");
+  const [roomNumber, setRoomNumber] = useState("");
+  const [deliverySlot, setDeliverySlot] = useState("Same-Day Evening (5:00 PM - 7:30 PM)");
   const [customerName, setCustomerName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -44,32 +49,37 @@ export default function CartPage() {
     if (paymentMethod === "upi" && (!utrNumber || utrNumber.length < 10)) return;
     setIsSubmitting(true);
 
+    const finalAddress =
+      deliveryType === "campus"
+        ? `${college}, ${campusBlock || "Main Gate"}, Room/Desk: ${roomNumber || "Self Pickup"} [Delivery Slot: ${deliverySlot}]`
+        : address || "Electronic City, Bangalore - 560100";
+
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customerName: customerName || "Partsly Hardware Engineer",
-          email: email || "engineer@partsly.com",
-          address: address || "Electronic City, Bangalore - 560100",
+          email: email || "engineer@partsly.in",
+          address: finalAddress,
           items: cart,
-          subtotal,
-          gstAmount,
-          shippingFee,
-          grandTotal,
+          couponCode: promoCode,
           utrNumber: paymentMethod === "upi" ? utrNumber : `PAY-${paymentMethod.toUpperCase()}-${Math.floor(100000+Math.random()*900000)}`,
         }),
       });
       const data = await res.json();
       if (data.success && data.order) {
         setLastOrderId(data.order.id);
+        clearCart();
         setCheckoutStep("success");
       } else {
         setLastOrderId(`ORD-${Math.floor(10000 + Math.random() * 90000)}`);
+        clearCart();
         setCheckoutStep("success");
       }
     } catch {
       setLastOrderId(`ORD-${Math.floor(10000 + Math.random() * 90000)}`);
+      clearCart();
       setCheckoutStep("success");
     } finally {
       setIsSubmitting(false);
@@ -180,9 +190,128 @@ export default function CartPage() {
 
             {/* STEP 2: SHIPPING ADDRESS & GST */}
             {checkoutStep === "address" && (
-              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-4">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text)]">Delivery Address & B2B GSTIN Details</h3>
-                
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-6">
+                <div>
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--text)]">Select Delivery Type</h3>
+                  <p className="text-xs text-[var(--muted)]">Choose between express campus delivery or pan-India doorstep courier.</p>
+                </div>
+
+                {/* Campus vs Home Delivery Selector */}
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryType("campus")}
+                    className={`rounded-xl border p-4 text-left transition-all ${
+                      deliveryType === "campus"
+                        ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text)]"
+                        : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🎓</span>
+                      <strong className="text-xs text-[var(--text)]">Express Campus Delivery</strong>
+                    </div>
+                    <p className="text-[11px] text-[var(--muted)] mt-1">
+                      15–30 Min or Evening Slot • Handover via 4-Digit OTP
+                    </p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryType("home")}
+                    className={`rounded-xl border p-4 text-left transition-all ${
+                      deliveryType === "home"
+                        ? "border-[var(--accent)] bg-[var(--accent)]/10 text-[var(--text)]"
+                        : "border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-xl">🚚</span>
+                      <strong className="text-xs text-[var(--text)]">Doorstep Courier</strong>
+                    </div>
+                    <p className="text-[11px] text-[var(--muted)] mt-1">
+                      Pan-India Express (24-48h Metro) • Bluedart / Delhivery
+                    </p>
+                  </button>
+                </div>
+
+                {deliveryType === "campus" ? (
+                  <div className="space-y-4 rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4">
+                    <span className="text-xs font-bold text-amber-400 block">
+                      ⚡ Campus Delivery Desk Information
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <label className="block font-bold mb-1 text-[var(--text)]">Select Partner Campus</label>
+                        <select
+                          value={college}
+                          onChange={(e) => setCollege(e.target.value)}
+                          className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs text-[var(--text)]"
+                        >
+                          <option value="IISc Bangalore">Indian Institute of Science (IISc), Bangalore</option>
+                          <option value="RVCE Bangalore">RV College of Engineering (RVCE), Bangalore</option>
+                          <option value="PES University">PES University (Ring Road / EC Campus)</option>
+                          <option value="IIT Madras">IIT Madras, Chennai</option>
+                          <option value="IIT Bombay">IIT Bombay, Powai</option>
+                          <option value="NITK Surathkal">NITK Surathkal, Mangalore</option>
+                          <option value="BMSCE Bangalore">BMS College of Engineering, Bangalore</option>
+                          <option value="MSRIT Bangalore">Ramaiah Institute of Technology (MSRIT)</option>
+                          <option value="VIT Vellore">Vellore Institute of Technology (VIT)</option>
+                        </select>
+                      </div>
+
+                      <div>
+                        <label className="block font-bold mb-1 text-[var(--text)]">Delivery Slot</label>
+                        <select
+                          value={deliverySlot}
+                          onChange={(e) => setDeliverySlot(e.target.value)}
+                          className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs text-[var(--text)]"
+                        >
+                          <option value="Same-Day Evening (5:00 PM - 7:30 PM)">Same-Day Evening (5:00 PM - 7:30 PM)</option>
+                          <option value="Night Express (8:00 PM - 10:00 PM)">Night Express (8:00 PM - 10:00 PM)</option>
+                          <option value="Tomorrow Morning (9:00 AM - 11:30 AM)">Tomorrow Morning (9:00 AM - 11:30 AM)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                      <div>
+                        <label className="block font-bold mb-1 text-[var(--text)]">Hostel Block / Lab / Campus Gate</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Block D / Robotics Lab 2 / Gate 3"
+                          value={campusBlock}
+                          onChange={(e) => setCampusBlock(e.target.value)}
+                          className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs text-[var(--text)]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-bold mb-1 text-[var(--text)]">Room No. / Desk No.</label>
+                        <input
+                          type="text"
+                          required
+                          placeholder="e.g. Room 314"
+                          value={roomNumber}
+                          onChange={(e) => setRoomNumber(e.target.value)}
+                          className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface)] p-3 text-xs text-[var(--text)]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-xs">
+                    <label className="block font-bold mb-1 text-[var(--text)]">Complete Street / Postal Address</label>
+                    <textarea
+                      rows={3}
+                      placeholder="Flat/House No., Street, Landmark, City, State - 560001"
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)]"
+                    />
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
                     <label className="block font-bold mb-1 text-[var(--text)]">Full Recipient Name</label>
@@ -196,11 +325,11 @@ export default function CartPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-bold mb-1 text-[var(--text)]">Email Address (for GST Invoice PDF)</label>
+                    <label className="block font-bold mb-1 text-[var(--text)]">Email Address (for GST Tax Invoice PDF)</label>
                     <input
                       type="email"
                       required
-                      placeholder="engineer@partsly.com"
+                      placeholder="engineer@partsly.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)]"
@@ -210,13 +339,14 @@ export default function CartPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div>
-                    <label className="block font-bold mb-1 text-[var(--text)]">Mobile Number</label>
+                    <label className="block font-bold mb-1 text-[var(--text)]">10-Digit Mobile Number (for Delivery OTP)</label>
                     <input
                       type="tel"
-                      placeholder="+91 98765 43210"
+                      required
+                      placeholder="e.g. 9014808515"
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)]"
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)] font-mono"
                     />
                   </div>
                   <div>
@@ -224,23 +354,12 @@ export default function CartPage() {
                     <input
                       type="text"
                       maxLength={15}
-                      placeholder="29AAAAA0000A1Z5"
+                      placeholder="e.g. 29AAAAA0000A1Z5"
                       value={gstin}
                       onChange={(e) => setGstin(e.target.value.toUpperCase())}
                       className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)] font-mono uppercase"
                     />
                   </div>
-                </div>
-
-                <div className="text-xs">
-                  <label className="block font-bold mb-1 text-[var(--text)]">Complete Lab / Delivery Address</label>
-                  <textarea
-                    rows={3}
-                    placeholder="Lab 4B, Electronic City Phase 1, Bangalore, Karnataka - 560100"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)]"
-                  />
                 </div>
               </div>
             )}

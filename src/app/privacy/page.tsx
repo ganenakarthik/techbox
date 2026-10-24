@@ -1,0 +1,83 @@
+import React from "react";
+import Link from "next/link";
+
+export const metadata = {
+  title: "Privacy Policy | Partsly Hardware Network",
+  description: "Partsly's privacy policy compliant with India's Digital Personal Data Protection Act (DPDP).",
+};
+
+export default function PrivacyPage() {
+  return (
+    <div className="wrap py-12 max-w-4xl space-y-8">
+      <div className="border-b border-[var(--line)] pb-4 space-y-2">
+        <p className="eyebrow text-xs uppercase font-bold text-[var(--accent)] tracking-wider">
+          Legal & Compliance
+        </p>
+        <h1 className="text-3xl font-black tracking-tight text-[var(--text)]">
+          Partsly Privacy Policy
+        </h1>
+        <p className="text-xs text-[var(--muted)]">
+          Effective Date: January 1, 2026 • Compliant with the Digital Personal Data Protection Act (DPDP), 2023
+        </p>
+      </div>
+
+      <div className="space-y-6 text-xs leading-relaxed text-[var(--text)]">
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text)]">1. Commitment to Privacy</h2>
+          <p className="text-[var(--muted)]">
+            Partsly TechBox Inc. (&quot;Partsly&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates partsly.in to supply engineering components, rapid custom PCB fabrication, 3D printing services, and project prototyping across India. We strictly respect your digital privacy and collect only the minimum data required to process orders, deliver components, and issue compliant GST tax invoices.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text)]">2. Information We Collect</h2>
+          <ul className="list-disc pl-5 space-y-1.5 text-[var(--muted)]">
+            <li><strong className="text-[var(--text)]">Account & Identification:</strong> Name, 10-digit mobile phone number, email address, and encrypted password hash.</li>
+            <li><strong className="text-[var(--text)]">Fulfillment & Delivery:</strong> Campus hostel/lab location, gate number, room number, or home delivery postal address and Indian 6-digit Pincode.</li>
+            <li><strong className="text-[var(--text)]">B2B GST Details:</strong> Registered company/entity name and GSTIN for business tax invoices.</li>
+            <li><strong className="text-[var(--text)]">Manufacturing Files:</strong> Gerber ZIP archives, STL/3MF 3D models, and BOM spreadsheets uploaded for quotation and fabrication. All files are private and encrypted in storage.</li>
+          </ul>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text)]">3. How We Use Your Data</h2>
+          <p className="text-[var(--muted)]">
+            Your personal information is used exclusively to dispatch orders, calculate exact GST tax brackets, verify UTR/UPI payments, send real-time delivery OTPs, and provide engineering customer support.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text)]">4. Intellectual Property & Customer Design Privacy</h2>
+          <p className="text-[var(--muted)]">
+            Any Gerber circuit board layout, CAD model, 3D STL file, or firmware uploaded to Partsly remains 100% your exclusive intellectual property. We do not inspect, reuse, or share client design files with unauthorized third parties.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-bold text-[var(--text)]">5. Grievance Redressal Officer</h2>
+          <p className="text-[var(--muted)]">
+            In compliance with the Information Technology Act and DPDP Act, the designated Grievance Officer is:
+          </p>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
+            <p className="font-bold text-[var(--text)]">Grievance Officer: Ganen Karthik</p>
+            <p className="text-[var(--muted)]">Email: <span className="font-mono text-[var(--accent)]">orders@partsly.in</span></p>
+            <p className="text-[var(--muted)]">WhatsApp Desk: <span className="font-mono">+91 70326 35858</span></p>
+            <p className="text-[var(--muted)]">Electronic City Phase 1, Bengaluru, Karnataka - 560100</p>
+          </div>
+        </section>
+
+        <div className="pt-4 border-t border-[var(--line)] flex gap-4">
+          <Link href="/terms" className="text-[var(--accent)] hover:underline font-bold">
+            Terms of Service →
+          </Link>
+          <Link href="/returns" className="text-[var(--accent)] hover:underline font-bold">
+            Return & Refund Policy →
+          </Link>
+          <Link href="/shipping" className="text-[var(--accent)] hover:underline font-bold">
+            Shipping & Campus Delivery →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
