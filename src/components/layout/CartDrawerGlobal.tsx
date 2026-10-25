@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Sparkles } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 
@@ -16,14 +15,15 @@ export const CartDrawerGlobal: React.FC = () => {
     subtotal,
     shippingFee,
     grandTotal,
-    couponCode,
-    applyCoupon,
+    promoCode,
+    applyPromoCode,
     discountAmount,
+    clearCart,
   } = useCart();
   const router = useRouter();
 
   const [inputCoupon, setInputCoupon] = useState("");
-  const [couponMessage, setCouponMessage] = useState("");
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const freeShippingThreshold = 1000;
@@ -33,58 +33,63 @@ export const CartDrawerGlobal: React.FC = () => {
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputCoupon.trim()) return;
-    const ok = applyCoupon(inputCoupon.trim());
+    const ok = applyPromoCode(inputCoupon.trim());
     if (ok) {
       setCouponMessage("Coupon applied successfully!");
     } else {
-      setCouponMessage("Invalid coupon code. Try 'PARTSLY10' or 'FIRST50'");
+      setCouponMessage("Invalid code. Try 'PARTSLY10' or 'MAKER10'");
     }
+  };
+
+  const handleProceedToCheckout = () => {
+    setIsCartOpen(false);
+    router.push("/cart");
   };
 
   if (!isCartOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="relative w-full max-w-md bg-white border-l border-[#E7E9ED] flex flex-col justify-between h-full shadow-2xl animate-in slide-in-from-right duration-300">
-        
+      <div className="relative w-full max-w-md bg-[#f9f9ff] text-[#161c27] border-l border-[#dee2f2] flex flex-col justify-between h-full shadow-2xl animate-in slide-in-from-right duration-300">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-[#E7E9ED]">
+        <div className="flex items-center justify-between p-5 bg-white border-b border-[#dee2f2]">
           <div className="flex items-center gap-2">
-            <h3 className="text-base sm:text-lg font-black text-[#101010]">
-              Your Cart
+            <span className="material-symbols-outlined text-[#ff6a00] text-xl">shopping_cart</span>
+            <h3 className="font-['Space_Grotesk'] text-lg font-bold text-[#161c27]">
+              Hardware Cart
             </h3>
-            <span className="rounded-full bg-[#FF6A00]/10 text-[#FF6A00] font-bold text-xs px-2.5 py-0.5">
-              {totalItems}
+            <span className="rounded-full bg-[#ff6a00]/15 text-[#a14000] font-['Space_Grotesk'] font-bold text-xs px-2.5 py-0.5">
+              {totalItems} items
             </span>
           </div>
           <button
             onClick={() => setIsCartOpen(false)}
-            className="p-1.5 rounded-xl text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+            className="p-1.5 rounded-lg text-[#5e5e64] hover:text-[#161c27] hover:bg-[#f1f3ff] transition-colors"
           >
-            <X className="w-5 h-5" />
+            <span className="material-symbols-outlined text-xl">close</span>
           </button>
         </div>
 
         {/* Cart Items List */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {/* Free Shipping Progress Indicator */}
-          <div className="rounded-2xl bg-[#FFF7F2] border border-[#FF6A00]/20 p-3.5 space-y-2">
-            <div className="flex items-center justify-between text-xs font-bold text-[#101010]">
+          <div className="rounded-xl bg-[#f1f3ff] border border-[#dee2f2] p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-xs font-['Space_Grotesk'] text-[#161c27]">
               <span className="flex items-center gap-1.5">
-                <span>📦</span>
+                <span className="material-symbols-outlined text-[#ff6a00] text-base">local_shipping</span>
                 {amountNeededForFreeShipping === 0 ? (
-                  <span className="text-emerald-600">You unlocked FREE Delivery!</span>
+                  <span className="text-emerald-700 font-bold uppercase">You unlocked FREE Express Delivery!</span>
                 ) : (
                   <span>
-                    Add <strong className="text-[#FF6A00]">₹{amountNeededForFreeShipping}</strong> more for FREE shipping!
+                    Add <strong className="text-[#a14000] font-bold">₹{amountNeededForFreeShipping}</strong> more for <strong className="text-emerald-700">FREE shipping</strong>
                   </span>
                 )}
               </span>
-              <span className="text-[11px] text-neutral-500 font-mono">₹{subtotal}/₹1,000</span>
+              <span className="text-[11px] text-[#5e5e64] font-mono">₹{subtotal}/₹1,000</span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-neutral-200 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-[#dee2f2] overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#FFA149] to-[#FF6A00] transition-all duration-300"
+                className="h-full bg-[#ff6a00] transition-all duration-300 rounded-full"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -92,11 +97,11 @@ export const CartDrawerGlobal: React.FC = () => {
 
           {cart.length === 0 ? (
             <div className="py-20 text-center space-y-3">
-              <div className="w-16 h-16 mx-auto rounded-full bg-neutral-100 flex items-center justify-center text-2xl">
-                🛒
+              <div className="w-16 h-16 mx-auto rounded-2xl bg-[#e9edfe] flex items-center justify-center text-3xl text-[#5e5e64]">
+                <span className="material-symbols-outlined text-3xl text-[#ff6a00]">inventory_2</span>
               </div>
-              <p className="text-sm font-bold text-[#101010]">Your shopping cart is empty</p>
-              <p className="text-xs text-neutral-500 max-w-xs mx-auto">
+              <p className="text-sm font-['Space_Grotesk'] font-bold text-[#161c27]">Your shopping cart is empty</p>
+              <p className="text-xs text-[#5e5e64] max-w-xs mx-auto">
                 Explore our catalog for genuine development boards, sensors, and robotics modules.
               </p>
               <button
@@ -104,154 +109,137 @@ export const CartDrawerGlobal: React.FC = () => {
                   setIsCartOpen(false);
                   router.push("/catalog");
                 }}
-                className="rounded-xl bg-[#FF6A00] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E55F00] transition-colors"
+                className="inline-block mt-2 px-5 py-2.5 rounded-xl bg-[#ff6a00] text-white font-['Space_Grotesk'] text-xs font-bold shadow hover:bg-[#ff6a00]/90 transition-all"
               >
-                Browse Catalog
+                Browse Catalog &rarr;
               </button>
             </div>
           ) : (
-            <div className="space-y-3 divide-y divide-[#E7E9ED]">
+            <div className="space-y-3">
               {cart.map((item) => (
-                <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3">
-                  <img
-                    src={item.image}
-                    alt={item.name}
-                    className="w-16 h-16 rounded-xl object-contain bg-neutral-50 p-1.5 border border-[#E7E9ED] shrink-0"
-                  />
-                  <div className="flex-1 min-w-0 space-y-1">
-                    <h4 className="text-xs font-bold text-[#101010] truncate">{item.name}</h4>
-                    <div className="text-xs font-mono font-bold text-[#FF6A00]">₹{item.price}</div>
-                    
-                    {/* Quantity controls */}
-                    <div className="flex items-center gap-2 pt-0.5">
-                      <div className="flex items-center border border-[#E7E9ED] rounded-lg bg-neutral-50">
-                        <button
-                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                          className="p-1 hover:text-[#FF6A00] transition-colors"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="px-2 text-xs font-bold font-mono text-neutral-800">{item.quantity}</span>
-                        <button
-                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                          className="p-1 hover:text-[#FF6A00] transition-colors"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+                <div
+                  key={item.id}
+                  className="bg-white rounded-xl p-3.5 border border-[#dee2f2] flex items-center justify-between gap-3 shadow-sm hover:shadow transition-shadow"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-16 h-16 rounded-lg bg-[#f1f3ff] p-1 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                      <img
+                        src={item.image || "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq"}
+                        alt={item.name}
+                        className="w-full h-full object-contain"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-['Space_Grotesk'] text-xs font-bold text-[#161c27] truncate">
+                        {item.name}
+                      </h4>
+                      {item.specs && (
+                        <p className="text-[10px] text-[#5e5e64] truncate mt-0.5">{item.specs}</p>
+                      )}
+                      <div className="font-['Space_Grotesk'] font-bold text-xs text-[#161c27] mt-1 font-mono">
+                        ₹{item.price}
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    onClick={() => removeFromCart(item.id)}
-                    className="p-2 text-neutral-400 hover:text-red-500 transition-colors shrink-0"
-                    title="Remove item"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {/* Quantity Stepper & Remove */}
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
+                    <button
+                      onClick={() => removeFromCart(item.id)}
+                      className="text-[#5e5e64] hover:text-[#ba1a1a] p-1 rounded transition-colors"
+                      title="Remove"
+                    >
+                      <span className="material-symbols-outlined text-base">delete_outline</span>
+                    </button>
+                    <div className="flex items-center bg-[#f1f3ff] rounded-lg p-0.5 border border-[#dee2f2]">
+                      <button
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="w-5 h-5 flex items-center justify-center rounded bg-white text-[#161c27] hover:bg-[#e9edfe] text-xs font-bold"
+                      >
+                        -
+                      </button>
+                      <span className="w-6 text-center text-xs font-bold font-mono">{item.quantity}</span>
+                      <button
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        className="w-5 h-5 flex items-center justify-center rounded bg-white text-[#161c27] hover:bg-[#e9edfe] text-xs font-bold"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
                 </div>
               ))}
-            </div>
-          )}
 
-          {/* Coupon Code Section */}
-          {cart.length > 0 && (
-            <div className="pt-2 border-t border-[#E7E9ED]">
-              <form onSubmit={handleApplyCoupon} className="space-y-1.5">
-                <label className="text-[11px] font-bold text-neutral-600">Have a coupon code?</label>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={inputCoupon}
-                    onChange={(e) => setInputCoupon(e.target.value.toUpperCase())}
-                    placeholder="e.g. PARTSLY10"
-                    className="flex-1 rounded-xl border border-[#E7E9ED] bg-neutral-50 px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-[#FF6A00]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2 rounded-xl border border-[#E7E9ED] bg-white text-xs font-bold text-[#101010] hover:bg-neutral-50 transition-colors shrink-0"
-                  >
-                    Apply
-                  </button>
-                </div>
-                {couponMessage && (
-                  <p className="text-[11px] text-[#FF6A00] font-medium">{couponMessage}</p>
-                )}
-              </form>
-            </div>
-          )}
-
-          {/* Recently Viewed Carousel (Matches Reference Mockup) */}
-          <div className="pt-3 border-t border-[#E7E9ED] space-y-2">
-            <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Recently Viewed</span>
-            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
-              {[
-                { id: "esp32-devkit-v1", img: "/products/esp32-trending-hd.png" },
-                { id: "hc-sr04-ultrasonic", img: "/products/ultrasonic-trending-hd.png" },
-                { id: "dht11-sensor-module", img: "/products/dht11-trending-hd.png" },
-                { id: "arduino-uno-r3", img: "/products/arduino-trending-hd.png" },
-              ].map((r) => (
-                <Link
-                  key={r.id}
-                  href={`/product/${r.id}`}
-                  onClick={() => setIsCartOpen(false)}
-                  className="w-14 h-14 rounded-xl border border-[#E7E9ED] bg-[#F8F9FA] p-1.5 flex items-center justify-center shrink-0 hover:border-[#FF6A00] hover:scale-105 transition-all"
+              <div className="flex justify-end pt-1">
+                <button
+                  onClick={clearCart}
+                  className="text-[11px] font-['Space_Grotesk'] text-[#5e5e64] hover:text-[#ba1a1a] flex items-center gap-1 transition-colors"
                 >
-                  <img src={r.img} alt="Recently viewed" className="w-full h-full object-contain" />
-                </Link>
-              ))}
+                  <span className="material-symbols-outlined text-sm">delete_sweep</span>
+                  <span>Clear Cart</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Footer Pricing Summary & Checkout Button */}
+        {/* Footer / Summary */}
         {cart.length > 0 && (
-          <div className="p-5 border-t border-[#E7E9ED] bg-[#F8F9FA] space-y-4">
-            <div className="space-y-1.5 text-xs">
-              <div className="flex items-center justify-between text-neutral-600">
+          <div className="p-5 bg-white border-t border-[#dee2f2] space-y-3 shadow-lg">
+            {/* Promo Code Input */}
+            <form onSubmit={handleApplyCoupon} className="flex gap-2">
+              <input
+                type="text"
+                value={inputCoupon}
+                onChange={(e) => setInputCoupon(e.target.value)}
+                placeholder="Discount Code (e.g. MAKER10)"
+                className="flex-1 bg-[#f1f3ff] px-3 py-1.5 rounded-lg text-xs text-[#161c27] uppercase placeholder:normal-case placeholder:text-[#5e5e64] focus:outline-none focus:bg-[#e9edfe] transition-colors"
+              />
+              <button
+                type="submit"
+                className="px-3 py-1.5 bg-[#e9edfe] hover:bg-[#dee2f2] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-bold transition-colors"
+              >
+                Apply
+              </button>
+            </form>
+            {couponMessage && (
+              <p className="text-[11px] text-emerald-700 font-['Space_Grotesk'] font-semibold">{couponMessage}</p>
+            )}
+
+            {/* Calculations */}
+            <div className="space-y-1.5 pt-2 border-t border-[#dee2f2] text-xs">
+              <div className="flex justify-between text-[#5e5e64]">
                 <span>Subtotal</span>
-                <span className="font-mono font-bold text-neutral-900">₹{subtotal}</span>
+                <span className="font-mono text-[#161c27] font-semibold">₹{subtotal.toFixed(2)}</span>
               </div>
               {discountAmount > 0 && (
-                <div className="flex items-center justify-between text-emerald-600">
-                  <span>Discount ({couponCode})</span>
-                  <span className="font-mono font-bold">-₹{discountAmount}</span>
+                <div className="flex justify-between text-emerald-700 font-semibold">
+                  <span>Maker Discount</span>
+                  <span className="font-mono">-₹{discountAmount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex items-center justify-between text-neutral-600">
+              <div className="flex justify-between text-[#5e5e64]">
                 <span>Shipping</span>
-                <span className="font-mono font-bold text-emerald-600">
-                  {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                <span className="font-mono text-[#161c27] font-semibold">
+                  {shippingFee === 0 ? "FREE" : `₹${shippingFee.toFixed(2)}`}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-sm font-black text-[#101010] pt-2 border-t border-[#E7E9ED]">
-                <span>Total</span>
-                <span className="font-mono text-base text-[#FF6A00]">₹{grandTotal}</span>
+              <div className="flex justify-between text-sm font-['Space_Grotesk'] font-bold text-[#161c27] pt-1 border-t border-[#dee2f2]">
+                <span>Grand Total</span>
+                <span className="text-[#a14000] font-mono text-base font-bold">₹{grandTotal.toFixed(2)}</span>
               </div>
             </div>
 
+            {/* Checkout Action */}
             <button
-              onClick={() => {
-                setIsCartOpen(false);
-                router.push("/cart");
-              }}
-              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#FF6A00] py-3.5 text-sm font-bold text-white hover:bg-[#E55F00] transition-all shadow-md hover:shadow-lg"
+              onClick={handleProceedToCheckout}
+              className="w-full flex items-center justify-center gap-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white py-3 px-4 rounded-xl font-['Space_Grotesk'] text-sm font-bold shadow-[0_0_24px_-4px_rgba(255,106,0,0.4)] active:scale-[0.98] transition-all"
             >
-              <span>Proceed to Checkout</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Proceed to Dispatch &amp; Checkout</span>
+              <span className="material-symbols-outlined text-base">arrow_forward</span>
             </button>
-
-            {/* Supported Payment Badges */}
-            <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-neutral-400 font-mono pt-1">
-              <span>UPI</span>
-              <span>•</span>
-              <span>VISA</span>
-              <span>•</span>
-              <span>Mastercard</span>
-              <span>•</span>
-              <span>RuPay</span>
-              <span>•</span>
-              <span>NetBanking</span>
+            <div className="text-center text-[10px] text-[#5e5e64]">
+              🔒 256-bit Encrypted Silicon Checkout · Partsly Guarantee
             </div>
           </div>
         )}
