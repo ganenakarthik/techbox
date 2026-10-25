@@ -40,6 +40,8 @@ export function middleware(req: NextRequest) {
     pathname === "/icon.png" ||
     pathname === "/pa-logo.png" ||
     pathname === "/hero-team.jpg" ||
+    pathname.startsWith("/brand") ||
+    pathname.startsWith("/maintenance") ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml"
   ) {

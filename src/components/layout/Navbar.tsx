@@ -85,7 +85,7 @@ export const Navbar: React.FC = () => {
                 PARTSLY
               </span>
               <span className="text-[9px] font-['Space_Grotesk'] tracking-widest text-[#ff6a00] uppercase font-bold mt-0.5">
-                SILICON LABS
+                ELECTRONICS
               </span>
             </div>
           </Link>
@@ -154,13 +154,13 @@ export const Navbar: React.FC = () => {
               <span className="material-symbols-outlined text-xl">search</span>
             </button>
 
-            {/* Rex AI Studio Shortcut */}
+            {/* Returns & Orders (Amazon / Flipkart Style) */}
             <Link
-              href="/projects"
-              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-white/90 border border-white/10 text-xs font-['Space_Grotesk'] transition-all"
+              href="/orders"
+              className="hidden lg:flex flex-col text-left px-2.5 py-1 rounded-xl hover:bg-white/10 text-white/90 text-xs font-['Space_Grotesk'] transition-all"
             >
-              <span className="material-symbols-outlined text-[#ff6a00] text-sm animate-pulse">auto_awesome</span>
-              <span>Rex AI Studio</span>
+              <span className="text-[10px] text-white/50 leading-none">Returns</span>
+              <span className="font-bold text-white text-xs">&amp; Orders</span>
             </Link>
 
             {/* User Account / Profile */}

@@ -182,10 +182,11 @@ export default function CartPage() {
               Continue Shopping
             </Link>
             <Link
-              href="/projects"
-              className="flex-1 py-3 px-4 rounded-xl bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] font-['Space_Grotesk'] text-xs font-bold transition-all text-center"
+              href="/orders"
+              className="flex-1 py-3 px-4 rounded-xl bg-[#101010] hover:bg-neutral-800 text-white font-['Space_Grotesk'] text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5"
             >
-              Explore Rex Projects
+              <span className="material-symbols-outlined text-sm">local_shipping</span>
+              <span>Track Order &amp; Invoice</span>
             </Link>
           </div>
         </div>
@@ -753,7 +754,7 @@ export default function CartPage() {
                             : "bg-[#f1f3ff] text-[#5e5e64] hover:bg-[#e9edfe]"
                         }`}
                       >
-                        Pay on Pickup
+                        Cash on Delivery
                       </button>
                     </div>
 
@@ -761,7 +762,7 @@ export default function CartPage() {
                       <div className="p-3 bg-[#f1f3ff] rounded-xl border border-[#dee2f2] space-y-2">
                         <div className="text-[11px] text-[#5e5e64] flex justify-between">
                           <span>Partsly Official VPA:</span>
-                          <strong className="text-[#161c27] font-mono">pay@partsly.in</strong>
+                          <strong className="text-[#161c27] font-mono">partsly@upi</strong>
                         </div>
                         <input
                           type="text"

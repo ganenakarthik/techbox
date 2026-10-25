@@ -5,9 +5,8 @@ import React, { useState } from "react";
 export default function MaintenancePage() {
   const [passkey, setPasskey] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
-  const [showDevLogin, setShowDevLogin] = useState(false);
-
   const [isVerifying, setIsVerifying] = useState(false);
+  const [showDevModal, setShowDevModal] = useState(false);
 
   const handleBypassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,7 +20,7 @@ export default function MaintenancePage() {
       if (res.ok && data.success) {
         window.location.href = "/";
       } else {
-        setErrorMsg(data.message || "Incorrect authorization passkey. Access restricted to Partsly engineering team.");
+        setErrorMsg(data.message || "Incorrect passkey. Authorized engineering team only.");
       }
     } catch {
       setErrorMsg("Network error verifying passkey. Please try again.");
@@ -31,168 +30,261 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div data-maintenance="true" className="min-h-screen bg-[#f8f9fa] text-[#0f172a] flex flex-col justify-between p-4 sm:p-8 font-sans antialiased">
-      {/* Top Brand Bar */}
-      <header className="max-w-4xl w-full mx-auto flex items-center justify-between py-4 border-b border-neutral-200">
-        <div className="flex items-center gap-2.5">
-          <div className="h-10 w-10 rounded-xl bg-white border border-neutral-200 p-1.5 shadow-sm flex items-center justify-center">
-            <img src="/logo.png" alt="Partsly Logo" className="h-full w-full object-contain rounded-md" />
+    <div className="relative min-h-screen w-full bg-[#FAF7F2] text-[#111827] flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-x-hidden selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      {/* Background Ambience: Subtle Warm Orange Glow in Top Left */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#FF6A00]/15 blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#FF6A00]/10 blur-[120px]" />
+
+      {/* Decorative Technical Circuit Trace in Top Left Corner */}
+      <svg
+        className="pointer-events-none absolute top-0 left-0 w-44 h-44 text-[#FF6A00]/25"
+        viewBox="0 0 180 180"
+        fill="none"
+      >
+        <path
+          d="M 0 35 L 70 35 L 105 70"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <circle cx="105" cy="70" r="2.5" fill="currentColor" />
+        <path
+          d="M 35 0 L 35 50 L 70 85"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeDasharray="3 3"
+        />
+      </svg>
+
+      {/* Decorative Technical Circuit Trace in Bottom Right Corner */}
+      <svg
+        className="pointer-events-none absolute bottom-0 right-0 w-48 h-48 text-[#FF6A00]/25"
+        viewBox="0 0 200 200"
+        fill="none"
+      >
+        <path
+          d="M 200 150 L 140 150 L 100 190"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <circle cx="100" cy="190" r="2.5" fill="currentColor" />
+        <path
+          d="M 160 200 L 160 165 L 125 130"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          strokeDasharray="3 3"
+        />
+      </svg>
+
+      {/* ========================================================================= */}
+      {/* 1. TOP HEADER NAVIGATION LOCKUP                                           */}
+      {/* ========================================================================= */}
+      <header className="relative z-10 max-w-[1360px] w-full mx-auto flex items-center justify-between pb-6">
+        {/* Brand Logo & Name */}
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/80 p-1.5 shadow-xs border border-neutral-200/60 flex items-center justify-center backdrop-blur-sm">
+            <img
+              src="/brand/partsly-logo-transparent.png"
+              alt="Partsly Logo"
+              className="w-full h-full object-contain"
+            />
           </div>
-          <div className="flex flex-col leading-none">
-            <span className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900">
-              Partsly
-            </span>
-            <span className="text-[10px] font-semibold text-[#FF6A00] tracking-normal mt-0.5">
-              hardware network
-            </span>
-          </div>
+          <span className="font-['Space_Grotesk'] text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+            Partsly
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3 py-1 text-[11px] font-bold text-amber-700">
-            <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-            <span>Scheduled Upgrade</span>
-          </span>
+        {/* Spaced Brand Pillars */}
+        <div className="font-['Space_Grotesk'] text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#9A8F82] font-semibold flex items-center gap-2">
+          <span>BUILD</span>
+          <span className="text-[#FF6A00] font-bold">&bull;</span>
+          <span>LEARN</span>
+          <span className="text-[#FF6A00] font-bold">&bull;</span>
+          <span>CREATE</span>
         </div>
       </header>
 
-      {/* Main Content Showcase */}
-      <main className="max-w-3xl w-full mx-auto my-auto py-12 text-center space-y-8">
-        {/* Centered Large Emblem Badge */}
-        <div className="flex justify-center">
-          <div className="h-20 w-20 rounded-2xl bg-white border border-neutral-200 p-3 shadow-md flex items-center justify-center">
-            <img src="/logo.png" alt="Partsly Emblem" className="h-full w-full object-contain rounded-lg" />
-          </div>
-        </div>
-
-        <div className="space-y-4">
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-neutral-900 leading-tight">
-            We are Calibrating the Next Generation of{" "}
-            <span className="text-[var(--accent)]">Partsly.</span>
-          </h1>
-          <p className="text-sm sm:text-base text-neutral-600 max-w-xl mx-auto leading-relaxed">
-            Partsly is undergoing a full infrastructure and catalog upgrade. We are loading over{" "}
-            <strong className="text-neutral-900 font-bold">50,000+ factory-direct electronic components</strong>, verified Robu/ST/Espressif technical datasheets, instant Gerber PCB quoting, and 15&ndash;30 min campus delivery hubs.
-          </p>
-        </div>
-
-        {/* Live Systems Status Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto text-left">
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold text-emerald-600">
-              <span>● Online</span>
-              <span>⚡</span>
-            </div>
-            <div className="text-xs font-bold text-neutral-900">PCB &amp; 3D Fab Quotes</div>
-            <p className="text-[11px] text-neutral-500">Direct instant manufacturing engine active.</p>
+      {/* ========================================================================= */}
+      {/* 2. MAIN CENTER HERO (TEXT ON LEFT, 3D ROBOT ON RIGHT)                     */}
+      {/* ========================================================================= */}
+      <main className="relative z-10 max-w-[1360px] w-full mx-auto my-auto py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        {/* Left Column: Maintenance Notice & Key Features */}
+        <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-start space-y-6 text-left">
+          {/* Site Under Maintenance Pill Badge */}
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF0E5] border border-[#FED7AA] text-[#E05C00] shadow-2xs">
+            <span className="material-symbols-outlined text-sm animate-spin" style={{ animationDuration: "12s" }}>
+              settings
+            </span>
+            <span className="font-['Space_Grotesk'] text-xs font-bold tracking-tight">
+              Site Under Maintenance
+            </span>
           </div>
 
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold text-amber-600">
-              <span>● Synchronizing</span>
-              <span>🔄</span>
-            </div>
-            <div className="text-xs font-bold text-neutral-900">Electronics Catalog</div>
-            <p className="text-[11px] text-neutral-500">Integrating verified pinouts and component pricing.</p>
-          </div>
-
-          <div className="rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm space-y-1">
-            <div className="flex items-center justify-between text-xs font-bold text-emerald-600">
-              <span>● Active</span>
-              <span>📦</span>
-            </div>
-            <div className="text-xs font-bold text-neutral-900">Bangalore Dispatch Hub</div>
-            <p className="text-[11px] text-neutral-500">Same-day courier dispatch operating as normal.</p>
-          </div>
-        </div>
-
-        {/* Urgent Orders & Prototype Desk Box */}
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6 max-w-xl mx-auto shadow-sm space-y-4">
+          {/* Large Headline */}
           <div className="space-y-1">
-            <h3 className="text-sm font-bold text-neutral-900">
-              Need Urgent Hardware for Engineering Projects or Prototypes?
-            </h3>
-            <p className="text-xs text-neutral-500">
-              Our Bangalore orders and university dispatch desk is accepting custom Bill of Materials (BOM) orders via WhatsApp and email.
-            </p>
+            <h1 className="font-['Space_Grotesk'] text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-[#111827] tracking-tight leading-[1.08]">
+              We&apos;re working to
+            </h1>
+            <h2 className="font-['Space_Grotesk'] text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-[#FF6A00] tracking-tight leading-[1.08]">
+              make Partsly better!
+            </h2>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <a
-              href="mailto:orders@partsly.in?subject=Urgent%20Hardware%20BOM%20Procurement"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6A00] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E55F00] transition-colors shadow-sm"
-            >
-              <span>✉️</span>
-              <span>Email Orders: orders@partsly.in</span>
-            </a>
+          {/* Descriptive Copy */}
+          <p className="font-['Inter'] text-sm sm:text-base text-[#6B7280] max-w-xl leading-relaxed">
+            Our team is currently performing some important updates to bring you a faster, smoother and more powerful experience.
+          </p>
 
-            <a
-              href="mailto:support@partsly.in?subject=Hardware%20Technical%20Inquiry"
-              className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-5 py-2.5 text-xs font-bold text-neutral-800 hover:border-neutral-300 transition-colors"
-            >
-              <span>💬</span>
-              <span>Support Desk: support@partsly.in</span>
-            </a>
+          {/* Reassurance Heart Note */}
+          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#6B7280] font-medium pt-1">
+            <span className="text-[#FF6A00] text-base leading-none">♡</span>
+            <span>We&apos;ll be back soon. Thank you for your patience!</span>
+          </div>
+
+          {/* 4 Feature Cards */}
+          <div className="w-full pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            {/* 1. Better Performance */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-lg">memory</span>
+              </div>
+              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+                Better<br />Performance
+              </span>
+            </div>
+
+            {/* 2. New Features */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-lg">rocket_launch</span>
+              </div>
+              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+                New<br />Features
+              </span>
+            </div>
+
+            {/* 3. Improved Experience */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-lg">verified_user</span>
+              </div>
+              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+                Improved<br />Experience
+              </span>
+            </div>
+
+            {/* 4. Same Partsly */}
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
+              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-lg">sentiment_satisfied</span>
+              </div>
+              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+                Same<br />Partsly
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Hidden / Discrete Developer Portal Toggle */}
-        <div className="pt-4">
-          {!showDevLogin ? (
-            <button
-              onClick={() => setShowDevLogin(true)}
-              className="text-[11px] font-medium text-neutral-400 hover:text-neutral-600 transition-colors"
-            >
-              🔒 Authorized Engineering Team &amp; Owner Portal
-            </button>
-          ) : (
-            <div className="max-w-sm mx-auto rounded-2xl border border-neutral-300 bg-white p-5 shadow-lg space-y-3 animate-fadeIn">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-800 border-b border-neutral-100 pb-2">
-                <span>🔑 Owner &amp; Developer Bypass</span>
-                <button
-                  onClick={() => setShowDevLogin(false)}
-                  className="text-neutral-400 hover:text-neutral-600 text-xs font-bold"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <p className="text-[11px] text-neutral-500 text-left">
-                Enter your passkey to bypass maintenance mode and browse the development site:
-              </p>
-
-              <form onSubmit={handleBypassSubmit} className="space-y-3">
-                <input
-                  type="password"
-                  placeholder="Enter dev passkey"
-                  value={passkey}
-                  onChange={(e) => setPasskey(e.target.value)}
-                  className="w-full rounded-xl border border-neutral-200 px-3 py-2 text-xs font-mono text-neutral-900 focus:outline-none focus:border-[var(--accent)]"
-                />
-
-                {errorMsg && (
-                  <div className="text-[10px] text-red-500 font-medium text-left">
-                    ⚠️ {errorMsg}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  className="w-full rounded-xl bg-[var(--accent)] py-2 text-xs font-bold text-white hover:bg-[var(--accent-hover)] transition-colors shadow-sm"
-                >
-                  Unlock Development View &rarr;
-                </button>
-              </form>
-            </div>
-          )}
+        {/* Right Column: Exact 3D Robot Mascot, Components & Toolbox */}
+        <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center">
+          <div className="relative w-full max-w-[540px] flex items-center justify-center">
+            {/* The Robot Mascot Image Cropped from Reference */}
+            <img
+              src="/maintenance/robot-illustration.png"
+              alt="Partsly Robot Technician"
+              className="w-full h-auto object-contain filter drop-shadow-sm select-none pointer-events-none"
+            />
+          </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="max-w-4xl w-full mx-auto py-4 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4 text-xs text-neutral-500">
-        <div>&copy; 2026 Partsly TechBox Inc. All rights reserved. &bull; ISO 9001 Certified Quality</div>
-        <div className="font-mono text-[11px]">Bangalore &bull; Hyderabad &bull; Delhi NCR</div>
+      {/* ========================================================================= */}
+      {/* 3. BOTTOM DECORATIVE DIVIDER WITH ORANGE BOLT EMBLEM                      */}
+      {/* ========================================================================= */}
+      <footer className="relative z-10 max-w-[1360px] w-full mx-auto pt-6 flex flex-col items-center gap-3">
+        {/* Divider with central notch */}
+        <div className="w-full flex items-center">
+          <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
+          <div className="px-4 flex items-center justify-center">
+            <span className="material-symbols-outlined text-base text-[#FF6A00]">
+              bolt
+            </span>
+          </div>
+          <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
+        </div>
+
+        {/* Developer Bypass Toggle (Subtle & Inconspicuous) */}
+        <div className="flex items-center justify-between w-full text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-1">
+          <span>&copy; {new Date().getFullYear()} Partsly Inc. All rights reserved.</span>
+          <button
+            onClick={() => setShowDevModal(true)}
+            className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 cursor-pointer"
+            title="Authorized Engineering Access"
+          >
+            <span className="material-symbols-outlined text-xs">lock</span>
+            <span>Staff Access</span>
+          </button>
+        </div>
       </footer>
+
+      {/* Developer Passkey Modal */}
+      {showDevModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-neutral-200 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <span className="material-symbols-outlined text-[#FF6A00]">key</span>
+                <h3 className="font-['Space_Grotesk'] font-bold text-base text-[#111827]">
+                  Engineer Passkey
+                </h3>
+              </div>
+              <button
+                onClick={() => setShowDevModal(false)}
+                className="text-neutral-400 hover:text-neutral-800 text-lg leading-none"
+              >
+                &times;
+              </button>
+            </div>
+
+            <p className="text-xs text-[#6B7280]">
+              Enter the authorized engineering bypass key to preview and test store deployments:
+            </p>
+
+            <form onSubmit={handleBypassSubmit} className="space-y-3">
+              <input
+                type="password"
+                value={passkey}
+                onChange={(e) => setPasskey(e.target.value)}
+                placeholder="Enter secret passkey"
+                className="w-full bg-[#FAF7F2] border border-neutral-300 rounded-xl px-3 py-2 text-xs text-[#111827] focus:outline-none focus:border-[#FF6A00] font-mono"
+                autoFocus
+              />
+
+              {errorMsg && (
+                <p className="text-[11px] text-red-600 font-semibold">{errorMsg}</p>
+              )}
+
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowDevModal(false)}
+                  className="flex-1 py-2 text-xs font-['Space_Grotesk'] font-bold rounded-xl border border-neutral-200 hover:bg-neutral-50 text-neutral-600"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isVerifying}
+                  className="flex-1 py-2 text-xs font-['Space_Grotesk'] font-bold rounded-xl bg-[#FF6A00] hover:bg-[#E05C00] text-white shadow-sm disabled:opacity-50"
+                >
+                  {isVerifying ? "Verifying..." : "Unlock Store"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

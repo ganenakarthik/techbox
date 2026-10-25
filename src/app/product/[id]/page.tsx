@@ -78,7 +78,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       image: product.image,
       quantity: qty,
     });
-    setIsCartOpen(true);
+    window.location.href = "/cart";
   };
 
   const handleAddPrototypingBundle = () => {
