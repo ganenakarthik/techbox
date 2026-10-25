@@ -69,12 +69,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Hide navigation and footer during maintenance mode */
-body:has([data-maintenance="true"]) footer,
-body:has([data-maintenance="true"]) nav,
-body:has([data-maintenance="true"]) header {
-  display: none !important;
-}
+/* Hide navigation and footer during maintenance mode handled in components */
 
 /* Site wrapper container */
 .wrap {
