@@ -42,7 +42,7 @@ export default function MaintenancePage() {
             <span className="text-xl sm:text-2xl font-bold tracking-tight text-neutral-900">
               Partsly
             </span>
-            <span className="text-[10px] font-semibold text-[#0070f3] tracking-normal mt-0.5">
+            <span className="text-[10px] font-semibold text-[#FF6A00] tracking-normal mt-0.5">
               hardware network
             </span>
           </div>
@@ -119,21 +119,19 @@ export default function MaintenancePage() {
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <a
-              href="https://wa.me/917032635858?text=Hello%20Partsly%20Team%2C%20I%20need%20urgent%20hardware%20components%20support."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700 transition-colors shadow-sm"
+              href="mailto:orders@partsly.in?subject=Urgent%20Hardware%20BOM%20Procurement"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#FF6A00] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E55F00] transition-colors shadow-sm"
             >
-              <span>💬</span>
-              <span>Chat on WhatsApp (+91 70326 35858)</span>
+              <span>✉️</span>
+              <span>Email Orders: orders@partsly.in</span>
             </a>
 
             <a
-              href="mailto:orders@partsly.in?subject=Urgent%20Hardware%20BOM%20Procurement"
+              href="mailto:support@partsly.in?subject=Hardware%20Technical%20Inquiry"
               className="inline-flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-5 py-2.5 text-xs font-bold text-neutral-800 hover:border-neutral-300 transition-colors"
             >
-              <span>✉️</span>
-              <span>orders@partsly.in</span>
+              <span>💬</span>
+              <span>Support Desk: support@partsly.in</span>
             </a>
           </div>
         </div>
