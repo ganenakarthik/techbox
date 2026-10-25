@@ -153,7 +153,7 @@ export default function LoginPage() {
               <input
                 type="text"
                 required
-                placeholder="e.g. 9014808515 or name@domain.com"
+                placeholder="e.g. 9876543210 or name@domain.com"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-3 text-xs text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"

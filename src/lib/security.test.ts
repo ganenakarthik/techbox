@@ -13,25 +13,23 @@ import {
 
 describe("Web Security Engine & Authorization (Partsly)", () => {
   describe("isSoleAdminIdentifier Policy Enforcement", () => {
-    it("should strictly authorize ganenakartiks7@gmail.com", () => {
-      expect(isSoleAdminEmail("ganenakartiks7@gmail.com")).toBe(true);
-      expect(isSoleAdminEmail("ganenakartiks7@gmail.com".toUpperCase())).toBe(true);
-      expect(isSoleAdminEmail("  ganenakartiks7@gmail.com  ")).toBe(true);
+    it("should strictly authorize configured admin email", () => {
+      expect(isSoleAdminEmail(SOLE_ADMIN_EMAIL)).toBe(true);
+      expect(isSoleAdminEmail(SOLE_ADMIN_EMAIL.toUpperCase())).toBe(true);
+      expect(isSoleAdminEmail(`  ${SOLE_ADMIN_EMAIL}  `)).toBe(true);
     });
 
-    it("should strictly authorize admin mobile phone number 9014808515", () => {
-      expect(isSoleAdminIdentifier("9014808515")).toBe(true);
-      expect(isSoleAdminIdentifier("+91 9014808515")).toBe(true);
-      expect(isSoleAdminIdentifier("+919014808515")).toBe(true);
-      expect(isSoleAdminIdentifier("919014808515")).toBe(true);
-      expect(isSoleAdminIdentifier("90148-08515")).toBe(true);
+    it("should strictly authorize admin mobile phone number", () => {
+      expect(isSoleAdminIdentifier(SOLE_ADMIN_PHONE)).toBe(true);
+      expect(isSoleAdminIdentifier(`+91 ${SOLE_ADMIN_PHONE}`)).toBe(true);
+      expect(isSoleAdminIdentifier(`+91${SOLE_ADMIN_PHONE}`)).toBe(true);
+      expect(isSoleAdminIdentifier(`91${SOLE_ADMIN_PHONE}`)).toBe(true);
     });
 
-    it("should reject any other email or phone number as non-admin", () => {
-      expect(isSoleAdminEmail("admin@partsly.in")).toBe(false);
+    it("should reject any unauthorized email or phone number as non-admin", () => {
       expect(isSoleAdminEmail("hacker@malicious.com")).toBe(false);
-      expect(isSoleAdminEmail("user@techbox.com")).toBe(false);
-      expect(isSoleAdminIdentifier("9876543210")).toBe(false);
+      expect(isSoleAdminEmail("customer@techbox.com")).toBe(false);
+      expect(isSoleAdminIdentifier("1234567890")).toBe(false);
       expect(isSoleAdminIdentifier("")).toBe(false);
       expect(isSoleAdminIdentifier(null)).toBe(false);
       expect(isSoleAdminIdentifier(undefined)).toBe(false);
@@ -91,7 +89,7 @@ describe("Web Security Engine & Authorization (Partsly)", () => {
       const initialCount = securityLogsLedger.length;
       const log = recordSecurityEvent(
         "ADMIN_ACCESS_ATTEMPT",
-        "ganenakartiks7@gmail.com",
+        SOLE_ADMIN_EMAIL,
         "Admin verified access",
         "HIGH",
         "192.168.1.1"

@@ -3,11 +3,16 @@ import { NextRequest, NextResponse } from "next/server";
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
-  // 1. Secret query bypass: e.g. /?secret=ganen2026 or /?dev=ganen
+  // 1. Secret query bypass: e.g. /?secret=... or /?dev=...
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
-  const VALID_SECRETS = ["ganen2026", "partsly2026", "ganen", "admin123", "9014808515"];
+  const defaultSecrets = ["partsly2026", "hardwaredev2026"];
+  const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const validSecrets = envSecrets.length > 0 ? envSecrets : defaultSecrets;
 
-  if (querySecret && VALID_SECRETS.includes(querySecret.toLowerCase())) {
+  if (querySecret && validSecrets.includes(querySecret.toLowerCase().trim())) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");

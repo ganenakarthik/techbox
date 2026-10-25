@@ -7,13 +7,26 @@ export default function MaintenancePage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [showDevLogin, setShowDevLogin] = useState(false);
 
-  const handleBypassSubmit = (e: React.FormEvent) => {
+  const [isVerifying, setIsVerifying] = useState(false);
+
+  const handleBypassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const VALID = ["ganen2026", "partsly2026", "ganen", "admin123", "9014808515"];
-    if (VALID.includes(passkey.trim().toLowerCase())) {
-      window.location.href = `/api/bypass?secret=${encodeURIComponent(passkey.trim())}`;
-    } else {
-      setErrorMsg("Incorrect authorization passkey. Access restricted to Partsly engineering team.");
+    if (!passkey.trim()) return;
+    setIsVerifying(true);
+    setErrorMsg("");
+
+    try {
+      const res = await fetch(`/api/bypass?secret=${encodeURIComponent(passkey.trim())}`);
+      const data = await res.json();
+      if (res.ok && data.success) {
+        window.location.href = "/";
+      } else {
+        setErrorMsg(data.message || "Incorrect authorization passkey. Access restricted to Partsly engineering team.");
+      }
+    } catch {
+      setErrorMsg("Network error verifying passkey. Please try again.");
+    } finally {
+      setIsVerifying(false);
     }
   };
 

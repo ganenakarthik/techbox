@@ -3,9 +3,18 @@ import { createOrderInDB, getOrdersFromDB } from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput } from "@/lib/security";
+import { requireAuth } from "@/lib/auth";
+import { verifySignedQuote } from "@/lib/quotes";
+import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 
-export async function GET() {
-  const orders = await getOrdersFromDB();
+export async function GET(request: Request) {
+  // SECURITY FIX: Require login to view orders. Eliminates public order leakage.
+  const { session, errorResponse } = await requireAuth(request);
+  if (errorResponse) return errorResponse;
+
+  // IDOR PROTECTION: Normal users only see their own orders. Only admin sees all.
+  const userEmail = session.isAdmin ? undefined : session.user.email;
+  const orders = await getOrdersFromDB(userEmail);
   return NextResponse.json({ success: true, orders });
 }
 
@@ -39,22 +48,69 @@ export async function POST(request: Request) {
       );
     }
 
-    // SERVER-SIDE AUTHORITY (Top Checklist Rule #1: Server-Side Price Calculation)
-    // Never trust client price or total fields! Recalculate from catalog/specs.
-    const verifiedItems = rawItems.map((item: any) => {
-      const catalogMatch = COMPONENTS_CATALOG.find((p) => p.id === item.id);
-      // If item is in standard catalog, use strict catalog price. Otherwise custom fab price.
-      const authoritativePrice = catalogMatch ? catalogMatch.price : Math.max(1, Number(item.price) || 1);
-      const safeQuantity = Math.max(1, Math.min(1000, Math.floor(Number(item.quantity) || 1)));
+    // SERVER-SIDE AUTHORITY (Server-Side Price Calculation & Anti-Tampering)
+    // Never trust client price or total fields! Recalculate or verify cryptographic quote signature.
+    const verifiedItems = await Promise.all(
+      rawItems.map(async (item: any) => {
+        const catalogMatch = COMPONENTS_CATALOG.find((p) => p.id === item.id);
+        const safeQuantity = Math.max(1, Math.min(1000, Math.floor(Number(item.quantity) || 1)));
 
-      return {
-        id: sanitizeInput(String(item.id || "item")),
-        name: sanitizeInput(String(catalogMatch ? catalogMatch.name : item.name || "Custom Hardware")),
-        price: authoritativePrice,
-        priceRupees: authoritativePrice,
-        quantity: safeQuantity,
-      };
-    });
+        // 1. Standard Catalog Products: Price is strictly derived from server catalog
+        if (catalogMatch) {
+          return {
+            id: sanitizeInput(String(item.id)),
+            name: catalogMatch.name,
+            price: catalogMatch.price,
+            priceRupees: catalogMatch.price,
+            quantity: safeQuantity,
+          };
+        }
+
+        // 2. Custom Fabrication with Signed Server Quote: Cryptographically verified
+        if (item.quote) {
+          const verification = await verifySignedQuote(item.quote);
+          if (!verification.isValid) {
+            throw new Error(`Tampered or expired custom quote: ${verification.reason}`);
+          }
+          const verifiedQuotePrice = item.quote.subtotalRupees || Math.round(item.quote.subtotalPaise / 100);
+          return {
+            id: sanitizeInput(String(item.id || item.quote.id)),
+            name: sanitizeInput(String(item.name || (item.quote.type === "PCB" ? "Custom PCB" : "Custom 3D Print"))),
+            price: verifiedQuotePrice,
+            priceRupees: verifiedQuotePrice,
+            quantity: safeQuantity,
+          };
+        }
+
+        // 3. Custom Fabrication with Spec Parameters: Authoritatively recalculated on server
+        if (item.type === "PCB" && item.params) {
+          const recalculated = calculatePCBQuotePrice(item.params);
+          return {
+            id: sanitizeInput(String(item.id || "pcb-custom")),
+            name: sanitizeInput(String(item.name || "Custom PCB")),
+            price: recalculated,
+            priceRupees: recalculated,
+            quantity: safeQuantity,
+          };
+        }
+
+        if (item.type === "3D_PRINT" && item.params) {
+          const recalculated = calculatePrint3DQuotePrice(item.params);
+          return {
+            id: sanitizeInput(String(item.id || "3d-print-custom")),
+            name: sanitizeInput(String(item.name || "Custom 3D Print")),
+            price: recalculated,
+            priceRupees: recalculated,
+            quantity: safeQuantity,
+          };
+        }
+
+        // 4. Reject unverified arbitrary prices
+        throw new Error(
+          `Unverified pricing for item '${item.name || item.id}'. Custom fabrication requires an authoritative server quote.`
+        );
+      })
+    );
 
     const pricing = computeOrderPricing(verifiedItems, couponCode);
 
@@ -82,6 +138,6 @@ export async function POST(request: Request) {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Internal Server Error";
-    return NextResponse.json({ success: false, error: message }, { status: 500 });
+    return NextResponse.json({ success: false, error: message }, { status: 400 });
   }
 }

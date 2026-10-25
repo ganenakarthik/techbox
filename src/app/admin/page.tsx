@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
-import { SOLE_ADMIN_EMAIL, SecurityLog } from "@/lib/security";
+import { SecurityLog } from "@/lib/security";
 import { DBOrder, DBUser } from "@/lib/neon";
 
 export default function AdminPage() {
@@ -29,12 +29,10 @@ export default function AdminPage() {
     if (!isAdmin || !user) return;
     setIsLoading(true);
 
-    const adminIdentifier = user.email || user.phone || "";
-
     try {
       const [ordersRes, logsRes] = await Promise.all([
-        fetch(`/api/admin/orders?adminEmail=${encodeURIComponent(adminIdentifier)}`),
-        fetch(`/api/admin/logs?adminEmail=${encodeURIComponent(adminIdentifier)}`),
+        fetch("/api/admin/orders"),
+        fetch("/api/admin/logs"),
       ]);
 
       const ordersData = await ordersRes.json();
@@ -64,14 +62,12 @@ export default function AdminPage() {
     if (!user) return;
 
     try {
-      const adminIdentifier = user.email || user.phone || "";
       const res = await fetch("/api/admin/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           orderId,
           newStatus,
-          adminEmail: adminIdentifier,
         }),
       });
 
@@ -92,7 +88,7 @@ export default function AdminPage() {
     setNewProdPrice("");
   };
 
-  // 🛡️ SECURITY GUARD ACCESS DENIED SCREEN IF NOT ganenakartiks7@gmail.com
+  // 🛡️ SECURITY GUARD ACCESS DENIED SCREEN
   if (!isAdmin) {
     return (
       <div className="wrap py-16">
@@ -104,16 +100,16 @@ export default function AdminPage() {
             <span className="rounded-full bg-red-500/20 px-3 py-1 font-mono text-xs font-extrabold uppercase text-red-400 border border-red-500/30">
               403 FORBIDDEN • WEB SECURITY ENFORCED
             </span>
-            <h1 className="text-3xl font-black tracking-tight text-[var(--text)]">Exclusive Admin Portal Access Denied</h1>
+            <h1 className="text-3xl font-black tracking-tight text-[var(--text)]">Admin Portal Access Restricted</h1>
             <p className="text-xs text-[var(--muted)] max-w-md mx-auto leading-relaxed">
-              System access control rules dictate that <strong className="text-red-400 font-mono">{SOLE_ADMIN_EMAIL}</strong> is the sole authorized administrator for Partsly.
+              This administrative portal is restricted to authorized platform engineers. Please sign in with an administrator account to continue.
             </p>
           </div>
 
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-4 text-xs font-mono text-left space-y-1 text-[var(--muted)]">
             <div>▸ Active User Session: <span className="text-[var(--text)] font-bold">{user ? user.email : "Unauthenticated Anonymous"}</span></div>
-            <div>▸ Admin Email Requirement: <span className="text-amber-500 font-bold">{SOLE_ADMIN_EMAIL}</span></div>
-            <div>▸ Enforcement Status: <span className="text-red-400 font-bold">ACCESS BLOCKED & LOGGED</span></div>
+            <div>▸ Required Authorization: <span className="text-amber-500 font-bold">Role [ADMIN]</span></div>
+            <div>▸ Access Enforcement: <span className="text-red-400 font-bold">RESTRICTED & AUDITED</span></div>
           </div>
 
           <div className="flex flex-wrap justify-center gap-3">
@@ -121,7 +117,7 @@ export default function AdminPage() {
               onClick={() => openAuthModal("login")}
               className="rounded-xl bg-amber-500 px-6 py-3 text-xs font-extrabold text-black hover:bg-amber-400 transition-all shadow-lg"
             >
-              👑 Login as Sole Admin ({SOLE_ADMIN_EMAIL})
+              Sign In as Administrator
             </button>
             <Link
               href="/"

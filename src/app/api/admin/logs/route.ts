@@ -1,23 +1,13 @@
 import { NextResponse } from "next/server";
-import { isSoleAdminEmail, securityLogsLedger, recordSecurityEvent } from "@/lib/security";
+import { securityLogsLedger } from "@/lib/security";
 import { inMemoryUsers } from "@/lib/neon";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const adminEmail = searchParams.get("adminEmail") || req.headers.get("x-admin-email") || "";
-
-  if (!isSoleAdminEmail(adminEmail)) {
-    recordSecurityEvent(
-      "ADMIN_ACCESS_ATTEMPT",
-      adminEmail || "anonymous",
-      "Unauthorized fetch of security logs",
-      "CRITICAL"
-    );
-    return NextResponse.json(
-      { success: false, message: "403 Forbidden: Sole Admin access required." },
-      { status: 403 }
-    );
-  }
+  // SECURITY FIX: Enforce true verified admin session.
+  // REMOVED: ?adminEmail= and x-admin-email spoofable checks.
+  const { session, errorResponse } = await requireAdmin(req);
+  if (errorResponse) return errorResponse;
 
   return NextResponse.json({
     success: true,

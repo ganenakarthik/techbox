@@ -41,14 +41,14 @@ export interface DBRFQ {
   createdAt: string;
 }
 
-// Default Admin Password Pre-hashed with salt (password: "admin123")
-const ADMIN_INIT_HASH = "9111c9f3c9d504b46f77b03ffd0c55dc087b42982d86e42ec2788226de8fa856";
+// Default Admin Password Pre-hashed with current salt (password: "admin123")
+const ADMIN_INIT_HASH = "171f7f268f65c78ec35c67c19b2f73f7f3142ee17ef586c6a6f4c494f8c02b84";
 
 // In-Memory Ledger for Active Session Data
 export const inMemoryUsers: DBUser[] = [
   {
     id: "USR-0001",
-    name: "Ganen Karthik (Sole Admin)",
+    name: "Partsly Administrator",
     email: SOLE_ADMIN_EMAIL,
     phone: SOLE_ADMIN_PHONE,
     role: "admin",
@@ -275,14 +275,28 @@ export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" |
 /**
  * Fetch orders for admin or user
  */
-export async function getOrdersFromDB(): Promise<DBOrder[]> {
+export async function getOrdersFromDB(userEmail?: string): Promise<DBOrder[]> {
   if (sql) {
     try {
-      const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC`;
-      if (rows && rows.length > 0) return rows as unknown as DBOrder[];
+      if (userEmail) {
+        const rows = await sql`
+          SELECT * FROM orders 
+          WHERE LOWER(email) = LOWER(${userEmail})
+          ORDER BY created_at DESC
+        `;
+        if (rows) return rows as unknown as DBOrder[];
+      } else {
+        const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC`;
+        if (rows && rows.length > 0) return rows as unknown as DBOrder[];
+      }
     } catch (err) {
       console.warn("Neon DB Orders fetch fallback:", err);
     }
+  }
+
+  if (userEmail) {
+    const target = userEmail.toLowerCase();
+    return inMemoryOrders.filter((o) => o.email.toLowerCase() === target);
   }
   return inMemoryOrders;
 }

@@ -12,7 +12,7 @@ import {
 } from "./manufacturingCalculations";
 import { rupeesToPaise } from "./money";
 
-const QUOTE_SECRET_SALT = "PARTSLY_QUOTE_AUTH_SECRET_2026_";
+const QUOTE_SECRET_SALT = process.env.QUOTE_SECRET_SALT || "PARTSLY_QUOTE_AUTH_SECRET_2026_";
 export const QUOTE_VALIDITY_MS = 48 * 60 * 60 * 1000; // 48 Hours
 
 export interface SignedQuote {

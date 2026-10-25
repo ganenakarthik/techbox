@@ -1,24 +1,13 @@
 import { NextResponse } from "next/server";
 import { getOrdersFromDB, updateOrderStatusInDB } from "@/lib/neon";
-import { isSoleAdminEmail, recordSecurityEvent } from "@/lib/security";
+import { recordSecurityEvent } from "@/lib/security";
+import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
-  const { searchParams } = new URL(req.url);
-  const adminEmail = searchParams.get("adminEmail") || req.headers.get("x-admin-email") || "";
-
-  // SECURITY GUARD: Only ganenakartiks7@gmail.com is authorized
-  if (!isSoleAdminEmail(adminEmail)) {
-    recordSecurityEvent(
-      "ADMIN_ACCESS_ATTEMPT",
-      adminEmail || "anonymous",
-      "Unauthorized GET request to /api/admin/orders",
-      "CRITICAL"
-    );
-    return NextResponse.json(
-      { success: false, message: "403 Forbidden: Only ganenakartiks7@gmail.com can access admin endpoints." },
-      { status: 403 }
-    );
-  }
+  // SECURITY FIX: Enforce true verified admin session.
+  // REMOVED: ?adminEmail= and x-admin-email spoofable checks.
+  const { session, errorResponse } = await requireAdmin(req);
+  if (errorResponse) return errorResponse;
 
   const orders = await getOrdersFromDB();
   return NextResponse.json({ success: true, orders });
@@ -26,27 +15,22 @@ export async function GET(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const body = await req.json();
-    const { orderId, newStatus, adminEmail } = body;
+    // SECURITY FIX: Enforce true verified admin session.
+    const { session, errorResponse } = await requireAdmin(req);
+    if (errorResponse) return errorResponse;
 
-    if (!isSoleAdminEmail(adminEmail)) {
-      recordSecurityEvent(
-        "ADMIN_ACCESS_ATTEMPT",
-        adminEmail || "anonymous",
-        `Unauthorized PATCH attempt on order ${orderId}`,
-        "CRITICAL"
-      );
-      return NextResponse.json(
-        { success: false, message: "403 Forbidden: Sole Admin access required." },
-        { status: 403 }
-      );
+    const body = await req.json();
+    const { orderId, newStatus } = body;
+
+    if (!orderId || !newStatus) {
+      return NextResponse.json({ success: false, message: "orderId and newStatus are required" }, { status: 400 });
     }
 
     const updated = await updateOrderStatusInDB(orderId, newStatus);
     if (updated) {
       recordSecurityEvent(
         "ORDER_STATUS_MUTATION",
-        adminEmail,
+        session.user.email,
         `Order [${orderId}] status changed to [${newStatus}]`,
         "HIGH"
       );

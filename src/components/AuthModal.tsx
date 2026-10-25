@@ -204,21 +204,6 @@ export function AuthModal() {
             )}
           </button>
         </form>
-
-        {/* Quick sole admin auto-fill helper for owner */}
-        <div className="pt-2 text-center border-t border-[var(--line)]">
-          <button
-            type="button"
-            onClick={() => {
-              setMode("login");
-              setIdentifier("ganenakartiks7@gmail.com");
-              setPassword("AdminPartsly2026!");
-            }}
-            className="text-[11px] text-[var(--muted)] hover:text-[var(--accent)] transition-colors underline"
-          >
-            Owner quick login (Ganen Karthik)
-          </button>
-        </div>
       </div>
     </div>
   );

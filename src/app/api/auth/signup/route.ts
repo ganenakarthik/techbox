@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
 import { isSoleAdminIdentifier, hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { createSessionToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // Dynamic Admin Check: Strictly ganenakartiks7@gmail.com or 9014808515 becomes Admin
+    // Role assignment based on admin authorization rules
     const role: "admin" | "customer" =
       isSoleAdminIdentifier(email) || isSoleAdminIdentifier(phone) || isSoleAdminIdentifier(rawClean)
         ? "admin"
@@ -63,7 +64,12 @@ export async function POST(req: Request) {
       role === "admin" ? "HIGH" : "LOW"
     );
 
-    const token = `token_${Buffer.from(`${newUser.id}:${newUser.email}:${Date.now()}`).toString("base64")}`;
+    // Cryptographically signed HMAC session token
+    const token = await createSessionToken({
+      id: newUser.id,
+      email: newUser.email,
+      role: newUser.role,
+    });
 
     const response = NextResponse.json({
       success: true,

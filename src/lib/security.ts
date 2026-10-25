@@ -3,8 +3,8 @@
  * Enforces XSS sanitization, SHA-256 password hashing, rate limiting, and strict Admin RBAC.
  */
 
-export const SOLE_ADMIN_EMAIL = "ganenakartiks7@gmail.com";
-export const SOLE_ADMIN_PHONE = "9014808515";
+export const SOLE_ADMIN_EMAIL = (process.env.ADMIN_EMAIL || "admin@partsly.in").trim().toLowerCase();
+export const SOLE_ADMIN_PHONE = (process.env.ADMIN_PHONE || "9999999999").trim().replace(/\D/g, "");
 
 export interface SecurityLog {
   id: string;
@@ -30,8 +30,8 @@ export const securityLogsLedger: SecurityLog[] = [
 ];
 
 /**
- * Checks if the given identifier (email or phone) has sole admin authorization.
- * STRICT RULE: Only ganenakartiks7@gmail.com or 9014808515 is authorized as Admin.
+ * Checks if the given identifier (email or phone) has administrator authorization.
+ * Reads authorized credentials securely from environment variables.
  */
 export function isSoleAdminIdentifier(identifier?: string | null): boolean {
   if (!identifier) return false;
@@ -40,7 +40,7 @@ export function isSoleAdminIdentifier(identifier?: string | null): boolean {
   // Check email match
   if (clean === SOLE_ADMIN_EMAIL.toLowerCase()) return true;
 
-  // Check phone match (supports 9014808515, +919014808515, 919014808515, 09014808515)
+  // Check phone match
   const digitsOnly = clean.replace(/\D/g, "");
   if (
     digitsOnly === SOLE_ADMIN_PHONE ||
@@ -80,7 +80,7 @@ export function sanitizeInput(input: string): string {
  */
 export async function hashPassword(password: string): Promise<string> {
   const encoder = new TextEncoder();
-  const salt = "PARTSLY_HARDWARE_SECURE_SALT_2026_";
+  const salt = process.env.AUTH_SECRET_SALT || "PARTSLY_AUTH_SALT_DEFAULT_KEY_2026_";
   const data = encoder.encode(salt + password);
   const hashBuffer = await crypto.subtle.digest("SHA-256", data);
   const hashArray = Array.from(new Uint8Array(hashBuffer));
@@ -97,6 +97,13 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
   try {
     const encoder = new TextEncoder();
+    // Legacy salt fallback during credential migration
+    const legacySalt = "PARTSLY_HARDWARE_SECURE_SALT_2026_";
+    const legacyBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(legacySalt + password));
+    const legacyHash = Array.from(new Uint8Array(legacyBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
+    if (legacyHash === hash) return true;
+
+    // Unsalted fallback for legacy raw hashes
     const rawBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(password));
     const rawHash = Array.from(new Uint8Array(rawBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
     if (rawHash === hash) return true;

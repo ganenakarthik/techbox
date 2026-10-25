@@ -66,22 +66,24 @@ describe("Database & Persistence Ledger (Neon & In-Memory)", () => {
 
   describe("User Directory", () => {
     it("should find seed admin user by email case-insensitively", async () => {
-      const admin = await getUserByEmailFromDB("GANENAKARTIKS7@GMAIL.COM");
+      const { SOLE_ADMIN_EMAIL, SOLE_ADMIN_PHONE } = await import("./security");
+      const admin = await getUserByEmailFromDB(SOLE_ADMIN_EMAIL.toUpperCase());
       expect(admin).not.toBeNull();
       expect(admin?.role).toBe("admin");
-      expect(admin?.phone).toBe("9014808515");
+      expect(admin?.phone).toBe(SOLE_ADMIN_PHONE);
     });
 
-    it("should find seed admin user by mobile phone number 9014808515", async () => {
-      const admin = await getUserByEmailFromDB("9014808515");
+    it("should find seed admin user by mobile phone number", async () => {
+      const { SOLE_ADMIN_EMAIL, SOLE_ADMIN_PHONE } = await import("./security");
+      const admin = await getUserByEmailFromDB(SOLE_ADMIN_PHONE);
       expect(admin).not.toBeNull();
-      expect(admin?.email).toBe("ganenakartiks7@gmail.com");
+      expect(admin?.email).toBe(SOLE_ADMIN_EMAIL);
       expect(admin?.role).toBe("admin");
     });
 
     it("should verify admin default password admin123 against stored hash", async () => {
-      const { verifyPassword } = await import("./security");
-      const admin = await getUserByEmailFromDB("ganenakartiks7@gmail.com");
+      const { verifyPassword, SOLE_ADMIN_EMAIL } = await import("./security");
+      const admin = await getUserByEmailFromDB(SOLE_ADMIN_EMAIL);
       expect(admin).not.toBeNull();
       const isValid = await verifyPassword("admin123", admin!.passwordHash);
       expect(isValid).toBe(true);

@@ -343,7 +343,7 @@ export default function CartPage() {
                     <input
                       type="tel"
                       required
-                      placeholder="e.g. 9014808515"
+                      placeholder="e.g. 9876543210"
                       value={phone}
                       onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                       className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs text-[var(--text)] font-mono"

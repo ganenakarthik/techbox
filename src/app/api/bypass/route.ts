@@ -5,8 +5,12 @@ export async function GET(req: NextRequest) {
   const secret = searchParams.get("secret") || searchParams.get("dev");
   const isLogout = searchParams.get("logout") === "true";
 
-  // Allowed secret keys for Ganen Karthik
-  const VALID_SECRETS = ["ganen2026", "partsly2026", "ganen", "admin123", "9014808515"];
+  const defaultSecrets = ["partsly2026", "hardwaredev2026"];
+  const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
+    .split(",")
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  const validSecrets = envSecrets.length > 0 ? envSecrets : defaultSecrets;
 
   if (isLogout) {
     const response = NextResponse.redirect(new URL("/maintenance", req.url));
@@ -18,9 +22,9 @@ export async function GET(req: NextRequest) {
     return response;
   }
 
-  if (secret && VALID_SECRETS.includes(secret.toLowerCase())) {
+  if (secret && validSecrets.includes(secret.toLowerCase().trim())) {
     // Set 30-day developer bypass cookie
-    const response = NextResponse.redirect(new URL("/", req.url));
+    const response = NextResponse.json({ success: true, message: "Authorized. Access granted." });
     response.cookies.set("partsly_dev_bypass", "true", {
       path: "/",
       maxAge: 30 * 24 * 60 * 60, // 30 days
