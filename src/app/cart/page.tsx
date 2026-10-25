@@ -129,6 +129,29 @@ export default function CartPage() {
             {/* STEP 1: CART REVIEW */}
             {checkoutStep === "review" && (
               <div className="space-y-4">
+                {/* Free Shipping Progress Indicator */}
+                <div className="rounded-2xl bg-[#FFF7F2] border border-[#FF6A00]/25 p-4 space-y-2">
+                  <div className="flex items-center justify-between text-xs font-bold text-[#101010]">
+                    <span className="flex items-center gap-1.5">
+                      <span>📦</span>
+                      {subtotal >= 1000 ? (
+                        <span className="text-emerald-600">You unlocked FREE Express Delivery!</span>
+                      ) : (
+                        <span>
+                          Add <strong className="text-[#FF6A00]">₹{Math.max(0, 1000 - subtotal)}</strong> more for FREE shipping!
+                        </span>
+                      )}
+                    </span>
+                    <span className="text-[11px] text-neutral-500 font-mono">₹{subtotal}/₹1,000</span>
+                  </div>
+                  <div className="w-full h-2 rounded-full bg-neutral-200 overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-[#FFA149] to-[#FF6A00] transition-all duration-300"
+                      style={{ width: `${Math.min(100, Math.round((subtotal / 1000) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+
                 <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--muted)]">Items in your Cart ({cart.length})</h3>
                 <div className="space-y-3">
                   {cart.map((item) => (

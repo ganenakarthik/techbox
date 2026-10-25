@@ -46,21 +46,37 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 pt-20 backdrop-blur-md transition-opacity">
       <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--surface)] shadow-2xl">
         {/* Search Header Input */}
-        <div className="relative border-b border-[var(--line)] p-4">
-          <input
-            type="text"
-            autoFocus
-            placeholder="Search component name, MPN, SKU, category (e.g. ESP32, STM32, Servo, PETG)..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3 text-base text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-          />
-          <button
-            onClick={onClose}
-            className="absolute right-6 top-7 text-xs font-bold uppercase tracking-wider text-[var(--muted)] hover:text-[var(--text)]"
-          >
-            ESC
-          </button>
+        <div className="relative border-b border-[#E7E9ED] p-4 space-y-3">
+          <div className="relative">
+            <input
+              type="text"
+              autoFocus
+              placeholder="Search components, MPN, SKU, category (e.g. ESP32, Arduino, Sensor)..."
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="w-full rounded-2xl border border-[#E7E9ED] bg-[#F8F9FA] px-4 py-3 text-sm text-[#101010] placeholder-neutral-400 focus:border-[#FF6A00] focus:outline-none"
+            />
+            <button
+              onClick={onClose}
+              className="absolute right-4 top-3.5 text-xs font-mono font-bold uppercase tracking-wider text-neutral-400 hover:text-neutral-900"
+            >
+              ESC
+            </button>
+          </div>
+
+          {/* Quick Tag Suggestion Chips (Matches Reference Mockup) */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+            <span className="text-[11px] font-semibold text-neutral-400 mr-1">Trending:</span>
+            {["ESP32", "NodeMCU", "Development Board", "Sensors", "Motors"].map((tag) => (
+              <button
+                key={tag}
+                onClick={() => setQuery(tag)}
+                className="px-3 py-1 rounded-full bg-[#F5F6F8] hover:bg-[#FF6A00]/10 hover:text-[#FF6A00] border border-[#E7E9ED] text-[11px] font-medium text-neutral-700 transition-colors shrink-0"
+              >
+                {tag}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Results List */}

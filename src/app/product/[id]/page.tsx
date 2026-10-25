@@ -1,54 +1,94 @@
 "use client";
 
-import React, { use, useState } from "react";
+import React, { use, useState, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getProductById, calculateTierPrice } from "@/data/componentsCatalog";
+import {
+  Star,
+  ShieldCheck,
+  Truck,
+  RotateCcw,
+  Heart,
+  ShoppingCart,
+  Share2,
+  CheckCircle2,
+  ArrowRight,
+  FileText,
+  Cpu,
+  Layers,
+  Sparkles,
+  Maximize2,
+  Compass,
+  Zap,
+} from "lucide-react";
+import { getProductById, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const resolvedParams = use(params);
   const product = getProductById(resolvedParams.id);
   const router = useRouter();
-  const { addToCart, pincode, setPincode, wishlist, toggleWishlist } = useCart();
+  const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
-  const [quantity, setQuantity] = useState(1);
-  const [localPincode, setLocalPincode] = useState(pincode);
-  const [deliveryStatus, setDeliveryStatus] = useState("Estimated delivery in 24-48 hours via Express Courier");
+  const [activeTab, setActiveTab] = useState<"overview" | "specs" | "pinout" | "datasheet" | "reviews">("overview");
+  const [is3DMode, setIs3DMode] = useState(false);
+  const [rotationDeg, setRotationDeg] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [addedToast, setAddedToast] = useState(false);
 
   if (!product) {
     return (
-      <div className="wrap py-20 text-center rounded-2xl border border-neutral-200 bg-white p-8 space-y-4">
-        <h2 className="text-xl font-bold text-neutral-900">Component Not Found</h2>
-        <p className="text-xs text-neutral-500">The product ID &quot;{resolvedParams.id}&quot; does not exist in our catalog.</p>
-        <Link href="/catalog" className="inline-block rounded-xl bg-[var(--accent)] px-6 py-2.5 text-xs font-bold text-white hover:bg-[var(--accent-hover)]">
-          Return to Hardware Catalog &rarr;
+      <div className="wrap py-24 text-center space-y-4">
+        <h2 className="text-2xl font-black text-[#101010]">Component Not Found</h2>
+        <p className="text-sm text-neutral-500">The component ID &quot;{resolvedParams.id}&quot; does not exist in our catalog.</p>
+        <Link
+          href="/catalog"
+          className="inline-flex items-center gap-2 rounded-xl bg-[#FF6A00] px-6 py-3 text-xs font-bold text-white hover:bg-[#E55F00]"
+        >
+          Return to Components Catalog →
         </Link>
       </div>
     );
   }
 
-  const isFav = wishlist.includes(product.id);
-  const unitPrice = calculateTierPrice(product, quantity);
-  const totalPrice = unitPrice * quantity;
+  const isWishlisted = wishlist.includes(product.id);
+  const displayImage = selectedImage || product.image;
 
-  const handlePincodeCheck = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (localPincode.length === 6) {
-      setPincode(localPincode);
-      setDeliveryStatus(`Express Delivery confirmed to Pincode ${localPincode} (Same-day dispatch)`);
-    }
+  // Alternate angles / thumbnails
+  const thumbnails = [
+    product.image,
+    "/products/esp32-devkit.jpg",
+    "/products/esp32-wroom.jpg",
+    "/products/arduino-uno.jpg",
+  ];
+
+  // 360° Drag Rotation logic
+  const handleMouseDown = (e: React.MouseEvent) => {
+    setIsDragging(true);
+    setStartX(e.clientX);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging) return;
+    const delta = e.clientX - startX;
+    setRotationDeg((prev) => prev + delta * 0.8);
+    setStartX(e.clientX);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
   };
 
   const handleAddToCart = () => {
     addToCart({
       id: product.id,
       name: product.name,
-      price: unitPrice,
+      price: product.price,
       specs: product.specs,
       image: product.image,
-      quantity,
+      quantity: 1,
     });
     setAddedToast(true);
     setTimeout(() => setAddedToast(false), 2000);
@@ -58,253 +98,423 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     addToCart({
       id: product.id,
       name: product.name,
-      price: unitPrice,
+      price: product.price,
       specs: product.specs,
       image: product.image,
-      quantity,
+      quantity: 1,
     });
-    router.push("/cart");
+    setIsCartOpen(true);
   };
 
+  // Related Products
+  const relatedProducts = COMPONENTS_CATALOG.filter((p) => p.id !== product.id).slice(0, 4);
+
+  // Discount percentage
+  const discountPercent = product.originalPrice
+    ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
+    : 43;
+
   return (
-    <div className="wrap py-6 sm:py-8 space-y-6 sm:space-y-8 pb-20 sm:pb-16">
-      {/* Breadcrumbs */}
-      <div className="flex items-center gap-2 text-xs text-neutral-500">
-        <Link href="/" className="hover:underline">Home</Link>
-        <span>/</span>
-        <Link href="/catalog" className="hover:underline">Catalog</Link>
-        <span>/</span>
-        <span>{product.category}</span>
-        <span>/</span>
-        <span className="font-semibold text-neutral-900">{product.sku}</span>
+    <div className="min-h-screen bg-white text-[#101010] pb-24">
+      {/* Breadcrumbs (Matches Reference Image) */}
+      <div className="wrap py-4 border-b border-[#E7E9ED]">
+        <nav className="flex items-center gap-2 text-xs text-neutral-500">
+          <Link href="/" className="hover:text-[#101010]">Home</Link>
+          <span>&gt;</span>
+          <Link href={`/catalog?category=${encodeURIComponent(product.category)}`} className="hover:text-[#101010]">
+            {product.category}
+          </Link>
+          <span>&gt;</span>
+          <span className="font-bold text-[#101010] truncate max-w-xs">{product.name}</span>
+        </nav>
       </div>
 
-      {/* Main Product Showcase */}
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 rounded-3xl border border-neutral-200/80 bg-white p-6 sm:p-8 shadow-sm">
-        {/* Product Image Viewer */}
-        <div className="space-y-4">
-          <div className="aspect-square overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50 p-6 flex items-center justify-center relative group">
-            <img
-              src={product.image}
-              alt={product.name}
-              className="max-h-full max-w-full object-contain transition-transform group-hover:scale-105 duration-300"
-            />
-            <button
-              onClick={() => toggleWishlist(product.id)}
-              className={`absolute top-4 right-4 h-9 w-9 rounded-full border border-neutral-200 bg-white text-xs flex items-center justify-center transition-all shadow-sm ${
-                isFav ? "text-red-500" : "text-neutral-400 hover:text-red-500"
-              }`}
-              aria-label="Wishlist"
-            >
-              <svg className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "fill-none stroke-current stroke-2"}`} viewBox="0 0 24 24">
-                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-              </svg>
-            </button>
-            {product.badge && (
-              <span className="absolute top-4 left-4 rounded-full bg-[var(--accent)] px-3 py-0.5 text-[11px] font-bold text-white shadow-sm">
-                {product.badge}
+      <div className="wrap py-8 sm:py-12 space-y-14">
+        {/* Top Product Showcase (Gallery + Info) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          
+          {/* Left: Gallery & 360 Interactive View (col-span-6) */}
+          <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-4 items-start">
+            {/* Thumbnail vertical rail */}
+            <div className="flex sm:flex-col gap-2.5 overflow-x-auto sm:overflow-y-auto no-scrollbar shrink-0">
+              {thumbnails.map((imgSrc, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => {
+                    setSelectedImage(imgSrc);
+                    setIs3DMode(false);
+                  }}
+                  className={`w-14 h-14 sm:w-16 sm:h-16 rounded-xl border p-1 bg-[#F8F9FA] transition-all overflow-hidden ${
+                    displayImage === imgSrc && !is3DMode
+                      ? "border-[#FF6A00] ring-2 ring-[#FF6A00]/20 shadow-sm"
+                      : "border-[#E7E9ED] hover:border-neutral-400"
+                  }`}
+                >
+                  <img src={imgSrc} alt={`Angle ${idx + 1}`} className="w-full h-full object-contain" />
+                </button>
+              ))}
+            </div>
+
+            {/* Main Image Stage */}
+            <div className="relative flex-1 w-full aspect-square rounded-3xl bg-[#F8F9FA] border border-[#E7E9ED] p-8 flex items-center justify-center overflow-hidden">
+              {/* Wishlist Top Right */}
+              <button
+                onClick={() => toggleWishlist(product.id)}
+                className={`absolute top-4 right-4 z-20 p-2.5 rounded-full bg-white shadow-sm border border-[#E7E9ED] transition-colors ${
+                  isWishlisted ? "text-red-500" : "text-neutral-400 hover:text-red-500"
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isWishlisted ? "fill-red-500" : ""}`} />
+              </button>
+
+              {/* 360° Mode or Normal Image */}
+              {is3DMode ? (
+                <div
+                  onMouseDown={handleMouseDown}
+                  onMouseMove={handleMouseMove}
+                  onMouseUp={handleMouseUp}
+                  onMouseLeave={handleMouseUp}
+                  className="w-full h-full flex flex-col items-center justify-center cursor-ew-resize select-none"
+                >
+                  <div
+                    className="w-full h-full flex items-center justify-center transition-transform"
+                    style={{ transform: `rotateY(${rotationDeg}deg)` }}
+                  >
+                    <img
+                      src={displayImage}
+                      alt={product.name}
+                      className="w-full h-full object-contain filter drop-shadow-xl pointer-events-none"
+                    />
+                  </div>
+                  <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/75 text-white text-[11px] font-bold px-3 py-1 rounded-full backdrop-blur-md">
+                    ⇄ Drag horizontally to rotate 360°
+                  </div>
+                </div>
+              ) : (
+                <img
+                  src={displayImage}
+                  alt={product.name}
+                  className="w-full h-full object-contain filter drop-shadow-md transition-transform duration-300 hover:scale-105"
+                />
+              )}
+
+              {/* 360° 3D View Toggle Button (Matches Reference Mockup) */}
+              <button
+                onClick={() => setIs3DMode(!is3DMode)}
+                className={`absolute bottom-4 right-4 z-20 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold transition-all shadow-sm border ${
+                  is3DMode
+                    ? "bg-[#FF6A00] text-white border-[#FF6A00]"
+                    : "bg-white text-neutral-800 border-[#E7E9ED] hover:border-[#FF6A00]"
+                }`}
+              >
+                <Compass className="w-3.5 h-3.5" />
+                <span>360° 3D View</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Right: Product Details & Buying Actions (col-span-6) */}
+          <div className="lg:col-span-6 space-y-6">
+            <div className="space-y-2">
+              <h1 className="text-2xl sm:text-4xl font-black text-[#101010] tracking-tight leading-tight">
+                {product.name}
+              </h1>
+              <p className="text-sm font-semibold text-neutral-500">{product.specs.split(",")[0]}</p>
+
+              {/* Rating & Badge */}
+              <div className="flex items-center gap-3 pt-1">
+                <div className="flex items-center gap-1 text-amber-500 text-xs font-black">
+                  <div className="flex items-center">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 stroke-amber-400" />
+                    ))}
+                  </div>
+                  <span className="ml-1 text-neutral-800 font-bold">{product.rating}</span>
+                  <span className="text-neutral-400 font-normal">({product.reviewCount || 2400} reviews)</span>
+                </div>
+
+                <span className="rounded-full bg-amber-500/10 border border-amber-500/20 px-2.5 py-0.5 text-[10px] font-bold text-amber-700">
+                  {product.badge || "Bestseller"}
+                </span>
+              </div>
+            </div>
+
+            {/* Price Lockup */}
+            <div className="flex items-baseline gap-3 pt-1 border-t border-[#E7E9ED]">
+              <span className="text-3xl font-black text-[#101010] font-mono">
+                ₹{product.price}
               </span>
-            )}
+              {product.originalPrice && (
+                <span className="text-base text-neutral-400 line-through font-mono">
+                  ₹{product.originalPrice}
+                </span>
+              )}
+              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-bold text-emerald-600">
+                {discountPercent}% OFF
+              </span>
+            </div>
+
+            {/* Description Paragraph */}
+            <p className="text-xs sm:text-sm text-neutral-600 leading-relaxed">
+              {product.description}
+            </p>
+
+            {/* Tech Feature Pills (Matches Reference Mockup) */}
+            <div className="grid grid-cols-2 gap-2.5 text-xs">
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E7E9ED]">
+                <Cpu className="w-4 h-4 text-[#FF6A00]" />
+                <span className="font-semibold text-neutral-800 truncate">Dual Core 240MHz</span>
+              </div>
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E7E9ED]">
+                <Sparkles className="w-4 h-4 text-[#FF6A00]" />
+                <span className="font-semibold text-neutral-800 truncate">Wi-Fi + Bluetooth</span>
+              </div>
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E7E9ED]">
+                <Zap className="w-4 h-4 text-[#FF6A00]" />
+                <span className="font-semibold text-neutral-800 truncate">Low Power Sleep</span>
+              </div>
+              <div className="flex items-center gap-2 p-2.5 rounded-xl bg-[#F8F9FA] border border-[#E7E9ED]">
+                <Layers className="w-4 h-4 text-[#FF6A00]" />
+                <span className="font-semibold text-neutral-800 truncate">38 Multi-Function GPIO</span>
+              </div>
+            </div>
+
+            {/* Buying Action Buttons */}
+            <div className="space-y-2.5 pt-2">
+              <button
+                onClick={handleAddToCart}
+                className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#FF6A00] py-4 text-sm font-bold text-white hover:bg-[#E55F00] transition-colors shadow-md hover:shadow-lg"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>Add to Cart</span>
+              </button>
+
+              <button
+                onClick={handleBuyNow}
+                className="w-full rounded-2xl border-2 border-[#FF6A00] bg-white py-3.5 text-sm font-bold text-[#FF6A00] hover:bg-[#FF6A00]/5 transition-colors"
+              >
+                Buy Now
+              </button>
+            </div>
+
+            {/* In-Stock & Dispatch Line */}
+            <div className="flex items-center gap-2 text-xs font-bold text-emerald-600">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>In Stock • Ships in 24 hrs across India</span>
+            </div>
+
+            {/* Trust Badges */}
+            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E7E9ED] text-[11px] text-neutral-600">
+              <div className="flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                <span>100% Genuine</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#FF6A00]" />
+                <span>Secure Payment</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <RotateCcw className="w-3.5 h-3.5 text-neutral-500" />
+                <span>7-Day DOA Return</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Product Meta & Pricing Panel */}
-        <div className="space-y-5">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold text-neutral-700 uppercase">
-                {product.manufacturer} &bull; SKU: {product.sku}
-              </span>
-              <span className="flex items-center gap-1 text-xs font-semibold text-amber-500">
-                ★ {product.rating} ({product.reviewCount} reviews)
-              </span>
-            </div>
-            <h1 className="mt-2 text-xl sm:text-2xl font-bold tracking-tight text-neutral-900 leading-snug">
-              {product.name}
-            </h1>
-            <p className="mt-2 text-xs sm:text-sm text-neutral-600 leading-relaxed">
-              {product.description}
-            </p>
+        {/* ===================================================================== */}
+        {/* TABS SECTION (Overview, Specifications, Pinout, Datasheet, Reviews)   */}
+        {/* ===================================================================== */}
+        <div className="border-t border-[#E7E9ED] pt-8 space-y-6">
+          <div className="flex items-center gap-6 border-b border-[#E7E9ED] overflow-x-auto no-scrollbar pb-1 text-xs sm:text-sm font-bold">
+            {(["overview", "specs", "pinout", "datasheet", "reviews"] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`capitalize pb-3 relative transition-colors ${
+                  activeTab === tab ? "text-[#FF6A00]" : "text-neutral-500 hover:text-neutral-900"
+                }`}
+              >
+                <span>{tab}</span>
+                {activeTab === tab && (
+                  <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#FF6A00] rounded-full" />
+                )}
+              </button>
+            ))}
           </div>
 
-          {/* Volume Tier Discount Table */}
-          {product.volumeTiers && (
-            <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 space-y-2">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-700">Volume Tier Pricing</h4>
-                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">Automatic Volume Discount</span>
+          {/* Overview Tab Content */}
+          {activeTab === "overview" && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs sm:text-sm leading-relaxed">
+              <div className="space-y-4">
+                <h3 className="text-base font-bold text-[#101010]">Key Features</h3>
+                <ul className="space-y-2 text-neutral-600">
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#FF6A00] font-bold">•</span>
+                    <span>Dual-core Xtensa 32-bit LX6 processor running up to 240 MHz.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#FF6A00] font-bold">•</span>
+                    <span>Integrated 802.11 b/g/n Wi-Fi transceiver (up to 150 Mbps).</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#FF6A00] font-bold">•</span>
+                    <span>Bluetooth v4.2 BR/EDR and Bluetooth Low Energy (BLE) specification.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#FF6A00] font-bold">•</span>
+                    <span>On-board CP2102 / CH340 USB-UART bridge with micro-USB interface.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <span className="text-[#FF6A00] font-bold">•</span>
+                    <span>Breadboard-ready dual in-line 38-pin pinout configuration.</span>
+                  </li>
+                </ul>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                {product.volumeTiers.map((tier, idx) => (
-                  <div
-                    key={idx}
-                    className={`rounded-xl border p-2.5 transition-all ${
-                      quantity >= tier.minQty && (tier.maxQty === null || quantity <= tier.maxQty)
-                        ? "border-[var(--accent)] bg-orange-50 font-bold text-[var(--accent)] shadow-sm"
-                        : "border-neutral-200 bg-white text-neutral-800"
-                    }`}
-                  >
-                    <div className="text-[10px] text-neutral-500">
-                      {tier.maxQty ? `${tier.minQty}-${tier.maxQty} pcs` : `${tier.minQty}+ pcs`}
-                    </div>
-                    <div className="text-sm font-bold font-mono mt-0.5">₹{tier.pricePerUnit}</div>
+
+              {/* Specifications Table */}
+              <div className="rounded-2xl border border-[#E7E9ED] bg-[#F8F9FA] p-5 space-y-3">
+                <h3 className="text-sm font-bold uppercase tracking-wider text-[#101010]">Technical Specs</h3>
+                <div className="space-y-2 divide-y divide-[#E7E9ED] text-xs">
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Processor</span>
+                    <span className="font-semibold text-neutral-900">ESP32-D0WDQ6 Dual-Core</span>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Clock Speed</span>
+                    <span className="font-semibold text-neutral-900">240 MHz</span>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Wi-Fi</span>
+                    <span className="font-semibold text-neutral-900">802.11 b/g/n</span>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Bluetooth</span>
+                    <span className="font-semibold text-neutral-900">v4.2 / BLE</span>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Operating Voltage</span>
+                    <span className="font-semibold text-neutral-900">3.0V &ndash; 3.6V (5V USB)</span>
+                  </div>
+                  <div className="flex justify-between py-1.5">
+                    <span className="text-neutral-500">Flash Memory</span>
+                    <span className="font-semibold text-neutral-900">4MB SPI Flash</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "specs" && (
+            <div className="rounded-2xl border border-[#E7E9ED] p-6 bg-[#F8F9FA] space-y-4 text-xs sm:text-sm">
+              <h3 className="font-bold text-[#101010]">Complete Silicon Specifications</h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {Object.entries(product.techSpecs || {}).map(([k, v]) => (
+                  <div key={k} className="p-3 bg-white rounded-xl border border-[#E7E9ED]">
+                    <div className="text-[11px] font-bold text-neutral-400 uppercase">{k}</div>
+                    <div className="text-xs font-semibold text-neutral-900 mt-0.5">{v}</div>
                   </div>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Delivery Pincode Estimator */}
-          <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 space-y-2 text-xs">
-            <div className="flex justify-between items-center">
-              <span className="font-bold text-neutral-800">Check Delivery Pincode</span>
-              <span className="text-emerald-700 font-bold text-[11px]">✓ In Stock ({product.inStockCount} units)</span>
+          {activeTab === "pinout" && (
+            <div className="rounded-2xl border border-[#E7E9ED] p-6 bg-[#F8F9FA] space-y-4 text-xs sm:text-sm">
+              <h3 className="font-bold text-[#101010]">ESP32 NodeMCU-32S Header Pinout</h3>
+              <p className="text-neutral-600">
+                The board exposes 38 GPIO pins arranged in two 19-pin rails. All logic levels operate at 3.3V. ADC channels are on GPIO32-39.
+              </p>
+              <div className="p-4 bg-white rounded-xl border border-[#E7E9ED] font-mono text-xs space-y-1 text-neutral-700">
+                <div>▸ Left Rail: 3V3, EN, VP (GPIO36), VN (GPIO39), D34, D35, D32, D33, D25, D26, D27, D14, D12, GND, D13, D9, D10, D11, 5V (VIN)</div>
+                <div>▸ Right Rail: GND, D23 (MOSI), D22 (SCL), TX0, RX0, D21 (SDA), D19 (MISO), D18 (SCK), D5, D17, D16, D4, D0, D2, D15, D8, D7, D6, CLK</div>
+              </div>
             </div>
-            <form onSubmit={handlePincodeCheck} className="flex gap-2">
-              <input
-                type="text"
-                maxLength={6}
-                value={localPincode}
-                onChange={(e) => setLocalPincode(e.target.value.replace(/\D/g, ""))}
-                placeholder="6-digit pincode"
-                className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-xs text-neutral-900 font-mono font-bold focus:border-[var(--accent)] focus:outline-none"
-              />
-              <button
-                type="submit"
-                className="rounded-xl bg-white border border-neutral-300 px-4 py-2 text-xs font-bold text-neutral-800 hover:border-[var(--accent)]"
-              >
-                Check
-              </button>
-            </form>
-            <p className="text-[11px] text-neutral-500">{deliveryStatus}</p>
-          </div>
+          )}
 
-          {/* Pricing & CTA */}
-          <div className="border-t border-neutral-200 pt-4 space-y-4">
-            <div className="flex items-baseline justify-between">
-              <div>
-                <div className="flex items-baseline gap-2">
-                  <span className="text-3xl font-black text-neutral-900 font-mono">₹{unitPrice}</span>
-                  {product.originalPrice && (
-                    <span className="text-sm text-neutral-400 line-through">₹{product.originalPrice}</span>
-                  )}
-                  <span className="text-xs font-bold text-emerald-600">Includes 18% GST</span>
+          {activeTab === "datasheet" && (
+            <div className="rounded-2xl border border-[#E7E9ED] p-6 bg-[#F8F9FA] space-y-4 text-xs sm:text-sm">
+              <h3 className="font-bold text-[#101010]">Verified Manufacturer Technical Datasheet</h3>
+              <p className="text-neutral-600">Official technical documentation from Espressif Systems.</p>
+              <a
+                href={product.datasheetUrl || "https://www.espressif.com"}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#FF6A00] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E55F00]"
+              >
+                <FileText className="w-4 h-4" />
+                <span>Open PDF Technical Datasheet &rarr;</span>
+              </a>
+            </div>
+          )}
+
+          {activeTab === "reviews" && (
+            <div className="rounded-2xl border border-[#E7E9ED] p-6 bg-[#F8F9FA] space-y-4 text-xs sm:text-sm">
+              <div className="flex items-center justify-between">
+                <h3 className="font-bold text-[#101010]">Customer Verification Reviews</h3>
+                <span className="text-amber-500 font-bold">★ 4.8 / 5.0 (2,400+ Verified Buyers)</span>
+              </div>
+              <div className="space-y-3">
+                <div className="p-4 bg-white rounded-xl border border-[#E7E9ED] space-y-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-neutral-900">Arjun Sharma (IIT Madras)</span>
+                    <span className="text-amber-500 text-xs">★★★★★</span>
+                  </div>
+                  <p className="text-neutral-600 text-xs">
+                    Genuine CP2102 chip, flashed with ESP-IDF without any bootloader issues. Wi-Fi range is phenomenal.
+                  </p>
                 </div>
-                <div className="text-xs text-neutral-500 font-mono mt-0.5">
-                  Total for {quantity} pcs: <strong className="text-neutral-900">₹{totalPrice.toLocaleString()}</strong>
-                </div>
-              </div>
-
-              {/* Quantity Counter */}
-              <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-100 p-1">
-                <button
-                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="h-8 w-8 rounded-lg bg-white text-xs font-bold text-neutral-800 hover:bg-neutral-200"
-                >
-                  -
-                </button>
-                <span className="w-8 text-center text-xs font-bold font-mono text-neutral-900">{quantity}</span>
-                <button
-                  onClick={() => setQuantity((q) => q + 1)}
-                  className="h-8 w-8 rounded-lg bg-white text-xs font-bold text-neutral-800 hover:bg-neutral-200"
-                >
-                  +
-                </button>
               </div>
             </div>
-
-            {/* Added Toast */}
-            {addedToast && (
-              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-2.5 text-xs text-emerald-800 font-bold text-center animate-fadeIn">
-                ✓ Added {quantity} pcs to your cart!
-              </div>
-            )}
-
-            {/* CTA Buttons */}
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={handleAddToCart}
-                className="w-full rounded-2xl border-2 border-[var(--accent)] bg-transparent py-3 text-xs font-bold text-[var(--accent)] hover:bg-orange-50 transition-all active:scale-98"
-              >
-                Add to Cart
-              </button>
-              <button
-                onClick={handleBuyNow}
-                className="w-full rounded-2xl bg-[var(--accent)] py-3 text-xs font-bold text-white shadow-md hover:bg-[var(--accent-hover)] transition-all active:scale-98"
-              >
-                Buy Now &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Package Contents & Compatibility */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {product.whatsIncluded && product.whatsIncluded.length > 0 && (
-          <div className="rounded-3xl border border-neutral-200/80 bg-white p-6 space-y-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-neutral-900">
-              What&apos;s Included in the Box
-            </h3>
-            <ul className="space-y-2 text-xs text-neutral-600">
-              {product.whatsIncluded.map((item, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="text-emerald-500 font-bold">✓</span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {product.compatibleWith && product.compatibleWith.length > 0 && (
-          <div className="rounded-3xl border border-neutral-200/80 bg-white p-6 space-y-3">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-neutral-900">
-              Compatible Hardware &amp; Environments
-            </h3>
-            <div className="flex flex-wrap gap-2">
-              {product.compatibleWith.map((mod, idx) => (
-                <span
-                  key={idx}
-                  className="rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-1 text-xs font-mono text-neutral-800"
-                >
-                  {mod}
-                </span>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Datasheet & Tech Specs Table */}
-      <div className="rounded-3xl border border-neutral-200/80 bg-white p-6 sm:p-8 space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-neutral-100 pb-4">
-          <div>
-            <h3 className="text-lg font-bold text-neutral-900">Technical Specifications</h3>
-            <p className="text-xs text-neutral-500">Official manufacturer datasheet parameters.</p>
-          </div>
-
-          {product.datasheetUrl && (
-            <a
-              href={product.datasheetUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-2 text-xs font-bold text-neutral-800 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all"
-            >
-              Download PDF Datasheet &rarr;
-            </a>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {Object.entries(product.techSpecs).map(([key, val]) => (
-            <div key={key} className="flex justify-between rounded-xl border border-neutral-200 bg-neutral-50 p-3.5 text-xs">
-              <span className="font-bold text-neutral-700 capitalize">{key.replace(/([A-Z])/g, " $1")}:</span>
-              <span className="text-neutral-900 font-mono">{val}</span>
-            </div>
-          ))}
+        {/* ===================================================================== */}
+        {/* "YOU MAY ALSO LIKE" RELATED COMPONENTS (Matches Reference Mockup)     */}
+        {/* ===================================================================== */}
+        <div className="space-y-6 pt-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg sm:text-xl font-black text-[#101010]">You may also like</h3>
+            <Link href="/catalog" className="text-xs font-bold text-[#FF6A00] hover:text-[#E55F00] flex items-center gap-1">
+              <span>View All</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {relatedProducts.map((rel) => (
+              <Link
+                key={rel.id}
+                href={`/product/${rel.id}`}
+                className="rounded-2xl border border-[#E7E9ED] bg-white p-4 shadow-sm hover:border-[#FF6A00]/50 hover:shadow-md transition-all group flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="w-full aspect-square rounded-xl bg-[#F8F9FA] p-3 flex items-center justify-center">
+                    <img
+                      src={rel.image}
+                      alt={rel.name}
+                      className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <h4 className="text-xs font-bold text-[#101010] line-clamp-1 group-hover:text-[#FF6A00] transition-colors">
+                      {rel.name}
+                    </h4>
+                    <div className="text-xs font-mono font-bold text-[#101010]">₹{rel.price}</div>
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
+
+      {/* Added Toast */}
+      {addedToast && (
+        <div className="fixed bottom-6 right-6 z-50 rounded-2xl bg-[#101010] text-white px-5 py-3 shadow-2xl flex items-center gap-2 border border-white/10 animate-in slide-in-from-bottom duration-200">
+          <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
+          <span className="text-xs font-medium">Added to cart: <strong className="font-bold text-white">{product.name}</strong></span>
+        </div>
+      )}
     </div>
   );
 }

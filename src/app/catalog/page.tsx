@@ -268,83 +268,79 @@ export default function CatalogPage() {
               </button>
             </div>
           ) : viewMode === "grid" ? (
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
               {filtered.map((product) => {
                 const isFav = wishlist.includes(product.id);
                 return (
                   <div
                     key={product.id}
-                    className="rounded-2xl border border-neutral-200/80 bg-white p-3 sm:p-4 flex flex-col justify-between hover:shadow-md hover:border-neutral-300 transition-all relative group"
+                    className="flex flex-col justify-between rounded-2xl border border-[#E7E9ED] bg-white p-3.5 sm:p-4 shadow-sm hover:border-[#FF6A00]/40 hover:shadow-md transition-all relative group"
                   >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5">
-                        {product.stock}
-                      </span>
-                      <button
-                        onClick={() => toggleWishlist(product.id)}
-                        className="p-1 rounded-full text-neutral-400 hover:text-red-500 transition-colors"
-                        aria-label="Wishlist"
-                      >
-                        <svg className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : "fill-none stroke-current stroke-2"}`} viewBox="0 0 24 24">
-                          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-                        </svg>
-                      </button>
-                    </div>
-
-                    <Link href={`/product/${product.id}`} className="block my-2 overflow-hidden rounded-xl bg-neutral-50 h-32 sm:h-40 flex items-center justify-center p-2">
-                      <img
-                        src={product.image}
-                        alt={product.name}
-                        className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
-                      />
-                    </Link>
-
-                    <div className="space-y-1 pt-1">
-                      <div className="text-[10px] text-neutral-500 font-semibold uppercase tracking-wider truncate">
-                        {product.manufacturer}
+                    <div>
+                      {/* Top image box with wishlist button */}
+                      <div className="relative w-full aspect-square rounded-xl bg-[#F8F9FA] p-3 flex items-center justify-center overflow-hidden">
+                        <button
+                          onClick={() => toggleWishlist(product.id)}
+                          className={`absolute top-2 right-2 z-10 p-1.5 rounded-full bg-white/80 backdrop-blur-sm shadow-sm transition-colors ${
+                            isFav ? "text-red-500" : "text-neutral-400 hover:text-red-500"
+                          }`}
+                          aria-label="Wishlist"
+                        >
+                          <svg className={`w-3.5 h-3.5 ${isFav ? "fill-red-500 text-red-500" : "fill-none stroke-current stroke-2"}`} viewBox="0 0 24 24">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+                          </svg>
+                        </button>
+                        <Link href={`/product/${product.id}`} className="w-full h-full flex items-center justify-center">
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform duration-200"
+                          />
+                        </Link>
                       </div>
-                      <Link href={`/product/${product.id}`}>
-                        <h3 className="text-xs sm:text-sm font-bold text-neutral-900 line-clamp-2 hover:text-[var(--accent)] transition-colors leading-snug">
-                          {product.name}
-                        </h3>
-                      </Link>
-                      <div className="flex items-center gap-1 text-[11px] text-amber-500 font-semibold pt-0.5">
-                        <span>★</span>
-                        <span>{product.rating}</span>
-                        <span className="text-neutral-400">({product.reviewCount})</span>
-                      </div>
-                    </div>
 
-                    <div className="flex items-center justify-between pt-3 mt-2 border-t border-neutral-100">
-                      <div>
-                        <div className="text-base sm:text-lg font-black text-neutral-900">
-                          ₹{product.price}
-                        </div>
-                        {product.originalPrice && (
-                          <div className="text-[10px] text-neutral-400 line-through">
-                            ₹{product.originalPrice}
+                      {/* Title & Short Spec */}
+                      <div className="mt-3 space-y-1">
+                        <Link href={`/product/${product.id}`}>
+                          <h3 className="text-xs sm:text-sm font-bold text-[#101010] line-clamp-1 group-hover:text-[#FF6A00] transition-colors">
+                            {product.name}
+                          </h3>
+                        </Link>
+                        <p className="text-[11px] text-neutral-500 line-clamp-1">{product.specs}</p>
+
+                        {/* Price and Rating */}
+                        <div className="flex items-center justify-between pt-1">
+                          <div className="text-xs sm:text-sm font-black text-[#101010] font-mono">
+                            ₹{product.price}
                           </div>
-                        )}
+                          <div className="flex items-center gap-1 text-[10px] font-bold text-amber-500">
+                            <span>★</span>
+                            <span>{product.rating}</span>
+                          </div>
+                        </div>
                       </div>
-
-                      <button
-                        onClick={() =>
-                          addToCart({
-                            id: product.id,
-                            name: product.name,
-                            price: product.price,
-                            specs: product.specs,
-                            image: product.image,
-                          })
-                        }
-                        className="w-8 h-8 rounded-full bg-[var(--accent)] text-white flex items-center justify-center hover:bg-[var(--accent-hover)] active:scale-95 transition-all shadow-sm"
-                        aria-label={`Add ${product.name} to cart`}
-                      >
-                        <svg className="w-4 h-4 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
-                          <path d="M12 5v14M5 12h14" />
-                        </svg>
-                      </button>
                     </div>
+
+                    {/* Add to Cart Button */}
+                    <button
+                      onClick={() =>
+                        addToCart({
+                          id: product.id,
+                          name: product.name,
+                          price: product.price,
+                          specs: product.specs,
+                          image: product.image,
+                        })
+                      }
+                      className="w-full mt-3 rounded-xl bg-[#FF6A00] py-2 text-xs font-bold text-white hover:bg-[#E55F00] transition-colors shadow-sm flex items-center justify-center gap-1.5"
+                    >
+                      <svg className="w-3.5 h-3.5 fill-none stroke-current stroke-2" viewBox="0 0 24 24">
+                        <circle cx="8" cy="21" r="1" />
+                        <circle cx="19" cy="21" r="1" />
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12" />
+                      </svg>
+                      <span>Add to Cart</span>
+                    </button>
                   </div>
                 );
               })}

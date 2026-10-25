@@ -4,39 +4,53 @@
 
 :root {
   color-scheme: light;
-  --bg: #f8f9fa;
-  --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --text: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --inverse: #0f172a;
-  --inverse-text: #ffffff;
-  --accent: #ff5000;
-  --accent-hover: #e04400;
-  --brand-blue: #0070f3;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --surface-2: #F8F9FA;
+  --surface-3: #EDEFF2;
+  --text: #101010;
+  --muted: #667085;
+  --line: #E7E9ED;
+  --inverse: #101010;
+  --inverse-text: #FFFFFF;
+  
+  /* Partsly Signature Brand Colors */
+  --accent: #FF6A00;
+  --accent-hover: #E55F00;
+  --accent-light: #FFF3EB;
+  --accent-glow: rgba(255, 106, 0, 0.35);
+  
+  /* Hero Dark Theme Colors */
+  --hero-bg: #08090B;
+  --hero-surface: #101217;
+  --hero-card: rgba(18, 20, 26, 0.75);
+  --hero-line: rgba(255, 255, 255, 0.08);
+  --hero-text: #FFFFFF;
+  --hero-muted: #94A3B8;
+
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.06), 0 2px 6px -1px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 12px 24px -4px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+  --shadow-orange: 0 8px 24px -4px rgba(255, 106, 0, 0.3);
+
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #0b0f17;
-  --surface: #141b26;
-  --surface-2: #1e2838;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --line: #263346;
-  --inverse: #f8fafc;
-  --inverse-text: #0b0f17;
-  --accent: #ff5000;
-  --accent-hover: #ff6a2b;
-  --brand-blue: #38bdf8;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+  --bg: #08090B;
+  --surface: #101217;
+  --surface-2: #161922;
+  --surface-3: #1E222D;
+  --text: #F8FAFC;
+  --muted: #94A3B8;
+  --line: #202532;
+  --inverse: #FFFFFF;
+  --inverse-text: #08090B;
+  --accent: #FF6A00;
+  --accent-hover: #FF7D21;
+  --accent-light: rgba(255, 106, 0, 0.15);
+  --accent-glow: rgba(255, 106, 0, 0.5);
 }
 
 * {
@@ -74,30 +88,84 @@ body:has([data-maintenance="true"]) header {
   }
 }
 
-/* Official Partsly Brand Squircle Mark */
+/* Brand Squircle Badge */
 .brand-mark {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
-  padding: 4px;
+  width: 36px;
+  height: 36px;
+  padding: 6px;
   border-radius: 10px;
-  background: #f1f3f5;
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+  background: #FF6A00;
+  box-shadow: 0 4px 12px rgba(255, 106, 0, 0.35);
+  color: white;
   flex: 0 0 auto;
 }
 
-.brand-mark img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  border-radius: 6px;
+/* Floating 3D Perspective Card */
+.perspective-container {
+  perspective: 1200px;
 }
 
-/* Custom Scrollbar */
+.float-3d-card {
+  transform-style: preserve-3d;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1);
+  will-change: transform;
+}
+
+@keyframes gentle-float {
+  0%, 100% {
+    transform: translateY(0px) rotateX(12deg) rotateY(-18deg) rotateZ(4deg);
+  }
+  50% {
+    transform: translateY(-14px) rotateX(15deg) rotateY(-14deg) rotateZ(6deg);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentle-float 6s ease-in-out infinite;
+}
+
+@keyframes energy-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.05);
+  }
+}
+
+.animate-energy-pulse {
+  animation: energy-pulse 3.5s ease-in-out infinite;
+}
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 24s linear infinite;
+}
+
+/* Hide scrollbars for clean carousel UX */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom Clean Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -109,7 +177,7 @@ body:has([data-maintenance="true"]) header {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(100, 116, 139, 0.3);
-  border-radius: 4px;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

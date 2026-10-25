@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { X, Trash2, Plus, Minus, ArrowRight, ShieldCheck, Tag, Sparkles } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { useRouter } from "next/navigation";
 
 export const CartDrawerGlobal: React.FC = () => {
   const {
@@ -12,235 +14,226 @@ export const CartDrawerGlobal: React.FC = () => {
     isCartOpen,
     setIsCartOpen,
     subtotal,
-    gstAmount,
     shippingFee,
     grandTotal,
-    clearCart,
+    couponCode,
+    applyCoupon,
+    discountAmount,
   } = useCart();
+  const router = useRouter();
 
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
-  const [checkoutStep, setCheckoutStep] = useState<"address" | "payment" | "success">("address");
-  const [utrNumber, setUtrNumber] = useState("");
+  const [inputCoupon, setInputCoupon] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
 
-  if (!isCartOpen && !isCheckoutOpen) return null;
+  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const freeShippingThreshold = 1000;
+  const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
+  const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+
+  const handleApplyCoupon = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!inputCoupon.trim()) return;
+    const ok = applyCoupon(inputCoupon.trim());
+    if (ok) {
+      setCouponMessage("Coupon applied successfully!");
+    } else {
+      setCouponMessage("Invalid coupon code. Try 'PARTSLY10' or 'FIRST50'");
+    }
+  };
+
+  if (!isCartOpen) return null;
 
   return (
-    <>
-      {/* Cart Drawer */}
-      {isCartOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-[var(--surface)] border-l border-[var(--line)] p-6 flex flex-col justify-between h-full shadow-2xl">
-            <div>
-              <div className="flex items-center justify-between border-b border-[var(--line)] pb-4 mb-4">
-                <h3 className="text-lg font-bold text-[var(--text)]">🛒 Shopping Cart</h3>
-                <button
-                  onClick={() => setIsCartOpen(false)}
-                  className="rounded-lg p-2 text-xs font-bold text-[var(--muted)] hover:bg-[var(--surface-2)]"
-                >
-                  ✕ Close
-                </button>
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
+      <div className="relative w-full max-w-md bg-white border-l border-[#E7E9ED] flex flex-col justify-between h-full shadow-2xl animate-in slide-in-from-right duration-300">
+        
+        {/* Header */}
+        <div className="flex items-center justify-between p-5 border-b border-[#E7E9ED]">
+          <div className="flex items-center gap-2">
+            <h3 className="text-base sm:text-lg font-black text-[#101010]">
+              Your Cart
+            </h3>
+            <span className="rounded-full bg-[#FF6A00]/10 text-[#FF6A00] font-bold text-xs px-2.5 py-0.5">
+              {totalItems}
+            </span>
+          </div>
+          <button
+            onClick={() => setIsCartOpen(false)}
+            className="p-1.5 rounded-xl text-neutral-400 hover:text-neutral-900 hover:bg-neutral-100 transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Cart Items List */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+          {/* Free Shipping Progress Indicator */}
+          <div className="rounded-2xl bg-[#FFF7F2] border border-[#FF6A00]/20 p-3.5 space-y-2">
+            <div className="flex items-center justify-between text-xs font-bold text-[#101010]">
+              <span className="flex items-center gap-1.5">
+                <span>📦</span>
+                {amountNeededForFreeShipping === 0 ? (
+                  <span className="text-emerald-600">You unlocked FREE Delivery!</span>
+                ) : (
+                  <span>
+                    Add <strong className="text-[#FF6A00]">₹{amountNeededForFreeShipping}</strong> more for FREE shipping!
+                  </span>
+                )}
+              </span>
+              <span className="text-[11px] text-neutral-500 font-mono">₹{subtotal}/₹1,000</span>
+            </div>
+            <div className="w-full h-1.5 rounded-full bg-neutral-200 overflow-hidden">
+              <div
+                className="h-full bg-gradient-to-r from-[#FFA149] to-[#FF6A00] transition-all duration-300"
+                style={{ width: `${progressPercent}%` }}
+              />
+            </div>
+          </div>
+
+          {cart.length === 0 ? (
+            <div className="py-20 text-center space-y-3">
+              <div className="w-16 h-16 mx-auto rounded-full bg-neutral-100 flex items-center justify-center text-2xl">
+                🛒
               </div>
-
-              {cart.length === 0 ? (
-                <div className="py-12 text-center text-sm text-[var(--muted)]">Your shopping cart is empty</div>
-              ) : (
-                <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-1">
-                  {cart.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3"
-                    >
-                      <div className="flex items-center gap-3">
-                        <img src={item.image} alt={item.name} className="h-12 w-12 rounded-lg object-cover" />
-                        <div>
-                          <div className="text-xs font-bold text-[var(--text)] line-clamp-1">{item.name}</div>
-                          <div className="text-[11px] text-[var(--accent)] font-bold">₹{item.price}</div>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-2">
+              <p className="text-sm font-bold text-[#101010]">Your shopping cart is empty</p>
+              <p className="text-xs text-neutral-500 max-w-xs mx-auto">
+                Explore our catalog for genuine development boards, sensors, and robotics modules.
+              </p>
+              <button
+                onClick={() => {
+                  setIsCartOpen(false);
+                  router.push("/catalog");
+                }}
+                className="rounded-xl bg-[#FF6A00] px-5 py-2.5 text-xs font-bold text-white hover:bg-[#E55F00] transition-colors"
+              >
+                Browse Catalog
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3 divide-y divide-[#E7E9ED]">
+              {cart.map((item) => (
+                <div key={item.id} className="pt-3 first:pt-0 flex items-center gap-3">
+                  <img
+                    src={item.image}
+                    alt={item.name}
+                    className="w-16 h-16 rounded-xl object-contain bg-neutral-50 p-1.5 border border-[#E7E9ED] shrink-0"
+                  />
+                  <div className="flex-1 min-w-0 space-y-1">
+                    <h4 className="text-xs font-bold text-[#101010] truncate">{item.name}</h4>
+                    <div className="text-xs font-mono font-bold text-[#FF6A00]">₹{item.price}</div>
+                    
+                    {/* Quantity controls */}
+                    <div className="flex items-center gap-2 pt-0.5">
+                      <div className="flex items-center border border-[#E7E9ED] rounded-lg bg-neutral-50">
                         <button
-                          onClick={() => updateQuantity(item.id, -1)}
-                          className="h-6 w-6 rounded border border-[var(--line)] bg-[var(--surface)] text-xs font-bold"
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          className="p-1 hover:text-[#FF6A00] transition-colors"
                         >
-                          -
+                          <Minus className="w-3.5 h-3.5" />
                         </button>
-                        <span className="text-xs font-bold">{item.quantity}</span>
+                        <span className="px-2 text-xs font-bold font-mono text-neutral-800">{item.quantity}</span>
                         <button
-                          onClick={() => updateQuantity(item.id, 1)}
-                          className="h-6 w-6 rounded border border-[var(--line)] bg-[var(--surface)] text-xs font-bold"
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          className="p-1 hover:text-[#FF6A00] transition-colors"
                         >
-                          +
-                        </button>
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="ml-2 text-xs text-red-500 hover:underline"
-                        >
-                          ✕
+                          <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     </div>
-                  ))}
-                </div>
-              )}
-            </div>
+                  </div>
 
-            {cart.length > 0 && (
-              <div className="border-t border-[var(--line)] pt-4 space-y-3">
-                <div className="space-y-1 text-xs text-[var(--muted)]">
-                  <div className="flex justify-between">
-                    <span>Subtotal:</span>
-                    <span className="font-mono text-[var(--text)]">₹{subtotal.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>GST (18%):</span>
-                    <span className="font-mono text-[var(--text)]">₹{gstAmount.toLocaleString()}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span>Express Shipping:</span>
-                    <span className="font-mono text-[var(--text)]">
-                      {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-sm font-bold text-[var(--text)] border-t border-[var(--line)] pt-2">
-                    <span>Grand Total:</span>
-                    <span className="font-mono text-[var(--accent)]">₹{grandTotal.toLocaleString()}</span>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <Link
-                    href="/cart"
-                    onClick={() => setIsCartOpen(false)}
-                    className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] py-3 text-center text-xs font-bold text-[var(--text)] hover:bg-[var(--line)]"
-                  >
-                    View Full Cart Page
-                  </Link>
                   <button
-                    onClick={() => {
-                      setIsCartOpen(false);
-                      setIsCheckoutOpen(true);
-                    }}
-                    className="rounded-xl bg-[var(--accent)] py-3 text-xs font-bold text-white hover:opacity-90"
+                    onClick={() => removeFromCart(item.id)}
+                    className="p-2 text-neutral-400 hover:text-red-500 transition-colors shrink-0"
+                    title="Remove item"
                   >
-                    Pay & Verify UTR
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
+              ))}
+            </div>
+          )}
 
-      {/* 3-Step UTR Verification Checkout Modal */}
-      {isCheckoutOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md">
-          <div className="w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[var(--line)] pb-3 mb-4">
-              <h3 className="text-base font-bold text-[var(--text)]">💳 Indian UPI & UTR Payment Checkout</h3>
-              <button
-                onClick={() => setIsCheckoutOpen(false)}
-                className="text-xs font-bold text-[var(--muted)] hover:text-[var(--text)]"
-              >
-                ✕
-              </button>
+          {/* Coupon Code Section */}
+          {cart.length > 0 && (
+            <div className="pt-2 border-t border-[#E7E9ED]">
+              <form onSubmit={handleApplyCoupon} className="space-y-1.5">
+                <label className="text-[11px] font-bold text-neutral-600">Have a coupon code?</label>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={inputCoupon}
+                    onChange={(e) => setInputCoupon(e.target.value.toUpperCase())}
+                    placeholder="e.g. PARTSLY10"
+                    className="flex-1 rounded-xl border border-[#E7E9ED] bg-neutral-50 px-3 py-2 text-xs font-mono uppercase focus:outline-none focus:border-[#FF6A00]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl border border-[#E7E9ED] bg-white text-xs font-bold text-[#101010] hover:bg-neutral-50 transition-colors shrink-0"
+                  >
+                    Apply
+                  </button>
+                </div>
+                {couponMessage && (
+                  <p className="text-[11px] text-[#FF6A00] font-medium">{couponMessage}</p>
+                )}
+              </form>
+            </div>
+          )}
+        </div>
+
+        {/* Footer Pricing Summary & Checkout Button */}
+        {cart.length > 0 && (
+          <div className="p-5 border-t border-[#E7E9ED] bg-[#F8F9FA] space-y-4">
+            <div className="space-y-1.5 text-xs">
+              <div className="flex items-center justify-between text-neutral-600">
+                <span>Subtotal</span>
+                <span className="font-mono font-bold text-neutral-900">₹{subtotal}</span>
+              </div>
+              {discountAmount > 0 && (
+                <div className="flex items-center justify-between text-emerald-600">
+                  <span>Discount ({couponCode})</span>
+                  <span className="font-mono font-bold">-₹{discountAmount}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between text-neutral-600">
+                <span>Shipping</span>
+                <span className="font-mono font-bold text-emerald-600">
+                  {shippingFee === 0 ? "FREE" : `₹${shippingFee}`}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-sm font-black text-[#101010] pt-2 border-t border-[#E7E9ED]">
+                <span>Total</span>
+                <span className="font-mono text-base text-[#FF6A00]">₹{grandTotal}</span>
+              </div>
             </div>
 
-            {checkoutStep === "address" && (
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold uppercase text-[var(--muted)] font-mono">Step 1 of 2: Delivery Address</h4>
-                <input
-                  type="text"
-                  placeholder="Full Name / Engineering Org"
-                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)]"
-                />
-                <input
-                  type="text"
-                  placeholder="Street Address / Lab Location"
-                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)]"
-                />
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    placeholder="City (e.g. Bangalore)"
-                    className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)]"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Pincode (e.g. 560001)"
-                    className="rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)]"
-                  />
-                </div>
-                <button
-                  onClick={() => setCheckoutStep("payment")}
-                  className="w-full rounded-xl bg-[var(--accent)] py-3 text-xs font-bold text-white"
-                >
-                  Continue to UPI QR & UTR Entry →
-                </button>
-              </div>
-            )}
+            <button
+              onClick={() => {
+                setIsCartOpen(false);
+                router.push("/cart");
+              }}
+              className="w-full flex items-center justify-center gap-2 rounded-2xl bg-[#FF6A00] py-3.5 text-sm font-bold text-white hover:bg-[#E55F00] transition-all shadow-md hover:shadow-lg"
+            >
+              <span>Proceed to Checkout</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
 
-            {checkoutStep === "payment" && (
-              <div className="space-y-4">
-                <h4 className="text-xs font-bold uppercase text-[var(--muted)] font-mono">Step 2 of 2: Scan UPI QR & Submit 12-Digit UTR</h4>
-                <div className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-4 text-center">
-                  <div className="text-xs font-bold text-[var(--text)] mb-1">Scan & Pay ₹{grandTotal.toLocaleString()}</div>
-                  <div className="text-[11px] text-[var(--muted)] mb-3">UPI ID: <span className="font-mono text-[var(--accent)]">partsly@icici</span></div>
-                  <div className="inline-block border-4 border-white rounded-lg p-2 bg-white">
-                    <img
-                      src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=upi://pay?pa=partsly@icici&pn=Partsly%20Hardware&am=1000"
-                      alt="UPI QR Code"
-                      className="h-32 w-32"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[var(--muted)] mb-1">
-                    Enter 12-Digit UPI Transaction UTR Reference Number
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={12}
-                    placeholder="e.g. 384910293847"
-                    value={utrNumber}
-                    onChange={(e) => setUtrNumber(e.target.value)}
-                    className="w-full rounded-lg border border-[var(--line)] bg-[var(--surface-2)] p-2.5 font-mono text-sm font-bold text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  disabled={utrNumber.length < 10}
-                  onClick={() => setCheckoutStep("success")}
-                  className="w-full rounded-xl bg-[var(--accent)] py-3 text-xs font-bold text-white disabled:opacity-50"
-                >
-                  Verify UTR & Confirm Order (₹{grandTotal.toLocaleString()})
-                </button>
-              </div>
-            )}
-
-            {checkoutStep === "success" && (
-              <div className="py-6 text-center space-y-3">
-                <div className="text-4xl">🎉</div>
-                <h4 className="text-lg font-bold text-[var(--text)]">Order Verified & Confirmed!</h4>
-                <p className="text-xs text-[var(--muted)]">
-                  UTR Reference <span className="font-mono font-bold text-[var(--accent)]">{utrNumber}</span> has been logged. Tracking details sent to your registered phone.
-                </p>
-                <button
-                  onClick={() => {
-                    clearCart();
-                    setIsCheckoutOpen(false);
-                    setCheckoutStep("address");
-                  }}
-                  className="rounded-xl bg-[var(--surface-2)] border border-[var(--line)] px-6 py-2.5 text-xs font-bold text-[var(--text)]"
-                >
-                  Back to Partsly Store
-                </button>
-              </div>
-            )}
+            {/* Supported Payment Badges */}
+            <div className="flex items-center justify-center gap-3 text-[10px] font-bold text-neutral-400 font-mono pt-1">
+              <span>UPI</span>
+              <span>•</span>
+              <span>VISA</span>
+              <span>•</span>
+              <span>Mastercard</span>
+              <span>•</span>
+              <span>RuPay</span>
+              <span>•</span>
+              <span>NetBanking</span>
+            </div>
           </div>
-        </div>
-      )}
-    </>
+        )}
+      </div>
+    </div>
   );
 };

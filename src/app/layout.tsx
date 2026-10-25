@@ -49,52 +49,49 @@ export default function RootLayout({
                     {/* Brand Column */}
                     <div className="space-y-3">
                       <div className="flex items-center gap-2.5">
-                        <span className="brand-mark shrink-0" aria-hidden="true">
-                          <img src="/logo.png" alt="Partsly" className="h-full w-full object-contain rounded-md" />
-                        </span>
-                        <div className="flex flex-col leading-none">
-                          <span className="text-xl font-black text-[var(--text)]">
-                            partsly<span className="text-[var(--accent)]">.in</span>
-                          </span>
-                          <span className="text-[10px] font-bold text-[#0080ff] tracking-wider uppercase">
-                            hardware network
-                          </span>
+                        <div className="flex items-center justify-center w-8 h-8 rounded-xl bg-[#FF6A00] text-white shadow-sm">
+                          <svg className="w-4 h-4 fill-white stroke-white" viewBox="0 0 24 24">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                          </svg>
                         </div>
+                        <span className="text-xl font-black text-[#101010]">
+                          Partsly
+                        </span>
                       </div>
-                      <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-                        India&apos;s commercial hardware procurement desk. Factory-direct silicon, custom 1-6 layer PCB fabrication, and on-demand 3D printing.
+                      <p className="text-[11px] text-neutral-500 leading-relaxed">
+                        India&apos;s commercial hardware procurement desk. Factory-direct silicon, custom PCB fabrication, and on-demand 3D printing.
                       </p>
-                      <div className="text-[11px] text-emerald-400 font-bold flex items-center gap-1.5">
+                      <div className="text-[11px] text-emerald-600 font-bold flex items-center gap-1.5">
                         <span>✓</span> <span>100% Genuine Tested Components</span>
                       </div>
                     </div>
 
                     {/* Hardware & Fab Services */}
                     <div className="space-y-2.5">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">
-                        Manufacturing &amp; Store
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#101010]">
+                        Store &amp; Discovery
                       </h4>
                       <ul className="space-y-1.5 text-[11px]">
-                        <li><Link href="/catalog" className="hover:text-[var(--accent)]">Hardware Catalog</Link></li>
-                        <li><Link href="/catalog?category=Microcontrollers" className="hover:text-[var(--accent)]">Microcontrollers &amp; MCUs</Link></li>
-                        <li><Link href="/catalog?category=Sensors" className="hover:text-[var(--accent)]">Sensors &amp; IMU Modules</Link></li>
-                        <li><Link href="/pcb" className="hover:text-[var(--accent)] font-semibold text-[var(--accent)]">Custom PCB Instant Quote</Link></li>
-                        <li><Link href="/3d-printing" className="hover:text-[var(--accent)] font-semibold text-[var(--accent)]">3D Printing STL Service</Link></li>
-                        <li><Link href="/sourcing" className="hover:text-[var(--accent)]">BOM Sourcing Tool</Link></li>
+                        <li><Link href="/catalog" className="hover:text-[#FF6A00]">Hardware Catalog</Link></li>
+                        <li><Link href="/projects" className="hover:text-[#FF6A00] font-semibold text-[#FF6A00]">Project Discovery &amp; Builder</Link></li>
+                        <li><Link href="/catalog?category=Microcontrollers" className="hover:text-[#FF6A00]">Microcontrollers &amp; MCUs</Link></li>
+                        <li><Link href="/catalog?category=Sensors" className="hover:text-[#FF6A00]">Sensors &amp; Modules</Link></li>
+                        <li><Link href="/pcb" className="hover:text-[#FF6A00]">Custom PCB Instant Quote</Link></li>
+                        <li><Link href="/3d-printing" className="hover:text-[#FF6A00]">3D Printing STL Service</Link></li>
                       </ul>
                     </div>
 
                     {/* Customer Support Desk */}
                     <div className="space-y-2.5">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#101010]">
                         Engineering Desk
                       </h4>
                       <ul className="space-y-1.5 text-[11px]">
-                        <li><strong className="text-[var(--text)]">WhatsApp:</strong> +91 70326 35858</li>
-                        <li><strong className="text-[var(--text)]">Orders Desk:</strong> orders@partsly.in</li>
-                        <li><strong className="text-[var(--text)]">Fulfillment:</strong> Electronic City, Bangalore</li>
-                        <li><Link href="/account" className="hover:text-[var(--accent)] underline font-bold">Track Your Order →</Link></li>
-                        <li><Link href="/shipping" className="hover:text-[var(--accent)]">15-30 Min Campus Delivery</Link></li>
+                        <li><strong className="text-[#101010]">Email:</strong> support@partsly.in</li>
+                        <li><strong className="text-[#101010]">Orders Desk:</strong> orders@partsly.in</li>
+                        <li><strong className="text-[#101010]">Fulfillment:</strong> Electronic City, Bangalore</li>
+                        <li><Link href="/account" className="hover:text-[#FF6A00] underline font-bold">Track Your Order →</Link></li>
+                        <li><Link href="/shipping" className="hover:text-[#FF6A00]">Pan-India Express Delivery</Link></li>
                       </ul>
                     </div>
 
