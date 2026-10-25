@@ -42,7 +42,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "Dual-Core 240MHz, Wi-Fi + Bluetooth, Low Power, 38 GPIO Pins",
     rating: 4.8,
     reviewCount: 2400,
-    image: "/products/esp32-devkit.jpg",
+    image: "/products/esp32-trending-hd.png",
     datasheetUrl: "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 9, pricePerUnit: 399 },
@@ -60,7 +60,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     },
     whatsIncluded: ["1x ESP32 NodeMCU-32S Dev Board (Pre-soldered Pin Headers)"],
     compatibleWith: ["Arduino IDE", "ESP-IDF", "MicroPython", "PlatformIO", "FreeRTOS"],
-    description: "The ESP32 Dev Board is a powerful, low-cost microcontroller with built-in Wi-Fi and Bluetooth. Perfect for IoT, robotics, wearables and more."
+    description: "The ESP32 Dev Board is a versatile microcontroller featuring dual-core processor, Wi-Fi and Bluetooth connectivity, and a rich set of peripherals. Ideal for IoT projects, smart devices, and embedded systems."
   },
   {
     id: "hc-sr04-ultrasonic",
@@ -76,7 +76,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "Distance Measurement 2cm - 400cm, 5V DC, 15-degree measuring angle",
     rating: 4.6,
     reviewCount: 1300,
-    image: "/products/bme280.jpg",
+    image: "/products/ultrasonic-trending-hd.png",
     datasheetUrl: "https://www.sparkfun.com/datasheets/Sensors/Proximity/HC-SR04.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 9, pricePerUnit: 149 },
@@ -109,7 +109,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "ESP-12E module, 80MHz/160MHz, 4MB Flash, Integrated 802.11 b/g/n Wi-Fi",
     rating: 4.7,
     reviewCount: 940,
-    image: "/products/esp32-wroom.jpg",
+    image: "/products/rec-nodemcu-hd.png",
     datasheetUrl: "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
     techSpecs: {
       mcu: "Tensilica L106 32-bit @ 80MHz",
@@ -132,10 +132,10 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     badge: "Compact",
     stock: "In Stock",
     inStockCount: 310,
-    specs: "ATmega328P, 16MHz, 14 Digital I/O, 8 Analog Inputs, Breadboard Ready",
+    specs: "ATmega328P 16MHz, 14 Digital I/O, 8 Analog Inputs, Breadboard Ready",
     rating: 4.8,
     reviewCount: 1100,
-    image: "/products/arduino-uno.jpg",
+    image: "/products/rec-nano-hd.png",
     datasheetUrl: "https://docs.arduino.cc/hardware/nano",
     techSpecs: {
       microcontroller: "ATmega328P 8-bit AVR",
@@ -161,7 +161,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "ESP8266EX, 4MB Flash, USB-C / Micro-USB, 11 Digital Pins",
     rating: 4.8,
     reviewCount: 780,
-    image: "/products/esp32-wroom.jpg",
+    image: "/products/rec-wemos-hd.png",
     datasheetUrl: "https://www.wemos.cc/en/latest/d1/d1_mini.html",
     techSpecs: {
       processor: "ESP8266 @ 80MHz/160MHz",
@@ -186,7 +186,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "Dual-core Xtensa LX6, 240MHz, 520KB SRAM, Wi-Fi 802.11 b/g/n, BLE 4.2",
     rating: 4.9,
     reviewCount: 412,
-    image: "/products/esp32-wroom.jpg",
+    image: "/products/rec-wemos-hd.png",
     datasheetUrl: "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32d_esp32-wroom-32u_datasheet_en.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 9, pricePerUnit: 249 },
@@ -218,7 +218,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "ATmega328P MCU, 16MHz, 14 Digital I/O (6 PWM), 6 Analog Inputs, USB Interface",
     rating: 4.8,
     reviewCount: 290,
-    image: "/products/arduino-uno.jpg",
+    image: "/products/arduino-trending-hd.png",
     datasheetUrl: "https://docs.arduino.cc/resources/datasheets/A000066-datasheet.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 9, pricePerUnit: 649 },
@@ -344,7 +344,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "20-90% RH Humidity Range, 0-50°C Temp Range, 1-Wire Single Bus Digital Output",
     rating: 4.6,
     reviewCount: 180,
-    image: "/products/dht11.jpg",
+    image: "/products/dht11-trending-hd.png",
     datasheetUrl: "https://www.mouser.com/datasheet/2/758/DHT11-Technical-Data-Sheet-Translated-Version-1143054.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 9, pricePerUnit: 79 },
@@ -499,7 +499,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     specs: "1.8° Step Angle (200 Steps/Rev), 45Ncm Holding Torque, 1.7A per Phase, 4-Wire JST",
     rating: 4.9,
     reviewCount: 94,
-    image: "/products/nema17.jpg",
+    image: "/products/nema17-trending-hd.png",
     datasheetUrl: "https://www.omc-stepperonline.com/download/17HS19-2004S1.pdf",
     volumeTiers: [
       { minQty: 1, maxQty: 4, pricePerUnit: 890 },

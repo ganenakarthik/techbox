@@ -180,6 +180,28 @@ export const CartDrawerGlobal: React.FC = () => {
               </form>
             </div>
           )}
+
+          {/* Recently Viewed Carousel (Matches Reference Mockup) */}
+          <div className="pt-3 border-t border-[#E7E9ED] space-y-2">
+            <span className="text-[11px] font-bold text-neutral-500 uppercase tracking-wider">Recently Viewed</span>
+            <div className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1">
+              {[
+                { id: "esp32-devkit-v1", img: "/products/esp32-trending-hd.png" },
+                { id: "hc-sr04-ultrasonic", img: "/products/ultrasonic-trending-hd.png" },
+                { id: "dht11-sensor-module", img: "/products/dht11-trending-hd.png" },
+                { id: "arduino-uno-r3", img: "/products/arduino-trending-hd.png" },
+              ].map((r) => (
+                <Link
+                  key={r.id}
+                  href={`/product/${r.id}`}
+                  onClick={() => setIsCartOpen(false)}
+                  className="w-14 h-14 rounded-xl border border-[#E7E9ED] bg-[#F8F9FA] p-1.5 flex items-center justify-center shrink-0 hover:border-[#FF6A00] hover:scale-105 transition-all"
+                >
+                  <img src={r.img} alt="Recently viewed" className="w-full h-full object-contain" />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
 
         {/* Footer Pricing Summary & Checkout Button */}
