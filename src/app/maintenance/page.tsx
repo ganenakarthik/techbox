@@ -30,14 +30,14 @@ export default function MaintenancePage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-[#FAF7F2] text-[#111827] flex flex-col justify-between p-6 sm:p-10 lg:p-12 overflow-x-hidden selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
-      {/* Background Ambience: Subtle Warm Orange Glow in Top Left & Bottom Right */}
-      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#FF6A00]/15 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#FF6A00]/10 blur-[120px]" />
+    <div className="relative min-h-screen w-full bg-[#FAF7F2] text-[#111827] flex flex-col justify-between p-4 sm:p-8 lg:p-12 overflow-x-hidden selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      {/* Background Ambience: Subtle Warm Orange Glow */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#FF6A00]/15 blur-[100px] sm:blur-[120px]" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#FF6A00]/10 blur-[100px] sm:blur-[120px]" />
 
       {/* Decorative Technical Circuit Trace in Top Left Corner */}
       <svg
-        className="pointer-events-none absolute top-0 left-0 w-44 h-44 text-[#FF6A00]/25"
+        className="pointer-events-none absolute top-0 left-0 w-28 sm:w-44 h-28 sm:h-44 text-[#FF6A00]/25"
         viewBox="0 0 180 180"
         fill="none"
       >
@@ -58,7 +58,7 @@ export default function MaintenancePage() {
 
       {/* Decorative Technical Circuit Trace in Bottom Right Corner */}
       <svg
-        className="pointer-events-none absolute bottom-0 right-0 w-48 h-48 text-[#FF6A00]/25"
+        className="pointer-events-none absolute bottom-0 right-0 w-32 sm:w-48 h-32 sm:h-48 text-[#FF6A00]/25"
         viewBox="0 0 200 200"
         fill="none"
       >
@@ -80,23 +80,23 @@ export default function MaintenancePage() {
       {/* ========================================================================= */}
       {/* 1. TOP HEADER NAVIGATION LOCKUP                                           */}
       {/* ========================================================================= */}
-      <header className="relative z-10 max-w-[1360px] w-full mx-auto flex items-center justify-between pb-6">
+      <header className="relative z-10 max-w-[1360px] w-full mx-auto flex items-center justify-between pb-4 sm:pb-6">
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-white/80 p-1.5 shadow-2xs border border-neutral-200/60 flex items-center justify-center backdrop-blur-xs">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white/80 p-1.5 shadow-2xs border border-neutral-200/60 flex items-center justify-center backdrop-blur-xs">
             <img
               src="/brand/partsly-logo-transparent.png"
               alt="Partsly Logo"
               className="w-full h-full object-contain"
             />
           </div>
-          <span className="font-['Space_Grotesk'] text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
+          <span className="font-['Space_Grotesk'] text-xl sm:text-3xl font-extrabold tracking-tight text-[#111827]">
             Partsly
           </span>
         </div>
 
-        {/* Spaced Brand Pillars */}
-        <div className="font-['Space_Grotesk'] text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#9A8F82] font-semibold flex items-center gap-2">
+        {/* Spaced Brand Pillars (Optimized for Mobile) */}
+        <div className="font-['Space_Grotesk'] text-[10px] sm:text-xs uppercase tracking-[0.18em] sm:tracking-[0.28em] text-[#9A8F82] font-semibold flex items-center gap-1.5 sm:gap-2">
           <span>BUILD</span>
           <span className="text-[#FF6A00] font-bold">&bull;</span>
           <span>LEARN</span>
@@ -106,89 +106,89 @@ export default function MaintenancePage() {
       </header>
 
       {/* ========================================================================= */}
-      {/* 2. MAIN CENTER HERO (LIVE RESPONSIVE CODE + TRANSPARENT 3D MASCOT)        */}
+      {/* 2. MAIN CENTER HERO (RESPONSIVE DESKTOP & MOBILE GRID)                    */}
       {/* ========================================================================= */}
-      <main className="relative z-10 max-w-[1360px] w-full mx-auto my-auto py-6 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        {/* Left Column: Maintenance Notice & Key Features */}
-        <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-start space-y-6 text-left">
+      <main className="relative z-10 max-w-[1360px] w-full mx-auto my-auto py-4 sm:py-8 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-12 items-center">
+        {/* Left Column: Maintenance Notice & Headline */}
+        <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-center sm:items-start text-center sm:text-left space-y-4 sm:space-y-6">
           {/* Site Under Maintenance Pill Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF0E5] border border-[#FED7AA] text-[#E05C00] shadow-2xs">
-            <span className="material-symbols-outlined text-sm animate-spin" style={{ animationDuration: "12s" }}>
+          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFF0E5] border border-[#FED7AA] text-[#E05C00] shadow-2xs">
+            <span className="material-symbols-outlined text-xs sm:text-sm animate-spin" style={{ animationDuration: "12s" }}>
               settings
             </span>
-            <span className="font-['Space_Grotesk'] text-xs font-bold tracking-tight">
+            <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold tracking-tight">
               Site Under Maintenance
             </span>
           </div>
 
           {/* Large Headline */}
           <div className="space-y-1">
-            <h1 className="font-['Space_Grotesk'] text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-[#111827] tracking-tight leading-[1.08]">
+            <h1 className="font-['Space_Grotesk'] text-3xl sm:text-5xl lg:text-[56px] font-extrabold text-[#111827] tracking-tight leading-[1.1]">
               We&apos;re working to
             </h1>
-            <h2 className="font-['Space_Grotesk'] text-4xl sm:text-5xl lg:text-[58px] font-extrabold text-[#FF6A00] tracking-tight leading-[1.08]">
+            <h2 className="font-['Space_Grotesk'] text-3xl sm:text-5xl lg:text-[56px] font-extrabold text-[#FF6A00] tracking-tight leading-[1.1]">
               make Partsly better!
             </h2>
           </div>
 
           {/* Descriptive Copy */}
-          <p className="font-['Inter'] text-sm sm:text-base text-[#6B7280] max-w-xl leading-relaxed">
+          <p className="font-['Inter'] text-xs sm:text-base text-[#6B7280] max-w-xl leading-relaxed">
             Our team is currently performing some important updates to bring you a faster, smoother and more powerful experience.
           </p>
 
           {/* Reassurance Heart Note */}
-          <div className="flex items-center gap-2 text-xs sm:text-sm text-[#6B7280] font-medium pt-1">
-            <span className="text-[#FF6A00] text-base leading-none">♡</span>
+          <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#6B7280] font-medium pt-0.5 sm:pt-1">
+            <span className="text-[#FF6A00] text-sm sm:text-base leading-none">♡</span>
             <span>We&apos;ll be back soon. Thank you for your patience!</span>
           </div>
 
-          {/* 4 Feature Cards */}
-          <div className="w-full pt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {/* 4 Feature Cards: 2x2 on Mobile, 4x1 on Tablet/Desktop */}
+          <div className="w-full pt-2 sm:pt-4 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4">
             {/* 1. Better Performance */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3.5 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">memory</span>
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base sm:text-lg">memory</span>
               </div>
-              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+              <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                 Better<br />Performance
               </span>
             </div>
 
             {/* 2. New Features */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3.5 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">rocket_launch</span>
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base sm:text-lg">rocket_launch</span>
               </div>
-              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+              <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                 New<br />Features
               </span>
             </div>
 
             {/* 3. Improved Experience */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3.5 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">verified_user</span>
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base sm:text-lg">verified_user</span>
               </div>
-              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+              <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                 Improved<br />Experience
               </span>
             </div>
 
             {/* 4. Same Partsly */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1.5 p-3.5 rounded-2xl bg-white/70 border border-neutral-200/50 shadow-2xs backdrop-blur-xs">
-              <div className="w-8 h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                <span className="material-symbols-outlined text-lg">sentiment_satisfied</span>
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
+              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base sm:text-lg">sentiment_satisfied</span>
               </div>
-              <span className="font-['Space_Grotesk'] text-xs font-bold text-[#111827] leading-tight">
+              <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                 Same<br />Partsly
               </span>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Seamless Transparent 3D Robot Mascot & Components */}
-        <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center">
-          <div className="relative w-full max-w-[500px] flex items-center justify-center">
+        {/* Right Column: Seamless 3D Robot Mascot (Responsive on Mobile) */}
+        <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center order-first lg:order-last">
+          <div className="relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[500px] flex items-center justify-center">
             <img
               src="/maintenance/robot-clean.png"
               alt="Partsly Robot Technician"
@@ -201,20 +201,20 @@ export default function MaintenancePage() {
       {/* ========================================================================= */}
       {/* 3. BOTTOM DECORATIVE DIVIDER WITH ORANGE BOLT EMBLEM                      */}
       {/* ========================================================================= */}
-      <footer className="relative z-10 max-w-[1360px] w-full mx-auto pt-6 flex flex-col items-center gap-3">
+      <footer className="relative z-10 max-w-[1360px] w-full mx-auto pt-4 sm:pt-6 flex flex-col items-center gap-2 sm:gap-3">
         {/* Divider with central notch */}
         <div className="w-full flex items-center">
           <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
-          <div className="px-4 flex items-center justify-center">
-            <span className="material-symbols-outlined text-base text-[#FF6A00]">
+          <div className="px-3 sm:px-4 flex items-center justify-center">
+            <span className="material-symbols-outlined text-sm sm:text-base text-[#FF6A00]">
               bolt
             </span>
           </div>
           <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
         </div>
 
-        {/* Developer Bypass Toggle (Subtle & Inconspicuous) */}
-        <div className="flex items-center justify-between w-full text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-1">
+        {/* Developer Bypass Toggle */}
+        <div className="flex items-center justify-between w-full text-[10px] sm:text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-0.5 sm:pt-1">
           <span>&copy; {new Date().getFullYear()} Partsly Inc. All rights reserved.</span>
           <button
             onClick={() => setShowDevModal(true)}
