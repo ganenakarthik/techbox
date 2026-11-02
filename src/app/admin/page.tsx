@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { SecurityLog } from "@/lib/security";
 import { DBOrder, DBUser } from "@/lib/neon";
+import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 
 export default function AdminPage() {
   const { user, isAdmin, openAuthModal } = useAuth();
@@ -17,6 +18,13 @@ export default function AdminPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Warehouse Dispatch & Invoice state
+  const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
+  const [dispatchModalOrder, setDispatchModalOrder] = useState<DBOrder | null>(null);
+  const [courierPartnerInput, setCourierPartnerInput] = useState("Delhivery Express");
+  const [trackingNumberInput, setTrackingNumberInput] = useState("");
+  const [isSubmittingDispatch, setIsSubmittingDispatch] = useState(false);
 
   // Catalog Form state
   const [newProdName, setNewProdName] = useState("");
@@ -59,7 +67,11 @@ export default function AdminPage() {
     }
   }, [isAdmin, user]);
 
-  const handleUpdateStatus = async (orderId: string, newStatus: DBOrder["status"]) => {
+  const handleUpdateStatus = async (
+    orderId: string,
+    newStatus: DBOrder["status"],
+    fulfillment?: { trackingNumber?: string; courierPartner?: string }
+  ) => {
     if (!user) return;
 
     try {
@@ -69,6 +81,7 @@ export default function AdminPage() {
         body: JSON.stringify({
           orderId,
           newStatus,
+          ...fulfillment,
         }),
       });
 
@@ -78,6 +91,28 @@ export default function AdminPage() {
       }
     } catch (err) {
       console.error("Failed to update status:", err);
+    }
+  };
+
+  const handleOpenDispatchModal = (order: DBOrder) => {
+    setDispatchModalOrder(order);
+    setCourierPartnerInput(order.courierPartner || "Delhivery Express");
+    setTrackingNumberInput(order.trackingNumber || `DEL-${Math.floor(100000000 + Math.random() * 900000000)}`);
+  };
+
+  const handleConfirmDispatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!dispatchModalOrder) return;
+    setIsSubmittingDispatch(true);
+
+    try {
+      await handleUpdateStatus(dispatchModalOrder.id, "DISPATCHED", {
+        trackingNumber: trackingNumberInput.trim(),
+        courierPartner: courierPartnerInput.trim(),
+      });
+      setDispatchModalOrder(null);
+    } finally {
+      setIsSubmittingDispatch(false);
     }
   };
 
@@ -317,7 +352,7 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-xs font-heading font-bold">
-                {["ALL", "UTR_PENDING", "VERIFIED", "DISPATCHED", "DELIVERED"].map((st) => (
+                {["ALL", "UTR_PENDING", "VERIFIED", "PROCESSING", "DISPATCHED", "DELIVERED", "REJECTED"].map((st) => (
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
@@ -327,7 +362,7 @@ export default function AdminPage() {
                         : "border border-[#171717]/10 bg-white text-[#737373] hover:text-[#171717]"
                     }`}
                   >
-                    {st === "ALL" ? "All Statuses" : st}
+                    {st === "ALL" ? "All Orders" : st.replace("_", " ")}
                   </button>
                 ))}
               </div>
@@ -345,13 +380,14 @@ export default function AdminPage() {
                 filteredOrders.map((ord) => {
                   const isUtrPending = ord.status === "UTR_PENDING";
                   const isVerified = ord.status === "VERIFIED";
+                  const isProcessing = ord.status === "PROCESSING";
                   const isDispatched = ord.status === "DISPATCHED";
                   const isDelivered = ord.status === "DELIVERED";
 
                   return (
                     <div
                       key={ord.id}
-                      className="rounded-3xl border border-[#171717]/8 bg-white p-6 space-y-5 shadow-2xs"
+                      className="rounded-3xl border border-[#171717]/8 bg-white p-6 space-y-5 shadow-2xs hover:border-[#FF6A00]/20 transition-all"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/8 pb-4">
                         <div className="flex flex-wrap items-center gap-3">
@@ -369,6 +405,8 @@ export default function AdminPage() {
                             className={`rounded-full px-3 py-1 font-heading text-xs font-bold border flex items-center gap-1.5 ${
                               isVerified
                                 ? "bg-teal-50 text-teal-800 border-teal-200"
+                                : isProcessing
+                                ? "bg-indigo-50 text-indigo-800 border-indigo-200"
                                 : isDispatched
                                 ? "bg-blue-50 text-blue-800 border-blue-200"
                                 : isDelivered
@@ -392,11 +430,22 @@ export default function AdminPage() {
                           <p className="text-[#737373] text-[11px]">
                             Contact: <strong className="text-[#171717]">{ord.email}</strong>
                           </p>
-                          <div className="pt-1">
-                            <span className="font-heading font-bold text-[#171717] block mb-0.5">UPI Reference (UTR):</span>
-                            <span className="font-mono text-xs font-bold text-[#FF6A00] bg-white px-2.5 py-1 rounded border border-[#FF6A00]/25 inline-block">
-                              {ord.utrNumber || "NOT PROVIDED YET"}
-                            </span>
+                          <div className="pt-1 flex flex-wrap items-center gap-2">
+                            <div>
+                              <span className="font-heading font-bold text-[#171717] block mb-0.5">UPI Reference (UTR):</span>
+                              <span className="font-mono text-xs font-bold text-[#FF6A00] bg-white px-2.5 py-1 rounded border border-[#FF6A00]/25 inline-block">
+                                {ord.utrNumber || "NOT PROVIDED YET"}
+                              </span>
+                            </div>
+                            {ord.trackingNumber && (
+                              <div>
+                                <span className="font-heading font-bold text-[#171717] block mb-0.5">Courier AWB:</span>
+                                <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded border border-blue-200 inline-flex items-center gap-1">
+                                  <span>{ord.courierPartner || "Courier"}:</span>
+                                  <strong>{ord.trackingNumber}</strong>
+                                </span>
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -413,31 +462,69 @@ export default function AdminPage() {
                         </div>
                       </div>
 
-                      {/* Status Mutation Controls */}
+                      {/* Warehouse Fulfillment & Status Controls */}
                       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#171717]/8 pt-4 text-xs font-heading">
-                        <span className="text-[#737373] font-bold">Admin Dispatch Workflow:</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-[#737373] font-bold">Fulfillment:</span>
+                          <button
+                            onClick={() => setSelectedInvoiceOrder(ord)}
+                            className="rounded-xl border border-[#171717]/10 bg-white px-3 py-1.5 font-bold text-[#171717] hover:border-[#FF6A00] transition-all flex items-center gap-1 cursor-pointer shadow-2xs"
+                          >
+                            <span className="material-symbols-outlined text-sm text-[#FF6A00]">receipt_long</span>
+                            <span>Print Invoice &amp; Slip</span>
+                          </button>
+                        </div>
+
                         <div className="flex flex-wrap items-center gap-2">
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
-                            className="rounded-xl bg-teal-600 px-3.5 py-1.5 font-bold text-white hover:bg-teal-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                          >
-                            <span className="material-symbols-outlined text-sm">verified</span>
-                            <span>Verify UTR</span>
-                          </button>
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, "DISPATCHED")}
-                            className="rounded-xl bg-blue-600 px-3.5 py-1.5 font-bold text-white hover:bg-blue-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                          >
-                            <span className="material-symbols-outlined text-sm">local_shipping</span>
-                            <span>Mark Dispatched</span>
-                          </button>
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
-                            className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                          >
-                            <span className="material-symbols-outlined text-sm">task_alt</span>
-                            <span>Mark Delivered</span>
-                          </button>
+                          {isUtrPending && (
+                            <button
+                              onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
+                              className="rounded-xl bg-teal-600 px-3.5 py-1.5 font-bold text-white hover:bg-teal-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-sm">verified</span>
+                              <span>Verify UTR</span>
+                            </button>
+                          )}
+
+                          {isVerified && (
+                            <button
+                              onClick={() => handleUpdateStatus(ord.id, "PROCESSING")}
+                              className="rounded-xl bg-indigo-600 px-3.5 py-1.5 font-bold text-white hover:bg-indigo-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-sm">inventory_2</span>
+                              <span>Pack in ESD Pouch</span>
+                            </button>
+                          )}
+
+                          {(isVerified || isProcessing) && (
+                            <button
+                              onClick={() => handleOpenDispatchModal(ord)}
+                              className="rounded-xl bg-[#FF6A00] px-3.5 py-1.5 font-bold text-white hover:opacity-90 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                            >
+                              <span className="material-symbols-outlined text-sm">local_shipping</span>
+                              <span>Dispatch with AWB</span>
+                            </button>
+                          )}
+
+                          {isDispatched && (
+                            <>
+                              <button
+                                onClick={() => handleOpenDispatchModal(ord)}
+                                className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-1.5 font-bold text-blue-700 hover:bg-blue-100 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                              >
+                                <span className="material-symbols-outlined text-sm">edit</span>
+                                <span>Edit AWB</span>
+                              </button>
+                              <button
+                                onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
+                                className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                              >
+                                <span className="material-symbols-outlined text-sm">task_alt</span>
+                                <span>Mark Delivered</span>
+                              </button>
+                            </>
+                          )}
+
                           <button
                             onClick={() => handleUpdateStatus(ord.id, "REJECTED")}
                             className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100 transition-all flex items-center gap-1 cursor-pointer"
@@ -633,6 +720,123 @@ export default function AdminPage() {
             </div>
           </div>
         )}
+
+        {/* =========================================================================
+            WAREHOUSE DISPATCH & AWB GENERATION MODAL
+           ========================================================================= */}
+        {dispatchModalOrder && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+            <div className="relative w-full max-w-lg rounded-3xl border border-[#171717]/10 bg-white p-7 sm:p-8 shadow-2xl space-y-6">
+              <div className="flex items-center justify-between border-b border-[#171717]/8 pb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
+                    <span className="material-symbols-outlined text-lg">local_shipping</span>
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-extrabold text-[#171717] text-base">
+                      Warehouse Order Dispatch
+                    </h3>
+                    <p className="text-xs text-[#737373]">
+                      Assign AWB tracking number for Order {dispatchModalOrder.id}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => setDispatchModalOrder(null)}
+                  className="rounded-xl border border-neutral-200 p-2 text-neutral-500 hover:text-black hover:border-black text-xs font-bold"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Order Quick Context */}
+              <div className="bg-[#F8F9FA] p-4 rounded-2xl border border-[#171717]/6 text-xs space-y-1.5 font-sans">
+                <div className="flex justify-between">
+                  <span className="text-[#737373]">Customer:</span>
+                  <strong className="text-[#171717]">{dispatchModalOrder.customerName}</strong>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[#737373]">Email:</span>
+                  <span className="font-mono text-[#525252]">{dispatchModalOrder.email}</span>
+                </div>
+                <div>
+                  <span className="text-[#737373] block mb-0.5">Shipping Address:</span>
+                  <span className="text-[#171717] font-medium block">{dispatchModalOrder.address}</span>
+                </div>
+              </div>
+
+              {/* Dispatch Form */}
+              <form onSubmit={handleConfirmDispatch} className="space-y-4 text-xs font-sans">
+                <div>
+                  <label className="block mb-1.5 font-heading font-bold text-[#171717]">
+                    Select Logistics / Courier Partner
+                  </label>
+                  <select
+                    value={courierPartnerInput}
+                    onChange={(e) => setCourierPartnerInput(e.target.value)}
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/15 focus:outline-none"
+                  >
+                    <option value="Delhivery Express">Delhivery Express (Air &amp; Surface)</option>
+                    <option value="Blue Dart Air">Blue Dart Air Express</option>
+                    <option value="DTDC Express">DTDC Priority Express</option>
+                    <option value="India Post Speed Post">India Post (Speed Post)</option>
+                    <option value="Shadowfax">Shadowfax Hyperlocal / Express</option>
+                  </select>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="font-heading font-bold text-[#171717]">
+                      AWB / Courier Tracking Number
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const prefix = courierPartnerInput.includes("Blue") ? "BD" : "DEL";
+                        setTrackingNumberInput(`${prefix}-${Math.floor(100000000 + Math.random() * 900000000)}`);
+                      }}
+                      className="text-[11px] font-heading font-bold text-[#FF6A00] hover:underline cursor-pointer"
+                    >
+                      ⚡ Auto-Generate AWB
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={trackingNumberInput}
+                    onChange={(e) => setTrackingNumberInput(e.target.value)}
+                    placeholder="e.g. DEL-819283921 or 1409281729381"
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs font-mono font-bold text-[#171717] focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none uppercase"
+                  />
+                </div>
+
+                <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#171717]/8">
+                  <button
+                    type="button"
+                    onClick={() => setDispatchModalOrder(null)}
+                    className="rounded-2xl border border-[#171717]/10 px-5 py-2.5 font-heading text-xs font-bold text-[#737373] hover:text-[#171717] transition-all cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingDispatch}
+                    className="rounded-2xl bg-[#FF6A00] px-6 py-2.5 font-heading text-xs font-extrabold text-white hover:opacity-90 transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
+                  >
+                    <span className="material-symbols-outlined text-sm">local_shipping</span>
+                    <span>{isSubmittingDispatch ? "Dispatching..." : "Confirm & Dispatch"}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* GST Tax Invoice & Packing Slip Modal */}
+        <GSTInvoiceModal
+          order={selectedInvoiceOrder}
+          onClose={() => setSelectedInvoiceOrder(null)}
+        />
       </div>
     </div>
   );

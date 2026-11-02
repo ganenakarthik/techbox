@@ -28,7 +28,9 @@ export interface DBOrder {
   shippingFee: number;
   grandTotal: number;
   utrNumber: string;
-  status: "UTR_PENDING" | "VERIFIED" | "DISPATCHED" | "DELIVERED" | "REJECTED";
+  status: "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED";
+  trackingNumber?: string;
+  courierPartner?: string;
   createdAt: string;
 }
 
@@ -401,12 +403,26 @@ export async function getOrdersFromDB(userEmail?: string): Promise<DBOrder[]> {
 }
 
 /**
- * Update Order Status (Admin only)
+ * Update Order Status and optional Tracking/Fulfillment (Admin only)
  */
-export async function updateOrderStatusInDB(orderId: string, status: DBOrder["status"]): Promise<boolean> {
+export async function updateOrderStatusInDB(
+  orderId: string,
+  status: DBOrder["status"],
+  fulfillment?: { trackingNumber?: string; courierPartner?: string }
+): Promise<boolean> {
   if (sql) {
     try {
-      await sql`UPDATE orders SET status = ${status} WHERE id = ${orderId}`;
+      if (fulfillment?.trackingNumber || fulfillment?.courierPartner) {
+        await sql`
+          UPDATE orders 
+          SET status = ${status},
+              tracking_number = COALESCE(${fulfillment.trackingNumber || null}, tracking_number),
+              courier_partner = COALESCE(${fulfillment.courierPartner || null}, courier_partner)
+          WHERE id = ${orderId}
+        `;
+      } else {
+        await sql`UPDATE orders SET status = ${status} WHERE id = ${orderId}`;
+      }
     } catch (err) {
       console.warn("Neon DB Order update fallback:", err);
     }
@@ -415,6 +431,8 @@ export async function updateOrderStatusInDB(orderId: string, status: DBOrder["st
   const order = inMemoryOrders.find((o) => o.id === orderId);
   if (order) {
     order.status = status;
+    if (fulfillment?.trackingNumber) order.trackingNumber = fulfillment.trackingNumber;
+    if (fulfillment?.courierPartner) order.courierPartner = fulfillment.courierPartner;
     return true;
   }
   return false;

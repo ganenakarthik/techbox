@@ -20,21 +20,28 @@ export async function PATCH(req: Request) {
     if (errorResponse) return errorResponse;
 
     const body = await req.json();
-    const { orderId, newStatus } = body;
+    const { orderId, newStatus, trackingNumber, courierPartner } = body;
 
     if (!orderId || !newStatus) {
       return NextResponse.json({ success: false, message: "orderId and newStatus are required" }, { status: 400 });
     }
 
-    const updated = await updateOrderStatusInDB(orderId, newStatus);
+    const updated = await updateOrderStatusInDB(orderId, newStatus, {
+      trackingNumber: trackingNumber ? String(trackingNumber).trim() : undefined,
+      courierPartner: courierPartner ? String(courierPartner).trim() : undefined,
+    });
     if (updated) {
+      const trackingInfo = trackingNumber ? ` with AWB [${trackingNumber}] via [${courierPartner || 'Courier'}]` : "";
       recordSecurityEvent(
         "ORDER_STATUS_MUTATION",
         session.user.email,
-        `Order [${orderId}] status changed to [${newStatus}]`,
+        `Order [${orderId}] status changed to [${newStatus}]${trackingInfo}`,
         "HIGH"
       );
-      return NextResponse.json({ success: true, message: `Order ${orderId} updated to ${newStatus}` });
+      return NextResponse.json({
+        success: true,
+        message: `Order ${orderId} updated to ${newStatus}${trackingInfo}`,
+      });
     }
 
     return NextResponse.json({ success: false, message: "Order not found" }, { status: 404 });

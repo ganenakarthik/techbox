@@ -328,6 +328,30 @@ export default function OrdersPage() {
                               </span>
                             </div>
                           </div>
+
+                          {/* Live Courier Tracking Banner */}
+                          {order.trackingNumber && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 to-orange-50 border border-blue-200/80 rounded-xl px-3.5 py-2 text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-sm text-blue-600">local_shipping</span>
+                                <span className="font-heading font-bold text-neutral-800">
+                                  {order.courierPartner || "Express Courier"}:
+                                </span>
+                                <span className="font-mono font-bold text-[#FF6A00] bg-white px-2 py-0.5 rounded border border-[#FF6A00]/25">
+                                  {order.trackingNumber}
+                                </span>
+                              </div>
+                              <a
+                                href={`https://www.google.com/search?q=${encodeURIComponent((order.courierPartner || '') + ' tracking ' + order.trackingNumber)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-heading text-xs font-extrabold text-blue-700 hover:text-blue-900 transition-colors flex items-center gap-1 cursor-pointer"
+                              >
+                                <span>Track Live</span>
+                                <span className="material-symbols-outlined text-xs">open_in_new</span>
+                              </a>
+                            </div>
+                          )}
                         </div>
                       );
                     })()}

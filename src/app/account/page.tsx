@@ -284,6 +284,30 @@ export default function AccountPage() {
                             </div>
                           </div>
 
+                          {/* Live Courier Dispatch Pill */}
+                          {ord.trackingNumber && (
+                            <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50/90 to-amber-50/70 border border-blue-200/80 rounded-2xl px-4 py-2.5 text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-base text-blue-600">local_shipping</span>
+                                <span className="font-heading font-bold text-neutral-800">
+                                  {ord.courierPartner || "Express Courier"}:
+                                </span>
+                                <span className="font-mono font-bold text-[#FF6A00] bg-white px-2 py-0.5 rounded border border-[#FF6A00]/25">
+                                  {ord.trackingNumber}
+                                </span>
+                              </div>
+                              <a
+                                href={`https://www.google.com/search?q=${encodeURIComponent((ord.courierPartner || '') + ' tracking ' + ord.trackingNumber)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-heading text-xs font-extrabold text-blue-700 hover:text-blue-900 transition-colors flex items-center gap-1 cursor-pointer"
+                              >
+                                <span>Track Shipment</span>
+                                <span className="material-symbols-outlined text-xs">open_in_new</span>
+                              </a>
+                            </div>
+                          )}
+
                           {/* Order Details & Summary */}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-sans">
                             <div>
