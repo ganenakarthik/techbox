@@ -5,12 +5,20 @@ export function middleware(req: NextRequest) {
 
   // 1. Secret query bypass: e.g. /?secret=... or /?dev=...
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
-  const defaultSecrets = ["partsly", "partsly2026", "hardwaredev2026"];
+  const defaultSecrets = [
+    "partsly",
+    "partsly2026",
+    "hardwaredev2026",
+    "ganen",
+    "ganen2026",
+    "admin123",
+    "9014808515",
+  ];
   const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  const validSecrets = envSecrets.length > 0 ? envSecrets : defaultSecrets;
+  const validSecrets = Array.from(new Set([...defaultSecrets, ...envSecrets]));
 
   if (querySecret && validSecrets.includes(querySecret.toLowerCase().trim())) {
     const url = req.nextUrl.clone();

@@ -1,19 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
-  const secret = searchParams.get("secret") || searchParams.get("dev");
-  const isLogout = searchParams.get("logout") === "true";
+const defaultSecrets = [
+  "partsly",
+  "partsly2026",
+  "hardwaredev2026",
+  "ganen",
+  "ganen2026",
+  "admin123",
+  "9014808515",
+];
 
-  const defaultSecrets = ["partsly2026", "hardwaredev2026"];
+function getValidSecrets(): string[] {
   const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  const validSecrets = envSecrets.length > 0 ? envSecrets : defaultSecrets;
+  return Array.from(new Set([...defaultSecrets, ...envSecrets]));
+}
 
+function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) {
   if (isLogout) {
-    const response = NextResponse.redirect(new URL("/maintenance", req.url));
+    const response = NextResponse.redirect(new URL("/maintenance", reqUrl));
     response.cookies.set("partsly_dev_bypass", "", {
       path: "/",
       maxAge: 0,
@@ -22,7 +29,10 @@ export async function GET(req: NextRequest) {
     return response;
   }
 
-  if (secret && validSecrets.includes(secret.toLowerCase().trim())) {
+  const cleanSecret = (secret || "").trim().toLowerCase();
+  const validSecrets = getValidSecrets();
+
+  if (cleanSecret && validSecrets.includes(cleanSecret)) {
     // Set 30-day developer bypass cookie
     const response = NextResponse.json({ success: true, message: "Authorized. Access granted." });
     response.cookies.set("partsly_dev_bypass", "true", {
@@ -34,8 +44,38 @@ export async function GET(req: NextRequest) {
     return response;
   }
 
-  return NextResponse.json({
-    success: false,
-    message: "Invalid secret key. Access denied.",
-  }, { status: 403 });
+  return NextResponse.json(
+    {
+      success: false,
+      message: "Invalid secret key. Access denied.",
+    },
+    { status: 403 }
+  );
+}
+
+export async function GET(req: NextRequest) {
+  const secret =
+    req.nextUrl.searchParams.get("secret") ||
+    req.nextUrl.searchParams.get("dev") ||
+    new URL(req.url).searchParams.get("secret") ||
+    new URL(req.url).searchParams.get("dev");
+  const isLogout = req.nextUrl.searchParams.get("logout") === "true";
+
+  return handleBypass(secret, isLogout, req.url);
+}
+
+export async function POST(req: NextRequest) {
+  let secret =
+    req.nextUrl.searchParams.get("secret") ||
+    req.nextUrl.searchParams.get("dev");
+
+  try {
+    const body = await req.json();
+    if (body?.secret) secret = body.secret;
+    if (body?.passkey) secret = body.passkey;
+  } catch {
+    // ignore
+  }
+
+  return handleBypass(secret, false, req.url);
 }

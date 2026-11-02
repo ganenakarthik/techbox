@@ -645,7 +645,7 @@ void loop() {
     return {
       reply: `Price Intelligence Report, Captain! 🏷️⚡\n\nHere is our live pricing comparison for ${matchedProducts[0].name.split("(")[0].trim()} on Partsly vs. the outside retail market:\n\n${comparisonLines}\n\nAll components are 100% authentic, ESD-shielded, and factory sealed. You can add them directly to your cart below, Captain!`,
       products: matchedProducts,
-      suggestions: matchedProducts.map((p) => `Add ${p.name.split(" ")[0]} to Cart`),
+      suggestions: matchedProducts.map((p) => `Add ${p.name.replace(/\(.*?\)/g, "").trim()} to Cart`),
     };
   }
 
@@ -658,7 +658,7 @@ void loop() {
     return {
       reply: `Radar ping successful, Captain! 🔍 Found ${matchedProducts.length} authentic parts in our inventory matching your query:\n\n${listText}\n\nAll components are ESD-shielded, manufacturer certified, and ready for express dispatch. Would you like me to add one directly to your cart or wire it up, Captain?`,
       products: matchedProducts,
-      suggestions: matchedProducts.map((p) => `Show pinout for ${p.name.split(" ")[0]}`),
+      suggestions: matchedProducts.map((p) => `Show pinout for ${p.name.replace(/\(.*?\)/g, "").trim()}`),
     };
   }
 

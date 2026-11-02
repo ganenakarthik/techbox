@@ -125,35 +125,50 @@ export const RexWorkbench: React.FC = () => {
       let bomKit: RexMessage["bomKit"];
       let pinout: RexMessage["pinout"];
 
-      // Detect special project BOM request
-      const lower = textToSend.toLowerCase();
-      if (lower.includes("weather") || lower.includes("station") || lower.includes("bme280")) {
+      if (data.bomKit) {
         bomKit = {
-          title: "Smart Wi-Fi Environmental Monitor",
-          total: 837,
-          items: [
-            { id: "esp32-wroom-32", name: "ESP32-WROOM-32D Dual-Core", price: 399, specs: "240MHz • Wi-Fi + BLE • 38 Pins", qty: 1 },
-            { id: "bme280-sensor", name: "BME280 Precision Sensor", price: 249, specs: "Temp, Pressure, Humidity • I2C", qty: 1 },
-            { id: "oled-0-96-i2c", name: '0.96" I2C OLED Display (SSD1306)', price: 189, specs: "128x64 • 4-Pin 3.3V Logic", qty: 1 },
-          ],
+          title: data.bomKit.title,
+          total: data.bomKit.price,
+          items: data.bomKit.components.map((c: { name: string; price: number; qty?: number }, idx: number) => ({
+            id: `bom-item-${idx}`,
+            name: c.name,
+            price: c.price,
+            specs: `Qty: ${c.qty || 1} • Verified Genuine Part`,
+            qty: c.qty || 1,
+          })),
         };
-      } else if (lower.includes("rover") || lower.includes("robot") || lower.includes("car")) {
-        bomKit = {
-          title: "Obstacle-Avoiding Robot Rover Kit",
-          total: 899,
-          items: [
-            { id: "arduino-uno-r3", name: "Arduino Uno R3 Board", price: 449, specs: "ATmega328P • 14 Digital I/O", qty: 1 },
-            { id: "l298n-driver", name: "L298N Dual H-Bridge Motor Driver", price: 169, specs: "Up to 2A per channel • 5V-35V", qty: 1 },
-            { id: "hcsr04-ultrasonic", name: "HC-SR04 Ultrasonic Sonar Sensor", price: 119, specs: "2cm-400cm Non-Contact Ranging", qty: 1 },
-            { id: "sg90-servo", name: "SG90 9g Micro Servo Motor", price: 162, specs: "180 Degree Precision Gear", qty: 1 },
-          ],
-        };
+      } else {
+        // Detect special project BOM request fallback
+        const lower = textToSend.toLowerCase();
+        if (lower.includes("weather") || lower.includes("station") || lower.includes("bme280")) {
+          bomKit = {
+            title: "Smart Wi-Fi Environmental Monitor",
+            total: 837,
+            items: [
+              { id: "esp32-wroom-32", name: "ESP32-WROOM-32D Dual-Core", price: 399, specs: "240MHz • Wi-Fi + BLE • 38 Pins", qty: 1 },
+              { id: "bme280-sensor", name: "BME280 Precision Sensor", price: 249, specs: "Temp, Pressure, Humidity • I2C", qty: 1 },
+              { id: "oled-0-96-i2c", name: '0.96" I2C OLED Display (SSD1306)', price: 189, specs: "128x64 • 4-Pin 3.3V Logic", qty: 1 },
+            ],
+          };
+        } else if (lower.includes("rover") || lower.includes("robot") || lower.includes("car")) {
+          bomKit = {
+            title: "Obstacle-Avoiding Robot Rover Kit",
+            total: 899,
+            items: [
+              { id: "arduino-uno-r3", name: "Arduino Uno R3 Board", price: 449, specs: "ATmega328P • 14 Digital I/O", qty: 1 },
+              { id: "l298n-driver", name: "L298N Dual H-Bridge Motor Driver", price: 169, specs: "Up to 2A per channel • 5V-35V", qty: 1 },
+              { id: "hcsr04-ultrasonic", name: "HC-SR04 Ultrasonic Sonar Sensor", price: 119, specs: "2cm-400cm Non-Contact Ranging", qty: 1 },
+              { id: "sg90-servo", name: "SG90 9g Micro Servo Motor", price: 162, specs: "180 Degree Precision Gear", qty: 1 },
+            ],
+          };
+        }
       }
 
       // Detect pinout lookup
-      if (lower.includes("pin") || lower.includes("gpio") || lower.includes("i2c") || lower.includes("spi")) {
+      const lower = textToSend.toLowerCase();
+      if (data.showPinout || lower.includes("pin") || lower.includes("gpio") || lower.includes("i2c") || lower.includes("spi")) {
         pinout = {
-          board: "ESP32 DevKit V1 (38-Pin)",
+          board: data.boardName || "ESP32 DevKit V1 (38-Pin)",
           voltage: "3.3V Logic (VIN takes 5V via USB)",
           i2c: "SDA: GPIO 21 • SCL: GPIO 22",
           spi: "MOSI: GPIO 23 • MISO: GPIO 19 • SCK: GPIO 18",
@@ -476,9 +491,16 @@ export const RexWorkbench: React.FC = () => {
             <div ref={messagesEndRef} />
           </div>
 
-          {/* Quick Prompt Chips */}
+          {/* Quick Action & Prompt Chips */}
           <div className="px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] border-t border-[#171717]/6 bg-white/70">
-            {["ESP32 Pinout", "Rover Kit BOM", "2-Layer PCB DRC", "Track Order"].map((chip) => (
+            {(
+              (messages.length > 0 &&
+                messages[messages.length - 1]?.sender === "rex" &&
+                messages[messages.length - 1]?.suggestions &&
+                messages[messages.length - 1]!.suggestions!.length > 0)
+                ? messages[messages.length - 1].suggestions!
+                : ["ESP32 Pinout", "Rover Kit BOM", "2-Layer PCB DRC", "Track Order"]
+            ).map((chip) => (
               <button
                 key={chip}
                 onClick={() => handleSend(chip)}
