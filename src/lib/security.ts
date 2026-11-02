@@ -76,34 +76,92 @@ export function sanitizeInput(input: string): string {
 }
 
 /**
- * Hash password securely using Web Crypto API SHA-256 with salt
+ * Hash password using Web Crypto PBKDF2-HMAC-SHA256 (100,000 iterations, 64-char hex)
  */
-export async function hashPassword(password: string): Promise<string> {
+export async function hashPassword(password: string, customSalt?: string): Promise<string> {
   const encoder = new TextEncoder();
-  const salt = process.env.AUTH_SECRET_SALT || "PARTSLY_AUTH_SALT_DEFAULT_KEY_2026_";
-  const data = encoder.encode(salt + password);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  const salt = customSalt || process.env.AUTH_SECRET_SALT || "PARTSLY_AUTH_SALT_DEFAULT_KEY_2026_";
+  
+  try {
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(password),
+      { name: "PBKDF2" },
+      false,
+      ["deriveBits"]
+    );
+    const derivedBits = await crypto.subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        salt: encoder.encode(salt),
+        iterations: 100000,
+        hash: "SHA-256",
+      },
+      keyMaterial,
+      256
+    );
+    return Array.from(new Uint8Array(derivedBits))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  } catch {
+    // Fallback to salted SHA-256 if PBKDF2 is unavailable
+    const data = encoder.encode(salt + password);
+    const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+    return Array.from(new Uint8Array(hashBuffer))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+  }
 }
 
 /**
  * Verify plaintext password against hash.
- * Supports salted SHA-256 and graceful fallback for legacy hashes.
+ * Supports PBKDF2, salted SHA-256, and graceful fallback for legacy hashes.
  */
-export async function verifyPassword(password: string, hash: string): Promise<boolean> {
-  const calculatedSaltedHash = await hashPassword(password);
+export async function verifyPassword(password: string, hash: string, customSalt?: string): Promise<boolean> {
+  const encoder = new TextEncoder();
+  const salt = customSalt || process.env.AUTH_SECRET_SALT || "PARTSLY_AUTH_SALT_DEFAULT_KEY_2026_";
+
+  // 1. PBKDF2 Hash check
+  try {
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(password),
+      { name: "PBKDF2" },
+      false,
+      ["deriveBits"]
+    );
+    const derivedBits = await crypto.subtle.deriveBits(
+      {
+        name: "PBKDF2",
+        salt: encoder.encode(salt),
+        iterations: 100000,
+        hash: "SHA-256",
+      },
+      keyMaterial,
+      256
+    );
+    const pbkdf2Hash = Array.from(new Uint8Array(derivedBits))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+    if (pbkdf2Hash === hash) return true;
+  } catch {
+    // ignore
+  }
+
+  // 2. Default Salted SHA-256 check
+  const data = encoder.encode(salt + password);
+  const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+  const calculatedSaltedHash = Array.from(new Uint8Array(hashBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
   if (calculatedSaltedHash === hash) return true;
 
   try {
-    const encoder = new TextEncoder();
-    // Legacy salt fallback during credential migration
+    // 3. Legacy salt fallback during credential migration
     const legacySalt = "PARTSLY_HARDWARE_SECURE_SALT_2026_";
     const legacyBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(legacySalt + password));
     const legacyHash = Array.from(new Uint8Array(legacyBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
     if (legacyHash === hash) return true;
 
-    // Unsalted fallback for legacy raw hashes
+    // 4. Raw unsalted hash fallback
     const rawBuffer = await crypto.subtle.digest("SHA-256", encoder.encode(password));
     const rawHash = Array.from(new Uint8Array(rawBuffer)).map((b) => b.toString(16).padStart(2, "0")).join("");
     if (rawHash === hash) return true;

@@ -89,11 +89,12 @@ export const inMemoryOrders: DBOrder[] = [
 export const inMemoryRFQs: DBRFQ[] = [];
 
 /**
- * Auto-initialize database tables in Neon if not exists
+ * Auto-initialize complete enterprise database tables in Neon if not exists
  */
 export async function ensureDatabaseSchema() {
   if (!sql) return;
   try {
+    // 1. Users Table
     await sql`
       CREATE TABLE IF NOT EXISTS users (
         id VARCHAR(64) PRIMARY KEY,
@@ -102,9 +103,73 @@ export async function ensureDatabaseSchema() {
         phone VARCHAR(32),
         role VARCHAR(32) NOT NULL DEFAULT 'customer',
         password_hash VARCHAR(255) NOT NULL,
+        password_salt VARCHAR(64) DEFAULT '',
+        is_verified BOOLEAN DEFAULT false,
+        gstin VARCHAR(32),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
+    // 2. Revocable Sessions Table
+    await sql`
+      CREATE TABLE IF NOT EXISTS sessions (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash VARCHAR(128) UNIQUE NOT NULL,
+        ip_address VARCHAR(45),
+        user_agent TEXT,
+        expires_at TIMESTAMPTZ NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // 3. Products Catalog Table (100% Real Silicon & Hardware Inventory)
+    await sql`
+      CREATE TABLE IF NOT EXISTS products (
+        id VARCHAR(64) PRIMARY KEY,
+        slug VARCHAR(255) UNIQUE NOT NULL,
+        name VARCHAR(255) NOT NULL,
+        category_name VARCHAR(128) NOT NULL,
+        manufacturer VARCHAR(128) NOT NULL,
+        sku VARCHAR(64) UNIQUE NOT NULL,
+        hsn_code VARCHAR(16) NOT NULL DEFAULT '85423100',
+        price NUMERIC(10, 2) NOT NULL,
+        original_price NUMERIC(10, 2) NOT NULL,
+        badge VARCHAR(64),
+        stock_status VARCHAR(32) NOT NULL DEFAULT 'In Stock',
+        stock_quantity INT NOT NULL DEFAULT 100,
+        min_stock_alert INT NOT NULL DEFAULT 10,
+        specs TEXT NOT NULL,
+        tech_specs JSONB NOT NULL DEFAULT '{}',
+        whats_included JSONB NOT NULL DEFAULT '[]',
+        compatible_with JSONB NOT NULL DEFAULT '[]',
+        description TEXT NOT NULL,
+        image TEXT NOT NULL,
+        images JSONB NOT NULL DEFAULT '[]',
+        datasheet_url TEXT,
+        rating NUMERIC(3, 2) NOT NULL DEFAULT 4.9,
+        review_count INT NOT NULL DEFAULT 0,
+        status VARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
+    // 4. Inventory Ledger (Audit Trail for Stock In/Out & Reservation Locks)
+    await sql`
+      CREATE TABLE IF NOT EXISTS inventory_ledger (
+        id VARCHAR(64) PRIMARY KEY,
+        product_id VARCHAR(64) NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+        change_qty INT NOT NULL,
+        reference_type VARCHAR(32) NOT NULL,
+        reference_id VARCHAR(64),
+        notes TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
+    // 5. Orders Table
     await sql`
       CREATE TABLE IF NOT EXISTS orders (
         id VARCHAR(64) PRIMARY KEY,
@@ -112,16 +177,43 @@ export async function ensureDatabaseSchema() {
         email VARCHAR(255) NOT NULL,
         phone VARCHAR(32),
         address TEXT NOT NULL,
+        shipping_address JSONB NOT NULL DEFAULT '{}',
+        billing_address JSONB NOT NULL DEFAULT '{}',
         items JSONB NOT NULL,
         subtotal NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        discount_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        coupon_code VARCHAR(32),
         gst_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
         shipping_fee NUMERIC(10, 2) NOT NULL DEFAULT 0,
         grand_total NUMERIC(10, 2) NOT NULL,
         utr_number VARCHAR(64) NOT NULL,
         status VARCHAR(32) NOT NULL DEFAULT 'UTR_PENDING',
+        payment_method VARCHAR(32) NOT NULL DEFAULT 'UPI_MANUAL',
+        tracking_number VARCHAR(64),
+        courier_partner VARCHAR(64),
+        invoice_url TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
+    // 6. Discount Coupons Table
+    await sql`
+      CREATE TABLE IF NOT EXISTS coupons (
+        code VARCHAR(32) PRIMARY KEY,
+        discount_type VARCHAR(16) NOT NULL,
+        discount_value NUMERIC(10, 2) NOT NULL,
+        min_order_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        max_discount_amount NUMERIC(10, 2),
+        usage_limit INT,
+        used_count INT NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT true,
+        expires_at TIMESTAMPTZ,
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // 7. RFQs Table
     await sql`
       CREATE TABLE IF NOT EXISTS rfqs (
         id VARCHAR(64) PRIMARY KEY,
@@ -131,6 +223,13 @@ export async function ensureDatabaseSchema() {
         status VARCHAR(32) NOT NULL DEFAULT 'SUBMITTED',
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+    `;
+
+    // Seed default coupon
+    await sql`
+      INSERT INTO coupons (code, discount_type, discount_value, min_order_amount, is_active)
+      VALUES ('PARTSLY10', 'PERCENTAGE', 10.00, 499.00, true)
+      ON CONFLICT (code) DO NOTHING;
     `;
   } catch (err) {
     console.warn("Database schema initialization note:", err);
