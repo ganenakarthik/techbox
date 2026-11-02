@@ -100,6 +100,28 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {/* Staff Preview Banner with 1-Click Relock */}
+      {isDevBypass && (
+        <div className="w-full bg-[#171717] text-white text-[11px] py-1 px-4 sm:px-6 flex items-center justify-between z-50 border-b border-amber-500/30">
+          <div className="flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            <span className="font-heading font-bold text-amber-300">Staff Preview Mode Active</span>
+            <span className="text-white/60 hidden sm:inline">• Public visitors see the locked Maintenance Page</span>
+          </div>
+          <button
+            onClick={() => {
+              document.cookie = "partsly_dev_bypass=; path=/; max-age=0;";
+              window.location.href = "/api/bypass?logout=true";
+            }}
+            className="text-[11px] text-[#FF6A00] hover:text-white font-heading font-extrabold flex items-center gap-1 cursor-pointer bg-white/10 hover:bg-[#FF6A00] px-3 py-0.5 rounded-full transition-all"
+            title="Lock Store and return to Maintenance Screen"
+          >
+            <span>Lock Store (Exit)</span>
+            <span className="material-symbols-outlined text-xs">lock</span>
+          </button>
+        </div>
+      )}
+
       {/* Futuristic Frosted Liquid Glass Navbar */}
       <header className="sticky top-0 left-0 right-0 w-full z-40 liquid-glass-navbar transition-all overflow-visible">
         {/* Ambient Orange Atmospheric Under-Glow Halo */}

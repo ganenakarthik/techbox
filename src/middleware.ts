@@ -29,7 +29,6 @@ export function middleware(req: NextRequest) {
     const response = NextResponse.redirect(url);
     response.cookies.set("partsly_dev_bypass", "true", {
       path: "/",
-      maxAge: 30 * 24 * 60 * 60, // 30 days
       sameSite: "lax",
     });
     return response;

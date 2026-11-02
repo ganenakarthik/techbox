@@ -33,11 +33,10 @@ function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) 
   const validSecrets = getValidSecrets();
 
   if (cleanSecret && validSecrets.includes(cleanSecret)) {
-    // Set 30-day developer bypass cookie
+    // Set session-only developer bypass cookie (clears when browser session ends)
     const response = NextResponse.json({ success: true, message: "Authorized. Access granted." });
     response.cookies.set("partsly_dev_bypass", "true", {
       path: "/",
-      maxAge: 30 * 24 * 60 * 60, // 30 days
       sameSite: "lax",
       httpOnly: false, // Accessible to client so banner can show
     });
