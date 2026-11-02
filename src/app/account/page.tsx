@@ -7,15 +7,28 @@ import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 
 export default function AccountPage() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<"orders" | "utr" | "profile">("orders");
-  const [email, setEmail] = useState(user?.email || "engineer@partsly.in");
-  const [gstin, setGstin] = useState("29AAAAA0000A1Z5");
+  const { user, isLoading, logout, openAuthModal } = useAuth();
+  const [activeTab, setActiveTab] = useState<"orders" | "profile" | "utr">("orders");
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
 
+  // Profile Edit State
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [gstin, setGstin] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveMessage, setSaveMessage] = useState("");
+
   useEffect(() => {
-    // Fetch live orders from Full-Stack Neon DB API
+    if (user) {
+      setName(user.name || "");
+      setPhone(user.phone || "");
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (!user) return;
+    // Fetch user's orders (IDOR safe: backend enforces authenticated user's email only)
     fetch("/api/orders")
       .then((res) => res.json())
       .then((data) => {
@@ -24,32 +37,124 @@ export default function AccountPage() {
         }
       })
       .catch(() => {});
-  }, []);
+  }, [user]);
 
-  return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
-      <div className="max-w-[1360px] mx-auto space-y-8">
-        <div className="border-b border-[#171717]/8 pb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] bg-[#FFF0E4] inline-block px-3 py-1 rounded-full border border-[#FF6A00]/20 mb-2">
-              Engineer Customer Portal
-            </p>
-            <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#171717]">
-              Account &amp; Order Tracking Desk
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSaving(true);
+    setSaveMessage("");
+
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone, gstin }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setSaveMessage("Profile saved successfully!");
+        setTimeout(() => setSaveMessage(""), 3000);
+      } else {
+        setSaveMessage(data.message || "Failed to update profile.");
+      }
+    } catch {
+      setSaveMessage("Network error saving profile.");
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  // 1. Unauthenticated Guest State
+  if (!isLoading && !user) {
+    return (
+      <div className="w-full bg-[#FFFFFF] min-h-screen py-16 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+        <div className="max-w-md mx-auto text-center space-y-6">
+          <div className="w-20 h-20 bg-gradient-to-tr from-[#FFF0E4] to-[#FFF7F0] text-[#FF6A00] rounded-3xl flex items-center justify-center mx-auto border border-[#FF6A00]/25 shadow-sm">
+            <span className="material-symbols-outlined text-4xl">lock_person</span>
+          </div>
+
+          <div className="space-y-2">
+            <h1 className="text-2xl sm:text-3xl font-heading font-black tracking-tight text-[#171717]">
+              Sign in to Your Account
             </h1>
-            <p className="mt-1 text-xs text-[#525252] font-sans">
-              Track real-time dispatches, campus delivery slots, UPI UTR payments, and download official GST tax invoices.
+            <p className="text-xs text-[#737373] leading-relaxed">
+              Track live component dispatches, campus delivery slots, download official GST tax invoices, and access your verified hardware orders.
             </p>
           </div>
 
-          {user && (
-            <div className="rounded-2xl border border-[#FF6A00]/20 bg-[#FFF7F0] px-4 py-2.5 text-xs font-heading font-bold shadow-2xs">
-              <span className="text-[#737373]">Signed in as: </span>
-              <strong className="text-[#171717]">{user.email || user.phone}</strong>
+          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
+            <button
+              onClick={() => openAuthModal("login")}
+              className="btn-electric-sweep w-full sm:w-auto px-7 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading font-extrabold text-xs shadow-sm hover:shadow-md transition-all cursor-pointer"
+            >
+              Sign In to Workbench &rarr;
+            </button>
+            <button
+              onClick={() => openAuthModal("signup")}
+              className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#171717] hover:text-[#FF6A00] font-heading font-bold text-xs transition-all cursor-pointer"
+            >
+              Create Maker Account
+            </button>
+          </div>
+
+          <div className="pt-6 border-t border-[#171717]/8 text-[11px] text-[#737373] flex items-center justify-center gap-4">
+            <span className="flex items-center gap-1">
+              <span className="material-symbols-outlined text-xs text-emerald-600">verified_user</span>
+              100% Genuine Silicon
+            </span>
+            <span className="flex items-center gap-1">
+              <span className="material-symbols-outlined text-xs text-[#FF6A00]">receipt</span>
+              GST Compliant Invoices
+            </span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // 2. Authenticated Customer Dashboard
+  return (
+    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      <div className="max-w-[1360px] mx-auto space-y-8">
+        {/* Header Profile Strip */}
+        <div className="border-b border-[#171717]/8 pb-6 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center font-heading font-black text-xl shadow-xs">
+              {user?.name ? user.name.charAt(0).toUpperCase() : "M"}
             </div>
-          )}
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-heading font-black tracking-tight text-[#171717]">
+                  {user?.name || "Hardware Maker"}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-heading font-extrabold text-emerald-700">
+                  {user?.role === "admin" ? "Staff Admin" : "Verified Customer"}
+                </span>
+              </div>
+              <p className="text-xs text-[#737373] font-sans mt-0.5">
+                {user?.email} {user?.phone ? `• +91 ${user.phone}` : ""}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              href="/catalog"
+              className="px-4 py-2 rounded-xl border border-[#171717]/10 hover:border-[#FF6A00]/30 bg-white text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-all shadow-2xs"
+            >
+              Browse Catalog
+            </Link>
+            <button
+              onClick={() => logout()}
+              className="px-4 py-2 rounded-xl bg-[#FFF0E4] hover:bg-[#FFE4D0] text-[#FF6A00] text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-sm">logout</span>
+              <span>Sign Out</span>
+            </button>
+          </div>
         </div>
 
+        {/* Dashboard Surface */}
         <div className="rounded-3xl border border-[#171717]/8 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.03)] overflow-hidden">
           {/* Navigation Tabs */}
           <div className="flex border-b border-[#171717]/8 bg-[#F8F9FA] text-xs font-heading font-bold uppercase tracking-wider">
@@ -62,7 +167,18 @@ export default function AccountPage() {
               }`}
             >
               <span className="material-symbols-outlined text-base">local_shipping</span>
-              <span>Active Orders ({orders.length})</span>
+              <span>Your Orders ({orders.length})</span>
+            </button>
+            <button
+              onClick={() => setActiveTab("profile")}
+              className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
+                activeTab === "profile"
+                  ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
+                  : "text-[#737373] hover:text-[#171717]"
+              }`}
+            >
+              <span className="material-symbols-outlined text-base">badge</span>
+              <span>Profile &amp; GSTIN</span>
             </button>
             <button
               onClick={() => setActiveTab("utr")}
@@ -73,32 +189,22 @@ export default function AccountPage() {
               }`}
             >
               <span className="material-symbols-outlined text-base">receipt_long</span>
-              <span>UPI &amp; UTR Reference Log</span>
-            </button>
-            <button
-              onClick={() => setActiveTab("profile")}
-              className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                activeTab === "profile"
-                  ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
-                  : "text-[#737373] hover:text-[#171717]"
-              }`}
-            >
-              <span className="material-symbols-outlined text-base">domain</span>
-              <span>Organization &amp; GSTIN</span>
+              <span>UPI &amp; Payments</span>
             </button>
           </div>
 
-          {/* Tab Content Body */}
+          {/* Tab Body */}
           <div className="p-6 sm:p-8">
+            {/* Orders Tab */}
             {activeTab === "orders" && (
               <div className="space-y-6">
                 <div className="flex items-center justify-between">
                   <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                    Live Hardware Procurement Orders
+                    Order Tracking &amp; Delivery Lifecycle
                   </h3>
                   <span className="text-[11px] font-heading text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Verified Database Sync
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    Live Neon DB Telemetry
                   </span>
                 </div>
 
@@ -108,11 +214,14 @@ export default function AccountPage() {
                       <span className="material-symbols-outlined text-3xl">inventory_2</span>
                     </div>
                     <p className="text-sm font-heading font-bold text-[#171717]">No orders placed yet</p>
+                    <p className="text-xs text-[#737373] max-w-sm mx-auto">
+                      Explore authentic microcontrollers, sensors, and development boards in the catalog to get started.
+                    </p>
                     <Link
                       href="/catalog"
                       className="btn-electric-sweep inline-block rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs"
                     >
-                      Browse Hardware Catalog &rarr;
+                      Browse Catalog &rarr;
                     </Link>
                   </div>
                 ) : (
@@ -129,9 +238,7 @@ export default function AccountPage() {
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/8 pb-3">
                             <div className="flex items-center gap-3">
-                              <span className="font-mono text-sm font-bold text-[#171717]">
-                                {ord.id}
-                              </span>
+                              <span className="font-mono text-sm font-bold text-[#171717]">{ord.id}</span>
                               <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-heading font-bold text-emerald-700">
                                 ✓ {ord.status}
                               </span>
@@ -155,7 +262,7 @@ export default function AccountPage() {
                             </div>
                           </div>
 
-                          {/* Order Status Visual Lifecycle Tracker */}
+                          {/* Visual Lifecycle Progress Bar */}
                           <div className="py-2">
                             <div className="grid grid-cols-4 gap-2 text-center text-[10px] font-heading font-bold uppercase tracking-wider">
                               <div className="space-y-1">
@@ -164,26 +271,20 @@ export default function AccountPage() {
                               </div>
                               <div className="space-y-1">
                                 <div className={`h-1.5 rounded-full ${isVerified ? "bg-emerald-500" : "bg-neutral-200"}`} />
-                                <span className={isVerified ? "text-emerald-700" : "text-[#94A3B8]"}>
-                                  2. Verified
-                                </span>
+                                <span className={isVerified ? "text-emerald-700" : "text-[#94A3B8]"}>2. Verified</span>
                               </div>
                               <div className="space-y-1">
                                 <div className={`h-1.5 rounded-full ${isDispatched ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24]" : "bg-neutral-200"}`} />
-                                <span className={isDispatched ? "text-[#FF6A00]" : "text-[#94A3B8]"}>
-                                  3. Dispatched
-                                </span>
+                                <span className={isDispatched ? "text-[#FF6A00]" : "text-[#94A3B8]"}>3. Dispatched</span>
                               </div>
                               <div className="space-y-1">
                                 <div className={`h-1.5 rounded-full ${isDelivered ? "bg-emerald-500" : "bg-neutral-200"}`} />
-                                <span className={isDelivered ? "text-emerald-700" : "text-[#94A3B8]"}>
-                                  4. Delivered
-                                </span>
+                                <span className={isDelivered ? "text-emerald-700" : "text-[#94A3B8]"}>4. Delivered</span>
                               </div>
                             </div>
                           </div>
 
-                          {/* Line Items & Details */}
+                          {/* Order Details & Summary */}
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-sans">
                             <div>
                               <span className="text-[10px] font-heading uppercase font-bold text-[#737373] block mb-1">
@@ -191,7 +292,7 @@ export default function AccountPage() {
                               </span>
                               <div className="space-y-1.5">
                                 {ord.items.map((i) => (
-                                 <div key={i.id} className="flex justify-between text-[#525252] font-medium">
+                                  <div key={i.id} className="flex justify-between text-[#525252] font-medium">
                                     <span>{i.quantity}x {i.name}</span>
                                     <span className="font-mono text-[#171717]">₹{i.price * i.quantity}</span>
                                   </div>
@@ -201,15 +302,15 @@ export default function AccountPage() {
 
                             <div className="space-y-1 bg-white p-3.5 rounded-2xl border border-[#171717]/8">
                               <span className="text-[10px] font-heading uppercase font-bold text-[#737373] block mb-0.5">
-                                Delivery Location &amp; Handover
+                                Delivery Address &amp; Handover
                               </span>
                               <p className="text-[#171717] line-clamp-2">{ord.address}</p>
                               <p className="text-[11px] text-[#737373] font-mono">
-                                Bank UTR: <strong className="text-[#171717]">{ord.utrNumber}</strong>
+                                Payment Reference: <strong className="text-[#171717]">{ord.utrNumber}</strong>
                               </p>
                               <div className="pt-2 flex justify-between items-baseline border-t border-[#171717]/8">
-                                <span className="text-xs text-[#737373] font-heading">Total (GST Incl.):</span>
-                                <span className="text-base font-heading font-extrabold text-[#FF6A00] price-scannable">
+                                <span className="text-xs text-[#737373] font-heading">Total (GST Included):</span>
+                                <span className="text-base font-heading font-black text-[#FF6A00]">
                                   ₹{ord.grandTotal.toLocaleString("en-IN")}
                                 </span>
                               </div>
@@ -223,74 +324,117 @@ export default function AccountPage() {
               </div>
             )}
 
-            {activeTab === "utr" && (
-              <div className="space-y-4">
-                <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                  Indian Bank UPI &amp; UTR Reference Ledger
-                </h3>
-                <div className="space-y-3">
-                  {orders.map((ord) => (
-                    <div
-                      key={ord.id}
-                      className="flex items-center justify-between rounded-2xl border border-[#171717]/8 bg-[#F8F9FA] p-4 text-xs font-mono"
-                    >
-                      <div>
-                        <div className="font-bold text-[#171717]">{ord.utrNumber}</div>
-                        <div className="text-[#737373] font-sans text-[11px]">Order Ref {ord.id} &bull; {ord.customerName}</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-emerald-700 font-heading font-bold text-[11px]">VERIFIED</div>
-                        <div className="text-[#171717] font-bold price-scannable">₹{ord.grandTotal.toLocaleString("en-IN")}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
+            {/* Profile Tab */}
             {activeTab === "profile" && (
-              <div className="space-y-4 max-w-lg">
+              <form onSubmit={handleSaveProfile} className="space-y-4 max-w-lg">
                 <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                  Organization &amp; Tax Profile
+                  Maker Profile &amp; GSTIN Settings
                 </h3>
+
                 <div>
-                  <label className="block text-xs font-heading font-bold text-[#737373] mb-1">
-                    Account Identifier (Email / Phone)
-                  </label>
+                  <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Full Name</label>
                   <input
                     type="text"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs text-[#171717] font-heading"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs text-[#171717] font-heading outline-none focus:border-[#FF6A00]"
                   />
                 </div>
+
+                <div>
+                  <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    value={user?.email || ""}
+                    disabled
+                    className="w-full rounded-xl border border-[#171717]/8 bg-neutral-100 px-3.5 py-2.5 text-xs text-neutral-500 font-sans cursor-not-allowed"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Mobile Phone Number</label>
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="10-digit mobile number"
+                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs text-[#171717] font-mono outline-none focus:border-[#FF6A00]"
+                  />
+                </div>
+
                 <div>
                   <label className="block text-xs font-heading font-bold text-[#737373] mb-1">
-                    GSTIN Number (For Input Tax Credit Invoices)
+                    GSTIN Number (For College Lab &amp; Startup Reimbursements)
                   </label>
                   <input
                     type="text"
                     value={gstin}
                     onChange={(e) => setGstin(e.target.value.toUpperCase())}
-                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-mono font-bold text-[#171717] uppercase"
+                    placeholder="e.g. 29AAAAA0000A1Z5"
+                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-mono font-bold text-[#171717] uppercase outline-none focus:border-[#FF6A00]"
                   />
                 </div>
+
+                {saveMessage && (
+                  <p
+                    className={`text-xs font-heading font-bold ${
+                      saveMessage.includes("success") ? "text-emerald-700" : "text-red-600"
+                    }`}
+                  >
+                    {saveMessage}
+                  </p>
+                )}
+
                 <button
-                  onClick={() => alert("Profile updated successfully!")}
-                  className="btn-electric-sweep rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs cursor-pointer"
+                  type="submit"
+                  disabled={isSaving}
+                  className="btn-electric-sweep rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs cursor-pointer disabled:opacity-50"
                 >
-                  Save Profile Changes
+                  {isSaving ? "Saving..." : "Save Profile Details"}
                 </button>
+              </form>
+            )}
+
+            {/* UPI & UTR Log Tab */}
+            {activeTab === "utr" && (
+              <div className="space-y-4">
+                <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+                  UPI Payment Reference Log
+                </h3>
+                {orders.length === 0 ? (
+                  <p className="text-xs text-[#737373]">No payment transactions recorded yet.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {orders.map((ord) => (
+                      <div
+                        key={ord.id}
+                        className="flex items-center justify-between rounded-2xl border border-[#171717]/8 bg-[#F8F9FA] p-4 text-xs font-mono"
+                      >
+                        <div>
+                          <div className="font-bold text-[#171717]">{ord.utrNumber}</div>
+                          <div className="text-[#737373] font-sans text-[11px]">
+                            Order {ord.id} &bull; {ord.customerName}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="text-emerald-700 font-heading font-bold text-[11px]">
+                            {ord.status}
+                          </div>
+                          <div className="text-[#171717] font-bold price-scannable">
+                            ₹{ord.grandTotal.toLocaleString("en-IN")}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
 
-        {/* Official Indian GST Tax Invoice Modal */}
-        <GSTInvoiceModal
-          order={selectedInvoiceOrder}
-          onClose={() => setSelectedInvoiceOrder(null)}
-        />
+        {/* Official GST Tax Invoice Modal */}
+        <GSTInvoiceModal order={selectedInvoiceOrder} onClose={() => setSelectedInvoiceOrder(null)} />
       </div>
     </div>
   );
