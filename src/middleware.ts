@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createSignedBypassToken, verifySignedBypassToken } from "@/lib/security";
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
   // 1. Secret query bypass for page navigations: e.g. /?secret=... or /maintenance?secret=...
@@ -27,7 +28,8 @@ export function middleware(req: NextRequest) {
     url.searchParams.delete("dev");
     url.pathname = "/";
     const response = NextResponse.redirect(url);
-    response.cookies.set("partsly_dev_bypass", "true", {
+    const signedToken = await createSignedBypassToken();
+    response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
       sameSite: "lax",
     });
@@ -56,11 +58,13 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Check for Developer Bypass Cookie or Active Admin Session
+  // 3. Cryptographically verify Developer Bypass Cookie or Active Session
   const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
   const sessionCookie = req.cookies.get("partsly_session")?.value;
 
-  if (devBypassCookie === "true" || sessionCookie) {
+  const isBypassValid = devBypassCookie ? await verifySignedBypassToken(devBypassCookie) : false;
+
+  if (isBypassValid || sessionCookie) {
     return NextResponse.next();
   }
 

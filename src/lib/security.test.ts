@@ -6,6 +6,8 @@ import {
   hashPassword,
   verifyPassword,
   recordSecurityEvent,
+  createSignedBypassToken,
+  verifySignedBypassToken,
   SOLE_ADMIN_EMAIL,
   SOLE_ADMIN_PHONE,
   securityLogsLedger,
@@ -100,6 +102,35 @@ describe("Web Security Engine & Authorization (Partsly)", () => {
       expect(log.severity).toBe("HIGH");
       expect(log.ip).toBe("192.168.1.1");
       expect(securityLogsLedger.length).toBe(initialCount + 1);
+    });
+  });
+
+  describe("HMAC Signed Maintenance Bypass Tokens (CWE-565 Hardening)", () => {
+    it("should generate a valid signed token that successfully verifies", async () => {
+      const token = await createSignedBypassToken();
+      expect(token).toMatch(/^[0-9a-f]+\.[0-9a-f]{64}$/);
+      const isValid = await verifySignedBypassToken(token);
+      expect(isValid).toBe(true);
+    });
+
+    it("should reject unsigned static 'true' strings (blocking DevTools cookie spoofing)", async () => {
+      const isValid = await verifySignedBypassToken("true");
+      expect(isValid).toBe(false);
+    });
+
+    it("should reject tampered tokens with forged signatures", async () => {
+      const token = await createSignedBypassToken();
+      const [timestampHex] = token.split(".");
+      const forgedToken = `${timestampHex}.0000000000000000000000000000000000000000000000000000000000000000`;
+      const isValid = await verifySignedBypassToken(forgedToken);
+      expect(isValid).toBe(false);
+    });
+
+    it("should reject malformed or empty tokens", async () => {
+      expect(await verifySignedBypassToken("")).toBe(false);
+      expect(await verifySignedBypassToken(null)).toBe(false);
+      expect(await verifySignedBypassToken(undefined)).toBe(false);
+      expect(await verifySignedBypassToken("random_string_without_dots")).toBe(false);
     });
   });
 });

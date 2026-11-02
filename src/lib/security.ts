@@ -194,3 +194,82 @@ export function recordSecurityEvent(
   securityLogsLedger.unshift(log);
   return log;
 }
+
+/**
+ * Generates an HMAC-SHA256 signed bypass token for staff / engineer maintenance access.
+ * Prevents unauthorized client-side cookie forgery (CWE-565).
+ */
+export async function createSignedBypassToken(): Promise<string> {
+  const timestamp = Date.now().toString(16);
+  const secret = process.env.MAINTENANCE_PASSKEY || process.env.AUTH_SECRET_SALT || "PARTSLY_INTERNAL_EDGE_HMAC_SALT_2026";
+  const encoder = new TextEncoder();
+  
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  
+  const signature = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    encoder.encode(`partsly_bypass:${timestamp}`)
+  );
+  
+  const sigHex = Array.from(new Uint8Array(signature))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+    
+  return `${timestamp}.${sigHex}`;
+}
+
+/**
+ * Verifies an HMAC-SHA256 signed bypass token.
+ * Rejects unsigned tokens or tokens older than 7 days.
+ */
+export async function verifySignedBypassToken(token?: string | null): Promise<boolean> {
+  if (!token || typeof token !== "string") return false;
+  
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  
+  const [timestampHex, sigHex] = parts;
+  const timestamp = parseInt(timestampHex, 16);
+  if (isNaN(timestamp)) return false;
+  
+  // Reject tokens older than 7 days (or in the future beyond 1 hour)
+  const now = Date.now();
+  if (now - timestamp > 7 * 24 * 60 * 60 * 1000 || timestamp > now + 3600000) {
+    return false;
+  }
+  
+  const secret = process.env.MAINTENANCE_PASSKEY || process.env.AUTH_SECRET_SALT || "PARTSLY_INTERNAL_EDGE_HMAC_SALT_2026";
+  const encoder = new TextEncoder();
+  
+  try {
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+    
+    const signature = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      encoder.encode(`partsly_bypass:${timestampHex}`)
+    );
+    
+    const expectedSigHex = Array.from(new Uint8Array(signature))
+      .map((b) => b.toString(16).padStart(2, "0"))
+      .join("");
+      
+    return sigHex === expectedSigHex;
+  } catch {
+    return false;
+  }
+}
+

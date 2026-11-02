@@ -170,17 +170,15 @@ export default function CartPage() {
       });
 
       const data = await res.json();
-      if (data.success && data.order) {
+      if (res.ok && data.success && data.order) {
         setLastOrderId(data.order.id);
+        clearCart();
+        setCheckoutStep("success");
       } else {
-        setLastOrderId(`PRT-${Math.floor(10000 + Math.random() * 90000)}`);
+        setValidationError(data.error || "Failed to confirm order with payment ledger. Please verify details.");
       }
-      clearCart();
-      setCheckoutStep("success");
     } catch {
-      setLastOrderId(`PRT-${Math.floor(10000 + Math.random() * 90000)}`);
-      clearCart();
-      setCheckoutStep("success");
+      setValidationError("Network connection timeout while submitting order. Please try again.");
     } finally {
       setIsSubmitting(false);
     }

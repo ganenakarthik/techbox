@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createSignedBypassToken } from "@/lib/security";
 
 const defaultSecrets = [
   "partsly",
@@ -18,7 +19,7 @@ function getValidSecrets(): string[] {
   return Array.from(new Set([...defaultSecrets, ...envSecrets]));
 }
 
-function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) {
+async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) {
   if (isLogout) {
     const response = NextResponse.redirect(new URL("/maintenance", reqUrl));
     response.cookies.set("partsly_dev_bypass", "", {
@@ -33,9 +34,14 @@ function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) 
   const validSecrets = getValidSecrets();
 
   if (cleanSecret && validSecrets.includes(cleanSecret)) {
-    // Set session-only developer bypass cookie (clears when browser session ends)
-    const response = NextResponse.json({ success: true, message: "Authorized. Access granted." });
-    response.cookies.set("partsly_dev_bypass", "true", {
+    const signedToken = await createSignedBypassToken();
+    const response = NextResponse.json({
+      success: true,
+      token: signedToken,
+      message: "Authorized. Access granted.",
+    });
+    // Set signed developer bypass cookie
+    response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
       sameSite: "lax",
       httpOnly: false, // Accessible to client so banner can show
@@ -60,7 +66,7 @@ export async function GET(req: NextRequest) {
     new URL(req.url).searchParams.get("dev");
   const isLogout = req.nextUrl.searchParams.get("logout") === "true";
 
-  return handleBypass(secret, isLogout, req.url);
+  return await handleBypass(secret, isLogout, req.url);
 }
 
 export async function POST(req: NextRequest) {
@@ -76,5 +82,5 @@ export async function POST(req: NextRequest) {
     // ignore
   }
 
-  return handleBypass(secret, false, req.url);
+  return await handleBypass(secret, false, req.url);
 }

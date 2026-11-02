@@ -81,12 +81,34 @@ export default function AdminPage() {
     }
   };
 
-  const handleAddProduct = (e: React.FormEvent) => {
+  const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
-    setCatalogMsg(`Product "${newProdName}" (SKU: ${newProdSKU}) committed to store catalog successfully!`);
-    setNewProdName("");
-    setNewProdSKU("");
-    setNewProdPrice("");
+    if (!newProdName || !newProdSKU || !newProdPrice) return;
+
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: newProdName,
+          sku: newProdSKU,
+          price: Number(newProdPrice),
+          category: "Electronics",
+          stock: 100,
+        }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setCatalogMsg(`Product "${newProdName}" (SKU: ${newProdSKU}) committed to store catalog successfully!`);
+        setNewProdName("");
+        setNewProdSKU("");
+        setNewProdPrice("");
+      } else {
+        setCatalogMsg(`Error registering product: ${data.error || "Authorization required"}`);
+      }
+    } catch {
+      setCatalogMsg("Network error saving product to database.");
+    }
   };
 
   // 🛡️ SECURITY GUARD ACCESS DENIED SCREEN

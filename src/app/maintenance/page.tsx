@@ -23,7 +23,9 @@ export default function MaintenancePage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        document.cookie = "partsly_dev_bypass=true; path=/; SameSite=Lax";
+        if (data.token) {
+          document.cookie = `partsly_dev_bypass=${data.token}; path=/; SameSite=Lax`;
+        }
         window.location.href = "/";
       } else {
         setErrorMsg(data.message || "Invalid passkey. Access denied.");
