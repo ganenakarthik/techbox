@@ -10,17 +10,23 @@ export default function MaintenancePage() {
 
   const handleBypassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!passkey.trim()) return;
+    const cleanKey = passkey.trim();
+    if (!cleanKey) return;
     setIsVerifying(true);
     setErrorMsg("");
 
     try {
-      const res = await fetch(`/api/bypass?secret=${encodeURIComponent(passkey.trim())}`);
+      const res = await fetch("/api/bypass", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: cleanKey }),
+      });
       const data = await res.json();
       if (res.ok && data.success) {
+        document.cookie = "partsly_dev_bypass=true; path=/; max-age=2592000; SameSite=Lax";
         window.location.href = "/";
       } else {
-        setErrorMsg(data.message || "Incorrect passkey. Authorized engineering team only.");
+        setErrorMsg(data.message || "Invalid passkey. Access denied.");
       }
     } catch {
       setErrorMsg("Network error verifying passkey. Please try again.");

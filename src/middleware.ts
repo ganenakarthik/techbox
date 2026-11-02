@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 export function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
-  // 1. Secret query bypass: e.g. /?secret=... or /?dev=...
+  // 1. Secret query bypass for page navigations: e.g. /?secret=... or /maintenance?secret=...
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
   const defaultSecrets = [
     "partsly",
@@ -20,11 +20,12 @@ export function middleware(req: NextRequest) {
     .filter(Boolean);
   const validSecrets = Array.from(new Set([...defaultSecrets, ...envSecrets]));
 
-  if (querySecret && validSecrets.includes(querySecret.toLowerCase().trim())) {
+  // Do not redirect API routes - they must process parameters directly
+  if (!pathname.startsWith("/api") && querySecret && validSecrets.includes(querySecret.toLowerCase().trim())) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");
-    url.pathname = pathname || "/";
+    url.pathname = "/";
     const response = NextResponse.redirect(url);
     response.cookies.set("partsly_dev_bypass", "true", {
       path: "/",
