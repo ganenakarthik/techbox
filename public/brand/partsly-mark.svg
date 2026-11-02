@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 220" fill="none">
+  <!-- P & A Glyphs (Charcoal) - Continuous, smooth chevron loop with no notches -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M4 6H104L146 62L104 117H38V213H4V6ZM38 37H88L107 62L88 86H38V37ZM226 6H191V138H118L77 213H115L140 171H191V213H226V6Z"
+    fill="#171717"
+  />
+  <!-- Orange PCB Circuit Trace -->
+  <path
+    fill-rule="evenodd"
+    clip-rule="evenodd"
+    d="M178 6H148L135 20L158 62L112 127H152L178 101V6ZM110 129H66L50 145V213H62L110 129Z"
+    fill="#FF6A00"
+  />
+</svg>

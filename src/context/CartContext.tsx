@@ -22,7 +22,10 @@ interface CartContextType {
   discountPercentage: number;
   applyCoupon: (code: string) => boolean;
   applyPromoCode: (code: string) => boolean;
-  addToCart: (item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number }) => void;
+  addToCart: (
+    item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number },
+    openDrawer?: boolean
+  ) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
   toggleWishlist: (id: string) => void;
@@ -81,7 +84,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return false;
   };
 
-  const addToCart = (item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number }) => {
+  const addToCart = (
+    item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number },
+    openDrawer: boolean = true
+  ) => {
     const qtyToAdd = item.quantity || 1;
     setCart((prev) => {
       const existing = prev.find((c) => c.id === item.id);
@@ -90,7 +96,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { ...item, quantity: qtyToAdd }];
     });
-    setIsCartOpen(true);
+    if (openDrawer) {
+      setIsCartOpen(true);
+    }
   };
 
   const removeFromCart = (id: string) => {

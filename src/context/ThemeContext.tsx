@@ -15,23 +15,17 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [theme, setTheme] = useState<Theme>("light");
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem("partsly-theme") as Theme;
-    if (savedTheme === "dark") {
-      setTheme("dark");
-      document.documentElement.setAttribute("data-theme", "dark");
-    } else {
-      setTheme("light");
-      document.documentElement.setAttribute("data-theme", "light");
-    }
+    setTheme("light");
+    document.documentElement.setAttribute("data-theme", "light");
+    try {
+      localStorage.setItem("partsly-theme", "light");
+    } catch (_) {}
   }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
-      localStorage.setItem("partsly-theme", next);
-      document.documentElement.setAttribute("data-theme", next);
-      return next;
-    });
+    // Kept for interface compatibility; Partsly maintains pure white + orange design system
+    setTheme("light");
+    document.documentElement.setAttribute("data-theme", "light");
   };
 
   return (

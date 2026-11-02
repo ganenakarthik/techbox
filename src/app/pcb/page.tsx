@@ -8,16 +8,24 @@ export default function PCBPage() {
   const { addToCart } = useCart();
 
   return (
-    <div className="wrap py-8 space-y-8">
-      <div className="border-b border-[var(--line)] pb-4">
-        <p className="eyebrow text-xs font-bold uppercase text-[var(--muted)]">Industrial Circuit Fabrication</p>
-        <h1 className="text-3xl font-extrabold tracking-tight text-[var(--text)]">Industrial PCB Fabrication Engine</h1>
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          High-precision 1, 2, 4, and 6-layer FR-4 custom printed circuit board prototyping with flying-probe electrical testing.
-        </p>
-      </div>
+    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      <div className="max-w-[1360px] mx-auto space-y-8">
+        {/* Refined Header */}
+        <div className="border-b border-[#171717]/8 pb-6 relative overflow-hidden">
+          <div className="pointer-events-none absolute -top-10 -right-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#FF6A00]/10 via-[#FF8A24]/5 to-transparent blur-[80px]" />
+          <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] bg-[#FFF0E4] inline-block px-3 py-1 rounded-full border border-[#FF6A00]/20 mb-2">
+            Industrial Circuit Fabrication Desk
+          </p>
+          <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#171717]">
+            Industrial PCB Fabrication Engine
+          </h1>
+          <p className="mt-2 text-xs sm:text-sm text-[#525252] max-w-2xl font-sans leading-relaxed">
+            High-precision 1, 2, 4, and 6-layer FR-4 custom printed circuit board prototyping with automated 100% flying-probe electrical continuity testing.
+          </p>
+        </div>
 
-      <PCBQuoteCalculator onAddToCart={addToCart} />
+        <PCBQuoteCalculator onAddToCart={addToCart} />
+      </div>
     </div>
   );
 }

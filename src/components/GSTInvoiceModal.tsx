@@ -35,7 +35,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
         {/* Modal Controls (Hidden in Print) */}
         <div className="flex items-center justify-between border-b pb-4 print:hidden">
           <div className="flex items-center gap-2">
-            <span className="text-xl">🧾</span>
+            <span className="material-symbols-outlined text-xl text-[#FF6A00]">receipt_long</span>
             <span className="text-sm font-bold text-neutral-800">
               Tax Invoice Preview • {invoiceNo}
             </span>
@@ -43,9 +43,10 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="rounded-xl bg-[#ff4b17] px-4 py-2 text-xs font-bold text-white hover:opacity-90 shadow flex items-center gap-1.5"
+              className="rounded-xl bg-[#FF6A00] px-4 py-2 text-xs font-bold text-white hover:opacity-90 shadow flex items-center gap-1.5 cursor-pointer"
             >
-              <span>🖨️</span> <span>Print / Save as PDF</span>
+              <span className="material-symbols-outlined text-sm">print</span>
+              <span>Print / Save as PDF</span>
             </button>
             <button
               onClick={onClose}

@@ -5,7 +5,7 @@ export function middleware(req: NextRequest) {
 
   // 1. Secret query bypass: e.g. /?secret=... or /?dev=...
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
-  const defaultSecrets = ["partsly2026", "hardwaredev2026"];
+  const defaultSecrets = ["partsly", "partsly2026", "hardwaredev2026"];
   const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
@@ -16,7 +16,7 @@ export function middleware(req: NextRequest) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");
-    url.pathname = "/";
+    url.pathname = pathname || "/";
     const response = NextResponse.redirect(url);
     response.cookies.set("partsly_dev_bypass", "true", {
       path: "/",

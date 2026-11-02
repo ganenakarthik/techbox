@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, X, Send, Bot, RotateCcw, ArrowRight, CheckCircle2, ShoppingCart } from "lucide-react";
+import { Sparkles, X, Send, Bot, RotateCcw, ArrowRight, CheckCircle2, ShoppingCart, Code2, Check, Package } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
+import { RexFormattedMessage } from "@/components/rex/RexFormattedMessage";
 
 interface RexAssistantModalProps {
   isOpen: boolean;
@@ -14,22 +16,25 @@ interface Message {
   role: "rex" | "user";
   text: string;
   products?: any[];
+  bomKit?: any;
+  codeSnippet?: any;
   suggestions?: string[];
   timestamp: string;
 }
 
 export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
   const { user } = useAuth();
-  const { addToCart } = useCart();
+  const { addToCart, setIsCartOpen } = useCart();
+  const [copiedCodeIdx, setCopiedCodeIdx] = useState<number | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "rex",
-      text: `Hey ${user ? user.name.split(" ")[0] : "Maker"}! I'm Rex, your Partsly AI assistant. How can I help you build today?`,
+      text: "All systems nominal, Captain! 🦖⚡ I'm Rex, your Partsly AI assistant. What mission are we tackling today?",
       suggestions: [
-        "Find components",
-        "Build a project",
-        "Check order status",
-        "Help with specs",
+        "Show ESP32 Pinout Diagram",
+        "Build an Obstacle Robot Kit",
+        "Why is my ESP32 bootlooping?",
+        "Help with specs & logic levels",
       ],
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     },
@@ -76,12 +81,14 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
             role: "rex",
             text: data.reply || "I am connected to Partsly hardware specs. Let me know what you need!",
             products: data.products,
+            bomKit: data.bomKit,
+            codeSnippet: data.codeSnippet,
             suggestions: data.suggestions,
             timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           },
         ]);
         setState("IDLE");
-      }, 400);
+      }, 300);
     } catch {
       setState("IDLE");
       setMessages((prev) => [
@@ -95,6 +102,24 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
     }
   };
 
+  const handleCopyCode = (idx: number, code: string) => {
+    navigator.clipboard.writeText(code);
+    setCopiedCodeIdx(idx);
+    setTimeout(() => setCopiedCodeIdx(null), 2000);
+  };
+
+  const handleAddKit = (kit: any) => {
+    addToCart({
+      id: kit.id,
+      name: kit.title,
+      price: kit.price,
+      specs: kit.specs?.join(" • ") || "Full Verified Hardware Kit",
+      image: kit.image,
+      quantity: 1,
+    });
+    setIsCartOpen(true);
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div className="relative w-full max-w-2xl h-[620px] max-h-[92vh] flex flex-col rounded-3xl border border-white/10 bg-[#0A0C10] text-white shadow-2xl overflow-hidden">
@@ -105,10 +130,10 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
         {/* Top Header */}
         <div className="relative z-10 flex items-center justify-between px-6 py-4 border-b border-white/10 bg-[#0E1117]/80 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            {/* Glowing Orb Miniature */}
+            {/* Cute Rex Miniature */}
             <div className="relative flex items-center justify-center w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#FF6A00] to-[#FFA149] p-0.5 shadow-[0_0_15px_rgba(255,106,0,0.5)]">
               <div className="w-full h-full bg-[#121620] rounded-[14px] flex items-center justify-center">
-                <span className="text-sm font-black text-[#FF6A00]">R</span>
+                <CuteRexMascot mood={state === "PROCESSING" ? "thinking" : "happy"} size="sm" />
               </div>
             </div>
             <div>
@@ -119,7 +144,7 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
                   {state === "PROCESSING" ? "THINKING" : "ONLINE"}
                 </span>
               </div>
-              <p className="text-[11px] text-neutral-400">Partsly AI Hardware Co-Pilot</p>
+              <p className="text-[11px] text-neutral-400">Partsly Autonomous Hardware Engine</p>
             </div>
           </div>
 
@@ -130,7 +155,7 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
                   {
                     role: "rex",
                     text: "Conversation reset. What hardware component or circuit are you working on?",
-                    suggestions: ["Find ESP32 boards", "BOM for Arduino robot", "2-layer PCB fabrication"],
+                    suggestions: ["Show ESP32 Pinout", "BOM for Arduino robot", "2-layer PCB fabrication"],
                     timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
                   },
                 ]);
@@ -151,20 +176,12 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
 
         {/* Chat Messages Body */}
         <div className="relative z-10 flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
-          {/* Central 3D Glowing Rex Orb Representation */}
-          <div className="flex flex-col items-center justify-center py-4">
+          {/* Central Animated Rex Mascot */}
+          <div className="flex flex-col items-center justify-center py-2">
             <div className="relative flex items-center justify-center">
-              {/* Outer Energy Pulse Rings */}
-              <div className="absolute w-28 h-28 rounded-full border border-[#FF6A00]/30 animate-ping opacity-25" />
-              <div className="absolute w-24 h-24 rounded-full border border-[#FF6A00]/40 animate-pulse" />
-              
-              {/* Glowing Orb Sphere */}
-              <div className="relative w-20 h-20 rounded-full bg-gradient-to-tr from-[#E05000] via-[#FF6A00] to-[#FFB067] shadow-[0_0_35px_rgba(255,106,0,0.65)] flex items-center justify-center cursor-pointer transition-transform hover:scale-105">
-                {/* Cute expressive animated eyes */}
-                <div className="flex items-center gap-3">
-                  <div className={`w-2.5 h-3.5 bg-neutral-950 rounded-full transition-all duration-300 ${state === "PROCESSING" ? "h-1 animate-pulse" : ""}`} />
-                  <div className={`w-2.5 h-3.5 bg-neutral-950 rounded-full transition-all duration-300 ${state === "PROCESSING" ? "h-1 animate-pulse" : ""}`} />
-                </div>
+              <div className="absolute w-24 h-24 rounded-full border border-[#FF6A00]/30 animate-ping opacity-25" />
+              <div className="relative w-16 h-16 rounded-full bg-gradient-to-tr from-[#E05000] via-[#FF6A00] to-[#FFB067] shadow-[0_0_35px_rgba(255,106,0,0.65)] flex items-center justify-center cursor-pointer transition-transform hover:scale-105 p-1">
+                <CuteRexMascot mood={state === "PROCESSING" ? "thinking" : "waving"} size="md" />
               </div>
             </div>
           </div>
@@ -181,7 +198,52 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
                     : "bg-[#141822] border border-white/10 text-neutral-200 rounded-tl-sm shadow-sm"
                 }`}
               >
-                <div className="whitespace-pre-line">{msg.text}</div>
+                <RexFormattedMessage content={msg.text} variant="dark" />
+
+                {/* 1-Click BOM Kit Card */}
+                {msg.bomKit && (
+                  <div className="mt-3 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white/5 border border-white/10">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={msg.bomKit.image}
+                          alt={msg.bomKit.title}
+                          className="w-10 h-10 rounded-lg object-contain bg-white/10 p-1 shrink-0"
+                        />
+                        <div className="truncate">
+                          <div className="text-xs font-bold text-white truncate">{msg.bomKit.title}</div>
+                          <div className="text-[11px] font-bold text-[#FF6A00] font-mono">₹{msg.bomKit.price}</div>
+                        </div>
+                      </div>
+                      <button
+                        onClick={() => handleAddKit(msg.bomKit)}
+                        className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF6A00] text-white text-[11px] font-bold hover:bg-[#E55F00] transition-colors"
+                      >
+                        <Package className="w-3.5 h-3.5" />
+                        <span>Add Kit</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Code Snippet */}
+                {msg.codeSnippet && (
+                  <div className="mt-3 pt-3 border-t border-white/10">
+                    <div className="flex items-center justify-between pb-1.5 text-[11px] text-neutral-400 font-mono">
+                      <span>{msg.codeSnippet.filename}</span>
+                      <button
+                        onClick={() => handleCopyCode(idx, msg.codeSnippet.code)}
+                        className="flex items-center gap-1 text-[#FF852E] hover:underline"
+                      >
+                        {copiedCodeIdx === idx ? <Check className="w-3 h-3" /> : <Code2 className="w-3 h-3" />}
+                        <span>{copiedCodeIdx === idx ? "Copied" : "Copy"}</span>
+                      </button>
+                    </div>
+                    <pre className="p-2.5 rounded-xl bg-black/60 font-mono text-[11px] text-emerald-400 overflow-x-auto max-h-48">
+                      <code>{msg.codeSnippet.code}</code>
+                    </pre>
+                  </div>
+                )}
 
                 {/* Product suggestion cards inside chat */}
                 {msg.products && msg.products.length > 0 && (
@@ -280,8 +342,8 @@ export function RexAssistantModal({ isOpen, onClose }: RexAssistantModalProps) {
             </button>
           </div>
           <div className="flex items-center justify-between text-[10px] text-neutral-500 mt-2 px-1">
-            <span>Powered by Partsly AI Hardware Graph</span>
-            <span>Private & Encrypted</span>
+            <span>Partsly AI Hardware Graph Engine · 100% Offline</span>
+            <span>Zero External API Required</span>
           </div>
         </form>
       </div>

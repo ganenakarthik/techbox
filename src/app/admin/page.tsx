@@ -16,12 +16,13 @@ export default function AdminPage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Catalog Form state
   const [newProdName, setNewProdName] = useState("");
   const [newProdSKU, setNewProdSKU] = useState("");
   const [newProdPrice, setNewProdPrice] = useState("");
-  const [newProdCategory, setNewProdCategory] = useState("Microcontrollers");
+  const [newProdCategory, setNewProdCategory] = useState("Development Boards");
   const [newProdStock, setNewProdStock] = useState("50");
   const [catalogMsg, setCatalogMsg] = useState("");
 
@@ -82,7 +83,7 @@ export default function AdminPage() {
 
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
-    setCatalogMsg(`Product "${newProdName}" (SKU: ${newProdSKU}) added to database catalog successfully!`);
+    setCatalogMsg(`Product "${newProdName}" (SKU: ${newProdSKU}) committed to store catalog successfully!`);
     setNewProdName("");
     setNewProdSKU("");
     setNewProdPrice("");
@@ -91,39 +92,33 @@ export default function AdminPage() {
   // 🛡️ SECURITY GUARD ACCESS DENIED SCREEN
   if (!isAdmin) {
     return (
-      <div className="wrap py-16">
-        <div className="mx-auto max-w-2xl rounded-3xl border-2 border-red-500/40 bg-red-500/5 p-8 text-center space-y-6 shadow-2xl backdrop-blur-md">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-red-500/20 text-4xl border border-red-500/40">
-            🛡️
+      <div className="w-full bg-[#FFFFFF] min-h-[80vh] py-16 px-4 sm:px-6 flex items-center justify-center font-sans antialiased">
+        <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-white p-8 text-center space-y-6 shadow-[0_20px_50px_rgba(239,68,68,0.1)]">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 text-red-600 border border-red-200 text-3xl shadow-xs">
+            <span className="material-symbols-outlined text-4xl">admin_panel_settings</span>
           </div>
           <div className="space-y-2">
-            <span className="rounded-full bg-red-500/20 px-3 py-1 font-mono text-xs font-extrabold uppercase text-red-400 border border-red-500/30">
-              403 FORBIDDEN • WEB SECURITY ENFORCED
+            <span className="rounded-full bg-red-50 px-3 py-1 font-heading text-xs font-extrabold uppercase text-red-700 border border-red-200 inline-block">
+              Restricted Administrative Access
             </span>
-            <h1 className="text-3xl font-black tracking-tight text-[var(--text)]">Admin Portal Access Restricted</h1>
-            <p className="text-xs text-[var(--muted)] max-w-md mx-auto leading-relaxed">
-              This administrative portal is restricted to authorized platform engineers. Please sign in with an administrator account to continue.
+            <h1 className="text-2xl font-black font-heading text-[#171717]">Executive Authorization Required</h1>
+            <p className="text-xs text-[#525252] leading-relaxed font-sans">
+              Access to customer order logs, inventory records, and financial settlement data is restricted to authenticated Partsly administrators.
             </p>
           </div>
 
-          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-2)] p-4 text-xs font-mono text-left space-y-1 text-[var(--muted)]">
-            <div>▸ Active User Session: <span className="text-[var(--text)] font-bold">{user ? user.email : "Unauthenticated Anonymous"}</span></div>
-            <div>▸ Required Authorization: <span className="text-amber-500 font-bold">Role [ADMIN]</span></div>
-            <div>▸ Access Enforcement: <span className="text-red-400 font-bold">RESTRICTED & AUDITED</span></div>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="pt-2 flex flex-col gap-3">
             <button
               onClick={() => openAuthModal("login")}
-              className="rounded-xl bg-amber-500 px-6 py-3 text-xs font-extrabold text-black hover:bg-amber-400 transition-all shadow-lg"
+              className="w-full rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] py-3 text-xs font-heading font-extrabold text-white shadow-xs hover:opacity-95 transition-all cursor-pointer"
             >
-              Sign In as Administrator
+              Sign In with Authorized Admin Account
             </button>
             <Link
               href="/"
-              className="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-6 py-3 text-xs font-bold text-[var(--text)] hover:bg-[var(--line)]"
+              className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] py-3 text-xs font-heading font-bold text-[#171717] hover:bg-neutral-100 transition-all text-center"
             >
-              ← Back to Hardware Store
+              Return to Hardware Storefront
             </Link>
           </div>
         </div>
@@ -132,321 +127,491 @@ export default function AdminPage() {
   }
 
   // 👑 SOLE ADMIN DASHBOARD
-  const filteredOrders = statusFilter === "ALL"
-    ? orders
-    : orders.filter((o) => o.status === statusFilter);
+  const filteredOrders = orders.filter((o) => {
+    const matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
+    if (!matchesStatus) return false;
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      o.id.toLowerCase().includes(q) ||
+      (o.customerName && o.customerName.toLowerCase().includes(q)) ||
+      (o.email && o.email.toLowerCase().includes(q)) ||
+      (o.utrNumber && o.utrNumber.toLowerCase().includes(q))
+    );
+  });
 
   return (
-    <div className="wrap py-8 space-y-8">
-      {/* Admin Executive Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-amber-500/40 bg-amber-500/5 p-6 shadow-lg">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-amber-500/20 px-3 py-1 font-mono text-xs font-extrabold text-amber-500 border border-amber-500/40">
-              👑 SOLE ADMINISTRATOR PORTAL
-            </span>
-            <span className="rounded-full bg-emerald-500/20 px-3 py-1 font-mono text-xs font-extrabold text-emerald-400 border border-emerald-500/40">
-              🟢 NEON DB ONLINE
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-[var(--text)]">Master Control Center</h1>
-          <p className="text-xs text-[var(--muted)] font-mono">
-            Authenticated as: <strong className="text-amber-500">{user?.email}</strong>
-          </p>
-        </div>
-
-        <button
-          onClick={fetchAdminData}
-          className="rounded-xl border border-[var(--line)] bg-[var(--surface-2)] px-4 py-2.5 text-xs font-bold text-[var(--text)] hover:border-[var(--accent)]"
-        >
-          🔄 Refresh Live Data
-        </button>
-      </div>
-
-      {/* Analytics Counter Grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-          <span className="text-xs text-[var(--muted)] uppercase font-bold">Total Orders</span>
-          <div className="text-2xl font-black text-[var(--accent)]">{orders.length}</div>
-        </div>
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-          <span className="text-xs text-[var(--muted)] uppercase font-bold">Pending UTR</span>
-          <div className="text-2xl font-black text-amber-500">
-            {orders.filter((o) => o.status === "UTR_PENDING").length}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-          <span className="text-xs text-[var(--muted)] uppercase font-bold">Verified & Dispatched</span>
-          <div className="text-2xl font-black text-emerald-500">
-            {orders.filter((o) => o.status === "VERIFIED" || o.status === "DISPATCHED").length}
-          </div>
-        </div>
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-          <span className="text-xs text-[var(--muted)] uppercase font-bold">Security Audit Events</span>
-          <div className="text-2xl font-black text-purple-400">{logs.length}</div>
-        </div>
-      </div>
-
-      {/* Admin Navigation Tabs */}
-      <div className="flex border-b border-[var(--line)] gap-4 text-xs font-bold">
-        <button
-          onClick={() => setActiveTab("orders")}
-          className={`pb-3 border-b-2 transition-all ${
-            activeTab === "orders" ? "border-amber-500 text-amber-500 font-extrabold" : "border-transparent text-[var(--muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          📦 Orders & UTR Approvals ({orders.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("catalog")}
-          className={`pb-3 border-b-2 transition-all ${
-            activeTab === "catalog" ? "border-amber-500 text-amber-500 font-extrabold" : "border-transparent text-[var(--muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          🛍️ Add Hardware Product
-        </button>
-        <button
-          onClick={() => setActiveTab("users")}
-          className={`pb-3 border-b-2 transition-all ${
-            activeTab === "users" ? "border-amber-500 text-amber-500 font-extrabold" : "border-transparent text-[var(--muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          👥 Registered Accounts ({usersList.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("security")}
-          className={`pb-3 border-b-2 transition-all ${
-            activeTab === "security" ? "border-amber-500 text-amber-500 font-extrabold" : "border-transparent text-[var(--muted)] hover:text-[var(--text)]"
-          }`}
-        >
-          🛡️ Web Security Audit Trail
-        </button>
-      </div>
-
-      {/* TAB 1: ORDERS MANAGEMENT */}
-      {activeTab === "orders" && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-lg font-bold text-[var(--text)]">Customer Orders & UTR Transfers</h2>
-            <div className="flex gap-2 text-xs">
-              {["ALL", "UTR_PENDING", "VERIFIED", "DISPATCHED", "DELIVERED"].map((st) => (
-                <button
-                  key={st}
-                  onClick={() => setStatusFilter(st)}
-                  className={`rounded-lg px-3 py-1.5 font-bold transition-all ${
-                    statusFilter === st
-                      ? "bg-[var(--accent)] text-white"
-                      : "border border-[var(--line)] bg-[var(--surface-2)] text-[var(--muted)]"
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
+    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      <div className="max-w-[1360px] mx-auto space-y-8">
+        {/* Admin Executive Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl border border-[#FF6A00]/20 bg-gradient-to-r from-[#FFFDFB] via-[#FFF8F2] to-[#FFF0E4] p-6 sm:p-8 shadow-[0_8px_30px_rgba(255,106,0,0.06)]">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-[#FFF0E4] px-3 py-1 font-heading text-[11px] font-extrabold text-[#FF6A00] border border-[#FF6A00]/30 uppercase tracking-wider flex items-center gap-1.5">
+                <span className="material-symbols-outlined text-sm">verified</span>
+                Sole Administrator Desk
+              </span>
+              <span className="rounded-full bg-emerald-50 px-3 py-1 font-heading text-[11px] font-extrabold text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Neon DB Live Sync
+              </span>
             </div>
+            <h1 className="text-2xl sm:text-3xl font-heading font-extrabold text-[#171717] tracking-tight">
+              Master Logistics &amp; Financial Control
+            </h1>
+            <p className="text-xs text-[#525252] font-sans">
+              Logged in as: <strong className="text-[#171717]">{user?.email}</strong> &bull; Complete administrative authority
+            </p>
           </div>
 
-          <div className="space-y-4">
-            {filteredOrders.length === 0 ? (
-              <div className="py-12 text-center rounded-2xl border border-[var(--line)] bg-[var(--surface)] text-xs text-[var(--muted)]">
-                No orders match status filter &quot;{statusFilter}&quot;.
+          <div className="flex items-center gap-3">
+            <button
+              onClick={fetchAdminData}
+              disabled={isLoading}
+              className="rounded-2xl border border-[#171717]/10 bg-white px-4 py-2.5 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00]/40 transition-all flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
+            >
+              <span className={`material-symbols-outlined text-base text-[#FF6A00] ${isLoading ? "animate-spin" : ""}`}>
+                sync
+              </span>
+              <span>{isLoading ? "Refreshing..." : "Sync Live DB"}</span>
+            </button>
+            <Link
+              href="/catalog"
+              className="rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-4 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs hover:opacity-95 transition-all flex items-center gap-1.5"
+            >
+              <span className="material-symbols-outlined text-base">storefront</span>
+              <span>View Store</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Analytics Counter Grid */}
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
+            <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+              <span>Total Orders</span>
+              <span className="material-symbols-outlined text-base text-[#FF6A00]">receipt_long</span>
+            </div>
+            <div className="text-3xl font-heading font-extrabold text-[#171717] price-scannable">{orders.length}</div>
+            <div className="text-[11px] text-[#737373] font-sans">All-time customer checkouts</div>
+          </div>
+
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
+            <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+              <span>Pending UTR</span>
+              <span className="material-symbols-outlined text-base text-amber-500">pending_actions</span>
+            </div>
+            <div className="text-3xl font-heading font-extrabold text-amber-600 price-scannable">
+              {orders.filter((o) => o.status === "UTR_PENDING").length}
+            </div>
+            <div className="text-[11px] text-amber-700 font-sans">Requires bank account match</div>
+          </div>
+
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
+            <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+              <span>Dispatched</span>
+              <span className="material-symbols-outlined text-base text-emerald-600">local_shipping</span>
+            </div>
+            <div className="text-3xl font-heading font-extrabold text-emerald-600 price-scannable">
+              {orders.filter((o) => o.status === "VERIFIED" || o.status === "DISPATCHED" || o.status === "DELIVERED").length}
+            </div>
+            <div className="text-[11px] text-emerald-700 font-sans">Verified &amp; in distribution</div>
+          </div>
+
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
+            <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+              <span>Security Events</span>
+              <span className="material-symbols-outlined text-base text-blue-600">security</span>
+            </div>
+            <div className="text-3xl font-heading font-extrabold text-[#171717] price-scannable">{logs.length}</div>
+            <div className="text-[11px] text-[#737373] font-sans">Logged audit events</div>
+          </div>
+        </div>
+
+        {/* Admin Navigation Tabs */}
+        <div className="flex border-b border-[#171717]/8 gap-2 text-xs font-heading font-bold uppercase tracking-wider overflow-x-auto">
+          <button
+            onClick={() => setActiveTab("orders")}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "orders"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <span className="material-symbols-outlined text-base">inventory_2</span>
+            <span>Orders &amp; UTR Approvals ({orders.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("catalog")}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "catalog"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <span className="material-symbols-outlined text-base">add_circle</span>
+            <span>Add Hardware Component</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("users")}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "users"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <span className="material-symbols-outlined text-base">group</span>
+            <span>Registered Accounts ({usersList.length})</span>
+          </button>
+          <button
+            onClick={() => setActiveTab("security")}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "security"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <span className="material-symbols-outlined text-base">shield</span>
+            <span>Security Audit Trail ({logs.length})</span>
+          </button>
+        </div>
+
+        {/* TAB 1: ORDERS MANAGEMENT */}
+        {activeTab === "orders" && (
+          <div className="space-y-5">
+            {/* Filter and Search Controls */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#F8F9FA] p-3 rounded-2xl border border-[#171717]/8">
+              <div className="relative flex-1">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-base">
+                  search
+                </span>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by Order ID, Customer Name, Email, or UTR..."
+                  className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-[#171717]/10 bg-white text-xs text-[#171717] focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/15 focus:outline-none"
+                />
               </div>
-            ) : (
-              filteredOrders.map((ord) => (
-                <div
-                  key={ord.id}
-                  className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-4 shadow-sm"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-3">
-                    <div>
-                      <span className="font-mono font-bold text-sm text-[var(--accent)]">{ord.id}</span>
-                      <span className="ml-3 text-xs text-[var(--muted)]">By {ord.customerName} ({ord.email})</span>
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`rounded-full px-3 py-1 font-mono text-xs font-bold ${
-                          ord.status === "VERIFIED"
-                            ? "bg-emerald-500/20 text-emerald-400"
-                            : ord.status === "DISPATCHED"
-                            ? "bg-blue-500/20 text-blue-400"
-                            : ord.status === "DELIVERED"
-                            ? "bg-purple-500/20 text-purple-400"
-                            : "bg-amber-500/20 text-amber-400"
-                        }`}
-                      >
-                        {ord.status}
-                      </span>
-                      <span className="font-mono font-bold text-sm text-[var(--text)]">₹{ord.grandTotal.toLocaleString()}</span>
-                    </div>
-                  </div>
+              <div className="flex flex-wrap gap-1.5 text-xs font-heading font-bold">
+                {["ALL", "UTR_PENDING", "VERIFIED", "DISPATCHED", "DELIVERED"].map((st) => (
+                  <button
+                    key={st}
+                    onClick={() => setStatusFilter(st)}
+                    className={`rounded-xl px-3 py-1.5 transition-all cursor-pointer ${
+                      statusFilter === st
+                        ? "bg-[#FF6A00] text-white shadow-xs font-extrabold"
+                        : "border border-[#171717]/10 bg-white text-[#737373] hover:text-[#171717]"
+                    }`}
+                  >
+                    {st === "ALL" ? "All Statuses" : st}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div>
-                      <p className="text-[var(--muted)] mb-1 font-bold">Delivery Address:</p>
-                      <p className="text-[var(--text)]">{ord.address}</p>
-                      <p className="mt-2 text-[var(--muted)] font-bold">
-                        UTR Ref #: <span className="font-mono text-amber-500 font-bold">{ord.utrNumber || "NOT PROVIDED"}</span>
-                      </p>
-                    </div>
-
-                    <div className="space-y-1">
-                      <p className="text-[var(--muted)] font-bold">Items Purchased:</p>
-                      {ord.items.map((it, idx) => (
-                        <div key={idx} className="flex justify-between font-mono text-[var(--text)]">
-                          <span>{it.name} x{it.quantity}</span>
-                          <span>₹{it.price * it.quantity}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Status Mutation Controls */}
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-3 text-xs">
-                    <span className="text-[var(--muted)] font-bold">Admin Status Actions:</span>
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
-                      className="rounded-lg bg-emerald-600 px-3 py-1.5 font-bold text-white hover:bg-emerald-500"
-                    >
-                      ✓ Verify UTR
-                    </button>
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, "DISPATCHED")}
-                      className="rounded-lg bg-blue-600 px-3 py-1.5 font-bold text-white hover:bg-blue-500"
-                    >
-                      🚚 Mark Dispatched
-                    </button>
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
-                      className="rounded-lg bg-purple-600 px-3 py-1.5 font-bold text-white hover:bg-purple-500"
-                    >
-                      📦 Mark Delivered
-                    </button>
-                    <button
-                      onClick={() => handleUpdateStatus(ord.id, "REJECTED")}
-                      className="rounded-lg bg-red-600 px-3 py-1.5 font-bold text-white hover:bg-red-500"
-                    >
-                      ✕ Reject UTR
-                    </button>
-                  </div>
+            <div className="space-y-4">
+              {filteredOrders.length === 0 ? (
+                <div className="py-16 text-center rounded-3xl border border-[#171717]/8 bg-white p-8 space-y-3">
+                  <span className="material-symbols-outlined text-4xl text-[#94A3B8]">inbox</span>
+                  <p className="text-xs font-heading font-bold text-[#737373]">
+                    No customer orders found matching your filter criteria.
+                  </p>
                 </div>
-              ))
-            )}
-          </div>
-        </div>
-      )}
+              ) : (
+                filteredOrders.map((ord) => {
+                  const isUtrPending = ord.status === "UTR_PENDING";
+                  const isVerified = ord.status === "VERIFIED";
+                  const isDispatched = ord.status === "DISPATCHED";
+                  const isDelivered = ord.status === "DELIVERED";
 
-      {/* TAB 2: CATALOG MANAGER */}
-      {activeTab === "catalog" && (
-        <div className="max-w-xl rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[var(--text)]">Add New Hardware Component to Store</h2>
-          {catalogMsg && (
-            <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 p-3 text-xs font-bold text-emerald-400">
-              {catalogMsg}
+                  return (
+                    <div
+                      key={ord.id}
+                      className="rounded-3xl border border-[#171717]/8 bg-white p-6 space-y-5 shadow-2xs"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#171717]/8 pb-4">
+                        <div className="flex flex-wrap items-center gap-3">
+                          <span className="font-mono font-bold text-sm text-[#171717] bg-[#F8F9FA] px-2.5 py-1 rounded-lg border border-[#171717]/8">
+                            {ord.id}
+                          </span>
+                          <span className="text-xs font-heading font-bold text-[#171717]">
+                            {ord.customerName || "Customer"}
+                          </span>
+                          <span className="text-xs text-[#737373]">({ord.email})</span>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`rounded-full px-3 py-1 font-heading text-xs font-bold border flex items-center gap-1.5 ${
+                              isVerified
+                                ? "bg-teal-50 text-teal-800 border-teal-200"
+                                : isDispatched
+                                ? "bg-blue-50 text-blue-800 border-blue-200"
+                                : isDelivered
+                                ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                                : "bg-amber-50 text-amber-800 border-amber-200"
+                            }`}
+                          >
+                            <span className="w-1.5 h-1.5 rounded-full bg-current" />
+                            <span>{ord.status}</span>
+                          </span>
+                          <span className="font-heading font-extrabold text-base text-[#171717] price-scannable">
+                            ₹{ord.grandTotal.toLocaleString("en-IN")}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-xs font-sans">
+                        <div className="space-y-2 bg-[#F8F9FA] p-4 rounded-2xl border border-[#171717]/6">
+                          <p className="font-heading font-bold text-[#171717]">Delivery Details:</p>
+                          <p className="text-[#525252]">{ord.address}</p>
+                          <p className="text-[#737373] text-[11px]">
+                            Contact: <strong className="text-[#171717]">{ord.email}</strong>
+                          </p>
+                          <div className="pt-1">
+                            <span className="font-heading font-bold text-[#171717] block mb-0.5">UPI Reference (UTR):</span>
+                            <span className="font-mono text-xs font-bold text-[#FF6A00] bg-white px-2.5 py-1 rounded border border-[#FF6A00]/25 inline-block">
+                              {ord.utrNumber || "NOT PROVIDED YET"}
+                            </span>
+                          </div>
+                        </div>
+
+                        <div className="space-y-2 bg-[#F8F9FA] p-4 rounded-2xl border border-[#171717]/6">
+                          <p className="font-heading font-bold text-[#171717]">Ordered Components ({ord.items.length}):</p>
+                          <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
+                            {ord.items.map((it, idx) => (
+                              <div key={idx} className="flex justify-between items-center text-xs">
+                                <span className="font-medium text-[#171717]">{it.name} &times; {it.quantity}</span>
+                                <span className="font-mono font-bold text-[#525252]">₹{it.price * it.quantity}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Status Mutation Controls */}
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#171717]/8 pt-4 text-xs font-heading">
+                        <span className="text-[#737373] font-bold">Admin Dispatch Workflow:</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
+                            className="rounded-xl bg-teal-600 px-3.5 py-1.5 font-bold text-white hover:bg-teal-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-sm">verified</span>
+                            <span>Verify UTR</span>
+                          </button>
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, "DISPATCHED")}
+                            className="rounded-xl bg-blue-600 px-3.5 py-1.5 font-bold text-white hover:bg-blue-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-sm">local_shipping</span>
+                            <span>Mark Dispatched</span>
+                          </button>
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
+                            className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-sm">task_alt</span>
+                            <span>Mark Delivered</span>
+                          </button>
+                          <button
+                            onClick={() => handleUpdateStatus(ord.id, "REJECTED")}
+                            className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100 transition-all flex items-center gap-1 cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-sm">cancel</span>
+                            <span>Reject</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
             </div>
-          )}
-          <form onSubmit={handleAddProduct} className="space-y-4 text-xs">
+          </div>
+        )}
+
+        {/* TAB 2: CATALOG MANAGER */}
+        {activeTab === "catalog" && (
+          <div className="max-w-2xl rounded-3xl border border-[#171717]/8 bg-white p-7 sm:p-8 space-y-6 shadow-2xs">
             <div>
-              <label className="block mb-1 font-bold text-[var(--text)]">Component Name</label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Raspberry Pi Pico W"
-                value={newProdName}
-                onChange={(e) => setNewProdName(e.target.value)}
-                className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)]"
-              />
+              <h2 className="text-xl font-heading font-extrabold text-[#171717]">Add New Component to Store</h2>
+              <p className="text-xs text-[#525252] mt-1 font-sans">
+                Expand the verified hardware catalog with new microcontrollers, dev boards, or sensors.
+              </p>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+
+            {catalogMsg && (
+              <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-bold text-emerald-800 flex items-center gap-2">
+                <span className="material-symbols-outlined text-base text-emerald-600">check_circle</span>
+                <span>{catalogMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAddProduct} className="space-y-4 text-xs font-sans">
               <div>
-                <label className="block mb-1 font-bold text-[var(--text)]">MPN / SKU</label>
+                <label className="block mb-1.5 font-heading font-bold text-[#171717]">Component Name</label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. RPI-PICO-W"
-                  value={newProdSKU}
-                  onChange={(e) => setNewProdSKU(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)] font-mono"
+                  placeholder="e.g. Raspberry Pi Pico 2 W"
+                  value={newProdName}
+                  onChange={(e) => setNewProdName(e.target.value)}
+                  className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all"
                 />
               </div>
-              <div>
-                <label className="block mb-1 font-bold text-[var(--text)]">Unit Price (₹)</label>
-                <input
-                  type="number"
-                  required
-                  placeholder="e.g. 599"
-                  value={newProdPrice}
-                  onChange={(e) => setNewProdPrice(e.target.value)}
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-2.5 text-xs text-[var(--text)] font-mono"
-                />
-              </div>
-            </div>
-            <button
-              type="submit"
-              className="w-full rounded-xl bg-amber-500 py-3 text-xs font-extrabold text-black hover:bg-amber-400 shadow-md"
-            >
-              + Commit Product to Database Catalog
-            </button>
-          </form>
-        </div>
-      )}
 
-      {/* TAB 3: USERS LIST */}
-      {activeTab === "users" && (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[var(--text)]">Registered User Database</h2>
-          <div className="space-y-3">
-            {usersList.map((u, i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface-2)] p-3 text-xs font-mono"
-              >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <span className="font-bold text-[var(--text)]">{u.name}</span>
-                  <span className="ml-2 text-[var(--muted)]">({u.email})</span>
+                  <label className="block mb-1.5 font-heading font-bold text-[#171717]">SKU / Part Number</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. RPI-PICO2W"
+                    value={newProdSKU}
+                    onChange={(e) => setNewProdSKU(e.target.value)}
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] font-mono focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all"
+                  />
                 </div>
-                <span
-                  className={`rounded-full px-3 py-0.5 font-bold uppercase text-[10px] ${
-                    u.role === "admin" ? "bg-amber-500/20 text-amber-400 border border-amber-500/30" : "bg-blue-500/20 text-blue-400"
+                <div>
+                  <label className="block mb-1.5 font-heading font-bold text-[#171717]">Unit Price (₹)</label>
+                  <input
+                    type="number"
+                    required
+                    placeholder="e.g. 599"
+                    value={newProdPrice}
+                    onChange={(e) => setNewProdPrice(e.target.value)}
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] font-mono focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block mb-1.5 font-heading font-bold text-[#171717]">Department</label>
+                  <select
+                    value={newProdCategory}
+                    onChange={(e) => setNewProdCategory(e.target.value)}
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] font-semibold focus:border-[#FF6A00] focus:outline-none"
+                  >
+                    <option value="Development Boards">Development Boards</option>
+                    <option value="Sensors">Sensors</option>
+                    <option value="Microcontrollers">Microcontrollers</option>
+                    <option value="Motors">Motors &amp; Drivers</option>
+                    <option value="Displays">Displays</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block mb-1.5 font-heading font-bold text-[#171717]">Starting Stock</label>
+                  <input
+                    type="number"
+                    required
+                    value={newProdStock}
+                    onChange={(e) => setNewProdStock(e.target.value)}
+                    className="w-full rounded-2xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-3 text-xs text-[#171717] font-mono focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] py-3.5 text-xs font-heading font-extrabold text-white shadow-xs hover:opacity-95 transition-all cursor-pointer mt-2"
+              >
+                + Commit Product to Store Catalog
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* TAB 3: USERS LIST */}
+        {activeTab === "users" && (
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-7 sm:p-8 space-y-5 shadow-2xs">
+            <div>
+              <h2 className="text-xl font-heading font-extrabold text-[#171717]">Registered Maker Accounts</h2>
+              <p className="text-xs text-[#525252] mt-1 font-sans">
+                Engineers, students, and lab purchasers authenticated on the Partsly network.
+              </p>
+            </div>
+
+            <div className="divide-y divide-[#171717]/8">
+              {usersList.map((u, i) => (
+                <div
+                  key={i}
+                  className="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs font-sans"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-full bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-bold font-heading">
+                      {u.name ? u.name[0].toUpperCase() : "U"}
+                    </div>
+                    <div>
+                      <span className="font-heading font-bold text-[#171717] block">{u.name}</span>
+                      <span className="text-[#737373] text-[11px]">{u.email}</span>
+                    </div>
+                  </div>
+                  <span
+                    className={`rounded-full px-3 py-1 font-heading text-[10px] font-bold uppercase tracking-wider ${
+                      u.role === "admin"
+                        ? "bg-[#FFF0E4] text-[#FF6A00] border border-[#FF6A00]/30 font-extrabold"
+                        : "bg-[#F8F9FA] text-[#737373] border border-[#171717]/10"
+                    }`}
+                  >
+                    {u.role === "admin" ? (
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-xs">shield_person</span>
+                        <span>Sole Administrator</span>
+                      </span>
+                    ) : (
+                      <span className="flex items-center gap-1">
+                        <span className="material-symbols-outlined text-xs">person</span>
+                        <span>Maker</span>
+                      </span>
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* TAB 4: SECURITY LOGS */}
+        {activeTab === "security" && (
+          <div className="rounded-3xl border border-[#171717]/8 bg-white p-7 sm:p-8 space-y-5 shadow-2xs">
+            <div>
+              <h2 className="text-xl font-heading font-extrabold text-[#171717]">Security Audit Log Stream</h2>
+              <p className="text-xs text-[#525252] mt-1 font-sans">
+                Real-time cryptographic authentication events and API access trail.
+              </p>
+            </div>
+
+            <div className="space-y-2 font-mono text-xs max-h-96 overflow-y-auto pr-1">
+              {logs.map((log) => (
+                <div
+                  key={log.id}
+                  className={`rounded-2xl border p-3.5 flex flex-wrap justify-between items-center gap-2 ${
+                    log.severity === "CRITICAL"
+                      ? "bg-red-50 border-red-200 text-red-800"
+                      : log.severity === "HIGH"
+                      ? "bg-amber-50 border-amber-200 text-amber-800"
+                      : "bg-[#F8F9FA] border-[#171717]/8 text-[#525252]"
                   }`}
                 >
-                  {u.role === "admin" ? "👑 Sole Admin" : "👤 Customer"}
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: SECURITY LOGS */}
-      {activeTab === "security" && (
-        <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[var(--text)]">Web Security Audit Log Stream</h2>
-          <div className="space-y-2 font-mono text-xs max-h-96 overflow-y-auto">
-            {logs.map((log) => (
-              <div
-                key={log.id}
-                className={`rounded-xl border p-3 flex flex-wrap justify-between items-center gap-2 ${
-                  log.severity === "CRITICAL"
-                    ? "bg-red-500/10 border-red-500/30 text-red-400"
-                    : log.severity === "HIGH"
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                    : "bg-[var(--surface-2)] border-[var(--line)] text-[var(--muted)]"
-                }`}
-              >
-                <div>
-                  <span className="font-bold text-[var(--text)]">[{log.eventType}]</span>
-                  <span className="ml-2">{log.email}</span>
-                  <p className="text-[11px] mt-0.5">{log.details}</p>
+                  <div>
+                    <span className="font-bold text-[#171717]">[{log.eventType}]</span>
+                    <span className="ml-2 text-[#737373]">{log.email}</span>
+                    <p className="text-[11px] mt-0.5 font-sans">{log.details}</p>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-[10px] text-[#737373]">{new Date(log.timestamp).toLocaleTimeString()}</div>
+                    <span className="font-bold text-[10px] uppercase">{log.severity}</span>
+                  </div>
                 </div>
-                <div className="text-right">
-                  <div className="text-[10px] opacity-75">{new Date(log.timestamp).toLocaleTimeString()}</div>
-                  <span className="font-bold text-[10px] uppercase">{log.severity}</span>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

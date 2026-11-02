@@ -1,6 +1,9 @@
 "use client";
+import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
+import { RollingNumber } from "@/components/ui/RollingNumber";
 
-import React, { use, useState } from "react";
+import React, { use, useState, useRef, useEffect } from "react";
+import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import Link from "next/link";
 import { getProductById, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
@@ -19,6 +22,23 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const [isDragging, setIsDragging] = useState(false);
   const [startX, setStartX] = useState(0);
   const [bundleAdded, setBundleAdded] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
+  const [showStickyBar, setShowStickyBar] = useState(false);
+  const mainBuySectionRef = useRef<HTMLDivElement>(null);
+
+  // Monitor when main purchase section scrolls out of view
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!mainBuySectionRef.current) return;
+      const rect = mainBuySectionRef.current.getBoundingClientRect();
+      // When the bottom of the main buy section scrolls past the top navbar area (< 80px), show sticky bar
+      setShowStickyBar(rect.bottom < 80);
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   if (!product) {
     return (
@@ -64,9 +84,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       specs: product.specs,
       image: product.image,
       quantity: qty,
-    });
+    }, false);
     setShowToast(true);
-    setTimeout(() => setShowToast(false), 2400);
+    setIsAdded(true);
+    setTimeout(() => {
+      setShowToast(false);
+      setIsAdded(false);
+    }, 2400);
   };
 
   const handleBuyNow = () => {
@@ -173,19 +197,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             {/* Large Interactive Stage */}
             <div className="flex-1 w-full relative bg-white border border-[#e7e9ed] rounded-3xl p-6 sm:p-8 flex items-center justify-center min-h-[420px] sm:min-h-[480px] shadow-sm overflow-hidden">
               {/* Floating Wishlist Heart */}
-              <button
-                onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-4 right-4 p-2 rounded-full transition-colors z-20 ${
-                  isWishlisted
-                    ? "text-red-500 bg-red-50"
-                    : "text-neutral-400 hover:text-neutral-900 bg-neutral-100"
-                }`}
-                title="Save to Wishlist"
-              >
-                <span className="material-symbols-outlined text-xl">
-                  {isWishlisted ? "favorite" : "favorite_border"}
-                </span>
-              </button>
+              <FavoriteHeartButton
+                isSaved={isWishlisted}
+                onToggle={() => toggleWishlist(product.id)}
+                size="lg"
+                className="absolute top-4 right-4 z-20"
+              />
 
               {/* Mode 1: 2D Photo Zoom */}
               {viewerMode === "photo" && (
@@ -347,7 +364,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             </div>
 
             {/* Quantity Stepper & Add to Cart Action */}
-            <div className="space-y-3 pt-2">
+            <div ref={mainBuySectionRef} className="space-y-3 pt-2">
               <div className="flex items-center gap-4">
                 <span className="text-xs font-['Space_Grotesk'] font-bold text-[#101010]">Quantity:</span>
                 <div className="flex items-center bg-[#f8f9fb] rounded-xl border border-[#e7e9ed] p-1">
@@ -357,8 +374,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   >
                     -
                   </button>
-                  <span className="w-10 text-center font-['Space_Grotesk'] font-bold text-xs font-mono">
-                    {qty}
+                  <span className="w-10 text-center font-['Space_Grotesk'] font-bold text-xs font-mono inline-flex items-center justify-center">
+                    <RollingNumber value={qty} />
                   </span>
                   <button
                     onClick={() => setQty(qty + 1)}
@@ -372,10 +389,23 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               {/* Exact Orange Add to Cart Button */}
               <button
                 onClick={handleAddToCart}
-                className="w-full py-3.5 px-6 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl font-['Space_Grotesk'] text-sm font-bold shadow-[0_0_24px_-4px_rgba(255,106,0,0.45)] active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                className={`w-full py-3.5 px-6 rounded-xl font-['Space_Grotesk'] text-sm font-bold shadow-[0_0_24px_-4px_rgba(255,106,0,0.45)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                  isAdded
+                    ? "bg-emerald-600 text-white animate-btn-success"
+                    : "bg-[#ff6a00] hover:bg-[#ff7b1a] text-white"
+                }`}
               >
-                <span className="material-symbols-outlined text-lg">shopping_cart</span>
-                <span>Add to Cart</span>
+                {isAdded ? (
+                  <>
+                    <span className="material-symbols-outlined text-lg">check</span>
+                    <span>Added to Cart!</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-lg">shopping_cart</span>
+                    <span>Add to Cart</span>
+                  </>
+                )}
               </button>
 
               {/* Secondary Buy Now Outlined Button */}
@@ -615,6 +645,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
           </div>
         </div>
       </div>
+      <ProductStickyBuyBar
+        product={product}
+        qty={qty}
+        onQtyChange={setQty}
+        onAddToCart={handleAddToCart}
+        isAdded={isAdded}
+        isVisible={showStickyBar}
+      />
     </div>
   );
 }

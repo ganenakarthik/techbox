@@ -3,27 +3,81 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import {
+  Search,
+  Truck,
+  User,
+  Heart,
+  ShoppingBag,
+  LayoutGrid,
+  Cpu,
+  Layers,
+  Box,
+  FileSpreadsheet,
+  CheckCircle2,
+  Home,
+  ShieldCheck,
+  Radio,
+  Tv,
+  Wrench,
+  Menu,
+} from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { PartslyLogo } from "@/components/ui/PartslyLogo";
+import { useRex } from "@/context/RexContext";
 import { SearchModal } from "@/components/SearchModal";
+import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 import { AuthModal } from "@/components/AuthModal";
-import { TopUtilityBar } from "./TopUtilityBar";
+import { MobileCategoryDrawer } from "@/components/layout/MobileCategoryDrawer";
+import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
+
+const TAB_ICONS: Record<string, React.ElementType> = {
+  memory: Cpu,
+  developer_board: Cpu,
+  sensors: Radio,
+  precision_manufacturing: Wrench,
+  tv: Tv,
+};
+
+const SILICON_TABS = [
+  { label: "All Components (103)", href: "/catalog", icon: "memory", queryCat: null },
+  { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
+  { label: "Sensors", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
+  { label: "Microcontrollers", href: "/catalog?category=Microcontrollers", icon: "memory", queryCat: "Microcontrollers" },
+  { label: "Motors & Drivers", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
+];
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
   const { cart, wishlist, setIsCartOpen } = useCart();
   const { user, openAuthModal } = useAuth();
+  const { openRex } = useRex();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchCategory, setSearchCategory] = useState("all");
-  const [searchQuery, setSearchQuery] = useState("");
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
+  const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
   const [isDevBypass, setIsDevBypass] = useState(false);
+  const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
 
   useEffect(() => {
     if (typeof document !== "undefined") {
       setIsDevBypass(document.cookie.includes("partsly_dev_bypass=true"));
     }
+
+    const updateActiveParam = () => {
+      if (typeof window !== "undefined") {
+        const params = new URLSearchParams(window.location.search);
+        setActiveCategoryParam(params.get("category"));
+        if (params.get("cart") === "open") {
+          setIsCartOpen(true);
+        }
+      }
+    };
+    updateActiveParam();
+    window.addEventListener("popstate", updateActiveParam);
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -32,8 +86,11 @@ export const Navbar: React.FC = () => {
       }
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("popstate", updateActiveParam);
+    };
+  }, [pathname]);
 
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -41,141 +98,73 @@ export const Navbar: React.FC = () => {
     return null;
   }
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/catalog?q=${encodeURIComponent(searchQuery.trim())}&cat=${searchCategory}`);
-    } else {
-      setIsSearchOpen(true);
-    }
-  };
-
   return (
     <>
-      {isDevBypass && (
-        <div className="bg-amber-400 text-neutral-900 py-1 px-4 text-xs font-semibold border-b border-amber-500 z-50 relative">
-          <div className="max-w-[1360px] mx-auto flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-amber-900 animate-pulse" />
-              <span>Dev Preview Active &mdash; Public traffic directed to Maintenance Gate</span>
-            </span>
-            <a
-              href="/api/bypass?logout=true"
-              className="rounded-md bg-neutral-900 px-2 py-0.5 text-[11px] font-bold text-white hover:bg-neutral-800 transition-colors"
-            >
-              Test Public Maintenance Mode &rarr;
-            </a>
-          </div>
-        </div>
-      )}
+      {/* Futuristic Frosted Liquid Glass Navbar */}
+      <header className="sticky top-0 left-0 right-0 w-full z-40 liquid-glass-navbar transition-all overflow-visible">
+        {/* Ambient Orange Atmospheric Under-Glow Halo */}
+        <div className="pointer-events-none absolute -top-8 left-1/3 -translate-x-1/2 w-[550px] h-24 bg-gradient-to-r from-transparent via-[#FF6A00]/22 to-[#FFA24C]/10 blur-3xl opacity-85" />
+        <div className="pointer-events-none absolute top-0 right-10 w-72 h-16 bg-[#FF6A00]/12 blur-2xl" />
 
-      {/* Top Location & Delivery Utility Ribbon */}
-      <TopUtilityBar />
-
-      {/* Main Commercial Marketplace Header */}
-      <header className="sticky top-0 left-0 right-0 w-full z-40 bg-[#08090b]/95 backdrop-blur-md border-b border-white/[0.08] text-white">
-        <div className="h-18 sm:h-20 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6">
-          {/* Brand Logo Lockup */}
-          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
-            <div className="w-9 h-9 rounded-xl bg-[#ff6a00] text-white flex items-center justify-center shadow-[0_0_20px_rgba(255,106,0,0.4)] group-hover:scale-105 transition-transform">
-              <span className="material-symbols-outlined text-2xl font-bold">bolt</span>
-            </div>
-            <div className="flex flex-col">
-              <span className="font-['Space_Grotesk'] text-xl font-bold tracking-tight uppercase text-white leading-none">
-                PARTSLY
-              </span>
-              <span className="text-[9px] font-['Space_Grotesk'] tracking-widest text-[#ff6a00] uppercase font-bold mt-0.5">
-                ELECTRONICS
-              </span>
-            </div>
-          </Link>
-
-          {/* Amazon / Flipkart Style Integrated Search Bar */}
-          <div className="flex-1 max-w-2xl hidden md:block">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center bg-[#16181d] rounded-xl border border-white/10 hover:border-white/20 focus-within:border-[#ff6a00] transition-all overflow-hidden shadow-inner">
-              {/* Category Dropdown inside Search Input */}
-              <select
-                value={searchCategory}
-                onChange={(e) => setSearchCategory(e.target.value)}
-                className="bg-[#1f2229] text-xs text-[#d5daea] font-['Space_Grotesk'] px-3 py-2.5 border-r border-white/10 focus:outline-none cursor-pointer hover:text-white"
-              >
-                <option value="all">All Departments</option>
-                <option value="Development Boards">Dev Boards</option>
-                <option value="Sensors">Sensors</option>
-                <option value="Modules">Modules</option>
-                <option value="Microcontrollers">Microcontrollers</option>
-                <option value="Motors">Motors &amp; Drivers</option>
-                <option value="Displays">Displays</option>
-                <option value="Robotics">Robotics Kits</option>
-              </select>
-
-              {/* Main Text Input */}
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => {
-                  if (!searchQuery) setIsSearchOpen(true);
-                }}
-                placeholder="Search components, MPN, sensors, ICs (e.g. ESP32, DHT11, CP2102)..."
-                className="flex-1 bg-transparent px-3 py-2 text-xs text-white placeholder:text-white/40 focus:outline-none"
-              />
-
-              {/* Ctrl + K Shortcut Badge */}
-              <button
-                type="button"
-                onClick={() => setIsSearchOpen(true)}
-                className="hidden lg:flex items-center gap-0.5 bg-white/10 px-2 py-1 rounded text-[10px] font-['Space_Grotesk'] text-white/60 mr-2 select-none hover:bg-white/20 transition-colors"
-              >
-                <span>Ctrl</span>
-                <span>+</span>
-                <span>K</span>
-              </button>
-
-              {/* Search Submit Button */}
-              <button
-                type="submit"
-                className="bg-[#ff6a00] hover:bg-[#ff7b1a] text-white px-4 py-2.5 flex items-center justify-center transition-colors shadow-sm"
-                title="Search Store"
-              >
-                <span className="material-symbols-outlined text-lg">search</span>
-              </button>
-            </form>
-          </div>
-
-          {/* Right Action Icons & Badges */}
-          <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-            {/* Mobile Search Button */}
+        <div className="h-16 sm:h-20 max-w-[1360px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6 relative z-10">
+          <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Mobile Menu / Category Drawer Trigger */}
             <button
-              onClick={() => setIsSearchOpen(true)}
-              className="md:hidden p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-              title="Search"
+              onClick={() => setIsMobileCategoryDrawerOpen(true)}
+              aria-label="Open mobile category drawer"
+              data-testid="mobile-category-drawer-trigger"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#171717] hover:text-[#FF6A00] transition-colors shadow-2xs active:scale-95 cursor-pointer flex-shrink-0"
+              title="Departments & Categories"
             >
-              <span className="material-symbols-outlined text-xl">search</span>
+              <Menu className="w-5 h-5 text-[#171717]" />
             </button>
 
-            {/* Returns & Orders (Amazon / Flipkart Style) */}
+            {/* Brand Logo Lockup (Crisp Vector SVG with Zero Gray Compression Artifacts) */}
+            <Link href="/" className="flex-shrink-0">
+              <PartslyLogo />
+            </Link>
+          </div>
+
+          {/* Seamless Integrated Liquid-Glass Search Capsule with Live Autocomplete */}
+          <div className="flex-1 max-w-2xl hidden md:block relative z-50">
+            <SearchAutocomplete initialCategory={searchCategory} />
+          </div>
+
+          {/* Right Action Controls: Uniform Height & Capsule Geometry */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+            {/* Rex AI Pill Button with Cute Mascot (Single Canonical Rex Trigger) */}
+            <button
+              onClick={() => openRex()}
+              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-r from-[#FFF0E4] via-white to-[#FFF7F0] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-heading font-extrabold text-xs transition-all shadow-2xs hover:shadow-[0_4px_16px_rgba(255,106,0,0.2)] cursor-pointer group"
+              title="Rex AI Hardware Copilot (⌘J)"
+            >
+              <CuteRexMascot mood="waving" size="sm" />
+              <span className="hidden sm:inline">Rex AI</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+            </button>
+
+            {/* Orders Tracker Pill */}
             <Link
               href="/orders"
-              className="hidden lg:flex flex-col text-left px-2.5 py-1 rounded-xl hover:bg-white/10 text-white/90 text-xs font-['Space_Grotesk'] transition-all"
+              className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
             >
-              <span className="text-[10px] text-white/50 leading-none">Returns</span>
-              <span className="font-bold text-white text-xs">&amp; Orders</span>
+              <Truck className="w-4 h-4 text-[#737373]" />
+              <span>Orders</span>
             </Link>
 
-            {/* User Account / Profile */}
+            {/* User Account / Profile Pill */}
             {user ? (
               <Link
                 href="/account"
-                className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-white/10 transition-colors"
+                className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2 sm:px-3 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 transition-all cursor-pointer shadow-2xs"
                 title="Account Dashboard"
               >
-                <div className="w-8 h-8 rounded-full bg-[#ff6a00] text-white font-['Space_Grotesk'] font-bold text-xs flex items-center justify-center shadow-sm">
+                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white font-heading font-bold text-[10px] sm:text-xs flex items-center justify-center shadow-xs">
                   {user.name?.[0]?.toUpperCase() || "M"}
                 </div>
-                <div className="hidden xl:flex flex-col text-left">
-                  <span className="text-[10px] text-white/50 leading-none">Hello,</span>
-                  <span className="text-xs font-['Space_Grotesk'] font-bold text-white truncate max-w-[90px]">
+                <div className="hidden 2xl:flex flex-col text-left">
+                  <span className="text-[10px] text-[#737373] leading-none">Hello,</span>
+                  <span className="text-xs font-heading font-bold text-[#171717] truncate max-w-[80px]">
                     {user.name?.split(" ")[0]}
                   </span>
                 </div>
@@ -183,117 +172,322 @@ export const Navbar: React.FC = () => {
             ) : (
               <button
                 onClick={() => openAuthModal("login")}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-['Space_Grotesk'] font-semibold text-white/90 hover:text-white hover:bg-white/10 transition-colors"
+                className="flex items-center gap-1 sm:gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-full border border-[#FF6A00]/30 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer shadow-2xs"
               >
-                <span className="material-symbols-outlined text-lg">person</span>
+                <User className="w-4 h-4 text-[#171717]" />
                 <span className="hidden sm:inline">Sign In</span>
               </button>
             )}
 
-            {/* Wishlist Button */}
+            {/* Wishlist Circular Pill (Desktop only - mobile has it in bottom dock) */}
             <Link
               href="/catalog?wishlist=true"
-              className="relative p-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors"
-              title="Wishlist"
+              className="hidden md:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white"
+              title="Saved Components"
             >
-              <span className="material-symbols-outlined text-xl">favorite</span>
+              <Heart className="w-4 h-4 text-[#525252]" />
               {wishlist.length > 0 && (
-                <span className="absolute top-1 right-1 w-4 h-4 bg-[#ff6a00] text-white font-['Space_Grotesk'] text-[10px] font-bold flex items-center justify-center rounded-full">
+                <span
+                  key={wishlist.length}
+                  className="absolute top-1 right-1 w-4 h-4 bg-[#FF6A00] text-white font-heading text-[10px] font-extrabold flex items-center justify-center rounded-full shadow-xs animate-badge-bump"
+                >
                   {wishlist.length}
                 </span>
               )}
             </Link>
 
-            {/* Commercial Cart Drawer CTA */}
+            {/* Cart Capsule Pill */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white px-3.5 py-2 rounded-xl font-['Space_Grotesk'] text-xs font-bold transition-transform active:scale-95 shadow-[0_0_24px_-4px_rgba(255,106,0,0.45)]"
+              className="btn-electric-sweep flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white px-3 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-[0_4px_20px_rgba(255,106,0,0.35)] hover:shadow-[0_6px_26px_rgba(255,106,0,0.45)] active:scale-95 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-lg">shopping_cart</span>
+              <ShoppingBag className="w-4 h-4 text-white" />
               <span className="hidden sm:inline">Cart</span>
-              <span className="bg-white text-[#161c27] px-1.5 py-0.2 rounded-full text-[11px] font-bold font-mono">
+              <span
+                key={totalCartCount}
+                className="bg-white text-[#FF6A00] px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full text-[10px] sm:text-[11px] font-black font-mono shadow-2xs animate-cart-bump"
+              >
                 {totalCartCount}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Secondary Department Navigation Strip (Amazon / Flipkart Style) */}
-        <div className="w-full bg-[#101216] border-t border-white/[0.06] text-xs font-['Space_Grotesk'] overflow-x-auto scrollbar-none">
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 h-10 flex items-center gap-4 sm:gap-6 whitespace-nowrap">
-            {/* All Categories Flyout */}
-            <div className="relative">
+        {/* Desktop Category Bar: Precision Hardware Discovery & On-Demand Labs Dock */}
+        <div className="hidden md:block w-full liquid-glass-subrail py-2 select-none">
+          <div className="max-w-[1360px] mx-auto px-6 flex items-center justify-between gap-4">
+            {/* 1. All Departments Obsidian Capsule Trigger */}
+            <div className="relative flex-shrink-0">
               <button
                 onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
-                className="flex items-center gap-1.5 text-white font-bold hover:text-[#ff6a00] transition-colors py-1"
+                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs ${
+                  isCategoryMenuOpen
+                    ? "bg-[#FF6A00] text-white shadow-[0_4px_16px_rgba(255,106,0,0.35)]"
+                    : "bg-[#FFF0E4] hover:bg-[#FFE4D0] text-[#FF6A00] border border-[#FF6A00]/35 shadow-2xs"
+                }`}
               >
-                <span className="material-symbols-outlined text-base">menu</span>
+                <LayoutGrid className="w-3.5 h-3.5 leading-none shrink-0" />
                 <span>All Departments</span>
+                <svg
+                  className={`w-3.5 h-3.5 transition-transform duration-200 ${isCategoryMenuOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 9l-7 7-7-7" />
+                </svg>
               </button>
 
+              {/* Mega-Flyout Hardware Architecture Menu */}
               {isCategoryMenuOpen && (
                 <div
                   onMouseLeave={() => setIsCategoryMenuOpen(false)}
-                  className="absolute top-8 left-0 w-64 bg-[#16181d] rounded-2xl border border-white/10 shadow-2xl p-2 z-50 flex flex-col gap-1 animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute top-11 left-0 w-[580px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150 signature-surface"
                 >
-                  {[
-                    { label: "Development Boards", href: "/catalog?category=Development+Boards", icon: "memory" },
-                    { label: "Sensors & Modules", href: "/catalog?category=Sensors", icon: "sensors" },
-                    { label: "Microcontrollers", href: "/catalog?category=Microcontrollers", icon: "developer_board" },
-                    { label: "Motors & Drivers", href: "/catalog?category=Motors", icon: "precision_manufacturing" },
-                    { label: "OLED & LCD Displays", href: "/catalog?category=Displays", icon: "tv" },
-                    { label: "Robotics & DIY Kits", href: "/catalog?category=Robotics", icon: "smart_toy" },
-                    { label: "Custom PCB Fabrication", href: "/pcb", icon: "layers" },
-                    { label: "3D Printing Service", href: "/3d-printing", icon: "view_in_ar" },
-                  ].map((cat) => (
-                    <Link
-                      key={cat.label}
-                      href={cat.href}
-                      onClick={() => setIsCategoryMenuOpen(false)}
-                      className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-white/80 hover:text-white hover:bg-white/10 transition-colors text-xs"
-                    >
-                      <span className="material-symbols-outlined text-base text-[#ff6a00]">{cat.icon}</span>
-                      <span>{cat.label}</span>
-                    </Link>
-                  ))}
+                  <div className="grid grid-cols-2 gap-5">
+                    {/* Column 1: Core Hardware Catalog */}
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
+                        <span className="material-symbols-outlined text-xs">memory</span>
+                        <span>Electronic Components</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        {[
+                          { label: "All Components Catalog", href: "/catalog", desc: "103 Verified SKUs in stock", icon: "memory" },
+                          { label: "Development Boards", href: "/catalog?category=Development+Boards", desc: "ESP32, RP2040, Arduino", icon: "developer_board" },
+                          { label: "Sensors & Telemetry", href: "/catalog?category=Sensors", desc: "BME280, IMU, Optical", icon: "sensors" },
+                          { label: "Microcontrollers & ICs", href: "/catalog?category=Microcontrollers", desc: "STM32, Logic, Regulators", icon: "memory" },
+                          { label: "Motors & Actuators", href: "/catalog?category=Motors", desc: "Steppers, Servos, Drivers", icon: "precision_manufacturing" },
+                          { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
+                        ].map((cat) => (
+                          <Link
+                            key={cat.label}
+                            href={cat.href}
+                            onClick={() => setIsCategoryMenuOpen(false)}
+                            className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                          >
+                            <div className="w-7 h-7 rounded-xl bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                              <span className="material-symbols-outlined text-sm">{cat.icon}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                                {cat.label}
+                              </div>
+                              <div className="text-[10px] text-[#737373] truncate">
+                                {cat.desc}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Column 2: On-Demand Engineering Desks */}
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
+                        <span className="material-symbols-outlined text-xs">precision_manufacturing</span>
+                        <span>Engineering Labs</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        {[
+                          { label: "PCB Fabrication Desk", href: "/pcb", desc: "Instant DRC & 48hr delivery", icon: "layers", badge: "Live" },
+                          { label: "3D Printing Desk", href: "/3d-printing", desc: "Automated STL slicing & quote", icon: "view_in_ar", badge: "Rapid" },
+                          { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Bulk part matching & volume rates", icon: "assignment", badge: "Bulk" },
+                          { label: "Rex AI Copilot", href: "/projects", desc: "Circuit diagnostics & pinouts", icon: "auto_awesome", badge: "AI" },
+                        ].map((lab) => (
+                          <Link
+                            key={lab.label}
+                            href={lab.href}
+                            onClick={(e) => {
+                              setIsCategoryMenuOpen(false);
+                              if (lab.label === "Rex AI Copilot") {
+                                e.preventDefault();
+                                openRex();
+                              }
+                            }}
+                            className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                          >
+                            <div className="w-7 h-7 rounded-xl bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
+                              <span className="material-symbols-outlined text-sm">{lab.icon}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                                  {lab.label}
+                                </span>
+                                <span className="px-1.5 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[9px] font-heading font-extrabold text-[#FF6A00]">
+                                  {lab.badge}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-[#737373] truncate">
+                                {lab.desc}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+
+                      {/* Assurance Footer in Flyout */}
+                      <div className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/20 text-[10px] text-[#525252] flex items-center gap-2">
+                        <span className="material-symbols-outlined text-base text-emerald-600 shrink-0">verified</span>
+                        <span>100% Genuine Components &bull; Same-Day Dispatch</span>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               )}
             </div>
 
-            <div className="h-4 w-px bg-white/10 hidden sm:block" />
+            {/* 2. Middle: Silicon Component Categories Rail with Gradient Edge Mask */}
+            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap">
+              {SILICON_TABS.map((tab) => {
+                const isActive = tab.queryCat
+                  ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
+                  : tab.href === "/catalog"
+                  ? pathname === "/catalog" && !activeCategoryParam
+                  : pathname.startsWith(tab.href);
 
-            <Link href="/catalog?filter=bestsellers" className="text-white/80 hover:text-white transition-colors">
-              Bestsellers
-            </Link>
-            <Link href="/catalog?filter=deals" className="text-white/80 hover:text-[#ff6a00] transition-colors flex items-center gap-1">
-              <span className="text-[#ff6a00]">🔥</span>
-              <span>Today&apos;s Deals</span>
-            </Link>
-            <Link href="/catalog?category=Development+Boards" className="text-white/80 hover:text-white transition-colors">
-              Dev Boards
-            </Link>
-            <Link href="/catalog?category=Sensors" className="text-white/80 hover:text-white transition-colors">
-              Sensors &amp; Modules
-            </Link>
-            <Link href="/catalog?category=Motors" className="text-white/80 hover:text-white transition-colors">
-              Robotics
-            </Link>
-            <Link href="/pcb" className="text-white/80 hover:text-white transition-colors">
-              PCB Fab
-            </Link>
-            <Link href="/3d-printing" className="text-white/80 hover:text-white transition-colors">
-              3D Print
-            </Link>
-            <Link href="/projects" className="text-white/80 hover:text-white transition-colors">
-              Rex AI Assistant
-            </Link>
+                return (
+                  <Link
+                    key={tab.label}
+                    href={tab.href}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-heading transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${
+                      isActive
+                        ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
+                        : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+                    }`}
+                  >
+                    {(() => {
+                      const TabIcon = TAB_ICONS[tab.icon] || Cpu;
+                      return <TabIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#FF6A00]" : "text-[#94A3B8]"}`} />;
+                    })()}
+                    <span>{tab.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* 3. Right: On-Demand Fabrication Desks Dock (Pinned, Never Clipped) */}
+            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+              <Link
+                href="/pcb"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
+                  pathname === "/pcb"
+                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
+                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
+                }`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
+                <Layers className="w-3.5 h-3.5 leading-none shrink-0" />
+                <span>PCB Desk</span>
+              </Link>
+
+              <Link
+                href="/3d-printing"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${
+                  pathname === "/3d-printing"
+                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)] font-extrabold"
+                    : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/10"
+                }`}
+              >
+                <Box className="w-3.5 h-3.5 leading-none text-[#737373] shrink-0" />
+                <span>3D Print</span>
+              </Link>
+
+              <Link
+                href="/sourcing"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${
+                  pathname === "/sourcing"
+                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)] font-extrabold"
+                    : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/10"
+                }`}
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5 leading-none text-[#737373] shrink-0" />
+                <span>BOM Sourcing</span>
+              </Link>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* Global Typeahead Search Modal */}
+      {/* Docked Mobile Bottom Navigation Bar (Safe-Area Aware, Always Visible, Zero Mismatch) */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-2xl border-t border-[#FF6A00]/20 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-around text-xs font-heading font-extrabold select-none">
+        <Link
+          href="/"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+            pathname === "/"
+              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
+              : "text-[#525252] hover:text-[#FF6A00]"
+          }`}
+        >
+          <span className="material-symbols-outlined text-xl leading-none">home</span>
+          {pathname === "/" && <span className="text-xs font-extrabold">Home</span>}
+        </Link>
+
+        <Link
+          href="/catalog"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
+            pathname.startsWith("/catalog") && !pathname.includes("wishlist")
+              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
+              : "text-[#525252] hover:text-[#FF6A00]"
+          }`}
+        >
+          <span className="material-symbols-outlined text-xl leading-none">grid_view</span>
+          {pathname.startsWith("/catalog") && !pathname.includes("wishlist") && <span className="text-xs font-extrabold">Catalog</span>}
+        </Link>
+
+        <button
+          onClick={() => setIsSearchOpen(true)}
+          className="flex items-center justify-center w-10 h-10 rounded-full text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer"
+          title="Search"
+        >
+          <span className="material-symbols-outlined text-xl leading-none">search</span>
+        </button>
+
+        <Link
+          href="/catalog?wishlist=true"
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all relative ${
+            pathname.includes("wishlist")
+              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
+              : "text-[#525252] hover:text-[#FF6A00]"
+          }`}
+        >
+          <span className="material-symbols-outlined text-xl leading-none">favorite</span>
+          {wishlist.length > 0 && !pathname.includes("wishlist") && (
+            <span
+              key={wishlist.length}
+              className="absolute -top-0.5 right-0.5 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-badge-bump"
+            >
+              {wishlist.length}
+            </span>
+          )}
+          {pathname.includes("wishlist") && <span className="text-xs font-extrabold">Saved</span>}
+        </Link>
+
+        <button
+          onClick={() => setIsCartOpen(true)}
+          className="flex items-center justify-center w-10 h-10 rounded-full text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] relative transition-all cursor-pointer"
+          title="Cart"
+        >
+          <span className="material-symbols-outlined text-xl leading-none">shopping_bag</span>
+          {totalCartCount > 0 && (
+            <span
+              key={totalCartCount}
+              className="absolute -top-0.5 right-0.5 w-4 h-4 bg-[#FF6A00] text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-cart-bump"
+            >
+              {totalCartCount}
+            </span>
+          )}
+        </button>
+      </nav>
+
+      {/* Global Modals */}
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
       <AuthModal />
+      <MobileCategoryDrawer
+        isOpen={isMobileCategoryDrawerOpen}
+        onClose={() => setIsMobileCategoryDrawerOpen(false)}
+      />
     </>
   );
 };

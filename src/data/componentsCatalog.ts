@@ -72,7 +72,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core LX7 240MHz, 8MB Flash, 8MB PSRAM, USB OTG",
     "rating": 4.9,
     "reviewCount": 780,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-s3-devkit.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -342,7 +342,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Quad Cortex-A72 @ 1.5GHz, 4GB LPDDR4, Dual 4K HDMI",
     "rating": 4.9,
     "reviewCount": 3400,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/raspberry-pi-4-4gb.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -372,7 +372,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Quad Cortex-A76 @ 2.4GHz (2-3x Speed), PCIe 2.0 Interface",
     "rating": 4.9,
     "reviewCount": 520,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/raspberry-pi-5-8gb.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -402,7 +402,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Quad 64-bit Cortex-A53 @ 1GHz, Wi-Fi & BLE, Mini HDMI",
     "rating": 4.8,
     "reviewCount": 820,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/raspberry-pi-zero-2w.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -492,7 +492,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "NXP iMXRT1062 @ 600MHz, 1024K RAM, FPU, Real-Time Audio",
     "rating": 4.9,
     "reviewCount": 310,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/teensy-4-0.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -552,7 +552,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Single-Core 32-bit RISC-V @ 160MHz, Wi-Fi 4 + BLE 5",
     "rating": 4.8,
     "reviewCount": 460,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-c3-supermini.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -3042,7 +3042,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "48MHz RISC-V2A Core, 16KB Flash, 2KB SRAM, 18 I/O",
     "rating": 4.8,
     "reviewCount": 890,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAD_bGlmTjeYkGw_vpgpZ4HtsVPZU61J7Go8oBONZPHwjsbRxlgOHvfuo5QN_NdtJbSS1LHnMBwlnaTSXHVbLUp8DrtrOHZzFHwAei6_RItmKySKqMDZvtNS-MI3i979fhyVFefDlDOL6V03Zd5EFp3qDCHkm1pKhme3O-7PLlqv7wI6wXKYrsTWvs1SU0HlQEMR01_HXqwPt0h72h9DJWnHmWfQRa31XIUCWEWyP6hakKPfduww2jI",
+    "image": "/products/raspberry-pi-4.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/ch32v003-riscv.pdf",
     "techSpecs": {
       "Category": "Microcontrollers",

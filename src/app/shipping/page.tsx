@@ -28,7 +28,7 @@ export default function ShippingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-xl">🎓</span>
+                <span className="material-symbols-outlined text-xl text-[#FF6A00]">school</span>
                 <h3 className="font-bold text-sm text-[var(--text)]">Express Campus Delivery</h3>
               </div>
               <p className="text-[var(--muted)]">
@@ -43,7 +43,7 @@ export default function ShippingPage() {
 
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-2">
               <div className="flex items-center gap-2">
-                <span className="text-xl">🚚</span>
+                <span className="material-symbols-outlined text-xl text-[#FF6A00]">local_shipping</span>
                 <h3 className="font-bold text-sm text-[var(--text)]">Doorstep Courier Delivery (Pan-India)</h3>
               </div>
               <p className="text-[var(--muted)]">
