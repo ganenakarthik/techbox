@@ -9,11 +9,25 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CartDrawerGlobal } from "@/components/layout/CartDrawerGlobal";
 import { RexWorkbench } from "@/components/RexWorkbench";
+import { Analytics } from "@/components/Analytics";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partsly.in"),
   title: "Partsly | Hardware Procurement & On-Demand Manufacturing Desk",
   description: "India's engineering hardware distributor. Factory-direct microcontrollers, ICs, sensors, custom 2/4-layer PCB fabrication, 3D printing STL quotes, and bulk BOM sourcing.",
+  openGraph: {
+    title: "Partsly | Hardware Procurement & On-Demand Manufacturing Desk",
+    description: "Factory-direct silicon, express same-day dispatch, rapid custom PCB fabrication, and on-demand 3D printing for engineers across India.",
+    url: "https://partsly.in",
+    siteName: "Partsly",
+    locale: "en_IN",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Partsly | Hardware Procurement Desk",
+    description: "100% Genuine Silicon Guarantee & Rapid Manufacturing for Indian Makers.",
+  },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -60,6 +74,9 @@ export default function RootLayout({
 
                   {/* Global Rex AI Hardware Workbench (Bottom-Right Widget + Mascot) */}
                   <RexWorkbench />
+
+                  {/* Production Web Analytics */}
+                  <Analytics />
                 </div>
               </RexProvider>
             </CartProvider>
