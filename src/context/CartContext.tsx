@@ -146,10 +146,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const discountAmount = Math.round((subtotal * discountPercentage) / 100);
-  const taxableAmount = subtotal - discountAmount;
-  const gstAmount = Math.round(taxableAmount * 0.18);
-  const shippingFee = taxableAmount > 999 || taxableAmount === 0 ? 0 : 49;
-  const grandTotal = taxableAmount + gstAmount + shippingFee;
+  const netItemsAmount = Math.max(0, subtotal - discountAmount);
+  // Catalog prices are GST-inclusive: Extract 18% GST rather than double-charging
+  const taxableAmount = Math.round((netItemsAmount / 1.18) * 100) / 100;
+  const gstAmount = Math.round((netItemsAmount - taxableAmount) * 100) / 100;
+  const shippingFee = netItemsAmount >= 999 || netItemsAmount === 0 ? 0 : 49;
+  const grandTotal = netItemsAmount + shippingFee;
 
   return (
     <CartContext.Provider

@@ -26,12 +26,12 @@ describe("Money & Currency Engine (Rule A4: Integer Paise Arithmetic)", () => {
     expect(formatPaise(125050, true)).toBe("₹1,250.50");
   });
 
-  it("should calculate order pricing with GST 18% and free shipping above ₹999", () => {
+  it("should calculate order pricing with GST 18% inclusive and free shipping above ₹999", () => {
     // 2 x ESP32 @ ₹249 = ₹498 (49,800 paise)
     // 1 x NEMA 17 @ ₹649 = ₹649 (64,900 paise)
     // Subtotal = ₹1147 (114,700 paise) >= ₹999 -> Shipping FREE
-    // GST 18% of 1147 = 206.46 -> 20646 paise (₹206.46)
-    // Grand Total = 114700 + 20646 = 135346 paise (₹1353.46)
+    // GST 18% inclusive breakdown: taxable = 97,203 paise, gst = 17,497 paise
+    // Grand Total = 114,700 paise (₹1,147.00) - No double-charging GST!
     const breakdown = computeOrderPricing([
       { priceRupees: 249, quantity: 2 },
       { priceRupees: 649, quantity: 1 },
@@ -39,37 +39,36 @@ describe("Money & Currency Engine (Rule A4: Integer Paise Arithmetic)", () => {
 
     expect(breakdown.subtotalPaise).toBe(114700);
     expect(breakdown.shippingPaise).toBe(0); // Free shipping threshold met
-    expect(breakdown.gstPaise).toBe(20646);
+    expect(breakdown.gstPaise).toBe(17497);
     expect(breakdown.cgstPaise + breakdown.sgstPaise).toBe(breakdown.gstPaise);
-    expect(breakdown.grandTotalPaise).toBe(135346);
+    expect(breakdown.grandTotalPaise).toBe(114700);
+    expect(breakdown.grandTotalRupees).toBe(1147);
   });
 
-  it("should apply ₹49 shipping fee when subtotal is below ₹999", () => {
-    // 1 x ESP32 @ ₹249 = ₹249 (24,900 paise) < ₹999
+  it("should calculate ₹997 subtotal + ₹49 shipping = ₹1,046 with GST inclusive", () => {
+    // Exactly matches the user's audit case:
+    // Subtotal = ₹997 (99,700 paise) < ₹999
     // Shipping = ₹49 (4,900 paise)
-    // GST 18% of 249 = 4482 paise (₹44.82)
-    // Total = 24900 + 4482 + 4900 = 34282 paise (₹342.82)
-    const breakdown = computeOrderPricing([{ priceRupees: 249, quantity: 1 }]);
+    // Grand Total = ₹997 + ₹49 = ₹1,046 (104,600 paise)
+    const breakdown = computeOrderPricing([{ priceRupees: 997, quantity: 1 }]);
 
-    expect(breakdown.subtotalPaise).toBe(24900);
+    expect(breakdown.subtotalPaise).toBe(99700);
     expect(breakdown.shippingPaise).toBe(4900);
-    expect(breakdown.gstPaise).toBe(4482);
-    expect(breakdown.grandTotalPaise).toBe(34282);
+    expect(breakdown.grandTotalPaise).toBe(104600);
+    expect(breakdown.grandTotalRupees).toBe(1046);
   });
 
   it("should apply validated coupon discounts accurately in integer paise", () => {
     // Subtotal = ₹1000 (100,000 paise)
     // Coupon: PARTSLY10 (10% off) -> Discount = 10,000 paise (₹100)
-    // Taxable = 90,000 paise (₹900) < ₹999 -> Shipping = 4,900 paise (₹49)
-    // GST 18% of 900 = 16,200 paise (₹162)
-    // Grand Total = 90,000 + 16,200 + 4,900 = 111,100 paise (₹1,111)
+    // Net items = 90,000 paise (₹900) < ₹999 -> Shipping = 4,900 paise (₹49)
+    // Grand Total = 90,000 + 4,900 = 94,900 paise (₹949)
     const breakdown = computeOrderPricing([{ priceRupees: 1000, quantity: 1 }], "PARTSLY10");
 
     expect(breakdown.subtotalPaise).toBe(100000);
     expect(breakdown.discountPaise).toBe(10000);
-    expect(breakdown.taxablePaise).toBe(90000);
-    expect(breakdown.gstPaise).toBe(16200);
     expect(breakdown.shippingPaise).toBe(4900);
-    expect(breakdown.grandTotalPaise).toBe(111100);
+    expect(breakdown.grandTotalPaise).toBe(94900);
+    expect(breakdown.grandTotalRupees).toBe(949);
   });
 });

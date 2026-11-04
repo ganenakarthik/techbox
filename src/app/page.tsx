@@ -565,10 +565,10 @@ export default function HomePage() {
                   <span>Special Maker Drop</span>
                 </div>
                 <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">
-                  Flat 10% Off All Dev Boards &amp; MCUs
+                  Flat 10% Off Hardware Orders with Code PARTSLY10
                 </h3>
                 <p className="text-xs sm:text-sm text-white/90 font-sans max-w-md leading-relaxed">
-                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#FF6A00] px-2 py-0.5 rounded-lg text-xs" /> at checkout. Includes 100% genuine parts guarantee and free express shipping above ₹1,000.
+                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#FF6A00] px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order). Includes free express shipping above ₹1,000.
                 </p>
               </div>
 
@@ -577,11 +577,11 @@ export default function HomePage() {
                   href="/catalog?category=Development+Boards"
                   className="px-6 py-3 rounded-2xl bg-white text-[#FF6A00] font-heading text-xs sm:text-sm font-bold shadow-md hover:bg-[#FFF0E4] active:scale-95 transition-all flex items-center gap-2 group-hover:shadow-lg cursor-pointer btn-light-sweep"
                 >
-                  <span>Shop Dev Boards</span>
+                  <span>Shop Hardware</span>
                   <span className="material-symbols-outlined text-base">arrow_forward</span>
                 </Link>
                 <span className="text-[11px] font-heading text-white/80 font-medium">
-                  Limited stock &bull; Valid today
+                  Min Order ₹499 &bull; Max Discount ₹500
                 </span>
               </div>
             </div>

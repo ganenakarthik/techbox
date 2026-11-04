@@ -56,16 +56,14 @@ describe("CartContext State & Financial Ledger", () => {
       });
     });
 
-    // Subtotal = 1500
+    // Subtotal = 1500 (GST inclusive)
     // Discount = 0
-    // Taxable = 1500
-    // GST 18% = 1500 * 0.18 = 270
-    // Shipping = 0 (because taxable > 999)
-    // Grand Total = 1500 + 270 = 1770
+    // Shipping = 0 (because subtotal > 999)
+    // Grand Total = 1500 + 0 = 1500 (No double-charging GST on inclusive MRP)
     expect(result.current.subtotal).toBe(1500);
-    expect(result.current.gstAmount).toBe(270);
+    expect(result.current.gstAmount).toBe(228.81);
     expect(result.current.shippingFee).toBe(0);
-    expect(result.current.grandTotal).toBe(1770);
+    expect(result.current.grandTotal).toBe(1500);
   });
 
   it("should apply ₹49 shipping fee if order is under ₹999", () => {
@@ -83,14 +81,12 @@ describe("CartContext State & Financial Ledger", () => {
       });
     });
 
-    // Subtotal = 100
-    // GST = 18
+    // Subtotal = 100 (GST inclusive)
     // Shipping = 49
-    // Grand Total = 100 + 18 + 49 = 167
+    // Grand Total = 100 + 49 = 149
     expect(result.current.subtotal).toBe(100);
-    expect(result.current.gstAmount).toBe(18);
     expect(result.current.shippingFee).toBe(49);
-    expect(result.current.grandTotal).toBe(167);
+    expect(result.current.grandTotal).toBe(149);
   });
 
   it("should apply 10% coupon PARTSLY10 correctly", () => {
@@ -117,11 +113,10 @@ describe("CartContext State & Financial Ledger", () => {
     expect(result.current.couponCode).toBe("PARTSLY10");
     expect(result.current.discountPercentage).toBe(10);
     expect(result.current.discountAmount).toBe(100);
-    // Taxable = 900
-    // GST = 900 * 0.18 = 162
-    // Shipping: since taxable <= 999, shipping = 49
-    // Grand Total = 900 + 162 + 49 = 1111
-    expect(result.current.grandTotal).toBe(1111);
+    // Net items = 900
+    // Shipping: since net items < 999, shipping = 49
+    // Grand Total = 900 + 49 = 949 (No double GST charge)
+    expect(result.current.grandTotal).toBe(949);
   });
 
   it("should reject invalid coupons", () => {

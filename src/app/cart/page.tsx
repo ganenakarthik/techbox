@@ -67,9 +67,6 @@ export default function CartPage() {
   const [couponInput, setCouponInput] = useState("");
   const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
 
-  // Reservation timer (14:59)
-  const [timeLeft, setTimeLeft] = useState(899);
-
   // Mobile order summary collapse toggle
   const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState(false);
 
@@ -83,19 +80,6 @@ export default function CartPage() {
       if (user.email && !email) setEmail(user.email);
     }
   }, [user]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTimer = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
-  };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const freeShippingThreshold = 1000;
@@ -168,6 +152,16 @@ export default function CartPage() {
 
     try {
       if (paymentMethod === "cod") {
+        if (!phone || phone.trim().replace(/\D/g, "").length < 10) {
+          setValidationError("A valid 10-digit mobile number is required to confirm Campus Cash on Delivery.");
+          setIsSubmitting(false);
+          return;
+        }
+        if (grandTotal > 1500) {
+          setValidationError("Campus Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.");
+          setIsSubmitting(false);
+          return;
+        }
         await createConfirmedOrder({
           paymentMethod: "COD",
           paymentId: "COD_ON_DELIVERY",
@@ -255,8 +249,8 @@ export default function CartPage() {
           </div>
 
           <div className="space-y-2">
-            <div className="text-[11px] font-heading text-[#FF6A00] uppercase tracking-wider font-extrabold bg-[#FFF0E4] inline-block px-3.5 py-1 rounded-full border border-[#FF6A00]/25">
-              Hardware Lot Reserved &amp; Scheduled
+            <div className="text-[11px] font-heading text-emerald-800 uppercase tracking-wider font-extrabold bg-emerald-50 inline-block px-3.5 py-1 rounded-full border border-emerald-200">
+              Order Confirmed &amp; Queued for Dispatch
             </div>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
               Order Confirmed Successfully!
@@ -267,6 +261,11 @@ export default function CartPage() {
                 {lastOrderId}
               </strong>
             </p>
+            {!user && (
+              <p className="text-xs text-[#737373] bg-[#FAF8F5] p-3 rounded-xl border border-[#171717]/8 mt-2 max-w-md mx-auto text-left">
+                Confirmation logged for <strong className="text-[#171717]">{email || "your email"}</strong>. You can <Link href="/login" className="text-[#FF6A00] font-bold underline">create an account</Link> anytime using this email to view all your order invoices and live tracking.
+              </p>
+            )}
           </div>
 
           {/* Logistics Assurance Card */}
@@ -417,10 +416,20 @@ export default function CartPage() {
                       Contact Details
                     </h2>
                   </div>
-                  <span className="text-[11px] font-heading font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Verified Checkout</span>
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-heading font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>{user ? "Account Checkout" : "Guest Checkout"}</span>
+                    </span>
+                    {!user && (
+                      <Link
+                        href="/login?redirect=/cart"
+                        className="text-[11px] font-heading font-bold text-[#FF6A00] hover:underline"
+                      >
+                        Sign In
+                      </Link>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -524,7 +533,7 @@ export default function CartPage() {
                   <div className="space-y-3.5 bg-[#FFFBF8] p-4 sm:p-5 rounded-2xl border border-[#FF6A00]/20">
                     <div className="flex items-center gap-2 text-xs text-[#FF6A00] font-heading font-bold">
                       <Sparkles className="w-4 h-4" />
-                      <span>Direct-to-Campus Express Desk: Sub-24hr dispatch directly to university maker spaces.</span>
+                      <span>Direct-to-Campus Express Desk: Dispatched within 24–48hrs after verified payment directly to university maker spaces.</span>
                     </div>
 
                     <div>
@@ -630,9 +639,9 @@ export default function CartPage() {
                       Payment Method
                     </h2>
                   </div>
-                  <div className="flex items-center gap-1 text-[11px] text-[#737373] font-mono">
-                    <Lock className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>256-bit Encrypted</span>
+                  <div className="flex items-center gap-1.5 text-[11px] text-[#737373] font-heading font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Secure payments by Razorpay</span>
                   </div>
                 </div>
 
@@ -782,9 +791,9 @@ export default function CartPage() {
                     {totalItems} component{totalItems !== 1 ? "s" : ""} in cart
                   </p>
                 </div>
-                <div className="text-[11px] font-heading font-extrabold text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-1 rounded-full border border-[#FF6A00]/25 flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" />
-                  <span>Reserved: {formatTimer(timeLeft)}</span>
+                <div className="text-[11px] font-heading font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Warehouse Ready • 4 PM Cutoff</span>
                 </div>
               </div>
 

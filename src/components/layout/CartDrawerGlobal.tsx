@@ -297,9 +297,9 @@ export const CartDrawerGlobal: React.FC = () => {
                 </div>
               )}
               <div className="flex justify-between text-[#737373]">
-                <span className="font-sans">Applicable GST (18%)</span>
+                <span className="font-sans">Includes 18% GST</span>
                 <span className="tabular-nums text-[#171717] font-semibold">
-                  +₹{gstAmount.toLocaleString("en-IN")}
+                  ₹{gstAmount.toLocaleString("en-IN")}
                 </span>
               </div>
               <div className="flex justify-between text-[#737373]">
@@ -329,7 +329,7 @@ export const CartDrawerGlobal: React.FC = () => {
             <div className="flex items-center justify-center gap-3 pt-1 text-[11px] text-[#737373] font-heading font-medium">
               <span className="flex items-center gap-1 text-emerald-700 font-bold">
                 <span className="material-symbols-outlined text-sm">shield</span>
-                256-bit SSL
+                Secure Checkout by Razorpay
               </span>
               <span>&bull;</span>
               <span>Instant UPI</span>

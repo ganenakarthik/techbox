@@ -40,9 +40,9 @@ describe("Server-Side Razorpay Order Creation Engine (/api/payments/razorpay-ord
 
     // The server must reject ₹1 and authoritatively use genuine catalog price ₹399
     expect(data.pricing.subtotalRupees).toBe(399);
-    // Subtotal = 39900 paise, GST 18% = 7182 paise (₹71.82), Shipping = ₹49 (4900 paise)
-    // Grand total = 39900 + 7182 + 4900 = 51982 paise
-    expect(data.amount).toBe(51982);
+    // Subtotal = 39900 paise (GST-inclusive), Shipping = ₹49 (4900 paise)
+    // Grand total = 39900 + 4900 = 44800 paise (no double GST charging)
+    expect(data.amount).toBe(44800);
     expect(data.currency).toBe("INR");
   });
 });

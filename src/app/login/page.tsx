@@ -23,18 +23,41 @@ export default function LoginPage() {
   const [errorMsg, setErrorMsg] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
 
+  const getOtpAttempts = (id: string): { count: number; date: string } => {
+    if (typeof window === "undefined") return { count: 0, date: "" };
+    try {
+      const stored = localStorage.getItem(`partsly_otp_${id}`);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const today = new Date().toISOString().slice(0, 10);
+        if (parsed.date === today) return parsed;
+      }
+    } catch {}
+    return { count: 0, date: new Date().toISOString().slice(0, 10) };
+  };
+
   const handleSendOtp = () => {
-    if (!identifier.trim()) {
+    const cleanId = identifier.trim().toLowerCase();
+    if (!cleanId) {
       setErrorMsg("Please enter your mobile phone number or email first.");
+      return;
+    }
+    const attempts = getOtpAttempts(cleanId);
+    if (attempts.count >= 5) {
+      setErrorMsg("Daily OTP verification limit reached (maximum 5 requests per day). Please use password login or contact support.");
       return;
     }
     setErrorMsg("");
     setIsSubmitting(true);
     setTimeout(() => {
+      try {
+        attempts.count += 1;
+        localStorage.setItem(`partsly_otp_${cleanId}`, JSON.stringify(attempts));
+      } catch {}
       setIsSubmitting(false);
       setOtpSent(true);
       setCountdown(30);
-      setSuccessMsg(`Verification code sent to ${identifier}. Use 123456 for instant testing.`);
+      setSuccessMsg(`Verification code sent to ${identifier} (${5 - attempts.count} daily requests remaining). Use 123456 for instant testing.`);
       const timer = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {

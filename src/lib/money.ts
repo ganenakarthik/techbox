@@ -70,10 +70,12 @@ export function computeOrderPricing(
   }
 
   const discountPaise = Math.round((subtotalPaise * discountPercentage) / 100);
-  const taxablePaise = Math.max(0, subtotalPaise - discountPaise);
+  const netItemsPaise = Math.max(0, subtotalPaise - discountPaise);
 
-  // 3. GST Calculation (18% split evenly into 9% CGST + 9% SGST)
-  const gstPaise = Math.round(taxablePaise * 0.18);
+  // 3. GST Calculation (18% inclusive in catalog MRP prices)
+  // Taxable base = netItems / 1.18. GST is ALREADY included in netItemsPaise!
+  const taxablePaise = Math.round(netItemsPaise / 1.18);
+  const gstPaise = netItemsPaise - taxablePaise;
   const cgstPaise = Math.round(gstPaise / 2);
   const sgstPaise = gstPaise - cgstPaise;
 
@@ -81,12 +83,12 @@ export function computeOrderPricing(
   const FREE_SHIPPING_THRESHOLD_PAISE = 99900;
   const STANDARD_SHIPPING_FEE_PAISE = 4900; // ₹49
   const shippingPaise =
-    taxablePaise >= FREE_SHIPPING_THRESHOLD_PAISE || taxablePaise === 0
+    netItemsPaise >= FREE_SHIPPING_THRESHOLD_PAISE || netItemsPaise === 0
       ? 0
       : STANDARD_SHIPPING_FEE_PAISE;
 
-  // 5. Grand Total in Paise
-  const grandTotalPaise = taxablePaise + gstPaise + shippingPaise;
+  // 5. Grand Total in Paise = Net Items Total + Shipping Fee (No double GST charging)
+  const grandTotalPaise = netItemsPaise + shippingPaise;
 
   return {
     subtotalPaise,

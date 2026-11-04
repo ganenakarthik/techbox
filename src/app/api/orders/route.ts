@@ -148,6 +148,16 @@ export async function POST(request: Request) {
 
     const pricing = computeOrderPricing(verifiedItems, couponCode);
 
+    if (isCOD && pricing.grandTotalRupees > 1500) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Campus Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.",
+        },
+        { status: 400 }
+      );
+    }
+
     const order = await createOrderInDB({
       customerName,
       email: email || "customer@partsly.in",
