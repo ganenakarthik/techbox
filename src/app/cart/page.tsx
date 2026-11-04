@@ -522,7 +522,8 @@ export default function CartPage() {
                     <input
                       type="tel"
                       required
-                      inputMode="tel"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
                       autoComplete="tel"
                       maxLength={14}
                       value={phone}
@@ -870,23 +871,25 @@ export default function CartPage() {
                     </div>
 
                     <div className="flex items-center gap-2 flex-shrink-0">
-                      <div className="flex items-center bg-white rounded-full p-0.5 border border-[#171717]/10 shadow-2xs">
+                      <div className="flex items-center bg-white rounded-xl p-0.5 border border-[#171717]/12 shadow-2xs">
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, -1)}
                           disabled={item.quantity <= 1}
-                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                          aria-label="Decrease quantity"
+                          className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-sm font-bold text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer active:scale-95"
                         >
                           −
                         </button>
-                        <span className="w-6 text-center text-xs font-mono font-bold inline-flex items-center justify-center">
+                        <span className="w-7 sm:w-8 text-center text-xs sm:text-sm font-mono font-bold inline-flex items-center justify-center">
                           <RollingNumber value={item.quantity} />
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, 1)}
                           disabled={item.quantity >= 99}
-                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                          aria-label="Increase quantity"
+                          className="w-8 h-8 sm:w-9 sm:h-9 min-w-[32px] min-h-[32px] flex items-center justify-center rounded-lg text-sm font-bold text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer active:scale-95"
                         >
                           +
                         </button>
@@ -981,10 +984,13 @@ export default function CartPage() {
                     {shippingFee === 0 ? "FREE" : `₹${shippingFee.toLocaleString("en-IN")}`}
                   </span>
                 </div>
-                <div className="flex justify-between text-[#737373]">
-                  <span>GST (18% inclusive)</span>
-                  <span className="tabular-nums text-[#737373] font-mono">
-                    ₹{gstAmount.toFixed(2)}
+                <div className="flex justify-between items-center text-[11px] bg-[#FAF8F5] p-2 rounded-xl border border-[#171717]/6 text-[#525252]">
+                  <span className="flex items-center gap-1">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>18% GST Included</span>
+                  </span>
+                  <span className="tabular-nums font-mono font-medium">
+                    ₹{gstAmount.toFixed(2)} (Tax invoice provided)
                   </span>
                 </div>
                 <div className="flex justify-between items-baseline text-base font-extrabold text-[#171717] pt-3 border-t border-[#171717]/8">

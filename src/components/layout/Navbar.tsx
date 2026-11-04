@@ -432,76 +432,86 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Docked Mobile Bottom Navigation Bar (Safe-Area Aware, Always Visible, Zero Mismatch) */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-2xl border-t border-[#FF6A00]/20 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex items-center justify-around text-xs font-heading font-extrabold select-none">
-        <Link
-          href="/"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
-            pathname === "/"
-              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
-              : "text-[#525252] hover:text-[#FF6A00]"
-          }`}
+      {/* Docked Mobile Bottom Navigation Bar (Hidden on /cart to avoid stacked sticky bars) */}
+      {pathname !== "/cart" && (
+        <nav
+          aria-label="Mobile navigation bar"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/98 backdrop-blur-2xl border-t border-[#FF6A00]/20 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-1 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex items-center justify-around select-none"
         >
-          <span className="material-symbols-outlined text-xl leading-none">home</span>
-          {pathname === "/" && <span className="text-xs font-extrabold">Home</span>}
-        </Link>
+          <Link
+            href="/"
+            aria-label="Home page"
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all ${
+              pathname === "/"
+                ? "text-[#FF6A00] font-heading font-black"
+                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+            }`}
+          >
+            <span className="material-symbols-outlined text-xl leading-none">home</span>
+            <span className="text-[10px] mt-0.5 tracking-tight">Home</span>
+          </Link>
 
-        <Link
-          href="/catalog"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all ${
-            pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
-              : "text-[#525252] hover:text-[#FF6A00]"
-          }`}
-        >
-          <span className="material-symbols-outlined text-xl leading-none">grid_view</span>
-          {pathname.startsWith("/catalog") && !pathname.includes("wishlist") && <span className="text-xs font-extrabold">Catalog</span>}
-        </Link>
+          <Link
+            href="/catalog"
+            aria-label="Components catalog"
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all ${
+              pathname.startsWith("/catalog") && !pathname.includes("wishlist")
+                ? "text-[#FF6A00] font-heading font-black"
+                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+            }`}
+          >
+            <span className="material-symbols-outlined text-xl leading-none">grid_view</span>
+            <span className="text-[10px] mt-0.5 tracking-tight">Catalog</span>
+          </Link>
 
-        <button
-          onClick={() => setIsSearchOpen(true)}
-          className="flex items-center justify-center w-10 h-10 rounded-full text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer"
-          title="Search"
-        >
-          <span className="material-symbols-outlined text-xl leading-none">search</span>
-        </button>
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            aria-label="Search components"
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] transition-all cursor-pointer font-heading font-bold"
+          >
+            <span className="material-symbols-outlined text-xl leading-none">search</span>
+            <span className="text-[10px] mt-0.5 tracking-tight">Search</span>
+          </button>
 
-        <Link
-          href="/catalog?wishlist=true"
-          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-all relative ${
-            pathname.includes("wishlist")
-              ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_14px_rgba(255,106,0,0.35)]"
-              : "text-[#525252] hover:text-[#FF6A00]"
-          }`}
-        >
-          <span className="material-symbols-outlined text-xl leading-none">favorite</span>
-          {wishlist.length > 0 && !pathname.includes("wishlist") && (
-            <span
-              key={wishlist.length}
-              className="absolute -top-0.5 right-0.5 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-badge-bump"
-            >
-              {wishlist.length}
-            </span>
-          )}
-          {pathname.includes("wishlist") && <span className="text-xs font-extrabold">Saved</span>}
-        </Link>
+          <Link
+            href="/catalog?wishlist=true"
+            aria-label="Saved components"
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all relative ${
+              pathname.includes("wishlist")
+                ? "text-[#FF6A00] font-heading font-black"
+                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+            }`}
+          >
+            <span className="material-symbols-outlined text-xl leading-none">favorite</span>
+            {wishlist.length > 0 && (
+              <span
+                key={wishlist.length}
+                className="absolute top-1 right-2 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-badge-bump"
+              >
+                {wishlist.length}
+              </span>
+            )}
+            <span className="text-[10px] mt-0.5 tracking-tight">Saved</span>
+          </Link>
 
-        <button
-          onClick={() => setIsCartOpen(true)}
-          className="flex items-center justify-center w-10 h-10 rounded-full text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] relative transition-all cursor-pointer"
-          title="Cart"
-        >
-          <span className="material-symbols-outlined text-xl leading-none">shopping_cart</span>
-          {totalCartCount > 0 && (
-            <span
-              key={totalCartCount}
-              className="absolute -top-0.5 right-0.5 w-4 h-4 bg-[#FF6A00] text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-cart-bump"
-            >
-              {totalCartCount}
-            </span>
-          )}
-        </button>
-      </nav>
+          <button
+            onClick={() => setIsCartOpen(true)}
+            aria-label={`Shopping cart with ${totalCartCount} items`}
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] relative transition-all cursor-pointer font-heading font-bold"
+          >
+            <span className="material-symbols-outlined text-xl leading-none">shopping_cart</span>
+            {totalCartCount > 0 && (
+              <span
+                key={totalCartCount}
+                className="absolute top-1 right-2 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-cart-bump"
+              >
+                {totalCartCount}
+              </span>
+            )}
+            <span className="text-[10px] mt-0.5 tracking-tight">Cart</span>
+          </button>
+        </nav>
+      )}
 
       {/* Global Modals */}
       <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />

@@ -179,7 +179,7 @@ export const CartDrawerGlobal: React.FC = () => {
                       <Link
                         href={`/product/${item.id}`}
                         onClick={() => setIsCartOpen(false)}
-                        className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] hover:text-[#FF6A00] transition-colors line-clamp-1 leading-snug"
+                        className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] hover:text-[#FF6A00] transition-colors line-clamp-2 leading-snug"
                       >
                         {item.name}
                       </Link>
@@ -200,31 +200,32 @@ export const CartDrawerGlobal: React.FC = () => {
                   </div>
 
                   {/* Quantity Stepper & Remove */}
-                  <div className="flex flex-col items-end gap-2.5 flex-shrink-0">
+                  <div className="flex flex-col items-end gap-2 flex-shrink-0">
                     <button
                       onClick={() => handleRemove(item.id)}
-                      className="w-7 h-7 rounded-lg hover:bg-red-50 text-[#94A3B8] hover:text-red-600 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-lg hover:bg-red-50 text-[#94A3B8] hover:text-red-600 flex items-center justify-center transition-colors cursor-pointer"
                       title="Remove from Cart"
+                      aria-label="Remove item"
                     >
                       <span className="material-symbols-outlined text-base">delete_outline</span>
                     </button>
 
-                    <div className="flex items-center bg-[#FAF8F5] rounded-full p-0.5 border border-[#171717]/10 shadow-inner">
+                    <div className="flex items-center bg-[#FAF8F5] rounded-xl p-1 border border-[#171717]/10 shadow-2xs">
                       <button
                         onClick={() => updateQuantity(item.id, -1)}
                         disabled={item.quantity <= 1}
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-sm font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="w-7 text-center text-xs font-heading font-extrabold text-[#171717] tabular-nums inline-flex items-center justify-center">
+                      <span className="w-8 text-center text-xs font-heading font-extrabold text-[#171717] tabular-nums inline-flex items-center justify-center">
                         <RollingNumber value={item.quantity} />
                       </span>
                       <button
                         onClick={() => updateQuantity(item.id, 1)}
                         disabled={item.quantity >= 99}
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
+                        className="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-sm font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
                         aria-label="Increase quantity"
                       >
                         +

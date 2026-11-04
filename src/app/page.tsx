@@ -184,6 +184,13 @@ export default function HomePage() {
   const devBoardProducts = COMPONENTS_CATALOG.filter((p) => p.category === "Development Boards").slice(0, 8);
   const sensorProducts = COMPONENTS_CATALOG.filter((p) => p.category === "Sensors").slice(0, 8);
 
+  const formatShortSpec = (specs?: string) => {
+    if (!specs) return "Verified Genuine SKU";
+    const parts = specs.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length <= 1) return specs;
+    return parts.slice(0, 3).join(" · ");
+  };
+
   const renderProductCard = (product: ComponentItem) => {
     const discountPercent = product.originalPrice
       ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -204,8 +211,8 @@ export default function HomePage() {
           {/* Ambient Orange Diffuse Glow */}
           <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/14 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-          {/* Stock Status Micro-Pill (Top-Left) */}
-          <div className="absolute top-3 left-3 z-10">
+          {/* Stock Status & Category Badge (Top-Left) */}
+          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
             {isLowStock ? (
               <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-heading font-extrabold shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
@@ -215,6 +222,11 @@ export default function HomePage() {
               <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-emerald-500/20 text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-status" />
                 <span>In Stock</span>
+              </span>
+            )}
+            {product.badge && (
+              <span className="px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[9px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                {product.badge}
               </span>
             )}
           </div>
@@ -252,42 +264,30 @@ export default function HomePage() {
         </div>
 
         {/* Clean, De-cluttered Information Architecture with WCAG AA High Contrast */}
-        <div className="flex-1 flex flex-col pt-4 sm:pt-5">
-          {/* High-Contrast Monospace Manufacturer & Rating Row */}
+        <div className="flex-1 flex flex-col pt-3.5 sm:pt-4">
+          {/* Full-Width Manufacturer Row (Zero truncation) */}
           <div className="flex items-center justify-between text-[11px]">
-            <span className="font-mono text-[10px] font-bold text-[#404040] uppercase tracking-wider truncate max-w-[140px]">
+            <span className="font-mono text-[11px] font-bold text-[#525252] uppercase tracking-wider">
               {product.manufacturer}
             </span>
-            {product.reviewCount && product.reviewCount > 0 ? (
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFBF8] border border-[#FF6A00]/25 text-[10px] font-heading font-extrabold text-[#171717]">
-                <span className="text-[#FF6A00] text-xs leading-none">★</span>
-                <span>{product.rating}</span>
-                <span className="text-[#525252] font-semibold">({product.reviewCount})</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[9px] font-heading font-extrabold text-emerald-800">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                <span>New Launch</span>
-              </div>
-            )}
           </div>
 
           {/* Spacious Product Name */}
-          <Link href={`/product/${product.id}`} className="mt-2 block">
+          <Link href={`/product/${product.id}`} className="mt-1.5 block">
             <h3 className="font-heading font-black text-sm sm:text-[16px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 min-h-[2.5rem]">
               {product.name}
             </h3>
           </Link>
 
-          {/* Real Hardware Specs Pills (Voltage, Architecture) */}
-          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          {/* Real Hardware Specs Pills (Voltage, Short Attributes) */}
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
             {operatingVoltage && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/25 text-[10px] font-heading font-bold text-[#FF6A00]">
                 ⚡ {operatingVoltage}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040] truncate max-w-[180px]">
-              {product.specs.split(",")[0]}
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040]">
+              {formatShortSpec(product.specs)}
             </span>
           </div>
 

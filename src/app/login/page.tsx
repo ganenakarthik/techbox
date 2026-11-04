@@ -212,7 +212,7 @@ export default function LoginPage() {
             </div>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[10px] font-heading font-extrabold text-[#FF6A00] uppercase tracking-wider flex-shrink-0 shadow-2xs">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
-              <span>SSL 256</span>
+              <span>Secure Sign-In</span>
             </span>
           </div>
 
@@ -465,7 +465,7 @@ export default function LoginPage() {
               <svg className="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
               </svg>
-              <span>256-Bit SSL</span>
+              <span>Secure Auth</span>
             </div>
             <div className="flex items-center justify-center gap-1.5 text-[#FF6A00]">
               <svg className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" fill="currentColor" viewBox="0 0 24 24">

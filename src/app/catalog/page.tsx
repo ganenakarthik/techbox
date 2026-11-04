@@ -90,6 +90,13 @@ function CatalogContent() {
     );
   };
 
+  const formatShortSpec = (specs?: string) => {
+    if (!specs) return "Verified Genuine SKU";
+    const parts = specs.split(",").map((s) => s.trim()).filter(Boolean);
+    if (parts.length <= 1) return specs;
+    return parts.slice(0, 3).join(" · ");
+  };
+
   const handleAddToCart = (product: ComponentItem) => {
     addToCart({
       id: product.id,
@@ -649,6 +656,19 @@ function CatalogContent() {
                           className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10"
                         />
 
+                        {/* Category / Launch Badge (Top-Left) */}
+                        <div className="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 z-10 flex flex-col gap-1 items-start">
+                          {item.badge ? (
+                            <span className="px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[9px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                              {item.badge}
+                            </span>
+                          ) : (
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
+                              New Launch
+                            </span>
+                          )}
+                        </div>
+
                         {/* Quick View Button (Shows on Hover) */}
                         <button
                           type="button"
@@ -691,24 +711,9 @@ function CatalogContent() {
 
                       {/* Product Details Section */}
                       <div className="flex-1 flex flex-col pt-3 sm:pt-3.5">
-                        {/* Top Row: Stars Rating & Score */}
-                        <div className="flex items-center justify-between text-[11px] sm:text-xs font-heading">
-                          {item.reviewCount && item.reviewCount > 0 ? (
-                            <div className="flex items-center gap-1">
-                              <span className="text-amber-500 text-xs tracking-tight">★</span>
-                              <span className="font-extrabold text-[#171717] text-xs">
-                                {item.rating}
-                              </span>
-                              <span className="text-[#525252] font-semibold text-[10px] sm:text-[11px] hidden sm:inline">
-                                ({item.reviewCount})
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
-                              New Launch
-                            </span>
-                          )}
-                          <span className="text-[9px] sm:text-[10px] font-heading font-black text-[#404040] uppercase tracking-wider truncate max-w-[80px] sm:max-w-[110px]">
+                        {/* Top Row: Full-width Manufacturer Brand (Zero Clipping) */}
+                        <div className="flex items-center justify-between text-[11px] sm:text-xs">
+                          <span className="font-mono text-[10px] sm:text-[11px] font-bold text-[#525252] uppercase tracking-wider">
                             {item.manufacturer}
                           </span>
                         </div>
@@ -727,8 +732,8 @@ function CatalogContent() {
                               ⚡ {operatingVoltage}
                             </span>
                           )}
-                          <span className="text-[10px] sm:text-[11px] text-[#525252] font-medium font-sans truncate max-w-[170px]">
-                            {item.specs.split(",")[0]}
+                          <span className="text-[10px] sm:text-[11px] text-[#525252] font-medium font-sans">
+                            {formatShortSpec(item.specs)}
                           </span>
                         </div>
 

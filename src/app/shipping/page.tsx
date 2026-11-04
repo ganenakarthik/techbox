@@ -2,8 +2,8 @@ import React from "react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Shipping & Campus Delivery Policy | Partsly Hardware Network",
-  description: "Information on same-day dispatch across India and 15-30 minute express campus delivery.",
+  title: "Shipping & Fulfillment Policy | Partsly Hardware Network",
+  description: "Standard express doorstep courier dispatch across all Indian pincodes with same-day shipping.",
 };
 
 export default function ShippingPage() {
@@ -14,47 +14,31 @@ export default function ShippingPage() {
           Fulfillment & Logistics
         </p>
         <h1 className="text-3xl font-black tracking-tight text-[var(--text)]">
-          Shipping &amp; Campus Delivery Policy
+          Shipping &amp; Fulfillment Policy
         </h1>
         <p className="text-xs text-[var(--muted)]">
-          Fast-Track Logistics for Hardware Innovators across India
+          Standard Doorstep Courier Logistics for Hardware Innovators across India
         </p>
       </div>
 
       <div className="space-y-6 text-xs leading-relaxed text-[var(--text)]">
         <section className="space-y-3">
-          <h2 className="text-base font-bold text-[var(--text)]">1. Two Delivery Options Available</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">1. Pan-India Doorstep Courier Delivery</h2>
           
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl text-[#FF6A00]">school</span>
-                <h3 className="font-bold text-sm text-[var(--text)]">Express Campus Delivery</h3>
-              </div>
-              <p className="text-[var(--muted)]">
-                Direct to college main gate, hostel reception, or departmental lab. Handed over via secure 4-digit Delivery OTP.
-              </p>
-              <ul className="list-disc pl-5 space-y-1 text-[var(--muted)]">
-                <li><strong className="text-[var(--text)]">Lead Time:</strong> 15–30 Minutes (Partner Campuses) or Same-Day evening slot.</li>
-                <li><strong className="text-[var(--text)]">Cutoff:</strong> Orders placed before 4:00 PM IST delivered same evening.</li>
-                <li><strong className="text-[var(--text)]">Cost:</strong> Flat ₹29 (Free for orders above ₹499).</li>
-              </ul>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="material-symbols-outlined text-xl text-[#FF6A00]">local_shipping</span>
+              <h3 className="font-bold text-sm text-[var(--text)]">Express Doorstep Courier Delivery</h3>
             </div>
-
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-2">
-              <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-xl text-[#FF6A00]">local_shipping</span>
-                <h3 className="font-bold text-sm text-[var(--text)]">Doorstep Courier Delivery (Pan-India)</h3>
-              </div>
-              <p className="text-[var(--muted)]">
-                Shipped via Bluedart, Delhivery, or DTDC Express with live tracking numbers.
-              </p>
-              <ul className="list-disc pl-5 space-y-1 text-[var(--muted)]">
-                <li><strong className="text-[var(--text)]">Metro Cities:</strong> 24–48 Hours (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai, Pune).</li>
-                <li><strong className="text-[var(--text)]">Rest of India:</strong> 2–4 Business Days.</li>
-                <li><strong className="text-[var(--text)]">Cost:</strong> Standard ₹49 (100% FREE for orders above ₹999).</li>
-              </ul>
-            </div>
+            <p className="text-[var(--muted)]">
+              All orders are packaged in anti-static ESD-shielded enclosures and dispatched via verified courier partners including Blue Dart, Delhivery, DTDC, and India Post Speed Post.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-[var(--muted)]">
+              <li><strong className="text-[var(--text)]">Shipping Rate:</strong> Flat ₹49 express delivery across all serviceable Indian pincodes.</li>
+              <li><strong className="text-[var(--text)]">Free Delivery Threshold:</strong> 100% FREE express shipping on orders of ₹1,000 and above.</li>
+              <li><strong className="text-[var(--text)]">Metro Delivery Time:</strong> 24–48 Hours (Bengaluru, Mumbai, Delhi-NCR, Hyderabad, Chennai, Pune, Kolkata).</li>
+              <li><strong className="text-[var(--text)]">Rest of India:</strong> 2–4 Business Days with end-to-end tracking.</li>
+            </ul>
           </div>
         </section>
 
