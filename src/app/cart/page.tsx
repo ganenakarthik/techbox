@@ -875,7 +875,8 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, -1)}
-                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] transition-colors cursor-pointer"
+                          disabled={item.quantity <= 1}
+                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         >
                           −
                         </button>
@@ -885,7 +886,8 @@ export default function CartPage() {
                         <button
                           type="button"
                           onClick={() => updateQuantity(item.id, 1)}
-                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] transition-colors cursor-pointer"
+                          disabled={item.quantity >= 99}
+                          className="w-5 h-5 flex items-center justify-center rounded-full text-xs font-bold hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
                         >
                           +
                         </button>

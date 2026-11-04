@@ -28,6 +28,7 @@ interface CartContextType {
   ) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, delta: number) => void;
+  setQuantity: (id: string, quantity: number) => void;
   toggleWishlist: (id: string) => void;
   isWishlisted: (id: string) => boolean;
   clearCart: () => void;
@@ -108,7 +109,16 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateQuantity = (id: string, delta: number) => {
     setCart((prev) =>
       prev
-        .map((c) => (c.id === id ? { ...c, quantity: Math.max(1, c.quantity + delta) } : c))
+        .map((c) => (c.id === id ? { ...c, quantity: Math.min(99, Math.max(1, c.quantity + delta)) } : c))
+        .filter((c) => c.quantity > 0)
+    );
+  };
+
+  const setQuantity = (id: string, quantity: number) => {
+    const validQty = Math.min(99, Math.max(1, Math.floor(quantity)));
+    setCart((prev) =>
+      prev
+        .map((c) => (c.id === id ? { ...c, quantity: validQty } : c))
         .filter((c) => c.quantity > 0)
     );
   };
@@ -147,6 +157,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         addToCart,
         removeFromCart,
         updateQuantity,
+        setQuantity,
         toggleWishlist,
         isWishlisted,
         clearCart,

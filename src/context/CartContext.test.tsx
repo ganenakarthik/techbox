@@ -134,4 +134,79 @@ describe("CartContext State & Financial Ledger", () => {
 
     expect(applied).toBe(false);
   });
+
+  it("should increment and decrement cart quantity cleanly by 1 without jumping", () => {
+    const { result } = renderHook(() => useCart(), { wrapper });
+
+    act(() => {
+      result.current.clearCart();
+      result.current.addToCart({
+        id: "stepper-test",
+        name: "ESP32 DevKit",
+        price: 349,
+        specs: "WiFi + Bluetooth",
+        image: "/esp32.jpg",
+        quantity: 1,
+      });
+    });
+
+    expect(result.current.cart[0].quantity).toBe(1);
+
+    // Increment 1 -> 2
+    act(() => {
+      result.current.updateQuantity("stepper-test", 1);
+    });
+    expect(result.current.cart[0].quantity).toBe(2);
+
+    // Increment 2 -> 3
+    act(() => {
+      result.current.updateQuantity("stepper-test", 1);
+    });
+    expect(result.current.cart[0].quantity).toBe(3);
+
+    // Decrement 3 -> 2
+    act(() => {
+      result.current.updateQuantity("stepper-test", -1);
+    });
+    expect(result.current.cart[0].quantity).toBe(2);
+
+    // Decrement 2 -> 1
+    act(() => {
+      result.current.updateQuantity("stepper-test", -1);
+    });
+    expect(result.current.cart[0].quantity).toBe(1);
+
+    // Decrement at 1 should stay at 1 (not go to 0 or negative)
+    act(() => {
+      result.current.updateQuantity("stepper-test", -1);
+    });
+    expect(result.current.cart[0].quantity).toBe(1);
+  });
+
+  it("should respect setQuantity and ceiling bounds of 99", () => {
+    const { result } = renderHook(() => useCart(), { wrapper });
+
+    act(() => {
+      result.current.clearCart();
+      result.current.addToCart({
+        id: "ceiling-test",
+        name: "Capacitor 100uF",
+        price: 5,
+        specs: "Electrolytic",
+        image: "/cap.jpg",
+        quantity: 1,
+      });
+    });
+
+    act(() => {
+      result.current.setQuantity("ceiling-test", 50);
+    });
+    expect(result.current.cart[0].quantity).toBe(50);
+
+    // Setting beyond 99 caps at 99
+    act(() => {
+      result.current.setQuantity("ceiling-test", 150);
+    });
+    expect(result.current.cart[0].quantity).toBe(99);
+  });
 });

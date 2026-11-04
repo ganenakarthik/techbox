@@ -209,8 +209,9 @@ export const CartDrawerGlobal: React.FC = () => {
 
                     <div className="flex items-center bg-[#FAF8F5] rounded-full p-0.5 border border-[#171717]/10 shadow-inner">
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
+                        onClick={() => updateQuantity(item.id, -1)}
+                        disabled={item.quantity <= 1}
+                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
                         aria-label="Decrease quantity"
                       >
                         −
@@ -219,8 +220,9 @@ export const CartDrawerGlobal: React.FC = () => {
                         <RollingNumber value={item.quantity} />
                       </span>
                       <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
+                        onClick={() => updateQuantity(item.id, 1)}
+                        disabled={item.quantity >= 99}
+                        className="w-7 h-7 flex items-center justify-center rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-30 disabled:cursor-not-allowed text-xs font-heading font-extrabold shadow-2xs cursor-pointer active:scale-90 transition-all"
                         aria-label="Increase quantity"
                       >
                         +
