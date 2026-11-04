@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
@@ -9,14 +10,23 @@ import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function OrdersPage() {
-  const { user } = useAuth();
+  const router = useRouter();
+  const { user, isLoading: authLoading } = useAuth();
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
   const [selectedCancelOrder, setSelectedCancelOrder] = useState<DBOrder | null>(null);
 
+  // Authentication Guard: Redirect logged-out visitors to /login
   useEffect(() => {
+    if (!authLoading && !user) {
+      router.replace("/login?redirect=/orders");
+    }
+  }, [user, authLoading, router]);
+
+  useEffect(() => {
+    if (!user) return;
     fetch("/api/orders")
       .then((res) => res.json())
       .then((data) => {
@@ -26,16 +36,17 @@ export default function OrdersPage() {
       })
       .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [user]);
 
   const filteredOrders = orders.filter((order) => {
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
+    const hasMatchingItem = order.items?.some((item) =>
+      item.name?.toLowerCase().includes(q)
+    );
     return (
       order.id.toLowerCase().includes(q) ||
-      (order.customerName && order.customerName.toLowerCase().includes(q)) ||
-      (order.email && order.email.toLowerCase().includes(q)) ||
-      (order.utrNumber && order.utrNumber.toLowerCase().includes(q))
+      hasMatchingItem
     );
   });
 
@@ -54,7 +65,7 @@ export default function OrdersPage() {
               Track &amp; Manage Orders
             </h1>
             <p className="text-xs text-[#525252] mt-1.5 font-sans">
-              View live delivery milestones, verify UPI UTR payment references, and download official GST tax invoices.
+              Track live delivery milestones, express campus dispatches, and download official GST tax invoices.
             </p>
           </div>
 
@@ -79,7 +90,7 @@ export default function OrdersPage() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by Order ID (e.g. PRT-), Name, Email or UPI UTR..."
+              placeholder="Search your orders by Order ID (e.g. ORD-) or Component Name..."
               className="w-full pl-10 pr-4 py-2.5 bg-[#F8F9FA] border border-[#171717]/8 rounded-xl text-xs text-[#171717] focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 font-heading font-semibold"
             />
           </div>
@@ -316,10 +327,10 @@ export default function OrdersPage() {
                               <span>{badgeText}</span>
                             </span>
                             <span className="text-[#525252] font-medium">
-                              Payment: <strong className="text-[#171717] font-bold">{"UPI / Bank Transfer"}</strong>
-                              {order.utrNumber && (
+                              Payment: <strong className="text-[#171717] font-bold">{order.paymentMethod || "Online Gateway (Razorpay)"}</strong>
+                              {(order.paymentId || order.utrNumber) && (
                                 <span className="ml-1.5 font-mono text-[11px] text-[#FF6A00] font-bold bg-[#FFF0E4] px-2 py-0.5 rounded border border-[#FF6A00]/20">
-                                  UTR: {order.utrNumber}
+                                  Ref: {order.paymentId || order.utrNumber}
                                 </span>
                               )}
                             </span>

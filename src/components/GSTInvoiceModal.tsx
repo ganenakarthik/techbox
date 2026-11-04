@@ -177,10 +177,10 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
             <div className="max-w-xs space-y-1">
               <p className="font-bold text-neutral-700 uppercase text-[10px]">Payment Summary:</p>
               <p className="text-[11px] text-neutral-600">
-                Mode: <strong className="text-neutral-900">UPI / QR Transfer</strong>
+                Mode: <strong className="text-neutral-900">{order.paymentMethod || "Online Gateway (Razorpay)"}</strong>
               </p>
               <p className="text-[11px] text-neutral-600 font-mono">
-                Transaction UTR: <strong className="text-neutral-900">{order.utrNumber}</strong>
+                Payment Ref: <strong className="text-neutral-900">{order.paymentId || order.utrNumber || "VERIFIED"}</strong>
               </p>
               <p className="text-[10px] text-neutral-500 italic mt-2">
                 This is a computer generated tax invoice in accordance with Section 31 of the CGST Act, 2017.
@@ -216,7 +216,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
           {/* Signatory Footer */}
           <div className="border-t border-neutral-200 pt-6 flex justify-between items-end">
             <div className="text-[10px] text-neutral-500 space-y-0.5">
-              <p>For Customer Support: orders@partsly.in | +91 70326 35858</p>
+              <p>For Customer Support: support@partsly.in | +91 (080) 4000-7000</p>
               <p>Subject to Bengaluru Jurisdiction only.</p>
             </div>
 

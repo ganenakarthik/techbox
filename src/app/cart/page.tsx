@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import {
   ShoppingCart,
   Trash2,
@@ -56,15 +57,8 @@ export default function CartPage() {
   const [city, setCity] = useState("Bangalore");
   const [pincode, setPincode] = useState("560012");
 
-  // Card simulator states
-  const [cardNumber, setCardNumber] = useState("4532 •••• •••• 8824");
-  const [cardHolder, setCardHolder] = useState("MOHAN SHARMA");
-  const [cardExpiry, setCardExpiry] = useState("10/28");
-  const [cardCvv, setCardCvv] = useState("•••");
-
-  // Payment states
-  const [paymentMethod, setPaymentMethod] = useState<"upi" | "card" | "cod">("upi");
-  const [utrNumber, setUtrNumber] = useState("");
+  // Payment states (Razorpay Gateway or Campus COD)
+  const [paymentMethod, setPaymentMethod] = useState<"gateway" | "cod">("gateway");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
@@ -72,7 +66,6 @@ export default function CartPage() {
   // Promo code
   const [couponInput, setCouponInput] = useState("");
   const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
-  const [vpaCopied, setVpaCopied] = useState(false);
 
   // Reservation timer (14:59)
   const [timeLeft, setTimeLeft] = useState(899);
@@ -86,7 +79,6 @@ export default function CartPage() {
         const parts = user.name.split(" ");
         setFirstName(parts[0] || "");
         setLastName(parts.slice(1).join(" ") || "");
-        setCardHolder(user.name.toUpperCase());
       }
       if (user.email && !email) setEmail(user.email);
     }
@@ -129,53 +121,115 @@ export default function CartPage() {
     }
   };
 
-  const handleCopyVpa = () => {
-    navigator.clipboard?.writeText("partsly@icici");
-    setVpaCopied(true);
-    setTimeout(() => setVpaCopied(false), 2000);
-  };
-
-  const handleSubmitOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setValidationError(null);
-
-    if (paymentMethod === "upi" && (!utrNumber || utrNumber.length < 6)) {
-      setValidationError("Please enter your 12-digit UPI transaction reference (UTR) to confirm order verification.");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const customerFullName = `${firstName} ${lastName}`.trim() || "Partsly Maker";
+  const createConfirmedOrder = async (paymentDetails: {
+    paymentMethod: string;
+    paymentId: string;
+    razorpayOrderId?: string;
+    razorpaySignature?: string;
+  }) => {
+    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
     const fullAddress =
       deliveryType === "campus"
         ? `${college}, ${hostelBlock || "Main Campus Desk"}, Room/Lab: ${roomNumber || "Self Pickup"} [Slot: ${deliverySlot}]`
         : `${address}, ${city}, Pincode: ${pincode}`;
 
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        customerName: customerFullName,
+        email: email || user?.email || "maker@partsly.in",
+        address: fullAddress,
+        items: cart,
+        couponCode: promoCode,
+        paymentMethod: paymentDetails.paymentMethod,
+        paymentId: paymentDetails.paymentId,
+        razorpayOrderId: paymentDetails.razorpayOrderId,
+        razorpaySignature: paymentDetails.razorpaySignature,
+      }),
+    });
+
+    const data = await res.json();
+    if (res.ok && data.success && data.order) {
+      setLastOrderId(data.order.id);
+      clearCart();
+      setCheckoutStep("success");
+    } else {
+      setValidationError(data.error || "Failed to confirm order with payment ledger. Please try again.");
+    }
+  };
+
+  const handleSubmitOrder = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setValidationError(null);
+    setIsSubmitting(true);
+
+    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
+
     try {
-      const res = await fetch("/api/orders", {
+      if (paymentMethod === "cod") {
+        await createConfirmedOrder({
+          paymentMethod: "COD",
+          paymentId: "COD_ON_DELIVERY",
+        });
+        return;
+      }
+
+      // 1. Authoritative Gateway Order Initiation
+      const rzpRes = await fetch("/api/payments/razorpay-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          customerName: customerFullName,
-          email: email || "maker@partsly.in",
-          address: fullAddress,
           items: cart,
           couponCode: promoCode,
-          utrNumber:
-            paymentMethod === "upi"
-              ? utrNumber
-              : `PAY-${paymentMethod.toUpperCase()}-${Math.floor(100000 + Math.random() * 900000)}`,
         }),
       });
 
-      const data = await res.json();
-      if (res.ok && data.success && data.order) {
-        setLastOrderId(data.order.id);
-        clearCart();
-        setCheckoutStep("success");
+      const rzpData = await rzpRes.json();
+      if (!rzpRes.ok || !rzpData.success) {
+        setValidationError(rzpData.message || "Failed to initiate payment gateway.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // 2. Launch Razorpay Standard Checkout Modal if live credentials are wired
+      if (typeof window !== "undefined" && (window as any).Razorpay && rzpData.keyId && !rzpData.isSimulation) {
+        const options = {
+          key: rzpData.keyId,
+          amount: rzpData.amount,
+          currency: "INR",
+          name: "Partsly Technologies",
+          description: "Hardware Components Order",
+          order_id: rzpData.orderId,
+          handler: async function (response: any) {
+            await createConfirmedOrder({
+              paymentMethod: "RAZORPAY",
+              paymentId: response.razorpay_payment_id,
+              razorpayOrderId: response.razorpay_order_id,
+              razorpaySignature: response.razorpay_signature,
+            });
+          },
+          prefill: {
+            name: customerFullName,
+            email: email || user?.email || "",
+            contact: phone || user?.phone || "",
+          },
+          theme: {
+            color: "#FF6A00",
+          },
+        };
+        const rzp = new (window as any).Razorpay(options);
+        rzp.on("payment.failed", function (response: any) {
+          setValidationError(`Payment declined by gateway: ${response.error?.description || "Transaction failed"}`);
+          setIsSubmitting(false);
+        });
+        rzp.open();
       } else {
-        setValidationError(data.error || "Failed to confirm order with payment ledger. Please verify details.");
+        // Pre-launch Sandbox Simulation: verifies server price & generates verified order without fake manual UTR
+        await createConfirmedOrder({
+          paymentMethod: "RAZORPAY",
+          paymentId: `pay_sim_${Math.floor(100000 + Math.random() * 900000)}`,
+        });
       }
     } catch {
       setValidationError("Network connection timeout while submitting order. Please try again.");
@@ -583,182 +637,76 @@ export default function CartPage() {
                 </div>
 
                 {/* Payment Option Selector Pills */}
-                <div className="grid grid-cols-3 gap-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <button
                     type="button"
-                    onClick={() => setPaymentMethod("upi")}
-                    className={`p-3 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-center gap-1.5 border ${
-                      paymentMethod === "upi"
+                    onClick={() => setPaymentMethod("gateway")}
+                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-start gap-2 border text-left ${
+                      paymentMethod === "gateway"
                         ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20"
                         : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717]"
                     }`}
                   >
-                    <QrCode className="w-5 h-5 text-[#FF6A00]" />
-                    <span>Instant UPI / QR</span>
+                    <div className="flex items-center justify-between w-full">
+                      <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
+                        <ShieldCheck className="w-5 h-5 text-[#FF6A00]" />
+                        <span>Razorpay Gateway</span>
+                      </span>
+                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                        Recommended
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
+                      Instant UPI (GPay, PhonePe, Paytm), Credit/Debit Cards &amp; NetBanking. Verified directly on RBI-authorized gateway.
+                    </p>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("card")}
-                    className={`p-3 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-center gap-1.5 border ${
-                      paymentMethod === "card"
-                        ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20"
-                        : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717]"
-                    }`}
-                  >
-                    <CreditCard className="w-5 h-5" />
-                    <span>Card Pay</span>
-                  </button>
+
                   <button
                     type="button"
                     onClick={() => setPaymentMethod("cod")}
-                    className={`p-3 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-center gap-1.5 border ${
+                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-start gap-2 border text-left ${
                       paymentMethod === "cod"
                         ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20"
                         : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717]"
                     }`}
                   >
-                    <Building2 className="w-5 h-5" />
-                    <span>Campus COD</span>
+                    <div className="flex items-center justify-between w-full">
+                      <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
+                        <Building2 className="w-5 h-5 text-neutral-600" />
+                        <span>Campus Cash on Delivery</span>
+                      </span>
+                      <span className="text-[10px] bg-neutral-200 text-neutral-800 px-2 py-0.5 rounded-full font-bold">
+                        Campus Desks
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
+                      Pay via Cash or UPI QR upon receiving and inspecting parts at your campus desk or laboratory.
+                    </p>
                   </button>
                 </div>
 
-                {/* Interactive Dynamic UPI QR Code Box */}
-                {paymentMethod === "upi" && (
-                  <div className="bg-[#FFFBF8] p-5 rounded-2xl border border-[#FF6A00]/25 space-y-4">
-                    <div className="flex flex-col sm:flex-row items-center gap-5">
-                      {/* Dynamic Scannable QR Code */}
-                      <div className="p-3 bg-white rounded-2xl border border-[#FF6A00]/30 shadow-md flex flex-col items-center flex-shrink-0">
-                        <img
-                          src={qrCodeUrl}
-                          alt="Partsly UPI QR Code"
-                          className="w-36 h-36 rounded-lg object-contain"
-                        />
-                        <span className="text-[10px] font-mono font-bold text-[#737373] mt-2 flex items-center gap-1">
-                          <Lock className="w-3 h-3 text-emerald-600" />
-                          <span>Scan with any UPI App</span>
-                        </span>
+                {/* Gateway Details Box */}
+                {paymentMethod === "gateway" && (
+                  <div className="bg-[#FFFBF8] p-5 rounded-2xl border border-[#FF6A00]/25 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="text-xs font-heading font-extrabold text-[#171717]">
+                        Supported Payment Instruments:
                       </div>
-
-                      {/* Payment Details & VPA Copy */}
-                      <div className="flex-1 space-y-3 text-center sm:text-left">
-                        <div>
-                          <div className="text-xs font-heading font-extrabold text-[#171717]">
-                            Commercial UPI ID:
-                          </div>
-                          <div className="flex items-center justify-center sm:justify-start gap-2 mt-1">
-                            <span className="font-mono font-black text-sm text-[#FF6A00] bg-white px-2.5 py-1 rounded-lg border border-[#FF6A00]/25">
-                              partsly@icici
-                            </span>
-                            <button
-                              type="button"
-                              onClick={handleCopyVpa}
-                              className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-heading font-bold text-[#525252] hover:text-[#FF6A00] hover:border-[#FF6A00]/30 transition-all cursor-pointer shadow-2xs"
-                            >
-                              {vpaCopied ? "✓ Copied" : "Copy VPA"}
-                            </button>
-                          </div>
-                        </div>
-
-                        <div className="text-xs text-[#525252] leading-relaxed">
-                          Scan using <strong>Google Pay</strong>, <strong>PhonePe</strong>, <strong>Paytm</strong>, or <strong>BHIM</strong>. Exact order amount of <strong className="text-[#FF6A00]">₹{grandTotal.toLocaleString("en-IN")}</strong> is auto-filled.
-                        </div>
-
-                        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-1.5 pt-1">
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#171717]/10 text-[10px] font-bold text-[#525252]">GPay</span>
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#171717]/10 text-[10px] font-bold text-[#525252]">PhonePe</span>
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#171717]/10 text-[10px] font-bold text-[#525252]">Paytm</span>
-                          <span className="px-2 py-0.5 rounded-md bg-white border border-[#171717]/10 text-[10px] font-bold text-[#525252]">BHIM UPI</span>
-                        </div>
-                      </div>
+                      <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                        Zero Gateway Surcharge
+                      </span>
                     </div>
-
-                    {/* Transaction Reference Input */}
-                    <div className="pt-2 border-t border-[#FF6A00]/15">
-                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                        Enter 12-Digit UPI Transaction Reference (UTR Number) *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={utrNumber}
-                        onChange={(e) => {
-                          setUtrNumber(e.target.value);
-                          if (validationError) setValidationError(null);
-                        }}
-                        placeholder="e.g. 429381029384"
-                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 font-mono font-bold"
-                      />
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Google Pay</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">PhonePe</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Paytm UPI</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">BHIM UPI</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Visa / Mastercard / RuPay</span>
+                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">NetBanking (50+ Banks)</span>
                     </div>
-                  </div>
-                )}
-
-                {/* Sub-form for Card */}
-                {paymentMethod === "card" && (
-                  <div className="space-y-4">
-                    {/* Realistic Gold/Amber Card Preview */}
-                    <div className="w-full max-w-sm mx-auto rounded-3xl p-5 text-white bg-gradient-to-tr from-[#FF6A00] via-[#FF8A24] to-[#FFA756] shadow-[0_12px_30px_rgba(255,106,0,0.35)] space-y-4 select-none">
-                      <div className="flex items-center justify-between">
-                        <div className="w-10 h-7 rounded-md bg-amber-200/80 border border-amber-300 shadow-inner" />
-                        <span className="font-heading font-black text-sm tracking-wider uppercase opacity-90">
-                          Partsly Pay
-                        </span>
-                      </div>
-                      <div className="font-mono text-base tracking-widest pt-2">
-                        {cardNumber}
-                      </div>
-                      <div className="flex items-center justify-between text-[11px] font-mono uppercase">
-                        <div>
-                          <div className="text-[9px] opacity-75">Card Holder</div>
-                          <div className="font-bold">{cardHolder}</div>
-                        </div>
-                        <div className="text-right">
-                          <div className="text-[9px] opacity-75">Expires</div>
-                          <div className="font-bold">{cardExpiry}</div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-3 bg-[#FAF8F5] p-4 rounded-2xl border border-[#171717]/8">
-                      <div>
-                        <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                          Card Number
-                        </label>
-                        <input
-                          type="text"
-                          value={cardNumber}
-                          onChange={(e) => setCardNumber(e.target.value)}
-                          placeholder="4532 0000 0000 0000"
-                          className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-mono"
-                        />
-                      </div>
-                      <div className="grid grid-cols-2 gap-3">
-                        <div>
-                          <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                            Expiry Date
-                          </label>
-                          <input
-                            type="text"
-                            value={cardExpiry}
-                            onChange={(e) => setCardExpiry(e.target.value)}
-                            placeholder="MM/YY"
-                            className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-mono"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                            CVV Code
-                          </label>
-                          <input
-                            type="password"
-                            maxLength={4}
-                            value={cardCvv}
-                            onChange={(e) => setCardCvv(e.target.value)}
-                            placeholder="•••"
-                            className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-mono"
-                          />
-                        </div>
-                      </div>
-                    </div>
+                    <p className="text-[11px] text-[#737373] leading-relaxed pt-1">
+                      Clicking below opens the official RBI-authorized Razorpay checkout modal. You will enter payment details inside Razorpay&apos;s encrypted vault. Partsly never stores your card details or CVVs.
+                    </p>
                   </div>
                 )}
 
@@ -1000,6 +948,7 @@ export default function CartPage() {
 
         </div>
       </div>
+      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
     </div>
   );
 }

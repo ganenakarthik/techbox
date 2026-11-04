@@ -41,10 +41,13 @@ export const Footer: React.FC = () => {
             <div className="flex flex-wrap gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/60 text-[11px] font-bold font-heading">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Quality Tested Hardware
+                Tested Silicon
+              </span>
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200/60 text-[11px] font-bold font-heading">
+                7-Day Replacement Policy
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#FF6A00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
-                GST B2B Invoices Included
+                GST Compliant Invoices
               </span>
             </div>
           </div>
@@ -165,20 +168,35 @@ export const Footer: React.FC = () => {
                   <span>Subscribe to Dispatch</span>
                   <span className="material-symbols-outlined text-sm">arrow_forward</span>
                 </button>
+                <p className="text-[10px] text-[#737373] font-sans leading-tight pt-1">
+                  By subscribing, you consent to receive component alerts and order updates. You can unsubscribe anytime with 1-click in our emails (DPDP Act 2023 compliant).
+                </p>
               </form>
 
               {subMessage && (
                 <p className="text-xs text-emerald-700 font-bold font-heading flex items-center gap-1">
                   <span className="material-symbols-outlined text-sm">check_circle</span>
-                  <span>Subscribed to Partsly Component Dispatch!</span>
+                  <span>Subscribed! Unsubscribe anytime with 1-click.</span>
                 </p>
               )}
             </div>
           </div>
         </div>
 
-        {/* Bottom Divider & Legal */}
-        <div className="pt-8 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373] font-heading text-center sm:text-left">
+        {/* Bottom Statutory Address & Grievance Panel */}
+        <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#737373] font-sans space-y-3">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div>
+              <strong className="text-[#171717] font-heading font-bold">Operating Entity:</strong> Partsly Technologies &bull; Registered Office: Electronic City Phase 1, Hosur Road, Bengaluru, Karnataka &ndash; 560100, India
+            </div>
+            <div>
+              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#FF6A00] hover:underline">grievance@partsly.in</a>)
+            </div>
+          </div>
+        </div>
+
+        {/* Bottom Divider & Legal Links */}
+        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373] font-heading text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
             <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>

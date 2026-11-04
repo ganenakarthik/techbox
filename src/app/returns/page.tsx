@@ -64,7 +64,7 @@ export default function ReturnsPage() {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
               <span className="font-bold text-[var(--accent)] block">Step 1: Contact Support</span>
               <p className="text-[var(--muted)]">
-                Send your Order ID and photo/video of the issue via WhatsApp to <span className="font-bold text-[var(--text)]">+91 70326 35858</span> or email <span className="font-bold text-[var(--text)]">orders@partsly.in</span>.
+                Send your Order ID and photo/video of the issue to <span className="font-bold text-[var(--text)]">orders@partsly.in</span> or through our <Link href="/contact" className="underline font-bold text-[var(--accent)]">Support Desk</Link>.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">

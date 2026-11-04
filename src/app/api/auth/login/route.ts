@@ -34,6 +34,21 @@ export async function POST(req: Request) {
       );
     }
 
+    // Account-level Brute Force Rate Limiting (Stops targeted password attacks)
+    const accountRateLimit = checkRateLimit({
+      key: `login_account:${identifier}`,
+      limit: 5,
+      windowMs: 5 * 60 * 1000, // 5 attempts per account per 5 minutes
+    });
+
+    if (!accountRateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", identifier, "Too many login attempts on account", "HIGH");
+      return createRateLimitResponse(
+        accountRateLimit.resetMs,
+        "Too many failed login attempts on this account. Please wait 5 minutes before trying again."
+      );
+    }
+
     // Try finding user by email or phone identifier
     const user = await getUserByEmailFromDB(identifier);
 

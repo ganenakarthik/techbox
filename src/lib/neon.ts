@@ -27,8 +27,10 @@ export interface DBOrder {
   gstAmount: number;
   shippingFee: number;
   grandTotal: number;
-  utrNumber: string;
-  status: "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED" | "CANCELLED";
+  paymentMethod?: string;
+  paymentId?: string;
+  utrNumber?: string;
+  status: "PAYMENT_PENDING" | "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED" | "CANCELLED";
   trackingNumber?: string;
   courierPartner?: string;
   cancellationReason?: string;
@@ -351,11 +353,19 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
 /**
  * Order creation
  */
-export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" | "createdAt">): Promise<DBOrder> {
+export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" | "createdAt"> & { status?: DBOrder["status"] }): Promise<DBOrder> {
+  const defaultStatus =
+    orderData.status ||
+    (orderData.paymentMethod === "COD"
+      ? "PROCESSING"
+      : orderData.paymentId || (orderData.utrNumber && orderData.utrNumber.length >= 10)
+      ? "VERIFIED"
+      : "UTR_PENDING");
+
   const newOrder: DBOrder = {
     ...orderData,
     id: `ORD-${Math.floor(10000 + Math.random() * 90000)}`,
-    status: orderData.utrNumber.length >= 10 ? "VERIFIED" : "UTR_PENDING",
+    status: defaultStatus,
     createdAt: new Date().toISOString(),
   };
 

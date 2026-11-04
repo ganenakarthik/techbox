@@ -19,7 +19,8 @@ export interface SecurityLog {
     | "RATE_LIMIT_EXCEEDED"
     | "ORDER_CANCELLED"
     | "IDOR_ATTEMPT_BLOCKED"
-    | "PRICE_TAMPERING_ATTEMPT";
+    | "PRICE_TAMPERING_ATTEMPT"
+    | "PROMPT_INJECTION_BLOCKED";
   email: string;
   details: string;
   ip: string;

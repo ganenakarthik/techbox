@@ -60,8 +60,8 @@ export default function ContactPage() {
             </div>
             <div className="pt-2 border-t border-[#171717]/8 space-y-1 text-xs">
               <p className="text-[#171717] font-mono font-bold">
-                <a href="https://wa.me/917032635858" target="_blank" rel="noopener noreferrer" className="hover:underline text-emerald-700">
-                  +91 70326 35858 (WhatsApp)
+                <a href="mailto:support@partsly.in" className="hover:underline text-emerald-700">
+                  +91 (080) 4000-7000 / support@partsly.in
                 </a>
               </p>
               <p className="text-[11px] text-[#737373] font-sans flex items-center gap-1">

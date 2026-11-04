@@ -41,9 +41,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (rawPassword.length < 6) {
+    if (rawPassword.length < 8) {
       return NextResponse.json(
-        { success: false, message: "Password must be at least 6 characters long." },
+        { success: false, message: "Password must be at least 8 characters long." },
         { status: 400 }
       );
     }

@@ -97,6 +97,11 @@ export default function LoginPage() {
           setTimeout(() => router.push("/"), 700);
         }
       } else if (mode === "login") {
+        if (password.length < 8) {
+          setErrorMsg("Password must be at least 8 characters long.");
+          setIsSubmitting(false);
+          return;
+        }
         const res = await login(identifier, password);
         if (!res.success) {
           setErrorMsg(res.message);
@@ -105,6 +110,11 @@ export default function LoginPage() {
           setTimeout(() => router.push("/"), 700);
         }
       } else {
+        if (password.length < 8) {
+          setErrorMsg("Password must be at least 8 characters long.");
+          setIsSubmitting(false);
+          return;
+        }
         const res = await signup(name, identifier, password);
         if (!res.success) {
           setErrorMsg(res.message);
@@ -381,7 +391,8 @@ export default function LoginPage() {
                   <input
                     type={showPassword ? "text" : "password"}
                     required
-                    placeholder="At least 6 characters"
+                    minLength={8}
+                    placeholder="At least 8 characters"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full rounded-2xl border border-[#171717]/12 bg-[#FAF8F5] pl-10 pr-4 py-3.5 text-xs text-[#171717] placeholder-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all shadow-2xs font-mono"
@@ -461,15 +472,7 @@ export default function LoginPage() {
 
           <div className="border-t border-[#171717]/8 pt-3 text-center">
             <p className="text-[11px] text-[#737373]">
-              Need direct help? Contact Maker Support on WhatsApp:{" "}
-              <a
-                href="https://wa.me/917032635858"
-                target="_blank"
-                rel="noreferrer"
-                className="font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
-              >
-                +91 70326 35858
-              </a>
+              Need help? Reach out to <Link href="/contact" className="font-bold text-[#FF6A00] hover:underline">Maker Support</Link> or email <a href="mailto:support@partsly.in" className="font-bold text-[#171717] hover:text-[#FF6A00]">support@partsly.in</a>
             </p>
           </div>
         </div>

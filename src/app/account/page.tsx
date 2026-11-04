@@ -10,7 +10,7 @@ import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function AccountPage() {
   const { user, isLoading, logout, openAuthModal } = useAuth();
-  const [activeTab, setActiveTab] = useState<"orders" | "profile" | "utr">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "profile" | "payments">("orders");
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
   const [selectedCancelOrder, setSelectedCancelOrder] = useState<DBOrder | null>(null);
@@ -197,15 +197,15 @@ export default function AccountPage() {
               <span>Profile &amp; GSTIN</span>
             </button>
             <button
-              onClick={() => setActiveTab("utr")}
+              onClick={() => setActiveTab("payments")}
               className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
-                activeTab === "utr"
+                activeTab === "payments"
                   ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
               <span className="material-symbols-outlined text-base">receipt_long</span>
-              <span>UPI &amp; Payments</span>
+              <span>Payment Transactions</span>
             </button>
           </div>
 
@@ -452,11 +452,11 @@ export default function AccountPage() {
               </form>
             )}
 
-            {/* UPI & UTR Log Tab */}
-            {activeTab === "utr" && (
+            {/* Verified Payment Transactions Tab */}
+            {activeTab === "payments" && (
               <div className="space-y-4">
                 <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                  UPI Payment Reference Log
+                  Gateway Verified Transactions &amp; Settlement Log
                 </h3>
                 {orders.length === 0 ? (
                   <p className="text-xs text-[#737373]">No payment transactions recorded yet.</p>
@@ -468,9 +468,11 @@ export default function AccountPage() {
                         className="flex items-center justify-between rounded-2xl border border-[#171717]/8 bg-[#F8F9FA] p-4 text-xs font-mono"
                       >
                         <div>
-                          <div className="font-bold text-[#171717]">{ord.utrNumber}</div>
+                          <div className="font-bold text-[#171717]">
+                            {ord.paymentId || ord.utrNumber || "GATEWAY_VERIFIED"}
+                          </div>
                           <div className="text-[#737373] font-sans text-[11px]">
-                            Order {ord.id} &bull; {ord.customerName}
+                            Order {ord.id} &bull; {ord.paymentMethod || "Razorpay Online"}
                           </div>
                         </div>
                         <div className="text-right">

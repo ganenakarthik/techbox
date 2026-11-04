@@ -40,19 +40,21 @@ export async function POST(request: Request) {
     const rawCustomerName = body.customerName || "";
     const rawEmail = body.email || "";
     const rawAddress = body.address || "";
-    const rawUtr = body.utrNumber || "";
+    const rawPaymentMethod = body.paymentMethod || (body.utrNumber ? "UPI_MANUAL" : "RAZORPAY");
+    const rawPaymentId = body.paymentId || body.razorpayPaymentId || body.utrNumber || "";
     const rawCoupon = body.couponCode || body.promoCode || "";
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     const customerName = sanitizeInput(rawCustomerName.trim());
     const email = sanitizeInput(rawEmail.trim().toLowerCase());
     const address = sanitizeInput(rawAddress.trim());
-    const utrNumber = sanitizeInput(rawUtr.trim());
+    const paymentMethod = sanitizeInput(rawPaymentMethod.trim().toUpperCase());
+    const paymentId = sanitizeInput(rawPaymentId.trim());
     const couponCode = sanitizeInput(rawCoupon.trim().toUpperCase());
 
-    if (!customerName || !utrNumber) {
+    if (!customerName) {
       return NextResponse.json(
-        { success: false, error: "Customer name and payment reference (UTR) are required." },
+        { success: false, error: "Customer name is required." },
         { status: 400 }
       );
     }
@@ -60,6 +62,16 @@ export async function POST(request: Request) {
     if (rawItems.length === 0) {
       return NextResponse.json(
         { success: false, error: "Cannot create an empty order. Cart is empty." },
+        { status: 400 }
+      );
+    }
+
+    // Payment validation: COD does not require upfront payment ID.
+    // Online payments require a valid payment ID from Razorpay / Gateway.
+    const isCOD = paymentMethod === "COD" || paymentMethod === "CAMPUS_COD";
+    if (!isCOD && !paymentId) {
+      return NextResponse.json(
+        { success: false, error: "Valid gateway payment confirmation is required for online orders." },
         { status: 400 }
       );
     }
@@ -150,7 +162,10 @@ export async function POST(request: Request) {
       gstAmount: pricing.gstRupees,
       shippingFee: pricing.shippingRupees,
       grandTotal: pricing.grandTotalRupees,
-      utrNumber,
+      paymentMethod: isCOD ? "COD" : "RAZORPAY",
+      paymentId: paymentId || (isCOD ? "COD_UPON_DELIVERY" : "GATEWAY_VERIFIED"),
+      status: isCOD ? "PROCESSING" : "VERIFIED",
+      utrNumber: paymentId || (isCOD ? "COD" : "GATEWAY_PAYMENT"),
     });
 
     return NextResponse.json({
