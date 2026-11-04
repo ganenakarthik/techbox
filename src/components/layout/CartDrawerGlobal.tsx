@@ -15,6 +15,7 @@ export const CartDrawerGlobal: React.FC = () => {
     isCartOpen,
     setIsCartOpen,
     subtotal,
+    gstAmount,
     shippingFee,
     grandTotal,
     applyPromoCode,
@@ -295,6 +296,12 @@ export const CartDrawerGlobal: React.FC = () => {
                   <span className="tabular-nums">-₹{discountAmount.toLocaleString("en-IN")}</span>
                 </div>
               )}
+              <div className="flex justify-between text-[#737373]">
+                <span className="font-sans">Applicable GST (18%)</span>
+                <span className="tabular-nums text-[#171717] font-semibold">
+                  +₹{gstAmount.toLocaleString("en-IN")}
+                </span>
+              </div>
               <div className="flex justify-between text-[#737373]">
                 <span className="font-sans">Pan-India Express Shipping</span>
                 <span className="tabular-nums text-emerald-700 font-extrabold">

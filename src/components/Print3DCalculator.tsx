@@ -20,6 +20,7 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
   const [quantity, setQuantity] = useState<number>(1);
   const [finish, setFinish] = useState<string>("Standard Raw");
   const [stlFile, setStlFile] = useState<File | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isAdded, setIsAdded] = useState(false);
 
   // Centralized price calculation engine
@@ -31,9 +32,27 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
     finish,
   });
 
+  const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB limit
+  const ALLOWED_EXTENSIONS = [".stl", ".step", ".stp", ".3mf", ".obj"];
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUploadError(null);
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+      const ext = "." + file.name.split(".").pop()?.toLowerCase();
+
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        setUploadError(`Invalid CAD format (${ext}). Supported: .stl, .step, .stp, .3mf, .obj.`);
+        e.target.value = "";
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setUploadError(`File is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Max allowed size is 50MB.`);
+        e.target.value = "";
+        return;
+      }
+
       setStlFile(file);
       // Auto estimate weight from file size
       const approxWeight = Math.min(350, Math.max(15, Math.round(file.size / 15000)));
@@ -186,8 +205,13 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
             {stlFile ? `Uploaded: ${stlFile.name} (${Math.round(stlFile.size / 1024)} KB)` : "Upload .STL, .STEP, .3MF, or .OBJ 3D CAD files"}
           </div>
           <div className="mt-1 text-[11px] text-[#737373]">
-            Automated geometry slicing &amp; toolpath volume calculation engine
+            Automated geometry slicing &amp; toolpath volume calculation engine (max 50MB)
           </div>
+          {uploadError && (
+            <div className="mt-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-1.5 px-3 inline-block">
+              ⚠️ {uploadError}
+            </div>
+          )}
         </label>
       </div>
 

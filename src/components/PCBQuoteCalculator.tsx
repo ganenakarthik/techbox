@@ -31,6 +31,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
   const [solderMask, setSolderMask] = useState<string>("Green");
   const [surfaceFinish, setSurfaceFinish] = useState<string>("HASL Lead-Free");
   const [gerberFile, setGerberFile] = useState<File | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
   const [isAdded, setIsAdded] = useState(false);
 
   // Centralized price calculation engine
@@ -42,9 +43,28 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
     surfaceFinish,
   });
 
+  const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB limit
+  const ALLOWED_EXTENSIONS = [".zip", ".rar", ".tar", ".gerber", ".gbr"];
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setUploadError(null);
     if (e.target.files && e.target.files[0]) {
-      setGerberFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const ext = "." + file.name.split(".").pop()?.toLowerCase();
+      
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        setUploadError(`Invalid file type (${ext}). Please upload Gerber archive (.zip, .rar, .tar, .gerber).`);
+        e.target.value = "";
+        return;
+      }
+
+      if (file.size > MAX_FILE_SIZE_BYTES) {
+        setUploadError(`File is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Maximum allowed size is 25MB.`);
+        e.target.value = "";
+        return;
+      }
+
+      setGerberFile(file);
     }
   };
 
@@ -232,7 +252,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
       {/* Gerber File Upload Dropzone */}
       <div className="mt-8 rounded-3xl border-2 border-dashed border-[#FF6A00]/30 bg-[#FFFDFB] p-6 text-center hover:bg-[#FFF8F2] transition-colors">
         <label className="cursor-pointer block">
-          <input type="file" accept=".zip,.rar,.tar,.gerber" onChange={handleFileUpload} className="hidden" />
+          <input type="file" accept=".zip,.rar,.tar,.gerber,.gbr" onChange={handleFileUpload} className="hidden" />
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mb-3 border border-[#FF6A00]/25 shadow-xs">
             <span className="material-symbols-outlined text-2xl">upload_file</span>
           </div>
@@ -240,8 +260,13 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
             {gerberFile ? `Uploaded: ${gerberFile.name} (${Math.round(gerberFile.size / 1024)} KB)` : "Drop Gerber RS-274X Archive here or click to browse"}
           </div>
           <div className="mt-1 text-[11px] text-[#737373]">
-            Accepts KiCad, Altium, Eagle, EasyEDA Gerber zip archives (.zip)
+            Accepts KiCad, Altium, Eagle, EasyEDA Gerber zip archives (.zip, max 25MB)
           </div>
+          {uploadError && (
+            <div className="mt-2 text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl py-1.5 px-3 inline-block">
+              ⚠️ {uploadError}
+            </div>
+          )}
         </label>
       </div>
 
