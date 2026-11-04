@@ -71,8 +71,14 @@ export async function POST(request: Request) {
         const catalogMatch = COMPONENTS_CATALOG.find((p) => p.id === item.id);
         const safeQuantity = Math.max(1, Math.min(1000, Math.floor(Number(item.quantity) || 1)));
 
-        // 1. Standard Catalog Products: Price is strictly derived from server catalog
+        // 1. Standard Catalog Products: Price and stock are strictly verified against server catalog
         if (catalogMatch) {
+          if (catalogMatch.inStockCount !== undefined && catalogMatch.inStockCount <= 0) {
+            throw new Error(`Component '${catalogMatch.name}' is out of stock. Please remove it from your cart.`);
+          }
+          if (catalogMatch.inStockCount !== undefined && safeQuantity > catalogMatch.inStockCount) {
+            throw new Error(`Requested quantity for '${catalogMatch.name}' exceeds available warehouse stock (${catalogMatch.inStockCount} units in stock).`);
+          }
           return {
             id: sanitizeInput(String(item.id)),
             name: catalogMatch.name,

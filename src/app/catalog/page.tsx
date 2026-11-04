@@ -641,15 +641,21 @@ function CatalogContent() {
                       <div className="flex-1 flex flex-col pt-3 sm:pt-3.5">
                         {/* Top Row: Stars Rating & Score */}
                         <div className="flex items-center justify-between text-[11px] sm:text-xs font-heading">
-                          <div className="flex items-center gap-1">
-                            <span className="text-amber-500 text-xs tracking-tight">★★★★★</span>
-                            <span className="font-extrabold text-[#171717] text-xs">
-                              {item.rating || "4.8"}
+                          {item.reviewCount && item.reviewCount > 0 ? (
+                            <div className="flex items-center gap-1">
+                              <span className="text-amber-500 text-xs tracking-tight">★</span>
+                              <span className="font-extrabold text-[#171717] text-xs">
+                                {item.rating}
+                              </span>
+                              <span className="text-[#525252] font-semibold text-[10px] sm:text-[11px] hidden sm:inline">
+                                ({item.reviewCount})
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-[10px] uppercase font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                              New Launch
                             </span>
-                            <span className="text-[#525252] font-semibold text-[10px] sm:text-[11px] hidden sm:inline">
-                              ({(item as any).reviews || "124"})
-                            </span>
-                          </div>
+                          )}
                           <span className="text-[9px] sm:text-[10px] font-heading font-black text-[#404040] uppercase tracking-wider truncate max-w-[80px] sm:max-w-[110px]">
                             {item.manufacturer}
                           </span>
@@ -754,10 +760,18 @@ function CatalogContent() {
                             <span className="text-[10px] font-heading font-extrabold text-[#737373] uppercase tracking-wider">
                               {item.manufacturer}
                             </span>
-                            <span className="text-amber-500 text-xs">★★★★★</span>
-                            <span className="text-[11px] font-extrabold text-[#171717] font-heading">
-                              {item.rating || "4.8"}
-                            </span>
+                            {item.reviewCount && item.reviewCount > 0 ? (
+                              <>
+                                <span className="text-amber-500 text-xs">★</span>
+                                <span className="text-[11px] font-extrabold text-[#171717] font-heading">
+                                  {item.rating}
+                                </span>
+                              </>
+                            ) : (
+                              <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.2 rounded-full border border-emerald-200/60">
+                                New Launch
+                              </span>
+                            )}
                           </div>
                           <Link href={`/product/${item.id}`}>
                             <h3 className="font-heading text-base font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">

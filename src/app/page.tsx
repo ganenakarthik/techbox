@@ -155,28 +155,6 @@ export default function HomePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
 
-  // Countdown timer for Trending Deals
-  const [dealSeconds, setDealSeconds] = useState(13420);
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setDealSeconds((prev) => (prev > 0 ? prev - 1 : 0));
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  const formatTimer = (totalSec: number) => {
-    const hrs = Math.floor(totalSec / 3600);
-    const mins = Math.floor((totalSec % 3600) / 60);
-    const secs = totalSec % 60;
-    return {
-      hrs: hrs.toString().padStart(2, "0"),
-      mins: mins.toString().padStart(2, "0"),
-      secs: secs.toString().padStart(2, "0"),
-    };
-  };
-
-  const timerDisplay = formatTimer(dealSeconds);
-
   // Auto-rotate hero slides every 6s
   useEffect(() => {
     const slideTimer = setInterval(() => {
@@ -252,11 +230,18 @@ export default function HomePage() {
             <span className="font-mono text-[10px] font-bold text-[#404040] uppercase tracking-wider truncate max-w-[140px]">
               {product.manufacturer}
             </span>
-            <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFBF8] border border-[#FF6A00]/25 text-[10px] font-heading font-extrabold text-[#171717]">
-              <span className="text-[#FF6A00] text-xs leading-none">★</span>
-              <span>{product.rating || "4.8"}</span>
-              <span className="text-[#525252] font-semibold">({product.reviewCount || 124})</span>
-            </div>
+            {product.reviewCount && product.reviewCount > 0 ? (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FFFBF8] border border-[#FF6A00]/25 text-[10px] font-heading font-extrabold text-[#171717]">
+                <span className="text-[#FF6A00] text-xs leading-none">★</span>
+                <span>{product.rating}</span>
+                <span className="text-[#525252] font-semibold">({product.reviewCount})</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[9px] font-heading font-extrabold text-emerald-800">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                <span>New Launch</span>
+              </div>
+            )}
           </div>
 
           {/* Spacious Product Name */}
@@ -546,25 +531,15 @@ export default function HomePage() {
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#525252] font-medium mt-0.5">
-                  Direct factory-authorized procurement pricing with official traceability &amp; warranty
+                  Pre-dispatch electrical testing with 7-Day DOA replacement warranty
                 </p>
               </div>
             </div>
 
-            {/* Countdown Clock Display */}
-            <div className="flex items-center gap-1.5 sm:gap-2 font-heading font-mono">
-              <span className="text-xs text-[#525252] font-sans mr-1 font-bold">Ends in:</span>
-              <div className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#171717] text-white text-xs font-bold shadow-2xs">
-                {timerDisplay.hrs}h
-              </div>
-              <span className="text-[#FF6A00] font-black">:</span>
-              <div className="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-[#171717] text-white text-xs font-bold shadow-2xs">
-                {timerDisplay.mins}m
-              </div>
-              <span className="text-[#FF6A00] font-black">:</span>
-              <div className="px-3 py-2 rounded-xl bg-[#FF6A00] text-white text-xs font-bold shadow-2xs">
-                {timerDisplay.secs}s
-              </div>
+            {/* Daily Operational Cutoff Badge (Zero Dark Patterns / Real Dispatch Information) */}
+            <div className="flex items-center gap-2 bg-[#F8F9FA] px-3.5 py-2 rounded-2xl border border-[#171717]/8 text-xs font-heading font-bold text-[#171717] shadow-2xs">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Daily Dispatch Cutoff: <strong className="text-[#FF6A00]">4:00 PM IST</strong></span>
             </div>
           </div>
 

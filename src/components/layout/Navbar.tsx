@@ -312,7 +312,7 @@ export const Navbar: React.FC = () => {
                       </div>
                       <div className="space-y-0.5">
                         {[
-                          { label: "PCB Fabrication Desk", href: "/pcb", desc: "Instant DRC & 48hr delivery", icon: "layers", badge: "Live" },
+                          { label: "PCB Fabrication Desk", href: "/pcb", desc: "Instant DRC & rapid 48-72hr dispatch", icon: "layers", badge: "Live" },
                           { label: "3D Printing Desk", href: "/3d-printing", desc: "Automated STL slicing & quote", icon: "view_in_ar", badge: "Rapid" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Bulk part matching & volume rates", icon: "assignment", badge: "Bulk" },
                           { label: "Rex AI Copilot", href: "/projects", desc: "Circuit diagnostics & pinouts", icon: "auto_awesome", badge: "AI" },

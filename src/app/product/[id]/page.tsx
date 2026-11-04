@@ -318,29 +318,38 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </h1>
               <p className="text-sm font-['Space_Grotesk'] text-[#5e5e64]">{product.specs || "Wi-Fi + Bluetooth"}</p>
 
-              {/* Rating + Bestseller Badge */}
+              {/* Real Compliance Status: No Invented Star Ratings or Fake Bestsellers */}
               <div className="flex items-center gap-3 pt-1">
-                <div className="flex items-center gap-1 text-xs text-[#101010]">
-                  <span className="text-amber-500 font-bold">★★★★★</span>
-                  <span className="font-bold font-['Space_Grotesk']">4.8</span>
-                  <span className="text-[#5e5e64]">(2.4k reviews)</span>
-                </div>
-                <span className="bg-[#ff6a00]/15 text-[#a14000] text-[10px] font-['Space_Grotesk'] font-bold px-2 py-0.5 rounded-full uppercase">
-                  Bestseller
-                </span>
+                {product.reviewCount && product.reviewCount > 0 ? (
+                  <div className="flex items-center gap-1 text-xs text-[#101010]">
+                    <span className="text-amber-500 font-bold">★</span>
+                    <span className="font-bold font-['Space_Grotesk']">{product.rating}</span>
+                    <span className="text-[#5e5e64]">({product.reviewCount} verified reviews)</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-[11px] font-heading font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>New Launch &bull; Verified Stock</span>
+                    </span>
+                    <span className="text-xs text-[#737373] font-sans">Be the first to review</span>
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Price Block: Big Bold ₹399 + Strike ₹699 + 43% OFF */}
+            {/* Price Block: Transparent pricing with legal MRP clarity (Zero invented strikethrough math) */}
             <div className="flex items-baseline gap-3 py-2 border-y border-[#e7e9ed]">
               <span className="font-['Space_Grotesk'] text-3xl sm:text-4xl font-bold text-[#101010] font-mono">
                 ₹{product.price}
               </span>
-              <span className="text-sm text-neutral-400 line-through font-mono">
-                ₹{product.price * 2 - 99}
-              </span>
-              <span className="bg-emerald-100 text-emerald-800 text-xs font-['Space_Grotesk'] font-bold px-2 py-0.5 rounded">
-                43% OFF
+              {product.originalPrice && product.originalPrice > product.price ? (
+                <span className="text-xs text-neutral-400 font-mono">
+                  MRP: <span className="line-through">₹{product.originalPrice}</span>
+                </span>
+              ) : null}
+              <span className="text-[11px] text-emerald-700 font-bold font-heading">
+                (Inclusive of all taxes &bull; 18% GST)
               </span>
             </div>
 
@@ -501,7 +510,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               { id: "specs", label: "Specifications" },
               { id: "pinout", label: "Pinout" },
               { id: "datasheet", label: "Datasheet" },
-              { id: "reviews", label: "Reviews (2.4k)" },
+              { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -603,17 +612,27 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
             {activeTab === "reviews" && (
               <div className="space-y-4 max-w-2xl">
-                <div className="flex items-center gap-4 bg-[#f8f9fb] p-4 rounded-2xl border border-[#e7e9ed]">
-                  <div className="text-center pr-4 border-r border-[#e7e9ed]">
-                    <div className="font-['Space_Grotesk'] text-3xl font-bold text-[#101010]">4.8</div>
-                    <div className="text-amber-500 text-xs">★★★★★</div>
-                    <div className="text-[10px] text-[#5e5e64]">2,410 verified ratings</div>
+                {product.reviewCount && product.reviewCount > 0 ? (
+                  <div className="flex items-center gap-4 bg-[#f8f9fb] p-5 rounded-2xl border border-[#e7e9ed]">
+                    <div className="text-center pr-4 border-r border-[#e7e9ed]">
+                      <div className="font-['Space_Grotesk'] text-3xl font-bold text-[#101010]">{product.rating}</div>
+                      <div className="text-amber-500 text-xs">★</div>
+                      <div className="text-[10px] text-[#5e5e64]">{product.reviewCount} verified ratings</div>
+                    </div>
                   </div>
-                  <div className="text-xs text-[#5e5e64] space-y-1">
-                    <div>94% of buyers recommend this silicon board for prototyping.</div>
-                    <div>Tested on Arduino IDE, ESP-IDF, and MicroPython.</div>
+                ) : (
+                  <div className="rounded-2xl border border-[#171717]/10 bg-[#FAF9F6] p-6 text-center space-y-2">
+                    <div className="w-10 h-10 mx-auto rounded-full bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
+                      <span className="material-symbols-outlined text-xl">reviews</span>
+                    </div>
+                    <h4 className="font-heading font-extrabold text-sm text-[#171717]">
+                      No Customer Reviews Yet
+                    </h4>
+                    <p className="text-xs text-[#737373] max-w-md mx-auto leading-relaxed">
+                      Partsly only publishes verified customer feedback following confirmed hardware dispatch. Order this component to leave the first lab benchmark!
+                    </p>
                   </div>
-                </div>
+                )}
               </div>
             )}
           </div>

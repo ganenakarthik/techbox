@@ -56,6 +56,20 @@ export async function POST(req: Request) {
         verifiedItems.push({ priceRupees: price, quantity: qty });
       } else {
         const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
+        if (catalogProduct) {
+          if (catalogProduct.inStockCount !== undefined && catalogProduct.inStockCount <= 0) {
+            return NextResponse.json(
+              { success: false, message: `Item '${catalogProduct.name}' is currently out of stock.` },
+              { status: 400 }
+            );
+          }
+          if (catalogProduct.inStockCount !== undefined && qty > catalogProduct.inStockCount) {
+            return NextResponse.json(
+              { success: false, message: `Requested quantity for '${catalogProduct.name}' exceeds available warehouse stock.` },
+              { status: 400 }
+            );
+          }
+        }
         const unitPrice = catalogProduct ? catalogProduct.price : Number(item.price) || 0;
         verifiedItems.push({ priceRupees: unitPrice, quantity: qty });
       }

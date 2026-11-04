@@ -17,7 +17,7 @@ describe("Components Catalog & Pricing Engine", () => {
         expect(item.sku).toBeTruthy();
         expect(item.price).toBeGreaterThan(0);
         expect(item.category).toBeTruthy();
-        expect(item.rating).toBeGreaterThanOrEqual(1);
+        expect(item.rating).toBeGreaterThanOrEqual(0);
         expect(item.rating).toBeLessThanOrEqual(5);
         expect(item.techSpecs).toBeDefined();
       });

@@ -94,7 +94,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
             Industrial PCB Prototyping Desk
           </h2>
           <p className="mt-1 text-xs text-[#525252] max-w-xl font-sans">
-            Configure board geometry, dielectric stackup and surface metallurgy with standard 48-hour Pan-India delivery.
+            Configure board geometry, dielectric stackup and surface metallurgy with rapid 48-72hr fabrication lead time.
           </p>
         </div>
 
