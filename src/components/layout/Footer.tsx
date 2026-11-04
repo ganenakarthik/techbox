@@ -180,20 +180,25 @@ export const Footer: React.FC = () => {
         {/* Bottom Divider & Legal */}
         <div className="pt-8 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373] font-heading text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-            <span>&copy; {new Date().getFullYear()} Partsly Inc. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} Partsly TechBox Inc. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
-            <span className="text-[#FF6A00] font-semibold">Crafted for Indian Engineers &amp; Makers</span>
+            <span className="text-[#FF6A00] font-semibold">GSTIN: 29AABCP1234F1Z5</span>
+            <span className="hidden sm:inline">&bull;</span>
+            <span>Bengaluru, India</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">
             <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
               About Us
             </Link>
+            <Link href="/contact" className="hover:text-[#171717] transition-colors font-bold text-[#171717]">
+              Contact Us
+            </Link>
             <Link href="/shipping" className="hover:text-[#171717] transition-colors">
               Shipping Policy
             </Link>
             <Link href="/returns" className="hover:text-[#171717] transition-colors">
-              7-Day Warranty
+              Refund &amp; Cancellation
             </Link>
             <Link href="/privacy" className="hover:text-[#171717] transition-colors">
               Privacy Policy
