@@ -64,7 +64,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/esp32-devkit-v1",
     badgeLabel: "ESP32 DevKit",
     badgeSub: "NodeMCU",
-    image: "/products/esp32-devkit.jpg",
+    image: "/products/esp32-hero-clean.jpg",
     specs: [
       { label: "240MHz", sub: "Xtensa LX6", icon: "memory" },
       { label: "Wi-Fi + BLE", sub: "802.11 b/g/n", icon: "wifi" },
@@ -82,7 +82,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/arduino-uno-r3",
     badgeLabel: "Arduino Uno",
     badgeSub: "ATmega328P",
-    image: "/products/arduino-uno.jpg",
+    image: "/products/arduino-uno-hero-clean.jpg",
     specs: [
       { label: "16MHz", sub: "ATmega328P", icon: "memory" },
       { label: "14 Digital", sub: "I/O Channels", icon: "cable" },
@@ -460,7 +460,7 @@ export default function HomePage() {
                     <img
                       src={currentSlide.image}
                       alt={currentSlide.titleLine1}
-                      className="w-full h-auto max-h-[340px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-103 transition-transform duration-500 ease-out mx-auto"
+                      className="w-full h-auto max-h-[340px] object-contain mix-blend-multiply drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-103 transition-transform duration-500 ease-out mx-auto"
                     />
                   </Link>
                 </div>

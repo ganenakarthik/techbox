@@ -72,7 +72,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core LX7 240MHz, 8MB Flash, 8MB PSRAM, USB OTG",
     "rating": 0,
     "reviewCount": 0,
-    "image": "/products/esp32-devkit.jpg",
+    "image": "/products/esp32-hero-clean.jpg",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-s3-devkit.pdf",
     "techSpecs": {
       "Category": "Development Boards",
