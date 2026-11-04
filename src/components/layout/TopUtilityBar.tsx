@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 
 export const TopUtilityBar: React.FC = () => {
   const pathname = usePathname();
-  const [pincode, setPincode] = useState("560012");
-  const [locationName, setLocationName] = useState("Bangalore, Karnataka");
+  const [pincode, setPincode] = useState("500001");
+  const [locationName, setLocationName] = useState("Hyderabad, Telangana");
   const [isPincodeModalOpen, setIsPincodeModalOpen] = useState(false);
   const [tempPincode, setTempPincode] = useState("");
 

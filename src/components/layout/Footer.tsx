@@ -246,7 +246,7 @@ export const Footer: React.FC = () => {
         <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#737373] font-sans space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Bengaluru, Karnataka, India
+              <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
               <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#FF6A00] hover:underline">grievance@partsly.in</a>)
@@ -259,7 +259,7 @@ export const Footer: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
             <span>&copy; {new Date().getFullYear()} Partsly. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
-            <span>Bengaluru, India</span>
+            <span>Hyderabad, Telangana, India</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">

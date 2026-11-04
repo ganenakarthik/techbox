@@ -45,7 +45,7 @@ export default function ShippingPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-[var(--text)]">2. Same-Day Dispatch Commitment</h2>
           <p className="text-[var(--muted)]">
-            All catalog hardware component orders placed before 3:00 PM IST on business days are dispatched on the same day from our Bengaluru fulfillment center.
+            All catalog hardware component orders placed before 3:00 PM IST on business days are dispatched on the same day from our Hyderabad fulfillment center.
           </p>
         </section>
 

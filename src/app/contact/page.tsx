@@ -82,7 +82,7 @@ export default function ContactPage() {
             </div>
             <div className="pt-2 border-t border-[#171717]/8 space-y-1 text-xs text-[#525252] font-sans leading-relaxed">
               <p className="font-semibold text-[#171717]">Partsly</p>
-              <p>Bengaluru, Karnataka, India</p>
+              <p>Hyderabad, Telangana, India</p>
             </div>
           </div>
 
@@ -113,7 +113,7 @@ export default function ContactPage() {
               <ul className="space-y-2">
                 <li><strong className="text-[#171717]">Operating Brand:</strong> Partsly</li>
                 <li><strong className="text-[#171717]">Business Type:</strong> Electronic Components &amp; Maker Hardware Desk</li>
-                <li><strong className="text-[#171717]">Operating City:</strong> Bengaluru, Karnataka, India</li>
+                <li><strong className="text-[#171717]">Operating City:</strong> Hyderabad, Telangana, India</li>
                 <li><strong className="text-[#171717]">Payment Processing:</strong> Razorpay PCI-DSS Level 1 compliant gateway</li>
               </ul>
             </div>

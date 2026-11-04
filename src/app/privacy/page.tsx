@@ -61,8 +61,7 @@ export default function PrivacyPage() {
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
             <p className="font-bold text-[var(--text)]">Grievance Officer: Ganen Karthik</p>
             <p className="text-[var(--muted)]">Email: <span className="font-mono text-[var(--accent)]">grievance@partsly.in</span> / <span className="font-mono text-[var(--accent)]">support@partsly.in</span></p>
-            <p className="text-[var(--muted)]">Support Hotline: <span className="font-mono">+91 (080) 4000-7000</span></p>
-            <p className="text-[var(--muted)]">Electronic City Phase 1, Bengaluru, Karnataka - 560100</p>
+            <p className="text-[var(--muted)]">Location: Hyderabad, Telangana, India</p>
           </div>
         </section>
 

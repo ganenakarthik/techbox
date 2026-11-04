@@ -43,7 +43,7 @@ export default function ReturnsPage() {
                 Once a package is handed over to our courier partner (Bluedart, Delhivery, or DTDC) and an AWB tracking code is generated, the shipment cannot be intercepted in transit.
               </p>
               <p className="text-[var(--muted)]">
-                You may refuse delivery upon arrival at your doorstep, and the refund will be processed once the parcel returns to our Bengaluru fulfillment facility.
+                You may refuse delivery upon arrival at your doorstep, and the refund will be processed once the parcel returns to our Hyderabad fulfillment facility.
               </p>
             </div>
           </div>
@@ -70,7 +70,7 @@ export default function ReturnsPage() {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
               <span className="font-bold text-[var(--accent)] block">Step 2: Technical Review</span>
               <p className="text-[var(--muted)]">
-                Our Bengaluru hardware test engineers verify the issue within 4 business hours to ensure it is not a driver or wiring configuration mismatch.
+                Our Hyderabad hardware test engineers verify the issue within 4 business hours to ensure it is not a driver or wiring configuration mismatch.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">

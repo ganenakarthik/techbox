@@ -49,9 +49,9 @@ export default function CartPage() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
-  const [city, setCity] = useState("Bangalore");
-  const [stateName, setStateName] = useState("Karnataka");
-  const [pincode, setPincode] = useState("560012");
+  const [city, setCity] = useState("Hyderabad");
+  const [stateName, setStateName] = useState("Telangana");
+  const [pincode, setPincode] = useState("500001");
 
   // Payment states (Razorpay Gateway or Cash on Delivery)
   const [paymentMethod, setPaymentMethod] = useState<"gateway" | "cod">("gateway");
@@ -599,7 +599,7 @@ export default function CartPage() {
                           setCity(e.target.value);
                           if (fieldErrors.city) setFieldErrors((prev) => ({ ...prev, city: undefined }));
                         }}
-                        placeholder="e.g. Bangalore"
+                        placeholder="e.g. Hyderabad"
                         className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
                           fieldErrors.city ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
                         } focus:outline-none focus:border-[#FF6A00] font-sans`}
@@ -619,7 +619,7 @@ export default function CartPage() {
                         required
                         value={stateName}
                         onChange={(e) => setStateName(e.target.value)}
-                        placeholder="e.g. Karnataka"
+                        placeholder="e.g. Telangana"
                         className="w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
                       />
                     </div>
@@ -638,7 +638,7 @@ export default function CartPage() {
                           setPincode(e.target.value);
                           if (fieldErrors.pincode) setFieldErrors((prev) => ({ ...prev, pincode: undefined }));
                         }}
-                        placeholder="e.g. 560012"
+                        placeholder="e.g. 500001"
                         className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
                           fieldErrors.pincode ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
                         } focus:outline-none focus:border-[#FF6A00] font-sans`}

@@ -344,7 +344,7 @@ export default function MaintenancePage() {
 
         {/* Developer Bypass Toggle */}
         <div className="flex flex-col sm:flex-row items-center justify-between w-full text-[10px] sm:text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-2 border-t border-[#E5E0D8]/60 gap-2">
-          <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved. &bull; Bengaluru, India</span>
+          <span>&copy; {new Date().getFullYear()} Partsly. All rights reserved. &bull; Hyderabad, Telangana, India</span>
           <div className="flex items-center gap-3">
             <a
               href="/login"

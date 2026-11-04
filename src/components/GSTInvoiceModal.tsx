@@ -71,9 +71,9 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
                 </span>
               </div>
               <p className="font-semibold text-neutral-700 mt-1">PARTSLY</p>
-              <p className="text-neutral-500 text-[11px]">Bengaluru, Karnataka, India</p>
+              <p className="text-neutral-500 text-[11px]">Hyderabad, Telangana, India</p>
               <p className="text-neutral-600 text-[11px] font-mono mt-0.5">
-                <strong>Commercial Order Receipt</strong> • <strong>State Code:</strong> 29 (KA)
+                <strong>Commercial Order Receipt</strong> • <strong>State Code:</strong> 36 (TG)
               </p>
             </div>
 
@@ -215,8 +215,8 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
           {/* Signatory Footer */}
           <div className="border-t border-neutral-200 pt-6 flex justify-between items-end">
             <div className="text-[10px] text-neutral-500 space-y-0.5">
-              <p>For Customer Support: support@partsly.in | +91 (080) 4000-7000</p>
-              <p>Subject to Bengaluru Jurisdiction only.</p>
+              <p>For Customer Support: support@partsly.in</p>
+              <p>Subject to Hyderabad Jurisdiction only.</p>
             </div>
 
             <div className="text-center space-y-1">
@@ -226,7 +226,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
               <p className="text-[10px] font-bold text-neutral-600 uppercase">
                 Authorized Signatory
               </p>
-              <p className="text-[9px] text-neutral-400">Partsly Technologies</p>
+              <p className="text-[9px] text-neutral-400">Partsly</p>
             </div>
           </div>
         </div>
