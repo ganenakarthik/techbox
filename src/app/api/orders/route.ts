@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { createOrderInDB, getOrdersFromDB } from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
-import { sanitizeInput } from "@/lib/security";
+import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { requireAuth } from "@/lib/auth";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
+import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function GET(request: Request) {
   // SECURITY FIX: Require login to view orders. Eliminates public order leakage.
@@ -20,6 +21,21 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit({
+      key: `orders:${clientIp}`,
+      limit: 15,
+      windowMs: 10 * 60 * 1000, // 15 orders per 10 minutes per IP
+    });
+
+    if (!rateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many order creations", "HIGH");
+      return createRateLimitResponse(
+        rateLimit.resetMs,
+        "Order submission rate limit exceeded. Please wait a moment."
+      );
+    }
+
     const body = await request.json();
     const rawCustomerName = body.customerName || "";
     const rawEmail = body.email || "";

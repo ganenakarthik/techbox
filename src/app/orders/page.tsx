@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
+import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function OrdersPage() {
@@ -13,6 +14,7 @@ export default function OrdersPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
+  const [selectedCancelOrder, setSelectedCancelOrder] = useState<DBOrder | null>(null);
 
   useEffect(() => {
     fetch("/api/orders")
@@ -244,10 +246,21 @@ export default function OrdersPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2.5 sm:gap-3">
                       <span className="text-[11px] text-[#737373] font-mono font-bold bg-white px-2 py-0.5 rounded border border-[#171717]/8">
                         ID: {order.id}
                       </span>
+                      {order.status !== "DISPATCHED" &&
+                        order.status !== "DELIVERED" &&
+                        order.status !== "CANCELLED" && (
+                          <button
+                            onClick={() => setSelectedCancelOrder(order)}
+                            className="px-3 py-1.5 bg-white hover:bg-rose-50 border border-neutral-200 hover:border-rose-300 rounded-xl text-xs font-heading font-bold text-neutral-600 hover:text-rose-600 transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                          >
+                            <span className="material-symbols-outlined text-sm text-rose-500">cancel</span>
+                            <span>Cancel</span>
+                          </button>
+                        )}
                       <button
                         onClick={() => setSelectedInvoiceOrder(order)}
                         className="px-3.5 py-1.5 bg-white hover:bg-[#FFF7F0] border border-[#171717]/10 hover:border-[#FF6A00]/30 rounded-xl text-xs font-heading font-bold text-[#171717] transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
@@ -263,6 +276,7 @@ export default function OrdersPage() {
                     {/* Live Progress Stepper */}
                     {(() => {
                       const st = (order.status || "CONFIRMED").toUpperCase();
+                      const isCancelled = st === "CANCELLED";
                       const isDelivered = st === "DELIVERED";
                       const isDispatched = st === "DISPATCHED" || isDelivered;
                       const isVerified = st === "VERIFIED" || isDispatched;
@@ -272,7 +286,11 @@ export default function OrdersPage() {
                       let badgeIcon = "check_circle";
                       let badgeText = "Confirmed";
 
-                      if (isUtrPending) {
+                      if (isCancelled) {
+                        badgeColor = "bg-rose-50 text-rose-800 border-rose-200";
+                        badgeIcon = "cancel";
+                        badgeText = "Order Cancelled";
+                      } else if (isUtrPending) {
                         badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
                         badgeIcon = "schedule";
                         badgeText = "UTR Verification Pending";
@@ -308,30 +326,44 @@ export default function OrdersPage() {
                           </div>
 
                           {/* Stepper visual */}
-                          <div className="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] font-heading font-bold pt-1">
-                            <div className="space-y-1">
-                              <div className="h-1.5 bg-emerald-500 rounded-full" />
-                              <span className="text-emerald-700">1. Order Placed</span>
+                          {isCancelled ? (
+                            <div className="bg-rose-50/70 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 flex flex-wrap items-center justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="material-symbols-outlined text-rose-600 text-base">info</span>
+                                <span className="font-heading font-bold">Order cancelled prior to dispatch.</span>
+                              </div>
+                              {order.cancellationReason && (
+                                <span className="text-[11px] text-rose-600 italic">
+                                  Reason: {order.cancellationReason}
+                                </span>
+                              )}
                             </div>
-                            <div className="space-y-1">
-                              <div className={`h-1.5 rounded-full ${isVerified ? "bg-emerald-500" : isUtrPending ? "bg-amber-400 animate-pulse" : "bg-neutral-200"}`} />
-                              <span className={isVerified ? "text-emerald-700" : isUtrPending ? "text-amber-700 font-extrabold" : "text-[#94A3B8]"}>
-                                2. Verified
-                              </span>
+                          ) : (
+                            <div className="grid grid-cols-4 gap-2 text-center text-[10px] sm:text-[11px] font-heading font-bold pt-1">
+                              <div className="space-y-1">
+                                <div className="h-1.5 bg-emerald-500 rounded-full" />
+                                <span className="text-emerald-700">1. Order Placed</span>
+                              </div>
+                              <div className="space-y-1">
+                                <div className={`h-1.5 rounded-full ${isVerified ? "bg-emerald-500" : isUtrPending ? "bg-amber-400 animate-pulse" : "bg-neutral-200"}`} />
+                                <span className={isVerified ? "text-emerald-700" : isUtrPending ? "text-amber-700 font-extrabold" : "text-[#94A3B8]"}>
+                                  2. Verified
+                                </span>
+                              </div>
+                              <div className="space-y-1">
+                                <div className={`h-1.5 rounded-full ${isDispatched ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24]" : "bg-neutral-200"}`} />
+                                <span className={isDispatched ? "text-[#FF6A00] font-extrabold" : "text-[#94A3B8]"}>
+                                  3. Dispatched
+                                </span>
+                              </div>
+                              <div className="space-y-1">
+                                <div className={`h-1.5 rounded-full ${isDelivered ? "bg-emerald-500" : "bg-neutral-200"}`} />
+                                <span className={isDelivered ? "text-emerald-700 font-extrabold" : "text-[#94A3B8]"}>
+                                  4. Delivered
+                                </span>
+                              </div>
                             </div>
-                            <div className="space-y-1">
-                              <div className={`h-1.5 rounded-full ${isDispatched ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24]" : "bg-neutral-200"}`} />
-                              <span className={isDispatched ? "text-[#FF6A00] font-extrabold" : "text-[#94A3B8]"}>
-                                3. Dispatched
-                              </span>
-                            </div>
-                            <div className="space-y-1">
-                              <div className={`h-1.5 rounded-full ${isDelivered ? "bg-emerald-500" : "bg-neutral-200"}`} />
-                              <span className={isDelivered ? "text-emerald-700 font-extrabold" : "text-[#94A3B8]"}>
-                                4. Delivered
-                              </span>
-                            </div>
-                          </div>
+                          )}
 
                           {/* Live Courier Tracking Banner */}
                           {order.trackingNumber && (
@@ -416,6 +448,19 @@ export default function OrdersPage() {
         <GSTInvoiceModal
           order={selectedInvoiceOrder}
           onClose={() => setSelectedInvoiceOrder(null)}
+        />
+      )}
+
+      {/* Customer Order Cancellation Modal */}
+      {selectedCancelOrder && (
+        <CancelOrderModal
+          order={selectedCancelOrder}
+          onClose={() => setSelectedCancelOrder(null)}
+          onSuccess={(cancelledId) => {
+            setOrders((prev) =>
+              prev.map((o) => (o.id === cancelledId ? { ...o, status: "CANCELLED" } : o))
+            );
+          }}
         />
       )}
     </div>

@@ -1,0 +1,130 @@
+import { NextResponse } from "next/server";
+import { computeOrderPricing } from "@/lib/money";
+import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { verifySignedQuote } from "@/lib/quotes";
+import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
+
+export async function POST(req: Request) {
+  try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit({
+      key: `payment_order:${clientIp}`,
+      limit: 20,
+      windowMs: 5 * 60 * 1000,
+    });
+
+    if (!rateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many payment order requests", "MEDIUM");
+      return createRateLimitResponse(rateLimit.resetMs);
+    }
+
+    const body = await req.json();
+    const rawItems = Array.isArray(body.items) ? body.items : [];
+    const couponCode = body.couponCode ? sanitizeInput(String(body.couponCode).trim().toUpperCase()) : null;
+
+    if (rawItems.length === 0) {
+      return NextResponse.json(
+        { success: false, message: "Cannot initiate payment for empty cart." },
+        { status: 400 }
+      );
+    }
+
+    // 1. Authoritative Server-Side Price Verification (Prevent Client Price Tampering)
+    const verifiedItems: Array<{ priceRupees: number; quantity: number }> = [];
+
+    for (const item of rawItems) {
+      const qty = Math.min(99, Math.max(1, Math.floor(Number(item.quantity) || 1)));
+
+      if (item.quote) {
+        const verification = await verifySignedQuote(item.quote);
+        if (!verification.isValid) {
+          recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", clientIp, `Invalid quote signature for ${item.name}`, "HIGH");
+          return NextResponse.json(
+            { success: false, message: "Custom fabrication quote signature verification failed." },
+            { status: 400 }
+          );
+        }
+        const verifiedQuotePrice = item.quote.subtotalRupees || Math.round(item.quote.subtotalPaise / 100);
+        verifiedItems.push({ priceRupees: verifiedQuotePrice, quantity: qty });
+      } else if (item.type === "PCB" && item.params) {
+        const price = calculatePCBQuotePrice(item.params);
+        verifiedItems.push({ priceRupees: price, quantity: qty });
+      } else if (item.type === "3D_PRINT" && item.params) {
+        const price = calculatePrint3DQuotePrice(item.params);
+        verifiedItems.push({ priceRupees: price, quantity: qty });
+      } else {
+        const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
+        const unitPrice = catalogProduct ? catalogProduct.price : Number(item.price) || 0;
+        verifiedItems.push({ priceRupees: unitPrice, quantity: qty });
+      }
+    }
+
+    // 2. Authoritative integer paise computation
+    const pricing = computeOrderPricing(verifiedItems, couponCode);
+
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+
+    // 3. Connect to Razorpay Live/Test API if credentials are provided in env
+    if (keyId && keySecret && !keyId.includes("placeholder")) {
+      const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
+      const rzpResponse = await fetch("https://api.razorpay.com/v1/orders", {
+        method: "POST",
+        headers: {
+          Authorization: `Basic ${basicAuth}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: pricing.grandTotalPaise,
+          currency: "INR",
+          receipt: `RCP-${Date.now()}`,
+          notes: {
+            itemCount: verifiedItems.length.toString(),
+            clientIp,
+          },
+        }),
+      });
+
+      if (!rzpResponse.ok) {
+        const errorData = await rzpResponse.json();
+        console.error("Razorpay order creation error:", errorData);
+        return NextResponse.json(
+          { success: false, message: errorData.error?.description || "Failed to create Razorpay order." },
+          { status: 502 }
+        );
+      }
+
+      const rzpOrder = await rzpResponse.json();
+
+      return NextResponse.json({
+        success: true,
+        orderId: rzpOrder.id,
+        amount: pricing.grandTotalPaise,
+        currency: "INR",
+        keyId,
+        pricing,
+      });
+    }
+
+    // 4. Pre-Launch / Test Mode Fallback
+    const simulatedOrderId = `order_test_${Math.floor(100000 + Math.random() * 900000)}`;
+
+    return NextResponse.json({
+      success: true,
+      orderId: simulatedOrderId,
+      amount: pricing.grandTotalPaise,
+      currency: "INR",
+      keyId: "rzp_test_placeholder",
+      isSimulation: true,
+      pricing,
+    });
+  } catch (error) {
+    console.error("Payment order generation error:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error generating payment order." },
+      { status: 500 }
+    );
+  }
+}

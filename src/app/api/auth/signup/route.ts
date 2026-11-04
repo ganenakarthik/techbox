@@ -2,9 +2,25 @@ import { NextResponse } from "next/server";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
 import { isSoleAdminIdentifier, hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
+import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit({
+      key: `signup:${clientIp}`,
+      limit: 5,
+      windowMs: 10 * 60 * 1000, // 5 signups per 10 minutes per IP
+    });
+
+    if (!rateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many signup attempts", "HIGH");
+      return createRateLimitResponse(
+        rateLimit.resetMs,
+        "Too many accounts created from this network. Please wait a while before trying again."
+      );
+    }
+
     const body = await req.json();
     const rawName = body.name || "";
     const rawIdentifier = body.identifier || body.email || body.phone || "";

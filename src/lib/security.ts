@@ -9,7 +9,17 @@ export const SOLE_ADMIN_PHONE = (process.env.ADMIN_PHONE || "9999999999").trim()
 export interface SecurityLog {
   id: string;
   timestamp: string;
-  eventType: "AUTH_LOGIN_SUCCESS" | "AUTH_LOGIN_FAILED" | "AUTH_SIGNUP" | "ADMIN_ACCESS_ATTEMPT" | "XSS_BLOCKED" | "ORDER_STATUS_MUTATION";
+  eventType:
+    | "AUTH_LOGIN_SUCCESS"
+    | "AUTH_LOGIN_FAILED"
+    | "AUTH_SIGNUP"
+    | "ADMIN_ACCESS_ATTEMPT"
+    | "XSS_BLOCKED"
+    | "ORDER_STATUS_MUTATION"
+    | "RATE_LIMIT_EXCEEDED"
+    | "ORDER_CANCELLED"
+    | "IDOR_ATTEMPT_BLOCKED"
+    | "PRICE_TAMPERING_ATTEMPT";
   email: string;
   details: string;
   ip: string;

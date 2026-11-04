@@ -1,12 +1,28 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/neon";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 // In-memory fallback if Neon is offline
 const memoryWaitlist: Array<{ id: string; contact: string; createdAt: string }> = [];
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit({
+      key: `waitlist:${clientIp}`,
+      limit: 5,
+      windowMs: 10 * 60 * 1000, // 5 requests per 10 minutes per IP
+    });
+
+    if (!rateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many waitlist submissions", "MEDIUM");
+      return createRateLimitResponse(
+        rateLimit.resetMs,
+        "Too many waitlist requests from this network. Please wait a moment."
+      );
+    }
+
     const body = await req.json();
     const rawContact = body.contact || body.email || body.phone || "";
     const contact = sanitizeInput(rawContact.trim().toLowerCase());

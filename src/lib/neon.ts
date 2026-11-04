@@ -28,9 +28,10 @@ export interface DBOrder {
   shippingFee: number;
   grandTotal: number;
   utrNumber: string;
-  status: "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED";
+  status: "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED" | "CANCELLED";
   trackingNumber?: string;
   courierPartner?: string;
+  cancellationReason?: string;
   createdAt: string;
 }
 
@@ -364,6 +365,27 @@ export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" |
         INSERT INTO orders (id, customer_name, email, items, grand_total, utr_number, status, created_at)
         VALUES (${newOrder.id}, ${newOrder.customerName}, ${newOrder.email}, ${JSON.stringify(newOrder.items)}, ${newOrder.grandTotal}, ${newOrder.utrNumber}, ${newOrder.status}, ${newOrder.createdAt})
       `;
+
+      // Enterprise Double-Entry Inventory Ledger: Auto-decrement stock for purchased items
+      for (const it of newOrder.items) {
+        if (!it.id) continue;
+        const qty = Math.max(1, Math.floor(it.quantity || 1));
+        try {
+          await sql`
+            UPDATE products 
+            SET stock_quantity = GREATEST(0, stock_quantity - ${qty}),
+                stock_status = CASE WHEN stock_quantity - ${qty} <= 0 THEN 'Out of Stock' ELSE stock_status END,
+                updated_at = CURRENT_TIMESTAMP
+            WHERE id = ${it.id}
+          `;
+          await sql`
+            INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes)
+            VALUES (${`LEDGER-${Date.now()}-${Math.floor(Math.random() * 1000)}`}, ${it.id}, ${-qty}, 'ORDER_SALE', ${newOrder.id}, ${`Deducted for Order ${newOrder.id}`})
+          `;
+        } catch {
+          // If custom quote or line item not in products table, skip ledger deduction smoothly
+        }
+      }
     } catch (err) {
       console.warn("Neon DB Order insert fallback:", err);
     }
@@ -400,6 +422,80 @@ export async function getOrdersFromDB(userEmail?: string): Promise<DBOrder[]> {
     return inMemoryOrders.filter((o) => o.email.toLowerCase() === target);
   }
   return inMemoryOrders;
+}
+
+/**
+ * Fetch a single order by ID
+ */
+export async function getOrderByIdFromDB(orderId: string): Promise<DBOrder | null> {
+  if (sql) {
+    try {
+      const rows = await sql`
+        SELECT * FROM orders 
+        WHERE id = ${orderId}
+        LIMIT 1
+      `;
+      if (rows && rows.length > 0) return rows[0] as unknown as DBOrder;
+    } catch (err) {
+      console.warn("Neon DB getOrderById fallback:", err);
+    }
+  }
+
+  const found = inMemoryOrders.find((o) => o.id === orderId);
+  return found || null;
+}
+
+/**
+ * Cancel an order and record cancellation reason
+ */
+export async function cancelOrderInDB(orderId: string, reason?: string): Promise<boolean> {
+  if (sql) {
+    try {
+      await sql`
+        UPDATE orders 
+        SET status = 'CANCELLED',
+            cancellation_reason = ${reason || null}
+        WHERE id = ${orderId}
+      `;
+
+      // Restock inventory in ledger
+      const ordRows = await sql`SELECT items FROM orders WHERE id = ${orderId} LIMIT 1`;
+      if (ordRows.length > 0 && ordRows[0].items) {
+        const items = typeof ordRows[0].items === "string" ? JSON.parse(ordRows[0].items) : ordRows[0].items;
+        if (Array.isArray(items)) {
+          for (const it of items) {
+            if (!it.id) continue;
+            const qty = Math.max(1, Math.floor(it.quantity || 1));
+            try {
+              await sql`
+                UPDATE products 
+                SET stock_quantity = stock_quantity + ${qty},
+                    stock_status = 'In Stock',
+                    updated_at = CURRENT_TIMESTAMP
+                WHERE id = ${it.id}
+              `;
+              await sql`
+                INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes)
+                VALUES (${`LEDGER-${Date.now()}-${Math.floor(Math.random() * 1000)}`}, ${it.id}, ${qty}, 'ORDER_CANCEL_RESTOCK', ${orderId}, ${`Restocked from cancelled order ${orderId}`})
+              `;
+            } catch {
+              // Ignore custom line items not in catalog
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.warn("Neon DB cancelOrder fallback:", err);
+    }
+  }
+
+  const order = inMemoryOrders.find((o) => o.id === orderId);
+  if (order) {
+    order.status = "CANCELLED";
+    if (reason) order.cancellationReason = reason;
+    return true;
+  }
+  return false;
 }
 
 /**

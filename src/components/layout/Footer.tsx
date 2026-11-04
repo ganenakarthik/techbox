@@ -186,6 +186,9 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">
+            <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
+              About Us
+            </Link>
             <Link href="/shipping" className="hover:text-[#171717] transition-colors">
               Shipping Policy
             </Link>

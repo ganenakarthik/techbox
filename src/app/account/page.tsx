@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
+import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function AccountPage() {
@@ -12,6 +13,7 @@ export default function AccountPage() {
   const [activeTab, setActiveTab] = useState<"orders" | "profile" | "utr">("orders");
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
+  const [selectedCancelOrder, setSelectedCancelOrder] = useState<DBOrder | null>(null);
 
   // Profile Edit State
   const [name, setName] = useState("");
@@ -253,12 +255,18 @@ export default function AccountPage() {
                           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#171717]/8 pb-3">
                             <div className="flex items-center gap-3">
                               <span className="font-mono text-sm font-bold text-[#171717]">{ord.id}</span>
-                              <span className="rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 text-[10px] font-heading font-bold text-emerald-700">
-                                ✓ {ord.status}
+                              <span
+                                className={`rounded-full px-2.5 py-0.5 text-[10px] font-heading font-bold ${
+                                  ord.status === "CANCELLED"
+                                    ? "bg-rose-50 border border-rose-200 text-rose-700"
+                                    : "bg-emerald-50 border border-emerald-200 text-emerald-700"
+                                }`}
+                              >
+                                {ord.status === "CANCELLED" ? "✕ CANCELLED" : `✓ ${ord.status}`}
                               </span>
                             </div>
 
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center gap-2.5 sm:gap-3">
                               <span className="text-xs text-[#737373] font-mono">
                                 {new Date(ord.createdAt).toLocaleDateString("en-IN", {
                                   day: "numeric",
@@ -266,6 +274,17 @@ export default function AccountPage() {
                                   year: "numeric",
                                 })}
                               </span>
+                              {ord.status !== "DISPATCHED" &&
+                                ord.status !== "DELIVERED" &&
+                                ord.status !== "CANCELLED" && (
+                                  <button
+                                    onClick={() => setSelectedCancelOrder(ord)}
+                                    className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-heading font-bold text-neutral-600 hover:text-rose-600 hover:border-rose-300 transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
+                                  >
+                                    <span className="material-symbols-outlined text-sm text-rose-500">cancel</span>
+                                    <span>Cancel</span>
+                                  </button>
+                                )}
                               <button
                                 onClick={() => setSelectedInvoiceOrder(ord)}
                                 className="rounded-xl border border-[#171717]/10 bg-white px-3 py-1.5 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00]/40 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
@@ -473,6 +492,19 @@ export default function AccountPage() {
 
         {/* Official GST Tax Invoice Modal */}
         <GSTInvoiceModal order={selectedInvoiceOrder} onClose={() => setSelectedInvoiceOrder(null)} />
+
+        {/* Customer Order Cancellation Modal */}
+        {selectedCancelOrder && (
+          <CancelOrderModal
+            order={selectedCancelOrder}
+            onClose={() => setSelectedCancelOrder(null)}
+            onSuccess={(cancelledId) => {
+              setOrders((prev) =>
+                prev.map((o) => (o.id === cancelledId ? { ...o, status: "CANCELLED" } : o))
+              );
+            }}
+          />
+        )}
       </div>
     </div>
   );

@@ -2,9 +2,25 @@ import { NextResponse } from "next/server";
 import { getUserByEmailFromDB } from "@/lib/neon";
 import { verifyPassword, sanitizeInput, recordSecurityEvent, isSoleAdminIdentifier } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
+import { checkRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit({
+      key: `login:${clientIp}`,
+      limit: 10,
+      windowMs: 5 * 60 * 1000, // 10 attempts per 5 minutes per IP
+    });
+
+    if (!rateLimit.success) {
+      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many login attempts", "HIGH");
+      return createRateLimitResponse(
+        rateLimit.resetMs,
+        "Too many login attempts from this network. Please wait a few minutes before trying again."
+      );
+    }
+
     const body = await req.json();
     const rawIdentifier = body.identifier || body.email || body.phone || "";
     const rawPassword = body.password || "";
