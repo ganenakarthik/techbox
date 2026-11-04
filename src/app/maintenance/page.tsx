@@ -177,72 +177,64 @@ export default function MaintenancePage() {
               We&apos;re preparing India&apos;s most reliable hardware procurement &amp; prototyping desk for engineers, makers, and deep-tech hardware startups.
             </p>
 
-            {/* VIP Early Access / Launch Waitlist Box */}
-            <div className="w-full max-w-lg rounded-3xl border border-[#FF6A00]/25 bg-white/90 p-5 sm:p-6 shadow-[0_8px_30px_rgba(255,106,0,0.08)] backdrop-blur-md space-y-3.5 text-left">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-ping" />
-                  <span className="font-['Space_Grotesk'] text-xs font-bold text-[#FF6A00] uppercase tracking-wider">
-                    Opening January 2027
-                  </span>
-                </div>
-                <span className="text-[10px] font-heading font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                  ₹200 Welcome Gift
-                </span>
-              </div>
-
-              <div>
-                <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-extrabold text-[#111827] leading-snug">
-                  Get Early Access &amp; ₹200 Launch Credit
-                </h3>
-                <p className="font-['Inter'] text-xs text-[#6B7280] mt-1">
-                  Be the first to order factory-direct microcontrollers, ICs, and PCB fabrication the moment we launch.
-                </p>
-              </div>
-
+            {/* Seamless VIP Early Access Invite Capsule */}
+            <div className="w-full max-w-lg pt-1 space-y-2.5">
               {waitlistStatus === "success" ? (
-                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-['Inter'] text-emerald-800 space-y-1 animate-in zoom-in-95 duration-200">
-                  <div className="flex items-center gap-2 font-bold text-emerald-900">
-                    <span className="material-symbols-outlined text-base">check_circle</span>
-                    <span>VIP Spot Reserved!</span>
+                <div className="flex items-center gap-3 bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-4 text-xs font-['Inter'] text-emerald-800 backdrop-blur-sm animate-in zoom-in-95 duration-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
+                    <span className="material-symbols-outlined text-lg">check</span>
                   </div>
-                  <p className="text-[11px] text-emerald-700 leading-relaxed">
-                    {waitlistMsg}
-                  </p>
+                  <div>
+                    <span className="font-['Space_Grotesk'] font-bold text-emerald-950 block text-xs sm:text-sm">
+                      VIP Spot Confirmed!
+                    </span>
+                    <span className="text-[11px] text-emerald-700 block">
+                      {waitlistMsg}
+                    </span>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleWaitlistSubmit} className="space-y-2">
-                  <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="relative flex items-center bg-white rounded-full p-1.5 shadow-[0_4px_24px_rgba(0,0,0,0.05)] border border-neutral-300/80 focus-within:border-[#FF6A00] focus-within:ring-4 focus-within:ring-[#FF6A00]/12 transition-all">
+                    <div className="pl-3.5 pr-2 text-neutral-400 flex items-center">
+                      <span className="material-symbols-outlined text-lg">mail</span>
+                    </div>
                     <input
                       type="text"
                       required
                       value={waitlistContact}
                       onChange={(e) => setWaitlistContact(e.target.value)}
-                      placeholder="Email or WhatsApp number"
-                      className="flex-1 rounded-xl border border-neutral-200 bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-[#111827] placeholder:text-neutral-400 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white focus:outline-none transition-all"
+                      placeholder="Enter email or WhatsApp number..."
+                      className="flex-1 bg-transparent text-xs text-[#111827] placeholder:text-neutral-400 focus:outline-none min-w-0"
                     />
                     <button
                       type="submit"
                       disabled={waitlistStatus === "loading"}
-                      className="rounded-xl bg-[#FF6A00] hover:bg-[#E65F00] text-white px-5 py-2.5 text-xs font-['Space_Grotesk'] font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white px-5 sm:px-6 py-2.5 text-xs font-['Space_Grotesk'] font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer flex-shrink-0 active:scale-95 disabled:opacity-50"
                     >
                       <span>{waitlistStatus === "loading" ? "Joining..." : "Get Invite"}</span>
                       <span className="material-symbols-outlined text-sm">arrow_forward</span>
                     </button>
                   </div>
                   {waitlistStatus === "error" && (
-                    <p className="text-[11px] text-red-600 font-medium">{waitlistMsg}</p>
+                    <p className="text-[11px] text-red-600 font-medium pl-3">{waitlistMsg}</p>
                   )}
-                  <div className="flex items-center gap-3 text-[10px] text-[#9A8F82] font-medium pt-0.5">
-                    <span className="flex items-center gap-1">
-                      <span className="material-symbols-outlined text-xs text-emerald-600">verified</span>
-                      <span>No spam ever</span>
-                    </span>
-                    <span>&bull;</span>
-                    <span>One-time launch alert</span>
-                  </div>
                 </form>
               )}
+
+              {/* Elegant Micro-Badges Underneath */}
+              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-[11px] text-[#6B7280] font-['Space_Grotesk'] pt-0.5">
+                <span className="flex items-center gap-1.5 font-bold text-[#111827]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
+                  <span>Launching January 2027</span>
+                </span>
+                <span>&bull;</span>
+                <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                  ₹200 Welcome Gift
+                </span>
+                <span>&bull;</span>
+                <span className="text-[#9A8F82] font-medium font-sans">Zero spam ever</span>
+              </div>
             </div>
 
             {/* Reassurance Heart Note */}
