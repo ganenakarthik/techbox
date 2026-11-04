@@ -227,7 +227,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
               <p className="text-[10px] font-bold text-neutral-600 uppercase">
                 Authorized Signatory
               </p>
-              <p className="text-[9px] text-neutral-400">Partsly TechBox Inc.</p>
+              <p className="text-[9px] text-neutral-400">Partsly Technologies</p>
             </div>
           </div>
         </div>

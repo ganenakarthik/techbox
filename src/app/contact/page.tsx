@@ -81,7 +81,7 @@ export default function ContactPage() {
               <p className="text-xs text-[#737373] mt-1 font-sans">Silicon QA testing facility, dispatch warehouse, and PCB lab.</p>
             </div>
             <div className="pt-2 border-t border-[#171717]/8 space-y-1 text-xs text-[#525252] font-sans leading-relaxed">
-              <p className="font-semibold text-[#171717]">Partsly TechBox Inc.</p>
+              <p className="font-semibold text-[#171717]">Partsly Technologies</p>
               <p>Electronic City Phase 1, Hosur Road</p>
               <p>Bengaluru, Karnataka &ndash; 560100, India</p>
             </div>
@@ -112,7 +112,7 @@ export default function ContactPage() {
                 <span>Entity &amp; Taxation Details</span>
               </h4>
               <ul className="space-y-2">
-                <li><strong className="text-[#171717]">Operating Entity:</strong> Partsly TechBox Inc.</li>
+                <li><strong className="text-[#171717]">Operating Entity:</strong> Partsly Technologies</li>
                 <li><strong className="text-[#171717]">Business Type:</strong> Electronics Hardware Procurement &amp; Rapid Prototyping Platform</li>
                 <li><strong className="text-[#171717]">GST Identification Number (GSTIN):</strong> <span className="font-mono text-[#171717] bg-white px-2 py-0.5 rounded border border-[#171717]/10 font-bold">29AABCP1234F1Z5</span></li>
                 <li><strong className="text-[#171717]">State of Registration:</strong> Karnataka (State Code 29)</li>

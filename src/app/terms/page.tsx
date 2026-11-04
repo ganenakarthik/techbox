@@ -17,7 +17,7 @@ export default function TermsPage() {
           Terms of Service & Conditions of Use
         </h1>
         <p className="text-xs text-[var(--muted)]">
-          Last updated: October 2026 • Partsly TechBox Inc.
+          Last updated: November 2026 • Partsly Technologies
         </p>
       </div>
 

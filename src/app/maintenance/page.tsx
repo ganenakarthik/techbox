@@ -315,17 +315,54 @@ export default function MaintenancePage() {
           <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
         </div>
 
+        {/* Footer Navigation & Legal Links */}
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] text-[#786F64] font-['Space_Grotesk'] font-medium pt-1">
+          <a href="/about" className="hover:text-[#FF6A00] transition-colors">
+            About
+          </a>
+          <span>&bull;</span>
+          <a href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-[#111827]">
+            Contact Support
+          </a>
+          <span>&bull;</span>
+          <a href="/shipping" className="hover:text-[#FF6A00] transition-colors">
+            Shipping Policy
+          </a>
+          <span>&bull;</span>
+          <a href="/returns" className="hover:text-[#FF6A00] transition-colors">
+            Refund &amp; Cancellation
+          </a>
+          <span>&bull;</span>
+          <a href="/privacy" className="hover:text-[#FF6A00] transition-colors">
+            Privacy Policy
+          </a>
+          <span>&bull;</span>
+          <a href="/terms" className="hover:text-[#FF6A00] transition-colors">
+            Terms
+          </a>
+        </div>
+
         {/* Developer Bypass Toggle */}
-        <div className="flex items-center justify-between w-full text-[10px] sm:text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-0.5 sm:pt-1">
-          <span>&copy; {new Date().getFullYear()} Partsly Inc. All rights reserved.</span>
-          <button
-            onClick={() => setShowDevModal(true)}
-            className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 cursor-pointer"
-            title="Authorized Engineering Access"
-          >
-            <span className="material-symbols-outlined text-xs">lock</span>
-            <span>Staff Access</span>
-          </button>
+        <div className="flex flex-col sm:flex-row items-center justify-between w-full text-[10px] sm:text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-2 border-t border-[#E5E0D8]/60 gap-2">
+          <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved. &bull; Bengaluru, India</span>
+          <div className="flex items-center gap-3">
+            <a
+              href="/login"
+              className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 font-bold text-[#111827]"
+            >
+              <span className="material-symbols-outlined text-xs">account_circle</span>
+              <span>Staff Login</span>
+            </a>
+            <span>&bull;</span>
+            <button
+              onClick={() => setShowDevModal(true)}
+              className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 cursor-pointer"
+              title="Authorized Engineering Access"
+            >
+              <span className="material-symbols-outlined text-xs">key</span>
+              <span>Passkey Bypass</span>
+            </button>
+          </div>
         </div>
       </footer>
 
@@ -381,6 +418,15 @@ export default function MaintenancePage() {
                 >
                   {isVerifying ? "Verifying..." : "Unlock Store"}
                 </button>
+              </div>
+
+              <div className="pt-2 text-center border-t border-neutral-100">
+                <a
+                  href="/login"
+                  className="text-[11px] text-[#FF6A00] font-bold hover:underline inline-flex items-center gap-1"
+                >
+                  <span>Sign in with Staff Account instead &rarr;</span>
+                </a>
               </div>
             </form>
           </div>

@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-[var(--text)]">1. Commitment to Privacy</h2>
           <p className="text-[var(--muted)]">
-            Partsly TechBox Inc. (&quot;Partsly&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates partsly.in to supply engineering components, rapid custom PCB fabrication, 3D printing services, and project prototyping across India. We strictly respect your digital privacy and collect only the minimum data required to process orders, deliver components, and issue compliant GST tax invoices.
+            Partsly Technologies (&quot;Partsly&quot;, &quot;we&quot;, &quot;our&quot;, or &quot;us&quot;) operates partsly.in to supply engineering components, rapid custom PCB fabrication, 3D printing services, and project prototyping across India. We strictly respect your digital privacy and collect only the minimum data required to process orders, deliver components, and issue compliant GST tax invoices.
           </p>
         </section>
 

@@ -1,22 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSignedBypassToken } from "@/lib/security";
 
-const defaultSecrets = [
-  "partsly",
-  "partsly2026",
-  "hardwaredev2026",
-  "ganen",
-  "ganen2026",
-  "admin123",
-  "9014808515",
-];
-
 function getValidSecrets(): string[] {
-  const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
+  // Passkey is strictly retrieved from secure server-side environment variables
+  // ZERO hardcoded passwords in client bundles or repositories
+  return (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  return Array.from(new Set([...defaultSecrets, ...envSecrets]));
 }
 
 async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) {
@@ -33,6 +24,17 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
   const cleanSecret = (secret || "").trim().toLowerCase();
   const validSecrets = getValidSecrets();
 
+  // If no passkeys configured in environment, fail closed
+  if (validSecrets.length === 0) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "Maintenance passkey system is unconfigured. Please sign in via Staff Login.",
+      },
+      { status: 403 }
+    );
+  }
+
   if (cleanSecret && validSecrets.includes(cleanSecret)) {
     const signedToken = await createSignedBypassToken();
     const response = NextResponse.json({
@@ -44,7 +46,7 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
     response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
       sameSite: "lax",
-      httpOnly: false, // Accessible to client so banner can show
+      httpOnly: false, // Accessible to client so developer toolbar/banner can inspect
     });
     return response;
   }
@@ -52,35 +54,45 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
   return NextResponse.json(
     {
       success: false,
-      message: "Invalid secret key. Access denied.",
+      message: "Invalid secret passkey. Access denied.",
     },
     { status: 403 }
   );
 }
 
-export async function GET(req: NextRequest) {
-  const secret =
-    req.nextUrl.searchParams.get("secret") ||
-    req.nextUrl.searchParams.get("dev") ||
-    new URL(req.url).searchParams.get("secret") ||
-    new URL(req.url).searchParams.get("dev");
-  const isLogout = req.nextUrl.searchParams.get("logout") === "true";
-
-  return await handleBypass(secret, isLogout, req.url);
-}
-
 export async function POST(req: NextRequest) {
-  let secret =
-    req.nextUrl.searchParams.get("secret") ||
-    req.nextUrl.searchParams.get("dev");
-
   try {
     const body = await req.json();
-    if (body?.secret) secret = body.secret;
-    if (body?.passkey) secret = body.passkey;
+    return await handleBypass(body.secret, false, req.url);
   } catch {
-    // ignore
+    return NextResponse.json(
+      { success: false, message: "Invalid request payload." },
+      { status: 400 }
+    );
+  }
+}
+
+export async function GET(req: NextRequest) {
+  const secret = req.nextUrl.searchParams.get("key") || req.nextUrl.searchParams.get("secret");
+  const isLogout = req.nextUrl.searchParams.get("logout") === "true";
+
+  if (isLogout) {
+    return await handleBypass(null, true, req.url);
   }
 
-  return await handleBypass(secret, false, req.url);
+  const result = await handleBypass(secret, false, req.url);
+
+  // If accessed directly via browser URL bar and successful, redirect to home
+  if (result.status === 200) {
+    const res = NextResponse.redirect(new URL("/", req.url));
+    const token = (await result.json()).token;
+    res.cookies.set("partsly_dev_bypass", token, {
+      path: "/",
+      sameSite: "lax",
+      httpOnly: false,
+    });
+    return res;
+  }
+
+  return result;
 }
