@@ -7,6 +7,7 @@ import { COMPONENTS_CATALOG, filterProducts, ComponentItem } from "@/data/compon
 import { useCart } from "@/context/CartContext";
 import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFilterDrawer";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
+import HardwareLoader from "@/components/ui/HardwareLoader";
 
 const CATEGORIES_LIST = [
   "All Categories",
@@ -822,11 +823,12 @@ export default function CatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-white flex items-center justify-center p-12">
-          <div className="text-center space-y-3">
-            <div className="w-8 h-8 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs font-heading font-bold text-[#737373]">Loading hardware catalog...</p>
-          </div>
+        <div className="min-h-screen bg-[#FAF7F2]/40 flex items-center justify-center p-12">
+          <HardwareLoader
+            size="md"
+            label="Loading hardware catalog..."
+            sublabel="Querying components, microcontrollers & IC inventory"
+          />
         </div>
       }
     >

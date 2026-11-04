@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
+import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function OrdersPage() {
   const { user } = useAuth();
@@ -92,9 +93,12 @@ export default function OrdersPage() {
 
         {/* Orders Listing */}
         {loading ? (
-          <div className="bg-white p-12 rounded-3xl border border-[#171717]/8 text-center space-y-3">
-            <div className="w-8 h-8 border-2 border-[#FF6A00] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs font-heading font-bold text-[#737373]">Loading your orders from database...</p>
+          <div className="bg-white p-12 rounded-3xl border border-[#171717]/8 text-center py-16">
+            <HardwareLoader
+              size="md"
+              label="Syncing orders from database..."
+              sublabel="Retrieving live Neon ledger & fulfillment records"
+            />
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="space-y-6">

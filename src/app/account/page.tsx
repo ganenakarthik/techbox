@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
+import HardwareLoader from "@/components/ui/HardwareLoader";
 
 export default function AccountPage() {
   const { user, isLoading, logout, openAuthModal } = useAuth();
@@ -64,8 +65,21 @@ export default function AccountPage() {
     }
   };
 
+  // 0. Loading Session State
+  if (isLoading) {
+    return (
+      <div className="w-full bg-[#FFFFFF] min-h-[70vh] flex items-center justify-center p-6">
+        <HardwareLoader
+          size="md"
+          label="Authenticating session..."
+          sublabel="Verifying credentials with secure edge session"
+        />
+      </div>
+    );
+  }
+
   // 1. Unauthenticated Guest State
-  if (!isLoading && !user) {
+  if (!user) {
     return (
       <div className="w-full bg-[#FFFFFF] min-h-screen py-16 px-4 sm:px-6 lg:px-8 font-sans antialiased">
         <div className="max-w-md mx-auto text-center space-y-6">
