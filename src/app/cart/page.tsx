@@ -58,6 +58,14 @@ export default function CartPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{
+    firstName?: string;
+    email?: string;
+    phone?: string;
+    address?: string;
+    city?: string;
+    pincode?: string;
+  }>({});
 
   // Promo code
   const [couponInput, setCouponInput] = useState("");
@@ -81,6 +89,21 @@ export default function CartPage() {
   const freeShippingThreshold = 1000;
   const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
   const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
+
+  const validateForm = () => {
+    const errors: typeof fieldErrors = {};
+    if (!firstName.trim()) errors.firstName = "First name is required.";
+    if (!email.trim() || !email.includes("@")) errors.email = "Valid email address is required for your invoice.";
+    const cleanPhone = phone.trim().replace(/\D/g, "");
+    if (!cleanPhone || cleanPhone.length < 10) errors.phone = "10-digit mobile number is required.";
+    if (!address.trim()) errors.address = "Full delivery address is required.";
+    if (!city.trim()) errors.city = "City is required.";
+    const cleanPin = pincode.trim().replace(/\D/g, "");
+    if (!cleanPin || cleanPin.length !== 6) errors.pincode = "Valid 6-digit postal pincode is required.";
+
+    setFieldErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,9 +159,15 @@ export default function CartPage() {
     }
   };
 
-  const handleSubmitOrder = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmitOrder = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     setValidationError(null);
+
+    if (!validateForm()) {
+      setValidationError("Please complete all required fields highlighted in red below.");
+      return;
+    }
+
     setIsSubmitting(true);
 
     const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
@@ -427,56 +456,90 @@ export default function CartPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div>
-                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                       First Name *
                     </label>
                     <input
                       type="text"
                       required
                       value={firstName}
-                      onChange={(e) => setFirstName(e.target.value)}
+                      onChange={(e) => {
+                        setFirstName(e.target.value);
+                        if (fieldErrors.firstName) setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
+                      }}
                       placeholder="e.g. Rahul"
-                      className="w-full bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
+                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
+                        fieldErrors.firstName ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
+                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
                     />
+                    {fieldErrors.firstName && (
+                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                        {fieldErrors.firstName}
+                      </p>
+                    )}
                   </div>
                   <div>
-                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                      Last Name *
+                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                      Last Name
                     </label>
                     <input
                       type="text"
-                      required
                       value={lastName}
                       onChange={(e) => setLastName(e.target.value)}
                       placeholder="e.g. Sharma"
-                      className="w-full bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
+                      className="w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                       Email Address * (For GST Invoice &amp; Tracking)
                     </label>
                     <input
                       type="email"
                       required
+                      inputMode="email"
+                      autoComplete="email"
                       value={email}
-                      onChange={(e) => setEmail(e.target.value)}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
+                      }}
                       placeholder="maker@example.com"
-                      className="w-full bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
+                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
+                        fieldErrors.email ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
+                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
                     />
+                    {fieldErrors.email && (
+                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
                   <div>
-                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                      Mobile Number * (For Courier SMS updates)
+                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                      Mobile Phone Number * (10-Digit for Courier SMS)
                     </label>
                     <input
                       type="tel"
                       required
+                      inputMode="tel"
+                      autoComplete="tel"
+                      maxLength={14}
                       value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98765 43210"
-                      className="w-full bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
+                      onChange={(e) => {
+                        setPhone(e.target.value);
+                        if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: undefined }));
+                      }}
+                      placeholder="e.g. 9876543210"
+                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
+                        fieldErrors.phone ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
+                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
                     />
+                    {fieldErrors.phone && (
+                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
                 </div>
               </div>
@@ -500,34 +563,54 @@ export default function CartPage() {
 
                 <div className="space-y-3.5 bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#171717]/8">
                   <div>
-                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                       Full Street Address *
                     </label>
                     <input
                       type="text"
                       required
                       value={address}
-                      onChange={(e) => setAddress(e.target.value)}
-                      placeholder="House / Flat / Building, Street, Landmark"
-                      className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                      onChange={(e) => {
+                        setAddress(e.target.value);
+                        if (fieldErrors.address) setFieldErrors((prev) => ({ ...prev, address: undefined }));
+                      }}
+                      placeholder="House / Flat / Building name, Street, Area"
+                      className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                        fieldErrors.address ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                      } focus:outline-none focus:border-[#FF6A00] font-sans`}
                     />
+                    {fieldErrors.address && (
+                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                        {fieldErrors.address}
+                      </p>
+                    )}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                         City *
                       </label>
                       <input
                         type="text"
                         required
                         value={city}
-                        onChange={(e) => setCity(e.target.value)}
+                        onChange={(e) => {
+                          setCity(e.target.value);
+                          if (fieldErrors.city) setFieldErrors((prev) => ({ ...prev, city: undefined }));
+                        }}
                         placeholder="e.g. Bangalore"
-                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                        className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                          fieldErrors.city ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                        } focus:outline-none focus:border-[#FF6A00] font-sans`}
                       />
+                      {fieldErrors.city && (
+                        <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                          {fieldErrors.city}
+                        </p>
+                      )}
                     </div>
                     <div>
-                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                         State *
                       </label>
                       <input
@@ -536,22 +619,34 @@ export default function CartPage() {
                         value={stateName}
                         onChange={(e) => setStateName(e.target.value)}
                         placeholder="e.g. Karnataka"
-                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                        className="w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
                       />
                     </div>
                     <div>
-                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                         Pincode *
                       </label>
                       <input
                         type="text"
                         required
+                        inputMode="numeric"
+                        pattern="[0-9]{6}"
                         maxLength={6}
                         value={pincode}
-                        onChange={(e) => setPincode(e.target.value)}
-                        placeholder="560012"
-                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                        onChange={(e) => {
+                          setPincode(e.target.value);
+                          if (fieldErrors.pincode) setFieldErrors((prev) => ({ ...prev, pincode: undefined }));
+                        }}
+                        placeholder="e.g. 560012"
+                        className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                          fieldErrors.pincode ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                        } focus:outline-none focus:border-[#FF6A00] font-sans`}
                       />
+                      {fieldErrors.pincode && (
+                        <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                          {fieldErrors.pincode}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -726,6 +821,24 @@ export default function CartPage() {
                 </div>
               </div>
 
+              {/* Instant Top Summary Card (Visible without scrolling) */}
+              <div className="p-4 rounded-2xl bg-gradient-to-br from-[#FFF0E4] to-[#FFE2CE] border border-[#FF6A00]/25 flex items-center justify-between shadow-2xs">
+                <div>
+                  <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
+                    Total Payable
+                  </div>
+                  <div className="text-2xl sm:text-3xl font-black text-[#171717] font-heading tabular-nums">
+                    ₹{grandTotal.toLocaleString("en-IN")}
+                  </div>
+                  <div className="text-[10px] text-[#525252] font-medium mt-0.5">Includes 18% GST • Verified Pricing</div>
+                </div>
+                <div className="text-right">
+                  <span className="text-[10px] font-heading font-bold text-emerald-800 bg-white/95 px-2.5 py-1 rounded-full border border-emerald-200">
+                    {shippingFee === 0 ? "FREE Express" : "+₹49 Express"}
+                  </span>
+                </div>
+              </div>
+
               {/* Order Items List */}
               <div className="space-y-3 max-h-[380px] overflow-y-auto pr-1">
                 {cart.map((item) => (
@@ -886,6 +999,35 @@ export default function CartPage() {
 
         </div>
       </div>
+
+      {/* Mobile Sticky Bottom Place Order Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-white/98 backdrop-blur-xl border-t border-[#171717]/10 p-3.5 px-4 flex items-center justify-between shadow-[0_-8px_30px_rgba(0,0,0,0.12)] lg:hidden select-none">
+        <div>
+          <span className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#737373] block">
+            Grand Total
+          </span>
+          <span className="text-xl font-black text-[#FF6A00] font-heading tabular-nums block -mt-0.5">
+            ₹{grandTotal.toLocaleString("en-IN")}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => handleSubmitOrder()}
+          disabled={isSubmitting}
+          className="min-h-[44px] px-6 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading text-xs font-black shadow-[0_4px_16px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+        >
+          {isSubmitting ? (
+            <span>Processing...</span>
+          ) : (
+            <>
+              <Lock className="w-3.5 h-3.5" />
+              <span>Place Order</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </>
+          )}
+        </button>
+      </div>
+
       <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
     </div>
   );

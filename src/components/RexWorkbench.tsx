@@ -76,6 +76,23 @@ export const RexWorkbench: React.FC = () => {
     }
   }, [messages, isRexOpen]);
 
+  // Global Keyboard shortcut listener (Ctrl+/ or Alt+R or Esc)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        toggleRex();
+      } else if (e.altKey && (e.key === "r" || e.key === "R")) {
+        e.preventDefault();
+        toggleRex();
+      } else if (e.key === "Escape" && isRexOpen) {
+        closeRex();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isRexOpen, toggleRex, closeRex]);
+
   // Handle prefill query
   useEffect(() => {
     if (prefillQuery && isRexOpen) {
@@ -256,7 +273,12 @@ export const RexWorkbench: React.FC = () => {
             </div>
 
             {/* Header Action Buttons */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1.5">
+              <kbd className="hidden sm:inline-flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-[10px] font-mono bg-white border border-[#171717]/10 text-[#737373] shadow-2xs">
+                <span>Ctrl</span>
+                <span>+</span>
+                <span>/</span>
+              </kbd>
               <button
                 onClick={() => {
                   setMessages([
@@ -340,6 +362,15 @@ export const RexWorkbench: React.FC = () => {
               <span className="material-symbols-outlined text-xs">local_shipping</span>
               <span>Orders</span>
             </button>
+          </div>
+
+          {/* AI Maker Safety Disclaimer Banner */}
+          <div className="px-3.5 py-2 bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200/60 text-[10.5px] text-amber-900 flex items-start gap-2 relative z-10 leading-tight">
+            <span className="material-symbols-outlined text-sm text-[#FF6A00] shrink-0 mt-0.5">info</span>
+            <div className="flex-1">
+              <span className="font-heading font-extrabold text-[#171717]">Maker Notice: </span>
+              Rex provides automated advice. Verify pinouts and logic voltages with official manufacturer datasheets before wiring live circuits.
+            </div>
           </div>
 
           {/* Chat Messages Stream */}

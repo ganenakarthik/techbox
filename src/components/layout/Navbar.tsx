@@ -361,7 +361,7 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* 2. Middle: Silicon Component Categories Rail with Gradient Edge Mask */}
-            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+            <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
               {SILICON_TABS.map((tab) => {
                 const isActive = tab.queryCat
                   ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
@@ -373,7 +373,7 @@ export const Navbar: React.FC = () => {
                   <Link
                     key={tab.label}
                     href={tab.href}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-heading transition-all flex items-center gap-1.5 flex-shrink-0 cursor-pointer ${
+                    className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
                       isActive
                         ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
                         : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
@@ -381,7 +381,7 @@ export const Navbar: React.FC = () => {
                   >
                     {(() => {
                       const TabIcon = TAB_ICONS[tab.icon] || Cpu;
-                      return <TabIcon className={`w-3.5 h-3.5 shrink-0 ${isActive ? "text-[#FF6A00]" : "text-[#94A3B8]"}`} />;
+                      return <TabIcon className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${isActive ? "text-[#FF6A00]" : "text-[#94A3B8]"}`} />;
                     })()}
                     <span>{tab.label}</span>
                   </Link>
@@ -389,8 +389,8 @@ export const Navbar: React.FC = () => {
               })}
             </div>
 
-            {/* 3. Right: On-Demand Fabrication Desks Dock (Pinned on Extra Large screens to prevent clipping on laptops) */}
-            <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+            {/* 3. Right: On-Demand Fabrication Desks Dock (Visible on widescreen displays) */}
+            <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
               <Link
                 href="/pcb"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${

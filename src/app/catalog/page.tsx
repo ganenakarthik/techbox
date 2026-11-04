@@ -7,6 +7,7 @@ import { COMPONENTS_CATALOG, filterProducts, ComponentItem } from "@/data/compon
 import { useCart } from "@/context/CartContext";
 import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFilterDrawer";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
+import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 
 const CATEGORIES_LIST = [
@@ -58,6 +59,7 @@ function CatalogContent() {
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
+  const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
 
   // Sync with searchParams if URL changes
   useEffect(() => {
@@ -569,7 +571,7 @@ function CatalogContent() {
 
             {/* Results Grid / List */}
             {filtered.length === 0 ? (
-              <div className="text-center py-20 bg-white rounded-3xl border border-[#171717]/8 p-8 space-y-4">
+              <div className="text-center py-20 bg-white rounded-3xl border border-[#171717]/8 p-8 space-y-4 shadow-sm">
                 <div className="w-16 h-16 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mx-auto shadow-xs">
                   <span className="material-symbols-outlined text-3xl">inventory_2</span>
                 </div>
@@ -577,20 +579,45 @@ function CatalogContent() {
                   No components match your active filters
                 </h3>
                 <p className="text-xs text-[#525252] max-w-sm mx-auto font-sans leading-relaxed">
-                  Try clearing your brand selections, expanding the price slider, or searching for broader terms like &quot;ESP32&quot;, &quot;OLED&quot;, or &quot;Sensor&quot;.
+                  Try clearing your brand selections, expanding the price slider, or jumping directly to our most popular hardware departments below:
                 </p>
-                <button
-                  onClick={() => {
-                    setSelectedCategory("All Categories");
-                    setSearchQuery("");
-                    setSelectedBrands([]);
-                    setMinPrice(0);
-                    setMaxPrice(10000);
-                  }}
-                  className="px-5 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white rounded-xl text-xs font-heading font-extrabold shadow-sm active:scale-95 transition-all"
-                >
-                  Reset All Filters
-                </button>
+
+                {/* Helpful Category Jump Pills for Zero Results */}
+                <div className="pt-2 flex flex-wrap items-center justify-center gap-2 max-w-md mx-auto">
+                  {["Development Boards", "Sensors", "Microcontrollers", "Displays", "Motors", "Power"].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCategory(cat);
+                        setSearchQuery("");
+                        setSelectedBrands([]);
+                        setMinPrice(0);
+                        setMaxPrice(10000);
+                        setInStockOnly(false);
+                      }}
+                      className="px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6A00]/40 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    onClick={() => {
+                      setSelectedCategory("All Categories");
+                      setSearchQuery("");
+                      setSelectedBrands([]);
+                      setMinPrice(0);
+                      setMaxPrice(10000);
+                      setInStockOnly(false);
+                    }}
+                    className="px-5 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white rounded-xl text-xs font-heading font-extrabold shadow-sm active:scale-95 transition-all cursor-pointer"
+                  >
+                    Reset All Filters
+                  </button>
+                </div>
               </div>
             ) : viewMode === "grid" ? (
               /* Elevated Grid View Matching Reference (Clean White Cards, Inset Stage, Bold Orange Prices) */
@@ -601,6 +628,8 @@ function CatalogContent() {
                     : null;
                   const isWish = wishlist.includes(item.id);
                   const isJustAdded = addedCardId === item.id;
+                  const isLowStock = item.inStockCount !== undefined && item.inStockCount > 0 && item.inStockCount <= 10;
+                  const operatingVoltage = item.techSpecs?.["Operating Voltage"];
 
                   return (
                     <div
@@ -620,6 +649,20 @@ function CatalogContent() {
                           className="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 z-10"
                         />
 
+                        {/* Quick View Button (Shows on Hover) */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setQuickViewProduct(item);
+                          }}
+                          className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-10 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-2.5 py-1 rounded-full border border-[#171717]/10 text-[10px] font-heading font-extrabold shadow-sm flex items-center gap-1 cursor-pointer backdrop-blur-xs"
+                          title="Quick View"
+                        >
+                          <span className="material-symbols-outlined text-xs leading-none">visibility</span>
+                          <span className="hidden sm:inline">Quick View</span>
+                        </button>
+
                         {/* Clean Centered Image */}
                         <Link href={`/product/${item.id}`} className="w-full h-full flex items-center justify-center">
                           <img
@@ -630,10 +673,19 @@ function CatalogContent() {
                           />
                         </Link>
 
-                        {/* Small Polished Stock Indicator */}
-                        <div className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-emerald-500/20 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span>In Stock</span>
+                        {/* Stock Indicator: Low Stock Count or In Stock */}
+                        <div className="absolute bottom-2.5 left-2.5 sm:bottom-3 sm:left-3 z-10">
+                          {isLowStock ? (
+                            <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[9px] sm:text-[10px] font-heading font-extrabold shadow-2xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
+                              <span>Only {item.inStockCount} left!</span>
+                            </span>
+                          ) : (
+                            <div className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-0.5 rounded-full bg-white/95 backdrop-blur-xs border border-emerald-500/20 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                              <span>In Stock</span>
+                            </div>
+                          )}
                         </div>
                       </div>
 
@@ -668,10 +720,17 @@ function CatalogContent() {
                           </h3>
                         </Link>
 
-                        {/* High-Contrast Specs Subtitle (WCAG AA) */}
-                        <p className="text-[11px] sm:text-xs text-[#525252] font-medium font-sans line-clamp-1 mt-0.5">
-                          {item.specs}
-                        </p>
+                        {/* Real Specs Chips (Voltage & Core Specs) */}
+                        <div className="mt-1 flex flex-wrap items-center gap-1">
+                          {operatingVoltage && (
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#FFF0E4] border border-[#FF6A00]/25 text-[9px] font-heading font-bold text-[#FF6A00]">
+                              ⚡ {operatingVoltage}
+                            </span>
+                          )}
+                          <span className="text-[10px] sm:text-[11px] text-[#525252] font-medium font-sans truncate max-w-[170px]">
+                            {item.specs.split(",")[0]}
+                          </span>
+                        </div>
 
                         {/* Pricing Row: Original Price + Discount Badge + Bold Orange Price */}
                         <div className="mt-auto pt-3 sm:pt-4 space-y-1">
@@ -689,11 +748,14 @@ function CatalogContent() {
                             )}
                           </div>
 
-                          {/* Bold Orange Main Price */}
+                          {/* Bold Orange Main Price with Unit Clear Label */}
                           <div className="flex items-baseline justify-between">
-                            <span className="price-scannable font-heading text-lg sm:text-[26px] font-extrabold text-[#FF6A00] tracking-tight tabular-nums">
-                              ₹{item.price.toLocaleString("en-IN")}
-                            </span>
+                            <div className="flex items-baseline gap-1">
+                              <span className="price-scannable font-heading text-lg sm:text-[26px] font-extrabold text-[#FF6A00] tracking-tight tabular-nums">
+                                ₹{item.price.toLocaleString("en-IN")}
+                              </span>
+                              <span className="text-[10px] sm:text-xs text-[#525252] font-heading font-bold">/ unit</span>
+                            </div>
                             {item.badge && (
                               <span className="text-[9px] sm:text-[10px] font-heading font-extrabold text-[#FF6A00] bg-[#FFF0E4] px-1.5 sm:px-2 py-0.5 rounded-full border border-[#FF6A00]/25 hidden sm:inline">
                                 {item.badge}
@@ -829,6 +891,13 @@ function CatalogContent() {
           </main>
         </div>
       </div>
+
+      {/* Quick View Modal */}
+      <QuickViewModal
+        product={quickViewProduct}
+        isOpen={Boolean(quickViewProduct)}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </div>
   );
 }
