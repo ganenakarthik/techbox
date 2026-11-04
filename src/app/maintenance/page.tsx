@@ -8,6 +8,38 @@ export default function MaintenancePage() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [showDevModal, setShowDevModal] = useState(false);
 
+  // VIP Early Access Waitlist state
+  const [waitlistContact, setWaitlistContact] = useState("");
+  const [waitlistStatus, setWaitlistStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [waitlistMsg, setWaitlistMsg] = useState("");
+
+  const handleWaitlistSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!waitlistContact.trim()) return;
+    setWaitlistStatus("loading");
+    setWaitlistMsg("");
+
+    try {
+      const res = await fetch("/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact: waitlistContact.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setWaitlistStatus("success");
+        setWaitlistMsg(data.message || "You're on the VIP list!");
+        setWaitlistContact("");
+      } else {
+        setWaitlistStatus("error");
+        setWaitlistMsg(data.message || "Could not join waitlist. Please check details.");
+      }
+    } catch {
+      setWaitlistStatus("error");
+      setWaitlistMsg("Network connection error. Please try again.");
+    }
+  };
+
   const handleBypassSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const cleanKey = passkey.trim();
@@ -142,13 +174,81 @@ export default function MaintenancePage() {
 
             {/* Descriptive Copy */}
             <p className="font-['Inter'] text-xs sm:text-base text-[#6B7280] max-w-xl leading-relaxed">
-              Our team is currently performing some important updates to bring you a faster, smoother and more powerful experience.
+              We&apos;re preparing India&apos;s most reliable hardware procurement &amp; prototyping desk for engineers, makers, and deep-tech hardware startups.
             </p>
+
+            {/* VIP Early Access / Launch Waitlist Box */}
+            <div className="w-full max-w-lg rounded-3xl border border-[#FF6A00]/25 bg-white/90 p-5 sm:p-6 shadow-[0_8px_30px_rgba(255,106,0,0.08)] backdrop-blur-md space-y-3.5 text-left">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-ping" />
+                  <span className="font-['Space_Grotesk'] text-xs font-bold text-[#FF6A00] uppercase tracking-wider">
+                    Opening December 2026
+                  </span>
+                </div>
+                <span className="text-[10px] font-heading font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                  ₹200 Welcome Gift
+                </span>
+              </div>
+
+              <div>
+                <h3 className="font-['Space_Grotesk'] text-base sm:text-lg font-extrabold text-[#111827] leading-snug">
+                  Get Early Access &amp; ₹200 Launch Credit
+                </h3>
+                <p className="font-['Inter'] text-xs text-[#6B7280] mt-1">
+                  Be the first to order factory-direct microcontrollers, ICs, and PCB fabrication the moment we launch.
+                </p>
+              </div>
+
+              {waitlistStatus === "success" ? (
+                <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-4 text-xs font-['Inter'] text-emerald-800 space-y-1 animate-in zoom-in-95 duration-200">
+                  <div className="flex items-center gap-2 font-bold text-emerald-900">
+                    <span className="material-symbols-outlined text-base">check_circle</span>
+                    <span>VIP Spot Reserved!</span>
+                  </div>
+                  <p className="text-[11px] text-emerald-700 leading-relaxed">
+                    {waitlistMsg}
+                  </p>
+                </div>
+              ) : (
+                <form onSubmit={handleWaitlistSubmit} className="space-y-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    <input
+                      type="text"
+                      required
+                      value={waitlistContact}
+                      onChange={(e) => setWaitlistContact(e.target.value)}
+                      placeholder="Email or WhatsApp number"
+                      className="flex-1 rounded-xl border border-neutral-200 bg-[#FAF7F2] px-3.5 py-2.5 text-xs text-[#111827] placeholder:text-neutral-400 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white focus:outline-none transition-all"
+                    />
+                    <button
+                      type="submit"
+                      disabled={waitlistStatus === "loading"}
+                      className="rounded-xl bg-[#FF6A00] hover:bg-[#E65F00] text-white px-5 py-2.5 text-xs font-['Space_Grotesk'] font-bold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <span>{waitlistStatus === "loading" ? "Joining..." : "Get Invite"}</span>
+                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                    </button>
+                  </div>
+                  {waitlistStatus === "error" && (
+                    <p className="text-[11px] text-red-600 font-medium">{waitlistMsg}</p>
+                  )}
+                  <div className="flex items-center gap-3 text-[10px] text-[#9A8F82] font-medium pt-0.5">
+                    <span className="flex items-center gap-1">
+                      <span className="material-symbols-outlined text-xs text-emerald-600">verified</span>
+                      <span>No spam ever</span>
+                    </span>
+                    <span>&bull;</span>
+                    <span>One-time launch alert</span>
+                  </div>
+                </form>
+              )}
+            </div>
 
             {/* Reassurance Heart Note */}
             <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#6B7280] font-medium pt-0.5 sm:pt-1">
               <span className="text-[#FF6A00] text-sm sm:text-base leading-none">♡</span>
-              <span>We&apos;ll be back soon. Thank you for your patience!</span>
+              <span>Hardware engineers never stop building. See you in December!</span>
             </div>
 
             {/* 4 Feature Cards: 2x2 on Mobile, 4x1 on Tablet/Desktop */}

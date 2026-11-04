@@ -41,6 +41,7 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api/bypass") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/waitlist") ||
     pathname.startsWith("/login") ||
     pathname.startsWith("/admin") ||
     pathname === "/maintenance" ||

@@ -4,6 +4,7 @@ import { GET as getProductById } from "./products/[id]/route";
 import { POST as validateCoupon } from "./coupons/validate/route";
 import { POST as razorpayWebhook } from "./webhooks/razorpay/route";
 import { GET as getHealth } from "./health/route";
+import { POST as waitlistPost, GET as waitlistGet } from "./waitlist/route";
 import { SignupSchema, LoginSchema, OrderCreateSchema } from "@/lib/validation";
 
 describe("Production Backend Architecture Test Suite", () => {
@@ -190,6 +191,51 @@ describe("Production Backend Architecture Test Suite", () => {
         utrNumber: "1234567890",
       });
       expect(invalidQty.success).toBe(false);
+    });
+  });
+
+  describe("7. VIP Early Access Waitlist API (/api/waitlist)", () => {
+    it("successfully registers valid customer email", async () => {
+      const req = new Request("http://localhost:3000/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact: "hardware.founder@robotics.in" }),
+      });
+      const res = await waitlistPost(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(true);
+      expect(data.message).toContain("VIP list");
+    });
+
+    it("successfully registers valid Indian phone number", async () => {
+      const req = new Request("http://localhost:3000/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact: "9876543210" }),
+      });
+      const res = await waitlistPost(req);
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(true);
+    });
+
+    it("rejects invalid contact inputs with 400", async () => {
+      const req = new Request("http://localhost:3000/api/waitlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contact: "not_an_email_or_phone" }),
+      });
+      const res = await waitlistPost(req);
+      expect(res.status).toBe(400);
+    });
+
+    it("retrieves waitlist count via GET", async () => {
+      const res = await waitlistGet();
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.success).toBe(true);
+      expect(data.count).toBeGreaterThanOrEqual(1);
     });
   });
 });
