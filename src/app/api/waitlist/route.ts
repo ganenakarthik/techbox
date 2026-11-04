@@ -59,7 +59,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "You're on the VIP list! Your ₹200 launch discount code will be delivered before we open in December.",
+      message: "You're on the VIP list! Your ₹200 launch discount code will be delivered before we open in January.",
     });
   } catch {
     return NextResponse.json(
