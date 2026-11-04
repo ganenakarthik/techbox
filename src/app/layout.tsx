@@ -10,6 +10,7 @@ import { Footer } from "@/components/layout/Footer";
 import { CartDrawerGlobal } from "@/components/layout/CartDrawerGlobal";
 import { RexWorkbench } from "@/components/RexWorkbench";
 import { Analytics } from "@/components/Analytics";
+import { CookieBanner } from "@/components/ui/CookieBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partsly.in"),
@@ -77,6 +78,9 @@ export default function RootLayout({
 
                   {/* Production Web Analytics */}
                   <Analytics />
+
+                  {/* Privacy & Cookie Notice Banner */}
+                  <CookieBanner />
                 </div>
               </RexProvider>
             </CartProvider>

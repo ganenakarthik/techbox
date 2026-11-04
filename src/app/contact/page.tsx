@@ -61,12 +61,12 @@ export default function ContactPage() {
             <div className="pt-2 border-t border-[#171717]/8 space-y-1 text-xs">
               <p className="text-[#171717] font-mono font-bold">
                 <a href="mailto:support@partsly.in" className="hover:underline text-emerald-700">
-                  +91 (080) 4000-7000 / support@partsly.in
+                  support@partsly.in
                 </a>
               </p>
               <p className="text-[11px] text-[#737373] font-sans flex items-center gap-1">
                 <Clock className="w-3.5 h-3.5 text-[#FF6A00]" />
-                <span>Mon – Sat: 9:00 AM – 7:00 PM IST</span>
+                <span>Email Support: Mon – Sat (Response within 24 hours)</span>
               </p>
             </div>
           </div>
@@ -77,13 +77,12 @@ export default function ContactPage() {
               <MapPin className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-heading font-extrabold text-base text-[#171717]">Fulfillment Hub &amp; Labs</h3>
-              <p className="text-xs text-[#737373] mt-1 font-sans">Silicon QA testing facility, dispatch warehouse, and PCB lab.</p>
+              <h3 className="font-heading font-extrabold text-base text-[#171717]">Fulfillment Desk</h3>
+              <p className="text-xs text-[#737373] mt-1 font-sans">Dispatch center and hardware procurement desk.</p>
             </div>
             <div className="pt-2 border-t border-[#171717]/8 space-y-1 text-xs text-[#525252] font-sans leading-relaxed">
-              <p className="font-semibold text-[#171717]">Partsly Technologies</p>
-              <p>Electronic City Phase 1, Hosur Road</p>
-              <p>Bengaluru, Karnataka &ndash; 560100, India</p>
+              <p className="font-semibold text-[#171717]">Partsly</p>
+              <p>Bengaluru, Karnataka, India</p>
             </div>
           </div>
 
@@ -97,10 +96,10 @@ export default function ContactPage() {
             </div>
             <div>
               <h2 className="text-lg font-heading font-extrabold text-[#171717]">
-                Statutory Business Identification &amp; Grievance Redressal
+                Business Identification &amp; Grievance Redressal
               </h2>
               <p className="text-xs text-[#737373] font-sans">
-                Mandatory disclosure under the Consumer Protection (E-Commerce) Rules, 2020 &amp; DPDP Act 2023.
+                Statutory disclosures under Indian e-commerce consumer guidelines.
               </p>
             </div>
           </div>
@@ -109,14 +108,13 @@ export default function ContactPage() {
             <div className="space-y-3 bg-[#F8F9FA] rounded-2xl p-5 border border-[#171717]/8">
               <h4 className="font-heading font-bold text-sm text-[#171717] flex items-center gap-1.5">
                 <FileText className="w-4 h-4 text-[#FF6A00]" />
-                <span>Entity &amp; Taxation Details</span>
+                <span>Entity &amp; Logistics Details</span>
               </h4>
               <ul className="space-y-2">
-                <li><strong className="text-[#171717]">Operating Entity:</strong> Partsly Technologies</li>
-                <li><strong className="text-[#171717]">Business Type:</strong> Electronics Hardware Procurement &amp; Rapid Prototyping Platform</li>
-                <li><strong className="text-[#171717]">GST Identification Number (GSTIN):</strong> <span className="font-mono text-[#171717] bg-white px-2 py-0.5 rounded border border-[#171717]/10 font-bold">29AABCP1234F1Z5</span></li>
-                <li><strong className="text-[#171717]">State of Registration:</strong> Karnataka (State Code 29)</li>
-                <li><strong className="text-[#171717]">Payment Gateway Integration:</strong> Razorpay PCI-DSS Level 1 compliant</li>
+                <li><strong className="text-[#171717]">Operating Brand:</strong> Partsly</li>
+                <li><strong className="text-[#171717]">Business Type:</strong> Electronic Components &amp; Maker Hardware Desk</li>
+                <li><strong className="text-[#171717]">Operating City:</strong> Bengaluru, Karnataka, India</li>
+                <li><strong className="text-[#171717]">Payment Processing:</strong> Razorpay PCI-DSS Level 1 compliant gateway</li>
               </ul>
             </div>
 

@@ -67,14 +67,13 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
                   partsly<span className="text-[#ff4b17]">.in</span>
                 </span>
                 <span className="rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-bold text-neutral-600">
-                  TAX INVOICE
+                  ORDER RECEIPT
                 </span>
               </div>
-              <p className="font-semibold text-neutral-700 mt-1">PARTSLY TECHBOX INC.</p>
-              <p className="text-neutral-500 text-[11px]">Electronic City Phase 1, Hosur Road</p>
-              <p className="text-neutral-500 text-[11px]">Bengaluru, Karnataka - 560100, India</p>
+              <p className="font-semibold text-neutral-700 mt-1">PARTSLY</p>
+              <p className="text-neutral-500 text-[11px]">Bengaluru, Karnataka, India</p>
               <p className="text-neutral-600 text-[11px] font-mono mt-0.5">
-                <strong>GSTIN:</strong> 29AAGCP1234F1Z8 • <strong>State Code:</strong> 29 (KA)
+                <strong>Commercial Order Receipt</strong> • <strong>State Code:</strong> 29 (KA)
               </p>
             </div>
 
