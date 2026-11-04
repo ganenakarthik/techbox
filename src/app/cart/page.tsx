@@ -10,7 +10,7 @@ import {
   Lock,
   QrCode,
   CreditCard,
-  Building2,
+  Banknote,
   Truck,
   ShieldCheck,
   Tag,
@@ -43,21 +43,17 @@ export default function CartPage() {
 
   const [checkoutStep, setCheckoutStep] = useState<"details" | "success">("details");
 
-  // Delivery & Customer states
-  const [deliveryType, setDeliveryType] = useState<"campus" | "courier">("campus");
-  const [college, setCollege] = useState("IISc Bangalore");
-  const [hostelBlock, setHostelBlock] = useState("");
-  const [roomNumber, setRoomNumber] = useState("");
-  const [deliverySlot, setDeliverySlot] = useState("Same-Day Evening (5:00 PM - 7:30 PM)");
+  // Customer & Delivery states
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [city, setCity] = useState("Bangalore");
+  const [stateName, setStateName] = useState("Karnataka");
   const [pincode, setPincode] = useState("560012");
 
-  // Payment states (Razorpay Gateway or Campus COD)
+  // Payment states (Razorpay Gateway or Cash on Delivery)
   const [paymentMethod, setPaymentMethod] = useState<"gateway" | "cod">("gateway");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
@@ -112,10 +108,7 @@ export default function CartPage() {
     razorpaySignature?: string;
   }) => {
     const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
-    const fullAddress =
-      deliveryType === "campus"
-        ? `${college}, ${hostelBlock || "Main Campus Desk"}, Room/Lab: ${roomNumber || "Self Pickup"} [Slot: ${deliverySlot}]`
-        : `${address}, ${city}, Pincode: ${pincode}`;
+    const fullAddress = `${address}, ${city}, ${stateName} - ${pincode}`.trim();
 
     const res = await fetch("/api/orders", {
       method: "POST",
@@ -153,12 +146,12 @@ export default function CartPage() {
     try {
       if (paymentMethod === "cod") {
         if (!phone || phone.trim().replace(/\D/g, "").length < 10) {
-          setValidationError("A valid 10-digit mobile number is required to confirm Campus Cash on Delivery.");
+          setValidationError("A valid 10-digit mobile number is required to confirm Cash on Delivery.");
           setIsSubmitting(false);
           return;
         }
         if (grandTotal > 1500) {
-          setValidationError("Campus Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.");
+          setValidationError("Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.");
           setIsSubmitting(false);
           return;
         }
@@ -273,7 +266,7 @@ export default function CartPage() {
             <div className="flex justify-between items-center text-[#525252]">
               <span className="font-heading font-medium">Estimated Delivery:</span>
               <strong className="text-[#171717] font-heading font-bold">
-                {deliveryType === "campus" ? "Today, 5:00 PM – 7:30 PM (Campus Desk)" : "Sub-48hr Pan-India Express"}
+                2–4 Business Days (Pan-India Tracked Express)
               </strong>
             </div>
             <div className="flex justify-between items-center text-[#525252]">
@@ -468,7 +461,7 @@ export default function CartPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="maker@college.edu"
+                      placeholder="maker@example.com"
                       className="w-full bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
                     />
                   </div>
@@ -488,144 +481,80 @@ export default function CartPage() {
                 </div>
               </div>
 
-              {/* 2. Delivery Destination Card */}
+              {/* 2. Shipping Address Card */}
               <div className="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border border-[#171717]/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-[#171717]/6">
+                <div className="flex items-center justify-between pb-2 border-b border-[#171717]/6">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-heading font-black text-xs">
                       2
                     </span>
                     <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
-                      Delivery Destination
+                      Shipping Address
                     </h2>
                   </div>
-
-                  {/* Delivery Mode Toggle */}
-                  <div className="flex rounded-xl bg-[#FAF8F5] p-1 border border-[#171717]/10 self-start sm:self-auto">
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryType("campus")}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
-                        deliveryType === "campus"
-                          ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-xs"
-                          : "text-[#737373] hover:text-[#171717]"
-                      }`}
-                    >
-                      <Building2 className="w-3.5 h-3.5" />
-                      <span>Campus Hub (Free)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDeliveryType("courier")}
-                      className={`px-3.5 py-1.5 rounded-lg text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-1.5 ${
-                        deliveryType === "courier"
-                          ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-xs"
-                          : "text-[#737373] hover:text-[#171717]"
-                      }`}
-                    >
-                      <Truck className="w-3.5 h-3.5" />
-                      <span>Doorstep Courier</span>
-                    </button>
+                  <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-heading font-bold">
+                    <Truck className="w-4 h-4 text-emerald-600" />
+                    <span>Pan-India Doorstep Delivery</span>
                   </div>
                 </div>
 
-                {deliveryType === "campus" ? (
-                  <div className="space-y-3.5 bg-[#FFFBF8] p-4 sm:p-5 rounded-2xl border border-[#FF6A00]/20">
-                    <div className="flex items-center gap-2 text-xs text-[#FF6A00] font-heading font-bold">
-                      <Sparkles className="w-4 h-4" />
-                      <span>Direct-to-Campus Express Desk: Dispatched within 24–48hrs after verified payment directly to university maker spaces.</span>
-                    </div>
-
-                    <div>
-                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                        Select Campus Hub *
-                      </label>
-                      <select
-                        value={college}
-                        onChange={(e) => setCollege(e.target.value)}
-                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 font-heading font-bold focus:outline-none focus:border-[#FF6A00] shadow-2xs"
-                      >
-                        <option value="IISc Bangalore">IISc Bangalore (Main Gate &amp; ECE Block)</option>
-                        <option value="IIT Bombay">IIT Bombay (Hostel 12-16 &amp; Tinkerer&apos;s Lab)</option>
-                        <option value="IIT Madras">IIT Madras (CFI / Jamuna Hostel Hub)</option>
-                        <option value="IIT Delhi">IIT Delhi (Maker Space / Nilgiri)</option>
-                        <option value="BITS Pilani">BITS Pilani (Robotics Lab / V-Desk)</option>
-                        <option value="Other Technical Campus">Other Maker Lab / Institute</option>
-                      </select>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                          Hostel / Dept / Lab Name
-                        </label>
-                        <input
-                          type="text"
-                          value={hostelBlock}
-                          onChange={(e) => setHostelBlock(e.target.value)}
-                          placeholder="e.g. Block D / ECE Robotics Lab"
-                          className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                          Room / Bench Number
-                        </label>
-                        <input
-                          type="text"
-                          value={roomNumber}
-                          onChange={(e) => setRoomNumber(e.target.value)}
-                          placeholder="e.g. Room 204 / Bench 3"
-                          className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
-                        />
-                      </div>
-                    </div>
+                <div className="space-y-3.5 bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#171717]/8">
+                  <div>
+                    <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                      Full Street Address *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={address}
+                      onChange={(e) => setAddress(e.target.value)}
+                      placeholder="House / Flat / Building, Street, Landmark"
+                      className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                    />
                   </div>
-                ) : (
-                  <div className="space-y-3.5 bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#171717]/8">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
                       <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                        Full Street Address *
+                        City *
                       </label>
                       <input
                         type="text"
                         required
-                        value={address}
-                        onChange={(e) => setAddress(e.target.value)}
-                        placeholder="House / Flat / Company, Street, Landmark"
+                        value={city}
+                        onChange={(e) => setCity(e.target.value)}
+                        placeholder="e.g. Bangalore"
                         className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
                       />
                     </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                          City *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={city}
-                          onChange={(e) => setCity(e.target.value)}
-                          placeholder="City (e.g. Bangalore)"
-                          className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
-                          Pincode *
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={pincode}
-                          onChange={(e) => setPincode(e.target.value)}
-                          placeholder="560012"
-                          className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
-                        />
-                      </div>
+                    <div>
+                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                        State *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={stateName}
+                        onChange={(e) => setStateName(e.target.value)}
+                        placeholder="e.g. Karnataka"
+                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[11px] font-heading font-bold text-[#737373] uppercase mb-1 block">
+                        Pincode *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        maxLength={6}
+                        value={pincode}
+                        onChange={(e) => setPincode(e.target.value)}
+                        placeholder="560012"
+                        className="w-full bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                      />
                     </div>
                   </div>
-                )}
+                </div>
               </div>
 
               {/* 3. Payment Method Card with Dynamic UPI QR Code */}
@@ -681,15 +610,15 @@ export default function CartPage() {
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
-                        <Building2 className="w-5 h-5 text-neutral-600" />
-                        <span>Campus Cash on Delivery</span>
+                        <Banknote className="w-5 h-5 text-neutral-600" />
+                        <span>Cash on Delivery (COD)</span>
                       </span>
                       <span className="text-[10px] bg-neutral-200 text-neutral-800 px-2 py-0.5 rounded-full font-bold">
-                        Campus Desks
+                        Up to ₹1,500
                       </span>
                     </div>
                     <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
-                      Pay via Cash or UPI QR upon receiving and inspecting parts at your campus desk or laboratory.
+                      Pay via Cash or UPI QR upon receiving the parcel from the delivery courier at your doorstep.
                     </p>
                   </button>
                 </div>
@@ -723,10 +652,10 @@ export default function CartPage() {
                 {paymentMethod === "cod" && (
                   <div className="bg-[#FAF8F5] p-5 rounded-2xl border border-[#171717]/8 space-y-2 text-xs">
                     <div className="font-heading font-bold text-[#171717]">
-                      Campus Desk Cash on Delivery
+                      Standard Doorstep Cash on Delivery
                     </div>
                     <p className="text-[#737373] leading-relaxed">
-                      Pay via Cash or UPI upon receiving and inspecting the package at your campus desk or laboratory hub.
+                      Pay via Cash or UPI upon receiving and inspecting the package from the delivery executive.
                     </p>
                   </div>
                 )}

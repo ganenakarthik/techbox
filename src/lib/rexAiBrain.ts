@@ -267,7 +267,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("transit")
   ) {
     return {
-      reply: `Delivery telemetry is online, Captain! 🚀📦 Partsly offers two rapid dispatch tiers across India:\n\n### 1. Campus Hub Express (45 - 60 Minutes):\n• Ultra-fast local delivery directly to engineering colleges, student hostels, and innovation labs.\n• Ideal for urgent hackathons, lab practicals, and project deadlines.\n\n### 2. Air Cargo Express (24 - 48 Hours):\n• Pan-India tracked delivery with ESD-shielded packaging.\n• Free shipping on orders over ₹999.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
+      reply: `Delivery telemetry is online, Captain! 🚀📦 Partsly offers tracked Pan-India courier shipping:\n\n### Pan-India Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across all pin codes in India with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
       suggestions: [
         "Track My Order",
         "What payment methods work?",
@@ -290,7 +290,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("how to pay")
   ) {
     return {
-      reply: `Payment terminal overview, Captain! 💳⚡ Partsly supports fast, zero-surcharge checkout:\n\n• Instant UPI QR Code: Scan and pay seamlessly with Google Pay, PhonePe, Paytm, or CRED using our verified merchant VPA \`partsly@icici\`.\n• Cards & Net Banking: All major Debit/Credit cards (Visa, Mastercard, RuPay) and Net Banking.\n• 100% Encrypted: 256-bit bank-grade encryption with instant payment confirmation.\n• Cash on Delivery: Available on selected university campus hubs.\n\nYour checkout is secure, Captain!`,
+      reply: `Payment terminal overview, Captain! 💳⚡ Partsly supports fast, zero-surcharge checkout:\n\n• Razorpay Standard Gateway: UPI (Google Pay, PhonePe, Paytm, CRED), Debit/Credit cards (Visa, Mastercard, RuPay), and NetBanking.\n• Cash on Delivery (COD): Available across India on orders up to ₹1,500 with mobile OTP verification.\n• Zero Surcharge: No hidden fees or extra transaction surcharges.\n\nYour checkout is secure, Captain!`,
       suggestions: [
         "Use coupon PARTSLY10",
         "How do I get a GST invoice?",

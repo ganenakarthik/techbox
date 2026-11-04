@@ -312,7 +312,7 @@ export function AuthModal() {
                   type="text"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g. 9876543210 or name@college.edu"
+                  placeholder="e.g. 9876543210 or you@example.com"
                   required
                   className="w-full h-10 rounded-xl border border-[#171717]/12 bg-[#FAFAFA] px-3 text-xs text-[#171717] placeholder:text-[#94A3B8] hover:border-[#171717]/25 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all font-sans shadow-2xs"
                 />

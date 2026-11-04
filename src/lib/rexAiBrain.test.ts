@@ -36,17 +36,17 @@ describe("Rex AI Brain - Offline Hardware AI Agent", () => {
     expect(res.reply).toContain("Captain");
   });
 
-  it("answers shipping and campus delivery doubts", () => {
-    const res = queryRexAgent("how fast is campus delivery shipping?");
-    expect(res.reply).toContain("Campus Hub Express");
-    expect(res.reply).toContain("45 - 60 Minutes");
+  it("answers shipping and delivery doubts", () => {
+    const res = queryRexAgent("how fast is courier delivery shipping?");
+    expect(res.reply).toContain("Pan-India Express");
+    expect(res.reply).toContain("24 - 48 Hours");
     expect(res.reply).toContain("Captain");
   });
 
   it("answers payments and UPI doubts", () => {
     const res = queryRexAgent("can i pay with upi qr code?");
-    expect(res.reply).toContain("UPI QR Code");
-    expect(res.reply).toContain("partsly@icici");
+    expect(res.reply).toContain("Razorpay");
+    expect(res.reply).toContain("Google Pay");
   });
 
   it("answers return and defective replacement doubts", () => {
