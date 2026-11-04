@@ -42,7 +42,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core 240MHz, Wi-Fi 802.11b/g/n, BLE 4.2, 30 GPIOs",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
+    "image": "/products/esp32-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-devkit-v1.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -72,7 +72,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core LX7 240MHz, 8MB Flash, 8MB PSRAM, USB OTG",
     "rating": 0,
     "reviewCount": 0,
-    "image": "/products/esp32-hero-clean.jpg",
+    "image": "/products/esp32-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-s3-devkit.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -162,7 +162,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "16MHz ATmega328P, 14 Digital I/O, 6 Analog, 5V Logic",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBIg3io-HtqloA_42l1pVdiUwKwkTlDEwpRb8lXeRQQdOumJ-xhVdU5V7_SZnqBJ4tXtWL44xgMqiOmVgQPx3Q3rq33JDhiVvp38-8Yp1o5hXNHihz-Y5BngWaKwZYy8bXFxAnXI_d-qrUtpmZ0lhFitq7sWLLqhRM3aRu50o7MDZ_xeqGUBOdCKHXnf-DKiYJRVw8oNRxo7a-rO-qV2lnypIY4GuZfvi2dFruureonE1AZ4JYrOZ1H",
+    "image": "/products/arduino-uno-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/arduino-uno-r3.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -222,7 +222,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "ATmega2560 16MHz, 54 Digital I/O, 16 Analog Inputs",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBIg3io-HtqloA_42l1pVdiUwKwkTlDEwpRb8lXeRQQdOumJ-xhVdU5V7_SZnqBJ4tXtWL44xgMqiOmVgQPx3Q3rq33JDhiVvp38-8Yp1o5hXNHihz-Y5BngWaKwZYy8bXFxAnXI_d-qrUtpmZ0lhFitq7sWLLqhRM3aRu50o7MDZ_xeqGUBOdCKHXnf-DKiYJRVw8oNRxo7a-rO-qV2lnypIY4GuZfvi2dFruureonE1AZ4JYrOZ1H",
+    "image": "/products/arduino-uno-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/arduino-mega-2560.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -612,7 +612,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Native USB Support, Acts as USB Mouse/Keyboard (HID)",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBIg3io-HtqloA_42l1pVdiUwKwkTlDEwpRb8lXeRQQdOumJ-xhVdU5V7_SZnqBJ4tXtWL44xgMqiOmVgQPx3Q3rq33JDhiVvp38-8Yp1o5hXNHihz-Y5BngWaKwZYy8bXFxAnXI_d-qrUtpmZ0lhFitq7sWLLqhRM3aRu50o7MDZ_xeqGUBOdCKHXnf-DKiYJRVw8oNRxo7a-rO-qV2lnypIY4GuZfvi2dFruureonE1AZ4JYrOZ1H",
+    "image": "/products/arduino-uno-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/arduino-leonardo-r3.pdf",
     "techSpecs": {
       "Category": "Development Boards",
@@ -2922,7 +2922,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core 240MHz, 4MB Flash, Wi-Fi 802.11 b/g/n, BLE 4.2",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
+    "image": "/products/esp32-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-wroom-32d.pdf",
     "techSpecs": {
       "Category": "Microcontrollers",
@@ -3102,7 +3102,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "specs": "Dual-Core 240MHz, External Antenna IPEX Socket, 4MB Flash",
     "rating": 0,
     "reviewCount": 0,
-    "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
+    "image": "/products/esp32-clean.png?v=2",
     "datasheetUrl": "https://docs.partsly.in/datasheets/esp32-wroom-32u.pdf",
     "techSpecs": {
       "Category": "Modules",

@@ -64,7 +64,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/esp32-devkit-v1",
     badgeLabel: "ESP32 DevKit",
     badgeSub: "NodeMCU",
-    image: "/products/esp32-hero-clean.jpg",
+    image: "/products/esp32-clean.png?v=2",
     specs: [
       { label: "240MHz", sub: "Xtensa LX6", icon: "memory" },
       { label: "Wi-Fi + BLE", sub: "802.11 b/g/n", icon: "wifi" },
@@ -82,7 +82,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/arduino-uno-r3",
     badgeLabel: "Arduino Uno",
     badgeSub: "ATmega328P",
-    image: "/products/arduino-uno-hero-clean.jpg",
+    image: "/products/arduino-uno-clean.png?v=2",
     specs: [
       { label: "16MHz", sub: "ATmega328P", icon: "memory" },
       { label: "14 Digital", sub: "I/O Channels", icon: "cable" },
