@@ -16,6 +16,7 @@ import {
   Cable,
   Usb,
   Zap,
+  Eye,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
@@ -238,17 +239,18 @@ export default function HomePage() {
             className="absolute top-3 right-3 z-10"
           />
 
-          {/* Quick View Button (Shows on Hover) */}
+          {/* Quick View Button (Visible on Mobile & Hover on Desktop) */}
           <button
             type="button"
             onClick={(e) => {
               e.preventDefault();
+              e.stopPropagation();
               setQuickViewProduct(product);
             }}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-10 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-3.5 py-1.5 rounded-full border border-[#171717]/10 text-[11px] font-heading font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer backdrop-blur-xs active:scale-95"
+            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-3.5 py-1.5 rounded-full border border-[#171717]/10 text-[11px] font-heading font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer backdrop-blur-xs active:scale-95"
             title="Quick View Specs"
           >
-            <span className="material-symbols-outlined text-sm leading-none">visibility</span>
+            <Eye className="w-3.5 h-3.5" />
             <span>Quick View</span>
           </button>
 

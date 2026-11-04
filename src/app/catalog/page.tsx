@@ -9,6 +9,7 @@ import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFil
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
+import { Eye } from "lucide-react";
 
 const CATEGORIES_LIST = [
   "All Categories",
@@ -669,17 +670,18 @@ function CatalogContent() {
                           )}
                         </div>
 
-                        {/* Quick View Button (Shows on Hover) */}
+                        {/* Quick View Button (Shows on Hover & Mobile Visible) */}
                         <button
                           type="button"
                           onClick={(e) => {
                             e.preventDefault();
+                            e.stopPropagation();
                             setQuickViewProduct(item);
                           }}
-                          className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-10 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-2.5 py-1 rounded-full border border-[#171717]/10 text-[10px] font-heading font-extrabold shadow-sm flex items-center gap-1 cursor-pointer backdrop-blur-xs"
+                          className="absolute bottom-2.5 right-2.5 sm:bottom-3 sm:right-3 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-2.5 py-1 rounded-full border border-[#171717]/10 text-[10px] font-heading font-extrabold shadow-sm flex items-center gap-1 cursor-pointer backdrop-blur-xs active:scale-95"
                           title="Quick View"
                         >
-                          <span className="material-symbols-outlined text-xs leading-none">visibility</span>
+                          <Eye className="w-3 h-3" />
                           <span className="hidden sm:inline">Quick View</span>
                         </button>
 
