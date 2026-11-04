@@ -8,11 +8,11 @@ describe("CartContext State & Financial Ledger", () => {
     <CartProvider>{children}</CartProvider>
   );
 
-  it("should initialize with default sample items and calculate initial subtotal", () => {
+  it("should initialize with clean empty state for new visitors", () => {
     const { result } = renderHook(() => useCart(), { wrapper });
-    expect(result.current.cart.length).toBeGreaterThan(0);
-    expect(result.current.subtotal).toBeGreaterThan(0);
-    expect(result.current.grandTotal).toBeGreaterThan(0);
+    expect(result.current.cart.length).toBe(0);
+    expect(result.current.subtotal).toBe(0);
+    expect(result.current.grandTotal).toBe(0);
   });
 
   it("should add a new product to cart and update quantities", () => {

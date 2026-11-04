@@ -428,13 +428,13 @@ export default function HomePage() {
 
                 <div>
                   <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#525252]">
-                    Authenticity
+                    Quality Testing
                   </div>
                   <div className="font-heading font-black text-sm text-[#FF6A00] mt-0.5 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>100% Genuine</span>
+                    <span>Quality Inspected</span>
                   </div>
-                  <div className="text-[11px] font-medium text-[#525252]">Official UK Reel</div>
+                  <div className="text-[11px] font-medium text-[#525252]">Original Factory Specs</div>
                 </div>
               </div>
             </div>
@@ -857,7 +857,7 @@ export default function HomePage() {
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
-                  100% Genuine
+                  Quality Tested
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">Factory verified lots</div>
               </div>

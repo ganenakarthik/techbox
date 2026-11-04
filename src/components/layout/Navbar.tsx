@@ -41,11 +41,11 @@ const TAB_ICONS: Record<string, React.ElementType> = {
 };
 
 const SILICON_TABS = [
-  { label: "All Components (103)", href: "/catalog", icon: "memory", queryCat: null },
+  { label: "All Parts", href: "/catalog", icon: "memory", queryCat: null },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
   { label: "Sensors", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
-  { label: "Microcontrollers", href: "/catalog?category=Microcontrollers", icon: "memory", queryCat: "Microcontrollers" },
-  { label: "Motors & Drivers", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "MCUs & ICs", href: "/catalog?category=Microcontrollers", icon: "memory", queryCat: "Microcontrollers" },
+  { label: "Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
 ];
 
@@ -361,7 +361,7 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* 2. Middle: Silicon Component Categories Rail with Gradient Edge Mask */}
-            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap">
+            <div className="flex-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
               {SILICON_TABS.map((tab) => {
                 const isActive = tab.queryCat
                   ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
@@ -389,8 +389,8 @@ export const Navbar: React.FC = () => {
               })}
             </div>
 
-            {/* 3. Right: On-Demand Fabrication Desks Dock (Pinned, Never Clipped) */}
-            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+            {/* 3. Right: On-Demand Fabrication Desks Dock (Pinned on Extra Large screens to prevent clipping on laptops) */}
+            <div className="hidden xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
               <Link
                 href="/pcb"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${

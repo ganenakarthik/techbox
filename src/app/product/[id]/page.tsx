@@ -432,7 +432,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="grid grid-cols-3 gap-2 pt-2 text-[11px] text-[#5e5e64] border-t border-[#e7e9ed]">
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[#ff6a00] text-sm">verified</span>
-                  <span>100% Genuine</span>
+                  <span>Tested &amp; Verified</span>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[#ff6a00] text-sm">shield</span>

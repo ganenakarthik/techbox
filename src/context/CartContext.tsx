@@ -44,26 +44,35 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [cart, setCart] = useState<CartItem[]>([
-    {
-      id: "esp32-wroom-32d",
-      name: "ESP32-WROOM-32D Wi-Fi + BT Module",
-      price: 249,
-      originalPrice: 320,
-      quantity: 2,
-      specs: "4MB Flash, Dual Core 240MHz",
-      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
-    },
-    {
-      id: "raspberry-pi-pico-w",
-      name: "Raspberry Pi Pico W Board",
-      price: 499,
-      originalPrice: 599,
-      quantity: 1,
-      specs: "RP2040 Dual ARM Cortex M0+",
-      image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80",
+  // Production Store: Starts empty and loads user's real cart from localStorage
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [isInitialized, setIsInitialized] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("partsly_cart_items");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          setCart(parsed);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    } finally {
+      setIsInitialized(true);
     }
-  ]);
+  }, []);
+
+  useEffect(() => {
+    if (isInitialized) {
+      try {
+        localStorage.setItem("partsly_cart_items", JSON.stringify(cart));
+      } catch {
+        // Ignore quota errors
+      }
+    }
+  }, [cart, isInitialized]);
 
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [pincode, setPincode] = useState("560001");
