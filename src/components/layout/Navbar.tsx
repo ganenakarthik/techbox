@@ -8,7 +8,7 @@ import {
   Truck,
   User,
   Heart,
-  ShoppingBag,
+  ShoppingCart,
   LayoutGrid,
   Cpu,
   Layers,
@@ -223,7 +223,7 @@ export const Navbar: React.FC = () => {
               onClick={() => setIsCartOpen(true)}
               className="btn-electric-sweep flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white px-3 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-[0_4px_20px_rgba(255,106,0,0.35)] hover:shadow-[0_6px_26px_rgba(255,106,0,0.45)] active:scale-95 cursor-pointer"
             >
-              <ShoppingBag className="w-4 h-4 text-white" />
+              <ShoppingCart className="w-4 h-4 text-white" />
               <span className="hidden sm:inline">Cart</span>
               <span
                 key={totalCartCount}
@@ -491,7 +491,7 @@ export const Navbar: React.FC = () => {
           className="flex items-center justify-center w-10 h-10 rounded-full text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] relative transition-all cursor-pointer"
           title="Cart"
         >
-          <span className="material-symbols-outlined text-xl leading-none">shopping_bag</span>
+          <span className="material-symbols-outlined text-xl leading-none">shopping_cart</span>
           {totalCartCount > 0 && (
             <span
               key={totalCartCount}

@@ -233,8 +233,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       className="max-h-[360px] max-w-full object-contain pointer-events-none drop-shadow-xl"
                     />
                   </div>
-                  <div className="absolute bottom-6 flex items-center gap-2 bg-[#101010]/80 backdrop-blur-md px-3.5 py-1.5 rounded-full text-white text-[11px] font-['Space_Grotesk']">
-                    <span className="material-symbols-outlined text-sm">swipe</span>
+                  <div className="absolute bottom-6 flex items-center gap-2 bg-white/95 border border-neutral-200/90 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[#111827] shadow-md text-[11px] font-['Space_Grotesk'] font-bold">
+                    <span className="material-symbols-outlined text-sm text-[#FF6A00]">swipe</span>
                     <span>Drag horizontally to rotate 360°</span>
                   </div>
                 </div>
@@ -270,12 +270,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Reference Floating 360° / 3D View Switcher Pill */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-[#101010] p-1 rounded-full shadow-lg border border-white/10 z-20">
+              {/* Sleek Light Floating 360° / 3D View Switcher Capsule */}
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-neutral-200/90 z-20">
                 <button
                   onClick={() => setViewerMode("photo")}
-                  className={`px-3 py-1 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1 ${
-                    viewerMode === "photo" ? "bg-[#ff6a00] text-white" : "text-white/70 hover:text-white"
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    viewerMode === "photo"
+                      ? "bg-[#FF6A00] text-white shadow-xs"
+                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">photo</span>
@@ -283,8 +285,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </button>
                 <button
                   onClick={() => setViewerMode("360")}
-                  className={`px-3 py-1 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1 ${
-                    viewerMode === "360" ? "bg-[#ff6a00] text-white" : "text-white/70 hover:text-white"
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    viewerMode === "360"
+                      ? "bg-[#FF6A00] text-white shadow-xs"
+                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">360</span>
@@ -292,8 +296,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </button>
                 <button
                   onClick={() => setViewerMode("pinout")}
-                  className={`px-3 py-1 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1 ${
-                    viewerMode === "pinout" ? "bg-[#ff6a00] text-white" : "text-white/70 hover:text-white"
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                    viewerMode === "pinout"
+                      ? "bg-[#FF6A00] text-white shadow-xs"
+                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                   }`}
                 >
                   <span className="material-symbols-outlined text-sm">cable</span>

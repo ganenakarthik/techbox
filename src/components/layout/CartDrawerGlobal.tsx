@@ -5,6 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { RollingNumber } from "@/components/ui/RollingNumber";
+import { ShoppingCart } from "lucide-react";
 
 export const CartDrawerGlobal: React.FC = () => {
   const {
@@ -76,7 +77,7 @@ export const CartDrawerGlobal: React.FC = () => {
         <div className="flex items-center justify-between p-4 sm:p-6 bg-white border-b border-[#171717]/8 relative z-10">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFF0E4] to-[#FFE2CE] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 shadow-xs flex-shrink-0">
-              <span className="material-symbols-outlined text-xl">shopping_bag</span>
+              <ShoppingCart className="w-5 h-5 text-[#FF6A00]" />
             </div>
             <div>
               <h3 className="font-heading text-lg font-extrabold text-[#171717] tracking-tight">
