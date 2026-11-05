@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { LightRibbon, CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
+import { PartslyLogo } from "@/components/ui/PartslyLogo";
 
 export default function LoginPage() {
   const { login, signup } = useAuth();
@@ -167,23 +168,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md relative z-10 space-y-6 animate-in fade-in zoom-in-95 duration-500">
         {/* Brand Logo Header Lockup */}
         <div className="text-center">
-          <Link href="/" className="inline-flex items-center gap-2.5 group select-none">
-            <div className="w-10 h-10 rounded-xl overflow-hidden bg-white border border-[#171717]/10 p-0.5 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform duration-200">
-              <img
-                src="/logo.png"
-                alt="Partsly"
-                className="w-full h-full object-contain"
-                style={{ mixBlendMode: "multiply" }}
-              />
-            </div>
-            <div className="flex items-baseline">
-              <span className="font-heading text-2xl sm:text-[28px] font-black tracking-tight text-[#171717] leading-none group-hover:text-[#FF6A00] transition-colors">
-                Partsly
-              </span>
-              <span className="text-[#FF6A00] font-heading font-black text-2xl sm:text-[28px] leading-none">
-                .
-              </span>
-            </div>
+          <Link href="/" className="inline-flex items-center justify-center select-none group">
+            <PartslyLogo size="md" />
           </Link>
         </div>
 
