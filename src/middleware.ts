@@ -4,6 +4,22 @@ import { createSignedBypassToken, verifySignedBypassToken } from "@/lib/bypass";
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
+  // 0. Re-lock / Exit Preview (?lock=true or ?logout=true)
+  const isLockRequested = searchParams.get("lock") === "true" || searchParams.get("logout") === "true";
+  if (isLockRequested) {
+    const url = req.nextUrl.clone();
+    url.searchParams.delete("lock");
+    url.searchParams.delete("logout");
+    url.pathname = "/maintenance";
+    const response = NextResponse.redirect(url);
+    response.cookies.set("partsly_dev_bypass", "", {
+      path: "/",
+      maxAge: 0,
+      sameSite: "lax",
+    });
+    return response;
+  }
+
   // 1. Server-Side Secret query bypass for staff & early testers (?secret=...)
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
   const defaultSecrets = [
@@ -105,16 +121,10 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
-  // Rewrite unauthenticated public visitors to /maintenance during active maintenance mode
+  // 4. Default: Redirect all unauthenticated public visitors to /maintenance
   const maintenanceUrl = req.nextUrl.clone();
   maintenanceUrl.pathname = "/maintenance";
-  const response = NextResponse.rewrite(maintenanceUrl, {
-    status: 503,
-    statusText: "Service Unavailable - Pre-Launch Maintenance",
-  });
-  response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-  response.headers.set("Retry-After", "86400");
-  return response;
+  return NextResponse.redirect(maintenanceUrl);
 }
 
 export const config = {
