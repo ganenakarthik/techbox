@@ -226,21 +226,21 @@ export default function MaintenancePage() {
               <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-[11px] text-[#6B7280] font-['Space_Grotesk'] pt-0.5">
                 <span className="flex items-center gap-1.5 font-bold text-[#111827]">
                   <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
-                  <span>Launching January 2027</span>
+                  <span>System Upgrades in Progress</span>
                 </span>
                 <span>&bull;</span>
                 <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
                   ₹200 Welcome Gift
                 </span>
                 <span>&bull;</span>
-                <span className="text-[#9A8F82] font-medium font-sans">Zero spam ever</span>
+                <span className="text-[#9A8F82] font-medium font-sans">Back online shortly</span>
               </div>
             </div>
 
             {/* Reassurance Heart Note */}
             <div className="flex items-center justify-center sm:justify-start gap-1.5 sm:gap-2 text-xs sm:text-sm text-[#6B7280] font-medium pt-0.5 sm:pt-1">
               <span className="text-[#FF6A00] text-sm sm:text-base leading-none">♡</span>
-              <span>Hardware engineers never stop building. See you in January!</span>
+              <span>Hardware engineers never stop building. We will be back online shortly!</span>
             </div>
 
             {/* 4 Feature Cards: 2x2 on Mobile, 4x1 on Tablet/Desktop */}
