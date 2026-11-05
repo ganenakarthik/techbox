@@ -424,15 +424,7 @@ export default function MaintenancePage() {
         {/* Developer Bypass Toggle */}
         <div className="flex flex-col sm:flex-row items-center justify-between w-full text-[10px] sm:text-[11px] text-[#9A8F82] font-['Space_Grotesk'] pt-2 border-t border-[#E5E0D8]/60 gap-2">
           <span>&copy; {new Date().getFullYear()} Partsly. All rights reserved. &bull; Hyderabad, Telangana, India</span>
-          <div className="flex items-center gap-3">
-            <a
-              href="/login"
-              className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 font-bold text-[#111827]"
-            >
-              <span className="material-symbols-outlined text-xs">account_circle</span>
-              <span>Staff Login</span>
-            </a>
-            <span>&bull;</span>
+          <div className="flex items-center">
             <button
               onClick={() => setShowDevModal(true)}
               className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 cursor-pointer"
@@ -497,15 +489,6 @@ export default function MaintenancePage() {
                 >
                   {isVerifying ? "Verifying..." : "Unlock Store"}
                 </button>
-              </div>
-
-              <div className="pt-2 text-center border-t border-neutral-100">
-                <a
-                  href="/login"
-                  className="text-[11px] text-[#FF6A00] font-bold hover:underline inline-flex items-center gap-1"
-                >
-                  <span>Sign in with Staff Account instead &rarr;</span>
-                </a>
               </div>
             </form>
           </div>
