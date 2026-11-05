@@ -511,8 +511,8 @@ export function AuthModal() {
           </div>
           <span className="text-[#171717]/20">•</span>
           <div className="flex items-center gap-1">
-            <Receipt className="w-3 h-3 text-[#FF6A00]" />
-            <span>GST Invoicing</span>
+            <ShieldCheck className="w-3 h-3 text-[#FF6A00]" />
+            <span>Genuine Silicon</span>
           </div>
           <span className="text-[#171717]/20">•</span>
           <div className="flex items-center gap-1">
