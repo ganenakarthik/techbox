@@ -1,21 +1,24 @@
 import { NextResponse } from "next/server";
+import crypto from "crypto";
 import { createOrderInDB, getOrdersFromDB } from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, getSessionUser } from "@/lib/auth";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function GET(request: Request) {
-  // SECURITY FIX: Require login to view orders. Eliminates public order leakage.
+  // SECURITY FIX: Requires active session token
   const { session, errorResponse } = await requireAuth(request);
   if (errorResponse) return errorResponse;
 
-  // IDOR PROTECTION: Normal users only see their own orders. Only admin sees all.
-  const userEmail = session.isAdmin ? undefined : session.user.email;
-  const orders = await getOrdersFromDB(userEmail);
+  // IDOR PROTECTION: Users can ONLY see their own orders bound to their user ID (or verified email)
+  const orders = session.isAdmin
+    ? await getOrdersFromDB() // Admins see all
+    : await getOrdersFromDB(session.user.id, session.user.email);
+
   return NextResponse.json({ success: true, orders });
 }
 
@@ -36,48 +39,46 @@ export async function POST(request: Request) {
       );
     }
 
+    // Optional user session (supports guest checkout as well as authenticated users)
+    const session = await getSessionUser(request);
+    const userId = session?.user?.id || null;
+
     const body = await request.json();
-    const rawCustomerName = body.customerName || "";
-    const rawEmail = body.email || "";
+    const rawCustomerName = body.customerName || (session?.user?.name ?? "");
+    const rawEmail = body.email || (session?.user?.email ?? "");
+    const rawPhone = body.phone || (session?.user?.phone ?? "");
     const rawAddress = body.address || "";
-    const rawPaymentMethod = body.paymentMethod || (body.utrNumber ? "UPI_MANUAL" : "RAZORPAY");
-    const rawPaymentId = body.paymentId || body.razorpayPaymentId || body.utrNumber || "";
+    const rawPaymentMethod = body.paymentMethod || "RAZORPAY";
     const rawCoupon = body.couponCode || body.promoCode || "";
     const rawItems = Array.isArray(body.items) ? body.items : [];
 
     const customerName = sanitizeInput(rawCustomerName.trim());
     const email = sanitizeInput(rawEmail.trim().toLowerCase());
+    const phone = sanitizeInput(rawPhone.trim().replace(/\D/g, ""));
     const address = sanitizeInput(rawAddress.trim());
     const paymentMethod = sanitizeInput(rawPaymentMethod.trim().toUpperCase());
-    const paymentId = sanitizeInput(rawPaymentId.trim());
     const couponCode = sanitizeInput(rawCoupon.trim().toUpperCase());
 
-    if (!customerName) {
-      return NextResponse.json(
-        { success: false, error: "Customer name is required." },
-        { status: 400 }
-      );
+    // Strict input validation
+    if (!customerName || customerName.length < 2) {
+      return NextResponse.json({ success: false, error: "Valid customer name is required." }, { status: 400 });
     }
-
+    if (!email || !email.includes("@")) {
+      return NextResponse.json({ success: false, error: "Valid email address is required for invoices and tracking." }, { status: 400 });
+    }
+    if (rawPhone && phone.length < 10) {
+      return NextResponse.json({ success: false, error: "Valid 10-digit mobile number is required for delivery updates." }, { status: 400 });
+    }
+    if (!address || address.length < 5) {
+      return NextResponse.json({ success: false, error: "Complete street address with pincode is required." }, { status: 400 });
+    }
     if (rawItems.length === 0) {
-      return NextResponse.json(
-        { success: false, error: "Cannot create an empty order. Cart is empty." },
-        { status: 400 }
-      );
+      return NextResponse.json({ success: false, error: "Cannot create an empty order. Cart is empty." }, { status: 400 });
     }
 
-    // Payment validation: COD does not require upfront payment ID.
-    // Online payments require a valid payment ID from Razorpay / Gateway.
     const isCOD = paymentMethod === "COD" || paymentMethod === "CAMPUS_COD";
-    if (!isCOD && !paymentId) {
-      return NextResponse.json(
-        { success: false, error: "Valid gateway payment confirmation is required for online orders." },
-        { status: 400 }
-      );
-    }
 
-    // SERVER-SIDE AUTHORITY (Server-Side Price Calculation & Anti-Tampering)
-    // Never trust client price or total fields! Recalculate or verify cryptographic quote signature.
+    // SERVER-SIDE AUTHORITY: Recalculate and verify every item
     const verifiedItems = await Promise.all(
       rawItems.map(async (item: any) => {
         const catalogMatch = COMPONENTS_CATALOG.find((p) => p.id === item.id);
@@ -93,26 +94,33 @@ export async function POST(request: Request) {
           }
           return {
             id: sanitizeInput(String(item.id)),
+            productId: sanitizeInput(String(item.id)),
             name: catalogMatch.name,
             price: catalogMatch.price,
             priceRupees: catalogMatch.price,
             quantity: safeQuantity,
+            sku: catalogMatch.sku || "SKU-GEN",
+            hsnCode: "85423100",
           };
         }
 
-        // 2. Custom Fabrication with Signed Server Quote: Cryptographically verified
+        // 2. Custom Manufacturing: Cryptographically verified quote
+        // CRITICAL FIX: Ignore client-supplied subtotalRupees; charge strictly verified price
         if (item.quote) {
           const verification = await verifySignedQuote(item.quote);
-          if (!verification.isValid) {
-            throw new Error(`Tampered or expired custom quote: ${verification.reason}`);
+          if (!verification.isValid || !verification.verifiedGrandTotalPaise) {
+            throw new Error(`Tampered or expired custom quote: ${verification.reason || 'Verification failed'}`);
           }
-          const verifiedQuotePrice = item.quote.subtotalRupees || Math.round(item.quote.subtotalPaise / 100);
+          const verifiedQuotePrice = Math.round(verification.verifiedGrandTotalPaise / 100);
           return {
             id: sanitizeInput(String(item.id || item.quote.id)),
+            productId: undefined, // Custom manufacturing has no static inventory SKU
             name: sanitizeInput(String(item.name || (item.quote.type === "PCB" ? "Custom PCB" : "Custom 3D Print"))),
             price: verifiedQuotePrice,
             priceRupees: verifiedQuotePrice,
-            quantity: safeQuantity,
+            quantity: 1, // Custom quotes are 1 unit per quote signature
+            sku: `CUST-${item.quote.type || "MFG"}`,
+            hsnCode: item.quote.type === "PCB" ? "85340000" : "84779000",
           };
         }
 
@@ -121,10 +129,13 @@ export async function POST(request: Request) {
           const recalculated = calculatePCBQuotePrice(item.params);
           return {
             id: sanitizeInput(String(item.id || "pcb-custom")),
+            productId: undefined,
             name: sanitizeInput(String(item.name || "Custom PCB")),
             price: recalculated,
             priceRupees: recalculated,
             quantity: safeQuantity,
+            sku: "CUST-PCB",
+            hsnCode: "85340000",
           };
         }
 
@@ -132,17 +143,18 @@ export async function POST(request: Request) {
           const recalculated = calculatePrint3DQuotePrice(item.params);
           return {
             id: sanitizeInput(String(item.id || "3d-print-custom")),
+            productId: undefined,
             name: sanitizeInput(String(item.name || "Custom 3D Print")),
             price: recalculated,
             priceRupees: recalculated,
             quantity: safeQuantity,
+            sku: "CUST-3DP",
+            hsnCode: "84779000",
           };
         }
 
         // 4. Reject unverified arbitrary prices
-        throw new Error(
-          `Unverified pricing for item '${item.name || item.id}'. Custom fabrication requires an authoritative server quote.`
-        );
+        throw new Error(`Unverified pricing for item '${item.name || item.id}'.`);
       })
     );
 
@@ -150,32 +162,36 @@ export async function POST(request: Request) {
 
     if (isCOD && pricing.grandTotalRupees > 1500) {
       return NextResponse.json(
-        {
-          success: false,
-          error: "Campus Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.",
-        },
+        { success: false, error: "Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values." },
         { status: 400 }
       );
     }
 
+    // Payment Flow Architecture:
+    // Online orders: status = PENDING_PAYMENT, gatewayOrderId generated
+    // COD orders: status = COD_PENDING
+    const orderId = `ORD-${crypto.randomUUID()}`;
+    const gatewayOrderId = isCOD ? null : (body.razorpayOrderId || body.gatewayOrderId || `rzp_order_${Date.now()}`);
+    const initialStatus = isCOD ? "COD_PENDING" : "PENDING_PAYMENT";
+
     const order = await createOrderInDB({
+      id: orderId,
+      userId,
       customerName,
-      email: email || "customer@partsly.in",
-      address: address || "Self Pickup / Doorstep Delivery",
-      items: verifiedItems.map((it: { id: string; name: string; price: number; quantity: number }) => ({
-        id: it.id,
-        name: it.name,
-        price: it.price,
-        quantity: it.quantity,
-      })),
+      email,
+      phone,
+      address,
+      items: verifiedItems,
       subtotal: pricing.subtotalRupees,
+      discountAmount: pricing.discountRupees,
+      couponCode: couponCode || null,
       gstAmount: pricing.gstRupees,
       shippingFee: pricing.shippingRupees,
       grandTotal: pricing.grandTotalRupees,
+      grandTotalPaise: pricing.grandTotalPaise,
       paymentMethod: isCOD ? "COD" : "RAZORPAY",
-      paymentId: paymentId || (isCOD ? "COD_UPON_DELIVERY" : "GATEWAY_VERIFIED"),
-      status: isCOD ? "PROCESSING" : "VERIFIED",
-      utrNumber: paymentId || (isCOD ? "COD" : "GATEWAY_PAYMENT"),
+      gatewayOrderId,
+      status: initialStatus,
     });
 
     return NextResponse.json({

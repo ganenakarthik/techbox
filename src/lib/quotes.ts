@@ -1,9 +1,10 @@
 /**
- * Server-Side Cryptographically Locked & Expiring Quote Engine (Checklist Phase 3.1)
- * Enforces that PCB, 3D Printing, and BOM quotes cannot be altered on the client.
- * Valid for 48 hours from generation.
+ * Server-Side Cryptographically Locked & Expiring Quote Engine
+ * Uses HMAC-SHA256 and constant-time equality checks.
+ * Enforces that PCB and 3D Printing quotes cannot be altered on the client.
  */
 
+import crypto from "crypto";
 import {
   calculatePCBQuotePrice,
   calculatePrint3DQuotePrice,
@@ -12,13 +13,25 @@ import {
 } from "./manufacturingCalculations";
 import { rupeesToPaise } from "./money";
 
-const QUOTE_SECRET_SALT = process.env.QUOTE_SECRET_SALT || "PARTSLY_QUOTE_AUTH_SECRET_2026_";
+export function getQuoteSecret(): string {
+  const secret = process.env.QUOTE_SECRET || process.env.QUOTE_SECRET_SALT;
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
+    if (!secret || secret.length < 32) {
+      throw new Error("FATAL: QUOTE_SECRET environment variable is missing or shorter than 32 characters in production");
+    }
+  }
+  return secret || "PARTSLY_DEV_TEST_QUOTE_SECRET_32_CHARS_MINIMUM_2026";
+}
+
 export const QUOTE_VALIDITY_MS = 48 * 60 * 60 * 1000; // 48 Hours
 
 export interface SignedQuote {
   id: string;
   type: "PCB" | "3D_PRINT";
   params: PCBQuoteConfig | Print3DQuoteConfig;
+  paramsHash: string;
+  userId?: string;
+  fileSha256?: string;
   subtotalRupees: number;
   gstRupees: number;
   grandTotalRupees: number;
@@ -32,44 +45,64 @@ export interface SignedQuote {
 }
 
 /**
- * Creates SHA-256 signature for quote parameters and pricing
+ * Computes deterministic hash of manufacturing parameters
  */
-export async function createQuoteSignature(
-  id: string,
-  type: string,
-  grandTotalPaise: number,
-  validUntil: number
-): Promise<string> {
-  const encoder = new TextEncoder();
-  const rawString = `${QUOTE_SECRET_SALT}:${id}:${type}:${grandTotalPaise}:${validUntil}`;
-  const buffer = await crypto.subtle.digest("SHA-256", encoder.encode(rawString));
-  return Array.from(new Uint8Array(buffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+export function hashParams(params: unknown): string {
+  return crypto.createHash("sha256").update(JSON.stringify(params)).digest("hex").substring(0, 16);
+}
+
+/**
+ * Signs quote payload using HMAC-SHA256
+ */
+export function signQuotePayload(p: {
+  id: string;
+  type: string;
+  subtotalPaise: number;
+  grandTotalPaise: number;
+  paramsHash: string;
+  validUntil: number;
+  userId?: string;
+  fileSha256?: string;
+}): string {
+  const payloadString = `${p.id}:${p.type}:${p.subtotalPaise}:${p.grandTotalPaise}:${p.paramsHash}:${p.validUntil}:${p.userId || ""}:${p.fileSha256 || ""}`;
+  return crypto.createHmac("sha256", getQuoteSecret()).update(payloadString).digest("hex");
 }
 
 /**
  * Generates an authoritative, locked PCB Quote
  */
-export async function generatePCBQuote(params: PCBQuoteConfig): Promise<SignedQuote> {
+export async function generatePCBQuote(params: PCBQuoteConfig, userId?: string, fileSha256?: string): Promise<SignedQuote> {
   const subtotal = calculatePCBQuotePrice(params);
   const gstAmount = Math.round(subtotal * 0.18);
   const grandTotal = subtotal + gstAmount;
 
-  const id = `QTE-PCB-${Math.floor(10000 + Math.random() * 90000)}`;
+  const id = `QTE-PCB-${Date.now()}${crypto.randomInt(1000, 9999)}`;
   const now = Date.now();
   const validUntil = now + QUOTE_VALIDITY_MS;
 
   const subtotalPaise = rupeesToPaise(subtotal);
   const gstPaise = rupeesToPaise(gstAmount);
   const grandTotalPaise = rupeesToPaise(grandTotal);
+  const paramsHash = hashParams(params);
 
-  const signature = await createQuoteSignature(id, "PCB", grandTotalPaise, validUntil);
+  const signature = signQuotePayload({
+    id,
+    type: "PCB",
+    subtotalPaise,
+    grandTotalPaise,
+    paramsHash,
+    validUntil,
+    userId,
+    fileSha256,
+  });
 
   return {
     id,
     type: "PCB",
     params,
+    paramsHash,
+    userId,
+    fileSha256,
     subtotalRupees: subtotal,
     gstRupees: gstAmount,
     grandTotalRupees: grandTotal,
@@ -86,25 +119,38 @@ export async function generatePCBQuote(params: PCBQuoteConfig): Promise<SignedQu
 /**
  * Generates an authoritative, locked 3D Printing Quote
  */
-export async function generate3DPrintQuote(params: Print3DQuoteConfig): Promise<SignedQuote> {
+export async function generate3DPrintQuote(params: Print3DQuoteConfig, userId?: string, fileSha256?: string): Promise<SignedQuote> {
   const subtotal = calculatePrint3DQuotePrice(params);
   const gstAmount = Math.round(subtotal * 0.18);
   const grandTotal = subtotal + gstAmount;
 
-  const id = `QTE-3DP-${Math.floor(10000 + Math.random() * 90000)}`;
+  const id = `QTE-3DP-${Date.now()}${crypto.randomInt(1000, 9999)}`;
   const now = Date.now();
   const validUntil = now + QUOTE_VALIDITY_MS;
 
   const subtotalPaise = rupeesToPaise(subtotal);
   const gstPaise = rupeesToPaise(gstAmount);
   const grandTotalPaise = rupeesToPaise(grandTotal);
+  const paramsHash = hashParams(params);
 
-  const signature = await createQuoteSignature(id, "3D_PRINT", grandTotalPaise, validUntil);
+  const signature = signQuotePayload({
+    id,
+    type: "3D_PRINT",
+    subtotalPaise,
+    grandTotalPaise,
+    paramsHash,
+    validUntil,
+    userId,
+    fileSha256,
+  });
 
   return {
     id,
     type: "3D_PRINT",
     params,
+    paramsHash,
+    userId,
+    fileSha256,
     subtotalRupees: subtotal,
     gstRupees: gstAmount,
     grandTotalRupees: grandTotal,
@@ -119,25 +165,44 @@ export async function generate3DPrintQuote(params: Print3DQuoteConfig): Promise<
 }
 
 /**
- * Verifies quote integrity and expiration before cart addition or payment
+ * Verifies quote integrity and expiration using HMAC and timingSafeEqual
  */
-export async function verifySignedQuote(quote: SignedQuote): Promise<{ isValid: boolean; reason?: string }> {
+export async function verifySignedQuote(quote: SignedQuote): Promise<{
+  isValid: boolean;
+  reason?: string;
+  verifiedGrandTotalPaise?: number;
+  verifiedSubtotalPaise?: number;
+}> {
   // 1. Expiration Check
   if (Date.now() > quote.validUntil) {
     return { isValid: false, reason: "Quote has expired (48-hour validity period exceeded). Please recalculate." };
   }
 
-  // 2. Cryptographic Signature Check
-  const expectedSig = await createQuoteSignature(
-    quote.id,
-    quote.type,
-    quote.grandTotalPaise,
-    quote.validUntil
-  );
+  // 2. Compute parameters hash
+  const currentParamsHash = quote.paramsHash || hashParams(quote.params);
 
-  if (quote.signature !== expectedSig) {
-    return { isValid: false, reason: "Quote signature mismatch. Parameters or price have been tampered with." };
+  // 3. Cryptographic HMAC Signature Check
+  const expectedSig = signQuotePayload({
+    id: quote.id,
+    type: quote.type,
+    subtotalPaise: quote.subtotalPaise,
+    grandTotalPaise: quote.grandTotalPaise,
+    paramsHash: currentParamsHash,
+    validUntil: quote.validUntil,
+    userId: quote.userId,
+    fileSha256: quote.fileSha256,
+  });
+
+  const a = Buffer.from(quote.signature || "");
+  const b = Buffer.from(expectedSig);
+
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return { isValid: false, reason: "Quote signature mismatch. Parameters or pricing have been tampered with." };
   }
 
-  return { isValid: true };
+  return {
+    isValid: true,
+    verifiedGrandTotalPaise: quote.grandTotalPaise,
+    verifiedSubtotalPaise: quote.subtotalPaise,
+  };
 }

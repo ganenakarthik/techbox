@@ -1,11 +1,12 @@
-import { neon } from "@neondatabase/serverless";
+import crypto from "crypto";
+import { neon, Pool } from "@neondatabase/serverless";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
-import { SOLE_ADMIN_EMAIL, SOLE_ADMIN_PHONE, isSoleAdminIdentifier } from "@/lib/security";
 
 // Database Connection String from Environment
 const DATABASE_URL = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || "";
 
 export const sql = DATABASE_URL ? neon(DATABASE_URL) : null;
+export const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL }) : null;
 
 export interface DBUser {
   id: string;
@@ -19,18 +20,37 @@ export interface DBUser {
 
 export interface DBOrder {
   id: string;
+  userId?: string | null;
   customerName: string;
   email: string;
+  phone?: string | null;
   address: string;
-  items: Array<{ id: string; name: string; price: number; quantity: number }>;
+  items: Array<{ id: string; name: string; price: number; quantity: number; sku?: string; hsnCode?: string }>;
   subtotal: number;
+  discountAmount?: number;
+  couponCode?: string | null;
   gstAmount: number;
   shippingFee: number;
   grandTotal: number;
+  grandTotalPaise?: number;
   paymentMethod?: string;
   paymentId?: string;
+  gatewayOrderId?: string | null;
+  gatewayPaymentId?: string | null;
   utrNumber?: string;
-  status: "PAYMENT_PENDING" | "UTR_PENDING" | "VERIFIED" | "PROCESSING" | "DISPATCHED" | "DELIVERED" | "REJECTED" | "CANCELLED";
+  status:
+    | "PENDING_PAYMENT"
+    | "PAID"
+    | "COD_PENDING"
+    | "PROCESSING"
+    | "PACKING"
+    | "DISPATCHED"
+    | "DELIVERED"
+    | "CANCELLED"
+    | "REFUNDED"
+    | "REJECTED"
+    | "VERIFIED"
+    | "UTR_PENDING";
   trackingNumber?: string;
   courierPartner?: string;
   cancellationReason?: string;
@@ -54,8 +74,8 @@ export const inMemoryUsers: DBUser[] = [
   {
     id: "USR-0001",
     name: "Partsly Administrator",
-    email: SOLE_ADMIN_EMAIL,
-    phone: SOLE_ADMIN_PHONE,
+    email: "admin@partsly.in",
+    phone: "9999999999",
     role: "admin",
     passwordHash: ADMIN_INIT_HASH,
     createdAt: new Date().toISOString(),
@@ -178,6 +198,7 @@ export async function ensureDatabaseSchema() {
     await sql`
       CREATE TABLE IF NOT EXISTS orders (
         id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64),
         customer_name VARCHAR(255) NOT NULL,
         email VARCHAR(255) NOT NULL,
         phone VARCHAR(32),
@@ -191,6 +212,9 @@ export async function ensureDatabaseSchema() {
         gst_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
         shipping_fee NUMERIC(10, 2) NOT NULL DEFAULT 0,
         grand_total NUMERIC(10, 2) NOT NULL,
+        grand_total_paise BIGINT,
+        gateway_order_id VARCHAR(128),
+        gateway_payment_id VARCHAR(128),
         utr_number VARCHAR(64) NOT NULL,
         status VARCHAR(32) NOT NULL DEFAULT 'UTR_PENDING',
         payment_method VARCHAR(32) NOT NULL DEFAULT 'UPI_MANUAL',
@@ -201,6 +225,31 @@ export async function ensureDatabaseSchema() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // Ensure columns exist on legacy tables
+    await sql`
+      ALTER TABLE orders 
+        ADD COLUMN IF NOT EXISTS user_id VARCHAR(64),
+        ADD COLUMN IF NOT EXISTS grand_total_paise BIGINT,
+        ADD COLUMN IF NOT EXISTS gateway_order_id VARCHAR(128),
+        ADD COLUMN IF NOT EXISTS gateway_payment_id VARCHAR(128);
+    `.catch(() => {});
+
+    // 5.1 Relational Order Items Table
+    await sql`
+      CREATE TABLE IF NOT EXISTS order_items (
+        id VARCHAR(64) PRIMARY KEY,
+        order_id VARCHAR(64) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        product_id VARCHAR(64),
+        sku VARCHAR(64) NOT NULL,
+        product_name VARCHAR(255) NOT NULL,
+        unit_price NUMERIC(10, 2) NOT NULL,
+        quantity INT NOT NULL,
+        total_price NUMERIC(10, 2) NOT NULL,
+        hsn_code VARCHAR(16) DEFAULT '85423100',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
 
     // 6. Discount Coupons Table
     await sql`
@@ -351,54 +400,154 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
 }
 
 /**
- * Order creation
+ * Order creation: Uses Neon Pool transaction with atomic stock checks, coupon verification,
+ * and complete order_items relational insertion.
  */
-export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" | "createdAt"> & { status?: DBOrder["status"] }): Promise<DBOrder> {
+export async function createOrderInDB(
+  orderData: Omit<DBOrder, "id" | "status" | "createdAt"> & {
+    id?: string;
+    status?: DBOrder["status"];
+    userId?: string | null;
+    phone?: string | null;
+    gatewayOrderId?: string | null;
+    discountAmount?: number;
+    couponCode?: string | null;
+    grandTotalPaise?: number;
+  }
+): Promise<DBOrder> {
+  const isValidUtr = Boolean(orderData.utrNumber && orderData.utrNumber.trim().length >= 10);
   const defaultStatus =
     orderData.status ||
     (orderData.paymentMethod === "COD"
-      ? "PROCESSING"
-      : orderData.paymentId || (orderData.utrNumber && orderData.utrNumber.length >= 10)
+      ? "COD_PENDING"
+      : isValidUtr
       ? "VERIFIED"
       : "UTR_PENDING");
 
+  const orderId = orderData.id || `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+  const grandTotalPaise = orderData.grandTotalPaise || Math.round(orderData.grandTotal * 100);
+
   const newOrder: DBOrder = {
     ...orderData,
-    id: `ORD-${Math.floor(10000 + Math.random() * 90000)}`,
+    id: orderId,
     status: defaultStatus,
+    grandTotalPaise,
     createdAt: new Date().toISOString(),
   };
 
-  if (sql) {
+  if (pool) {
+    const client = await pool.connect();
     try {
-      await sql`
-        INSERT INTO orders (id, customer_name, email, items, grand_total, utr_number, status, created_at)
-        VALUES (${newOrder.id}, ${newOrder.customerName}, ${newOrder.email}, ${JSON.stringify(newOrder.items)}, ${newOrder.grandTotal}, ${newOrder.utrNumber}, ${newOrder.status}, ${newOrder.createdAt})
-      `;
+      await client.query("BEGIN");
 
-      // Enterprise Double-Entry Inventory Ledger: Auto-decrement stock for purchased items
+      // 1. Atomic inventory check & decrement (Zero overselling)
       for (const it of newOrder.items) {
         if (!it.id) continue;
         const qty = Math.max(1, Math.floor(it.quantity || 1));
-        try {
-          await sql`
-            UPDATE products 
-            SET stock_quantity = GREATEST(0, stock_quantity - ${qty}),
-                stock_status = CASE WHEN stock_quantity - ${qty} <= 0 THEN 'Out of Stock' ELSE stock_status END,
-                updated_at = CURRENT_TIMESTAMP
-            WHERE id = ${it.id}
-          `;
-          await sql`
-            INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes)
-            VALUES (${`LEDGER-${Date.now()}-${Math.floor(Math.random() * 1000)}`}, ${it.id}, ${-qty}, 'ORDER_SALE', ${newOrder.id}, ${`Deducted for Order ${newOrder.id}`})
-          `;
-        } catch {
-          // If custom quote or line item not in products table, skip ledger deduction smoothly
+        const res = await client.query(
+          `UPDATE products 
+           SET stock_quantity = stock_quantity - $2,
+               stock_status = CASE WHEN stock_quantity - $2 <= 0 THEN 'Out of Stock' ELSE stock_status END,
+               updated_at = now()
+           WHERE id = $1 AND stock_quantity >= $2`,
+          [it.id, qty]
+        );
+
+        if (res.rowCount === 0) {
+          const check = await client.query(`SELECT stock_quantity, name FROM products WHERE id = $1`, [it.id]);
+          if (check.rowCount && check.rowCount > 0) {
+            throw new Error(`Insufficient warehouse stock for '${check.rows[0].name}'. Available: ${check.rows[0].stock_quantity}`);
+          }
+        }
+
+        // Ledger audit trail
+        await client.query(
+          `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+           VALUES ($1, $2, $3, 'ORDER_SALE', $4, $5, now())`,
+          [`LEDGER-${crypto.randomUUID()}`, it.id, -qty, orderId, `Stock deducted for Order ${orderId}`]
+        ).catch(() => {});
+      }
+
+      // 2. Atomic coupon usage increment if coupon applied
+      if (newOrder.couponCode) {
+        const coupRes = await client.query(
+          `UPDATE coupons 
+           SET used_count = used_count + 1 
+           WHERE UPPER(code) = UPPER($1) 
+             AND is_active = true 
+             AND (usage_limit IS NULL OR used_count < usage_limit)
+             AND (expires_at IS NULL OR expires_at > now())`,
+          [newOrder.couponCode]
+        );
+        if (coupRes.rowCount === 0) {
+          throw new Error(`Coupon '${newOrder.couponCode}' is invalid, expired, or fully redeemed.`);
         }
       }
+
+      // 3. Insert order with ALL columns
+      await client.query(
+        `INSERT INTO orders (
+          id, user_id, customer_name, email, phone, address, items,
+          subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
+          grand_total, grand_total_paise, gateway_order_id, payment_method, status, created_at, updated_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7,
+          $8, $9, $10, $11, $12,
+          $13, $14, $15, $16, $17, now(), now()
+        )`,
+        [
+          orderId,
+          newOrder.userId || null,
+          newOrder.customerName,
+          newOrder.email,
+          newOrder.phone || null,
+          newOrder.address,
+          JSON.stringify(newOrder.items),
+          newOrder.subtotal,
+          newOrder.discountAmount || 0,
+          newOrder.couponCode || null,
+          newOrder.gstAmount,
+          newOrder.shippingFee,
+          newOrder.grandTotal,
+          grandTotalPaise,
+          newOrder.gatewayOrderId || null,
+          newOrder.paymentMethod || "RAZORPAY",
+          newOrder.status,
+        ]
+      );
+
+      // 4. Insert into order_items relational table
+      for (const it of newOrder.items) {
+        await client.query(
+          `INSERT INTO order_items (
+            id, order_id, product_id, sku, product_name, unit_price, quantity, total_price, hsn_code
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, $7, $8, $9
+          )`,
+          [
+            crypto.randomUUID(),
+            orderId,
+            it.id || null,
+            it.sku || "SKU-GEN",
+            it.name,
+            it.price,
+            it.quantity,
+            it.price * it.quantity,
+            it.hsnCode || "85423100",
+          ]
+        ).catch(() => {});
+      }
+
+      await client.query("COMMIT");
     } catch (err) {
-      console.warn("Neon DB Order insert fallback:", err);
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
     }
+  } else if (process.env.NODE_ENV === "production") {
+    // FAIL-HARD: Never fall back to transient memory in production!
+    throw new Error("Database connection unavailable in production. Cannot place order.");
   }
 
   inMemoryOrders.unshift(newOrder);
@@ -406,27 +555,43 @@ export async function createOrderInDB(orderData: Omit<DBOrder, "id" | "status" |
 }
 
 /**
- * Fetch orders for admin or user
+ * Fetch orders filtered by userId (IDOR protection) or admin view
  */
-export async function getOrdersFromDB(userEmail?: string): Promise<DBOrder[]> {
-  if (sql) {
+export async function getOrdersFromDB(userId?: string, userEmail?: string): Promise<DBOrder[]> {
+  if (pool) {
+    const client = await pool.connect();
     try {
-      if (userEmail) {
-        const rows = await sql`
-          SELECT * FROM orders 
-          WHERE LOWER(email) = LOWER(${userEmail})
-          ORDER BY created_at DESC
-        `;
-        if (rows) return rows as unknown as DBOrder[];
+      if (userId) {
+        const rows = await client.query(
+          `SELECT * FROM orders 
+           WHERE user_id = $1 OR ($2::text IS NOT NULL AND LOWER(email) = LOWER($2))
+           ORDER BY created_at DESC`,
+          [userId, userEmail || null]
+        );
+        return rows.rows as unknown as DBOrder[];
+      } else if (userEmail) {
+        const rows = await client.query(
+          `SELECT * FROM orders 
+           WHERE LOWER(email) = LOWER($1)
+           ORDER BY created_at DESC`,
+          [userEmail]
+        );
+        return rows.rows as unknown as DBOrder[];
       } else {
-        const rows = await sql`SELECT * FROM orders ORDER BY created_at DESC`;
-        if (rows && rows.length > 0) return rows as unknown as DBOrder[];
+        const rows = await client.query(`SELECT * FROM orders ORDER BY created_at DESC LIMIT 100`);
+        return rows.rows as unknown as DBOrder[];
       }
     } catch (err) {
+      if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon DB Orders fetch fallback:", err);
+    } finally {
+      client.release();
     }
   }
 
+  if (userId) {
+    return inMemoryOrders.filter((o) => (o as any).userId === userId || (userEmail && o.email.toLowerCase() === userEmail.toLowerCase()));
+  }
   if (userEmail) {
     const target = userEmail.toLowerCase();
     return inMemoryOrders.filter((o) => o.email.toLowerCase() === target);

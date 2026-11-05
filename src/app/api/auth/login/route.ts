@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserByEmailFromDB } from "@/lib/neon";
-import { verifyPassword, sanitizeInput, recordSecurityEvent, isSoleAdminIdentifier } from "@/lib/security";
+import { verifyPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
 import { checkRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } from "@/lib/rateLimit";
 
@@ -70,11 +70,8 @@ export async function POST(req: Request) {
       );
     }
 
-    // Role evaluation from DB record & secure admin environment mapping
-    const verifiedRole: "admin" | "customer" =
-      user.role === "admin" || isSoleAdminIdentifier(user.email) || isSoleAdminIdentifier(user.phone) || isSoleAdminIdentifier(identifier)
-        ? "admin"
-        : "customer";
+    // Strict Role evaluation: database record role ONLY (No identifier guessing!)
+    const verifiedRole: "admin" | "customer" = user.role === "admin" ? "admin" : "customer";
 
     recordSecurityEvent(
       "AUTH_LOGIN_SUCCESS",
@@ -109,7 +106,7 @@ export async function POST(req: Request) {
     response.cookies.set("partsly_session", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });

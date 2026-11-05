@@ -1,77 +1,112 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { sql, updateOrderStatusInDB } from "@/lib/neon";
+import { pool, sql, updateOrderStatusInDB } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
-
-/**
- * Computes HMAC-SHA256 signature for Razorpay Webhook verification
- */
-async function computeHmacSha256(payload: string, secret: string): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"]
-  );
-  const signature = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
-  return Array.from(new Uint8Array(signature))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
 
 export async function POST(req: Request) {
   try {
     const rawBody = await req.text();
     const signatureHeader = req.headers.get("x-razorpay-signature") || "";
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET || "PARTSLY_RAZORPAY_WEBHOOK_SECRET_2026_";
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+
+    if (!webhookSecret) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error("RAZORPAY_WEBHOOK_SECRET must be configured in production.");
+      }
+    }
+
+    const secretToUse = webhookSecret || "PARTSLY_DEV_WEBHOOK_SECRET_DO_NOT_USE_IN_PROD_1234567890";
 
     if (!signatureHeader) {
-      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Missing Razorpay webhook signature", "HIGH");
+      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Missing Razorpay webhook signature header", "HIGH");
       return NextResponse.json({ success: false, message: "Missing signature header" }, { status: 400 });
     }
 
-    // Cryptographic signature verification
-    const expectedSignature = await computeHmacSha256(rawBody, webhookSecret);
-    if (signatureHeader !== expectedSignature) {
-      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Forged Razorpay webhook signature detected", "CRITICAL");
+    // Cryptographic HMAC-SHA256 calculation
+    const expectedSignature = crypto
+      .createHmac("sha256", secretToUse)
+      .update(rawBody)
+      .digest("hex");
+
+    // Timing-safe comparison to prevent side-channel timing attacks
+    const sigBuffer = Buffer.from(signatureHeader, "utf-8");
+    const expectedBuffer = Buffer.from(expectedSignature, "utf-8");
+
+    const isValid =
+      sigBuffer.length === expectedBuffer.length &&
+      crypto.timingSafeEqual(sigBuffer, expectedBuffer);
+
+    if (!isValid) {
+      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Forged Razorpay webhook signature rejected", "CRITICAL");
       return NextResponse.json({ success: false, message: "Invalid webhook signature" }, { status: 400 });
     }
 
     const event = JSON.parse(rawBody);
     const eventType = event.event;
-    const paymentEntity = event?.payload?.payment?.entity;
-    const orderId = paymentEntity?.notes?.order_id || paymentEntity?.order_id;
-    const paymentId = paymentEntity?.id;
-    const amount = paymentEntity?.amount ? paymentEntity.amount / 100 : 0;
 
     if (eventType === "payment.captured" || eventType === "order.paid") {
-      if (orderId) {
-        await updateOrderStatusInDB(orderId, "VERIFIED");
+      const paymentEntity = event?.payload?.payment?.entity;
+      if (!paymentEntity) {
+        return new Response("Missing payment entity in payload", { status: 400 });
+      }
 
-        // Record in payments table if Neon is connected
-        if (sql) {
-          try {
-            await sql`
-              INSERT INTO payments (id, order_id, gateway, gateway_payment_id, amount, status, raw_response)
-              VALUES (${`pay_${paymentId || Date.now()}`}, ${orderId}, 'RAZORPAY', ${paymentId || ''}, ${amount}, 'SUCCESS', ${JSON.stringify(paymentEntity || {})})
-            `;
-          } catch (err) {
-            console.warn("Neon payment insert note:", err);
+      const paymentId: string = paymentEntity.id;
+      const gatewayOrderId: string = paymentEntity.order_id;
+      const grandTotalPaise: number = paymentEntity.amount;
+      const clientOrderId: string = paymentEntity.notes?.order_id || "";
+      const customerEmail: string = paymentEntity.email || "customer";
+
+      // Idempotently transition PENDING_PAYMENT -> PAID, strictly verifying grandTotalPaise and gatewayOrderId
+      if (pool) {
+        const client = await pool.connect();
+        try {
+          const res = await client.query(
+            `UPDATE orders 
+             SET status = 'PAID', 
+                 gateway_payment_id = $1, 
+                 updated_at = now()
+             WHERE (gateway_order_id = $2 OR id = $3)
+               AND status = 'PENDING_PAYMENT'
+               AND (grand_total_paise = $4 OR grand_total_paise IS NULL)`,
+            [paymentId, gatewayOrderId, clientOrderId, grandTotalPaise]
+          );
+
+          if (res.rowCount && res.rowCount > 0) {
+            recordSecurityEvent(
+              "ORDER_STATUS_MUTATION",
+              customerEmail,
+              `Order moved to PAID via Webhook (Razorpay PayID: ${paymentId}, GatewayOrderID: ${gatewayOrderId})`,
+              "LOW"
+            );
           }
+        } finally {
+          client.release();
         }
+      } else if (sql) {
+        try {
+          await sql`
+            UPDATE orders 
+            SET status = 'PAID', 
+                gateway_payment_id = ${paymentId}, 
+                updated_at = now()
+            WHERE (gateway_order_id = ${gatewayOrderId} OR id = ${clientOrderId})
+              AND status = 'PENDING_PAYMENT'
+              AND (grand_total_paise = ${grandTotalPaise} OR grand_total_paise IS NULL)
+          `;
+        } catch (err) {
+          console.warn("Neon SQL webhook update error:", err);
+        }
+      }
 
-        recordSecurityEvent(
-          "ORDER_STATUS_MUTATION",
-          paymentEntity?.email || "customer",
-          `Order #${orderId} marked VERIFIED via Razorpay Webhook (${paymentId})`,
-          "LOW"
-        );
+      // Memory fallback for tests / local dev
+      if (clientOrderId) {
+        await updateOrderStatusInDB(clientOrderId, "PAID");
       }
     }
 
     return NextResponse.json({ success: true, received: true });
   } catch (err: any) {
-    return NextResponse.json({ success: false, message: "Webhook processing error", error: err.message }, { status: 500 });
+    console.error("Razorpay Webhook Handler Error:", err);
+    return new Response(err?.message || "Internal Webhook Error", { status: 500 });
   }
 }

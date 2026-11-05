@@ -1,30 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { getUserByEmailFromDB, DBUser } from "@/lib/neon";
-import { isSoleAdminIdentifier } from "@/lib/security";
 
 export interface AuthSession {
   user: DBUser;
   isAdmin: boolean;
 }
 
-const SESSION_SECRET = process.env.SESSION_SECRET || "PARTSLY_AUTH_HMAC_SESSION_SECRET_2026_";
+export function getSessionSecret(): string {
+  const secret = process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
+    if (!secret || secret.length < 32) {
+      throw new Error("FATAL: SESSION_SECRET environment variable is missing or shorter than 32 characters in production");
+    }
+  }
+  return secret || "PARTSLY_DEV_TEST_SESSION_SECRET_32_CHARS_MINIMUM_2026";
+}
 
 /**
- * Computes HMAC-SHA256 signature using standard Web Crypto API.
+ * Computes HMAC-SHA256 signature using Node Crypto.
  */
-export async function computeHmac(data: string, secret: string = SESSION_SECRET): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign", "verify"]
-  );
-  const sigBuffer = await crypto.subtle.sign("HMAC", key, enc.encode(data));
-  return Array.from(new Uint8Array(sigBuffer))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
+export function computeHmac(data: string, secret: string = getSessionSecret()): string {
+  return crypto.createHmac("sha256", secret).update(data).digest("hex");
 }
 
 /**
@@ -38,54 +35,52 @@ export async function createSessionToken(payload: { id: string; email: string; r
     issuedAt: Date.now(),
   };
   const data = Buffer.from(JSON.stringify(sessionData)).toString("base64url");
-  const signature = await computeHmac(data, SESSION_SECRET);
+  const signature = computeHmac(data, getSessionSecret());
   return `partsly_sec_${data}.${signature}`;
 }
 
 /**
  * Verifies HMAC-SHA256 signature and returns the validated payload.
- * Rejects unsigned, altered, or expired tokens.
+ * Rejects unsigned, altered, or expired tokens using timingSafeEqual.
  */
 export async function verifySessionToken(token: string): Promise<{ id: string; email: string; role: string } | null> {
-  if (!token || typeof token !== "string") return null;
+  if (!token || typeof token !== "string" || !token.startsWith("partsly_sec_")) return null;
 
-  if (token.startsWith("partsly_sec_")) {
-    const raw = token.substring(12);
-    const dotIdx = raw.indexOf(".");
-    if (dotIdx === -1) return null;
+  const raw = token.substring(12);
+  const dotIdx = raw.indexOf(".");
+  if (dotIdx === -1) return null;
 
-    const data = raw.substring(0, dotIdx);
-    const signature = raw.substring(dotIdx + 1);
+  const data = raw.substring(0, dotIdx);
+  const signature = raw.substring(dotIdx + 1);
 
-    const expectedSig = await computeHmac(data, SESSION_SECRET);
-    if (signature !== expectedSig) {
-      // Signature mismatch - forged token!
-      return null;
-    }
-
-    try {
-      const decoded = Buffer.from(data, "base64url").toString("utf-8");
-      const parsed = JSON.parse(decoded);
-      const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-      if (parsed.issuedAt && Date.now() - parsed.issuedAt > SEVEN_DAYS_MS) {
-        return null; // Expired
-      }
-      return {
-        id: parsed.id,
-        email: parsed.email,
-        role: parsed.role,
-      };
-    } catch {
-      return null;
-    }
+  const expectedSig = computeHmac(data, getSessionSecret());
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+    return null; // Forged signature
   }
 
-  // Any non-HMAC token format is rejected
-  return null;
+  try {
+    const decoded = Buffer.from(data, "base64url").toString("utf-8");
+    const parsed = JSON.parse(decoded);
+    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+    if (!parsed.issuedAt || typeof parsed.issuedAt !== "number" || Date.now() - parsed.issuedAt > SEVEN_DAYS_MS) {
+      return null; // Expired or missing timestamp
+    }
+    return {
+      id: parsed.id,
+      email: parsed.email,
+      role: parsed.role,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
  * Extracts and cryptographically verifies current session user from Request cookies or Authorization header.
+ * CRITICAL FIX: Admin role is strictly derived from database `user.role === 'admin'` ONLY.
+ * No email or phone guessing!
  */
 export async function getSessionUser(req: Request | NextRequest): Promise<AuthSession | null> {
   let token: string | null = null;
@@ -94,43 +89,30 @@ export async function getSessionUser(req: Request | NextRequest): Promise<AuthSe
   const cookieHeader = req.headers.get("cookie");
   if (cookieHeader) {
     const match = cookieHeader.match(/partsly_session=([^;]+)/);
-    if (match) {
-      token = decodeURIComponent(match[1]);
-    }
+    if (match) token = decodeURIComponent(match[1]);
   }
 
   // 2. Read from Authorization Bearer header
   if (!token) {
     const authHeader = req.headers.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      token = authHeader.substring(7);
-    }
+    if (authHeader?.startsWith("Bearer ")) token = authHeader.substring(7);
   }
 
-  if (!token) {
-    return null;
-  }
+  if (!token) return null;
 
-  // 3. Cryptographic signature verification
+  // 3. Cryptographic signature check
   const verifiedPayload = await verifySessionToken(token);
-  if (!verifiedPayload) {
-    return null;
-  }
+  if (!verifiedPayload) return null;
 
   // 4. Verify user exists in database
   const user = await getUserByEmailFromDB(verifiedPayload.email);
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
-  // 5. Strict role evaluation: database role takes precedence, with admin env check
-  const isAdmin = user.role === "admin" || isSoleAdminIdentifier(user.email) || isSoleAdminIdentifier(user.phone);
+  // 5. Strict role evaluation: database role ONLY
+  const isAdmin = user.role === "admin";
 
   return {
-    user: {
-      ...user,
-      role: isAdmin ? "admin" : "customer",
-    },
+    user: { ...user, role: isAdmin ? "admin" : "customer" },
     isAdmin,
   };
 }
@@ -155,7 +137,6 @@ export async function requireAuth(req: Request | NextRequest) {
 /**
  * Guard: Requires user to have verified Admin role.
  * Returns 401 if logged out, 403 if normal customer.
- * ZERO reliance on query parameters (?adminEmail=) or spoofed headers.
  */
 export async function requireAdmin(req: Request | NextRequest) {
   const session = await getSessionUser(req);

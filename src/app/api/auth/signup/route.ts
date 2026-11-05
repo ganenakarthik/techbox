@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
-import { isSoleAdminIdentifier, hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
@@ -57,11 +57,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // Role assignment based on admin authorization rules
-    const role: "admin" | "customer" =
-      isSoleAdminIdentifier(email) || isSoleAdminIdentifier(phone) || isSoleAdminIdentifier(rawClean)
-        ? "admin"
-        : "customer";
+    // SECURITY ENFORCEMENT: Open signups are strictly granted "customer" role.
+    // Admin roles can NEVER be assigned via signup. Only direct DB initialization can grant admin.
+    const role: "customer" = "customer";
 
     const passwordHash = await hashPassword(rawPassword);
 
@@ -76,8 +74,8 @@ export async function POST(req: Request) {
     recordSecurityEvent(
       "AUTH_SIGNUP",
       email,
-      `User signed up with role [${role}]`,
-      role === "admin" ? "HIGH" : "LOW"
+      `User signed up with role [customer]`,
+      "LOW"
     );
 
     // Cryptographically signed HMAC session token
@@ -104,7 +102,7 @@ export async function POST(req: Request) {
     response.cookies.set("partsly_session", token, {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
+      sameSite: "lax",
       path: "/",
       maxAge: 60 * 60 * 24 * 7, // 7 days
     });
