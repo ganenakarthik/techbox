@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSignedBypassToken, verifySignedBypassToken } from "@/lib/security";
+import { createSignedBypassToken, verifySignedBypassToken } from "@/lib/bypass";
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
@@ -62,6 +62,7 @@ export async function middleware(req: NextRequest) {
     pathname === "/pa-logo.png" ||
     pathname === "/hero-team.jpg" ||
     pathname.startsWith("/brand") ||
+    pathname.startsWith("/products") ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml";
 
@@ -69,7 +70,17 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Cryptographically verify Developer Bypass Cookie or Active User/Admin Session
+  // 3. Maintenance Mode Gate:
+  // By default, the live store is ACTIVE and accessible to all visitors.
+  // Maintenance mode only activates if MAINTENANCE_MODE is explicitly set to "true".
+  const isMaintenanceModeActive = process.env.MAINTENANCE_MODE === "true";
+
+  if (!isMaintenanceModeActive) {
+    // Store is LIVE! Guest mode visitors and search engines access the full catalog normally.
+    return NextResponse.next();
+  }
+
+  // 4. When MAINTENANCE_MODE is "true", allow staff with bypass cookie or verified session
   const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
   const sessionCookie = req.cookies.get("partsly_session")?.value;
 
@@ -87,8 +98,7 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
-  // 4. Default: Rewrite unauthenticated public visitors to /maintenance with HTTP 503 Service Unavailable
-  // Prevents search engines (Googlebot) from indexing maintenance downtime as normal content
+  // Rewrite unauthenticated public visitors to /maintenance during active maintenance mode
   const maintenanceUrl = req.nextUrl.clone();
   maintenanceUrl.pathname = "/maintenance";
   const response = NextResponse.rewrite(maintenanceUrl, {

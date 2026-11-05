@@ -1,7 +1,6 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { isSoleAdminIdentifier } from "@/lib/security";
 
 export interface UserSession {
   id: string;
@@ -59,20 +58,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
         setUser(null);
       } catch {
-        // Fallback only for genuine offline state with strict role sanitize
-        try {
-          const savedUserRaw = localStorage.getItem("partsly_user_session");
-          if (savedUserRaw) {
-            const parsed = JSON.parse(savedUserRaw);
-            // Sanitize: client cannot elevate itself to admin unless verified
-            if (parsed.role === "admin" && !isSoleAdminIdentifier(parsed.email) && !isSoleAdminIdentifier(parsed.phone)) {
-              parsed.role = "customer";
-            }
-            setUser(parsed);
-          }
-        } catch {
-          setUser(null);
-        }
+        setUser(null);
       } finally {
         setIsLoading(false);
       }
@@ -81,12 +67,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     verifySession();
   }, []);
 
-  // Strict Admin authorization check: requires BOTH admin role AND matching admin identifier
-  const isAdmin = Boolean(
-    user &&
-    user.role === "admin" &&
-    (isSoleAdminIdentifier(user.email) || isSoleAdminIdentifier(user.phone))
-  );
+  // Strict Admin authorization check: strictly derives from verified user.role === 'admin'
+  const isAdmin = Boolean(user && user.role === "admin");
 
   const openAuthModal = (mode: "login" | "signup" = "login") => {
     setAuthModalMode(mode);

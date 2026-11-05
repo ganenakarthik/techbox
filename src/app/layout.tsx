@@ -5,12 +5,8 @@ import { ThemeProvider } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { RexProvider } from "@/context/RexContext";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { CartDrawerGlobal } from "@/components/layout/CartDrawerGlobal";
-import { RexWorkbench } from "@/components/RexWorkbench";
+import { StoreShell } from "@/components/layout/StoreShell";
 import { Analytics } from "@/components/Analytics";
-import { CookieBanner } from "@/components/ui/CookieBanner";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partsly.in"),
@@ -61,27 +57,9 @@ export default function RootLayout({
           <AuthProvider>
             <CartProvider>
               <RexProvider>
-                <div className="site-shell min-h-screen flex flex-col justify-between">
-                  <div>
-                    <Navbar />
-                    <main className="pb-24 sm:pb-0 page-enter">{children}</main>
-                  </div>
-
-                  {/* Commercial E-Commerce Footer */}
-                  <Footer />
-
-                  {/* Persistent Cart & Checkout Drawer */}
-                  <CartDrawerGlobal />
-
-                  {/* Global Rex AI Hardware Workbench (Bottom-Right Widget + Mascot) */}
-                  <RexWorkbench />
-
-                  {/* Production Web Analytics */}
-                  <Analytics />
-
-                  {/* Privacy & Cookie Notice Banner */}
-                  <CookieBanner />
-                </div>
+                <StoreShell>{children}</StoreShell>
+                {/* Production Web Analytics */}
+                <Analytics />
               </RexProvider>
             </CartProvider>
           </AuthProvider>

@@ -1,17 +1,7 @@
-/**
- * Server-Side Cryptographically Locked & Expiring Quote Engine
- * Uses HMAC-SHA256 and constant-time equality checks.
- * Enforces that PCB and 3D Printing quotes cannot be altered on the client.
- */
-
 import crypto from "crypto";
-import {
-  calculatePCBQuotePrice,
-  calculatePrint3DQuotePrice,
-  PCBQuoteConfig,
-  Print3DQuoteConfig,
-} from "./manufacturingCalculations";
+import { PCBQuoteConfig, Print3DQuoteConfig, calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "./manufacturingCalculations";
 import { rupeesToPaise } from "./money";
+import { pool } from "./neon";
 
 export function getQuoteSecret(): string {
   const secret = process.env.QUOTE_SECRET || process.env.QUOTE_SECRET_SALT;
@@ -44,6 +34,60 @@ export interface SignedQuote {
   status: "ACTIVE" | "EXPIRED" | "CONVERTED";
 }
 
+// In-memory replay attack prevention tracker
+export const usedQuoteIds = new Set<string>();
+
+/**
+ * Checks if a quote has already been redeemed in an order
+ */
+export async function isQuoteUsed(quoteId: string): Promise<boolean> {
+  if (usedQuoteIds.has(quoteId)) return true;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(`SELECT 1 FROM used_quotes WHERE quote_id = $1 LIMIT 1`, [quoteId]);
+      if (res.rows.length > 0) {
+        usedQuoteIds.add(quoteId);
+        return true;
+      }
+    } catch {
+      // In-memory set protects dev / local
+    } finally {
+      client.release();
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Marks a quote as used inside an atomic order transaction
+ */
+export async function markQuoteAsUsed(quoteId: string, orderId: string): Promise<boolean> {
+  if (usedQuoteIds.has(quoteId)) return false;
+  usedQuoteIds.add(quoteId);
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `INSERT INTO used_quotes (quote_id, order_id, used_at)
+         VALUES ($1, $2, now())
+         ON CONFLICT (quote_id) DO NOTHING`,
+        [quoteId, orderId]
+      );
+      if (res.rowCount === 0) return false;
+    } catch {
+      // ignore
+    } finally {
+      client.release();
+    }
+  }
+
+  return true;
+}
+
 /**
  * Computes deterministic hash of manufacturing parameters
  */
@@ -52,7 +96,7 @@ export function hashParams(params: unknown): string {
 }
 
 /**
- * Signs quote payload using HMAC-SHA256
+ * Signs quote payload using canonical JSON and HMAC-SHA256
  */
 export function signQuotePayload(p: {
   id: string;
@@ -64,8 +108,19 @@ export function signQuotePayload(p: {
   userId?: string;
   fileSha256?: string;
 }): string {
-  const payloadString = `${p.id}:${p.type}:${p.subtotalPaise}:${p.grandTotalPaise}:${p.paramsHash}:${p.validUntil}:${p.userId || ""}:${p.fileSha256 || ""}`;
-  return crypto.createHmac("sha256", getQuoteSecret()).update(payloadString).digest("hex");
+  // Signing canonical JSON string eliminates field-separator shifting attacks
+  const canonicalString = JSON.stringify({
+    id: p.id,
+    type: p.type,
+    subtotalPaise: p.subtotalPaise,
+    grandTotalPaise: p.grandTotalPaise,
+    paramsHash: p.paramsHash,
+    validUntil: p.validUntil,
+    userId: p.userId || null,
+    fileSha256: p.fileSha256 || null,
+  });
+
+  return crypto.createHmac("sha256", getQuoteSecret()).update(canonicalString).digest("hex");
 }
 
 /**

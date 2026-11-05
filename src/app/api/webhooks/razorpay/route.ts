@@ -11,18 +11,19 @@ export async function POST(req: Request) {
 
     if (!webhookSecret) {
       if (process.env.NODE_ENV === "production") {
-        throw new Error("RAZORPAY_WEBHOOK_SECRET must be configured in production.");
+        console.error("FATAL: RAZORPAY_WEBHOOK_SECRET is not configured in production");
+        return new Response("Webhook secret unconfigured", { status: 500 });
       }
     }
 
-    const secretToUse = webhookSecret || "PARTSLY_DEV_WEBHOOK_SECRET_DO_NOT_USE_IN_PROD_1234567890";
+    const secretToUse = webhookSecret || "PARTSLY_DEV_TEST_WEBHOOK_SECRET_32_CHARS";
 
     if (!signatureHeader) {
-      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Missing Razorpay webhook signature header", "HIGH");
+      recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", "webhook", "Missing Razorpay webhook signature header", "HIGH");
       return NextResponse.json({ success: false, message: "Missing signature header" }, { status: 400 });
     }
 
-    // Cryptographic HMAC-SHA256 calculation
+    // Cryptographic HMAC-SHA256 signature calculation
     const expectedSignature = crypto
       .createHmac("sha256", secretToUse)
       .update(rawBody)
@@ -37,26 +38,27 @@ export async function POST(req: Request) {
       crypto.timingSafeEqual(sigBuffer, expectedBuffer);
 
     if (!isValid) {
-      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "webhook", "Forged Razorpay webhook signature rejected", "CRITICAL");
+      recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", "webhook", "Forged Razorpay webhook signature rejected", "CRITICAL");
       return NextResponse.json({ success: false, message: "Invalid webhook signature" }, { status: 400 });
     }
 
     const event = JSON.parse(rawBody);
     const eventType = event.event;
 
+    // 1. PAYMENT CAPTURED / ORDER PAID (Strict amount matching, only on gateway_order_id)
     if (eventType === "payment.captured" || eventType === "order.paid") {
       const paymentEntity = event?.payload?.payment?.entity;
       if (!paymentEntity) {
-        return new Response("Missing payment entity in payload", { status: 400 });
+        return NextResponse.json({ success: false, message: "Missing payment entity in payload" }, { status: 400 });
       }
 
       const paymentId: string = paymentEntity.id;
       const gatewayOrderId: string = paymentEntity.order_id;
       const grandTotalPaise: number = paymentEntity.amount;
-      const clientOrderId: string = paymentEntity.notes?.order_id || "";
       const customerEmail: string = paymentEntity.email || "customer";
 
-      // Idempotently transition PENDING_PAYMENT -> PAID, strictly verifying grandTotalPaise and gatewayOrderId
+      let rowsUpdated = 0;
+
       if (pool) {
         const client = await pool.connect();
         try {
@@ -65,18 +67,29 @@ export async function POST(req: Request) {
              SET status = 'PAID', 
                  gateway_payment_id = $1, 
                  updated_at = now()
-             WHERE (gateway_order_id = $2 OR id = $3)
+             WHERE gateway_order_id = $2
                AND status = 'PENDING_PAYMENT'
-               AND (grand_total_paise = $4 OR grand_total_paise IS NULL)`,
-            [paymentId, gatewayOrderId, clientOrderId, grandTotalPaise]
+               AND grand_total_paise = $3
+             RETURNING id, grand_total_paise, status`,
+            [paymentId, gatewayOrderId, grandTotalPaise]
           );
 
-          if (res.rowCount && res.rowCount > 0) {
+          rowsUpdated = res.rowCount || 0;
+
+          if (rowsUpdated > 0) {
             recordSecurityEvent(
-              "ORDER_STATUS_MUTATION",
+              "WEBHOOK_PAYMENT_CAPTURED",
               customerEmail,
-              `Order moved to PAID via Webhook (Razorpay PayID: ${paymentId}, GatewayOrderID: ${gatewayOrderId})`,
+              `Order [${res.rows[0].id}] marked PAID (Razorpay PayID: ${paymentId}, GatewayOrderID: ${gatewayOrderId}, Amount: ₹${grandTotalPaise / 100})`,
               "LOW"
+            );
+          } else {
+            // Alert on mismatch: wrong amount, unknown gateway order ID, or expired order
+            recordSecurityEvent(
+              "WEBHOOK_PAYMENT_MISMATCH",
+              customerEmail,
+              `Payment capture anomaly: Gateway order [${gatewayOrderId}] could not transition to PAID with amount [${grandTotalPaise} paise]. Possible expired order or amount mismatch.`,
+              "CRITICAL"
             );
           }
         } finally {
@@ -84,29 +97,86 @@ export async function POST(req: Request) {
         }
       } else if (sql) {
         try {
-          await sql`
+          const res = await sql`
             UPDATE orders 
             SET status = 'PAID', 
                 gateway_payment_id = ${paymentId}, 
                 updated_at = now()
-            WHERE (gateway_order_id = ${gatewayOrderId} OR id = ${clientOrderId})
+            WHERE gateway_order_id = ${gatewayOrderId}
               AND status = 'PENDING_PAYMENT'
-              AND (grand_total_paise = ${grandTotalPaise} OR grand_total_paise IS NULL)
+              AND grand_total_paise = ${grandTotalPaise}
+            RETURNING id, grand_total_paise, status
           `;
+          rowsUpdated = res.length;
         } catch (err) {
-          console.warn("Neon SQL webhook update error:", err);
+          console.warn("Neon SQL webhook update note:", err);
         }
       }
 
       // Memory fallback for tests / local dev
-      if (clientOrderId) {
-        await updateOrderStatusInDB(clientOrderId, "PAID");
+      if (gatewayOrderId) {
+        await updateOrderStatusInDB(gatewayOrderId, "PAID");
       }
+    }
+
+    // 2. PAYMENT FAILED
+    else if (eventType === "payment.failed") {
+      const paymentEntity = event?.payload?.payment?.entity;
+      const gatewayOrderId: string = paymentEntity?.order_id || "";
+      const customerEmail: string = paymentEntity?.email || "customer";
+
+      if (pool && gatewayOrderId) {
+        const client = await pool.connect();
+        try {
+          await client.query(
+            `UPDATE orders 
+             SET status = 'PAYMENT_FAILED', updated_at = now()
+             WHERE gateway_order_id = $1 AND status = 'PENDING_PAYMENT'`,
+            [gatewayOrderId]
+          );
+        } finally {
+          client.release();
+        }
+      }
+
+      recordSecurityEvent(
+        "WEBHOOK_PAYMENT_FAILED",
+        customerEmail,
+        `Payment failed for Gateway Order [${gatewayOrderId}]: ${paymentEntity?.error_description || "Unknown failure"}`,
+        "MEDIUM"
+      );
+    }
+
+    // 3. REFUND PROCESSED
+    else if (eventType === "refund.processed") {
+      const refundEntity = event?.payload?.refund?.entity;
+      const paymentId: string = refundEntity?.payment_id || "";
+
+      if (pool && paymentId) {
+        const client = await pool.connect();
+        try {
+          await client.query(
+            `UPDATE orders 
+             SET status = 'REFUNDED', updated_at = now()
+             WHERE gateway_payment_id = $1`,
+            [paymentId]
+          );
+        } finally {
+          client.release();
+        }
+      }
+
+      recordSecurityEvent(
+        "ORDER_STATUS_MUTATION",
+        "system",
+        `Refund processed for Payment [${paymentId}], amount: ₹${(refundEntity?.amount || 0) / 100}`,
+        "LOW"
+      );
     }
 
     return NextResponse.json({ success: true, received: true });
   } catch (err: any) {
     console.error("Razorpay Webhook Handler Error:", err);
-    return new Response(err?.message || "Internal Webhook Error", { status: 500 });
+    return NextResponse.json({ success: false, error: err?.message || "Internal Webhook Error" }, { status: 500 });
   }
 }

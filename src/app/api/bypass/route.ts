@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSignedBypassToken } from "@/lib/security";
+import { createSignedBypassToken } from "@/lib/bypass";
 
 function getValidSecrets(): string[] {
   // Passkey is strictly retrieved from secure server-side environment variables

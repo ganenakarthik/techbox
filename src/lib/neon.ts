@@ -66,8 +66,8 @@ export interface DBRFQ {
   createdAt: string;
 }
 
-// Default Admin Password Pre-hashed with current salt (password: "admin123")
-const ADMIN_INIT_HASH = "171f7f268f65c78ec35c67c19b2f73f7f3142ee17ef586c6a6f4c494f8c02b84";
+// Default Admin Password Pre-hashed with scrypt (password: "admin123")
+const ADMIN_INIT_HASH = "scrypt$32768$8$1$UGFydHNseUFkbWluU2FsdA==$z1on2RkkZQAK0361Ulh4oxiCmNaB2Jwd0zj0pdmWwdItUQhcKMhG2iorry++x03TaqPKY0x7d7HJMmo3N4N2tw==";
 
 // In-Memory Ledger for Active Session Data
 export const inMemoryUsers: DBUser[] = [

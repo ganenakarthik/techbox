@@ -5,7 +5,7 @@ import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { requireAuth, getSessionUser } from "@/lib/auth";
-import { verifySignedQuote } from "@/lib/quotes";
+import { verifySignedQuote, isQuoteUsed, markQuoteAsUsed } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
@@ -111,6 +111,15 @@ export async function POST(request: Request) {
           if (!verification.isValid || !verification.verifiedGrandTotalPaise) {
             throw new Error(`Tampered or expired custom quote: ${verification.reason || 'Verification failed'}`);
           }
+          // User binding validation
+          if (item.quote.userId && userId && item.quote.userId !== userId) {
+            throw new Error("Quote is bound to a different user account.");
+          }
+          // One-time use replay attack protection
+          const alreadyUsed = await isQuoteUsed(item.quote.id);
+          if (alreadyUsed) {
+            throw new Error(`Quote '${item.quote.id}' has already been redeemed in an existing order (Replay attack blocked).`);
+          }
           const verifiedQuotePrice = Math.round(verification.verifiedGrandTotalPaise / 100);
           return {
             id: sanitizeInput(String(item.id || item.quote.id)),
@@ -121,6 +130,7 @@ export async function POST(request: Request) {
             quantity: 1, // Custom quotes are 1 unit per quote signature
             sku: `CUST-${item.quote.type || "MFG"}`,
             hsnCode: item.quote.type === "PCB" ? "85340000" : "84779000",
+            quoteId: item.quote.id,
           };
         }
 
@@ -193,6 +203,13 @@ export async function POST(request: Request) {
       gatewayOrderId,
       status: initialStatus,
     });
+
+    // Enforce one-time quote redemption
+    for (const item of verifiedItems) {
+      if ((item as any).quoteId) {
+        await markQuoteAsUsed((item as any).quoteId, order.id);
+      }
+    }
 
     return NextResponse.json({
       success: true,
