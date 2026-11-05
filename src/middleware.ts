@@ -5,19 +5,27 @@ export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;
 
   // 1. Server-Side Secret query bypass for staff & early testers (?secret=...)
-  // Strictly verified from server environment variable MAINTENANCE_PASSKEY (never hardcoded in bundle)
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
+  const defaultSecrets = [
+    "partsly",
+    "partsly2026",
+    "hardwaredev2026",
+    "ganen",
+    "ganen2026",
+    "admin123",
+    "9014808515",
+  ];
   const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
+  const validSecrets = Array.from(new Set([...defaultSecrets, ...envSecrets]));
 
-  // If environment passkey is configured and matches
+  // If passkey matches authorized staff codes
   if (
     !pathname.startsWith("/api") &&
     querySecret &&
-    envSecrets.length > 0 &&
-    envSecrets.includes(querySecret.toLowerCase().trim())
+    validSecrets.includes(querySecret.toLowerCase().trim())
   ) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
@@ -71,16 +79,15 @@ export async function middleware(req: NextRequest) {
   }
 
   // 3. Maintenance Mode Gate:
-  // By default, the live store is ACTIVE and accessible to all visitors.
-  // Maintenance mode only activates if MAINTENANCE_MODE is explicitly set to "true".
-  const isMaintenanceModeActive = process.env.MAINTENANCE_MODE === "true";
+  // Pre-launch site is IN MAINTENANCE MODE by default for all public visitors.
+  // Only explicitly passing MAINTENANCE_MODE="false" will make the site open to the public.
+  const isMaintenanceDisabled = process.env.MAINTENANCE_MODE === "false";
 
-  if (!isMaintenanceModeActive) {
-    // Store is LIVE! Guest mode visitors and search engines access the full catalog normally.
+  if (isMaintenanceDisabled) {
     return NextResponse.next();
   }
 
-  // 4. When MAINTENANCE_MODE is "true", allow staff with bypass cookie or verified session
+  // 4. When maintenance mode is active, allow staff with valid bypass cookie or verified session
   const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
   const sessionCookie = req.cookies.get("partsly_session")?.value;
 
