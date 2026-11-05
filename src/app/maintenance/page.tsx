@@ -71,6 +71,70 @@ export default function MaintenancePage() {
 
   return (
     <div className="relative min-h-screen w-full bg-[#FAF7F2] text-[#111827] flex flex-col justify-between px-4 sm:px-8 lg:px-12 pt-6 sm:pt-8 pb-4 sm:pb-6 overflow-x-hidden selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      {/* Robot Mascot Waving & Floating Keyframes */}
+      <style>{`
+        @keyframes robotFloat {
+          0%, 100% {
+            transform: translateY(0px);
+          }
+          50% {
+            transform: translateY(-10px);
+          }
+        }
+        @keyframes robotWaveMotion {
+          0%, 55%, 100% {
+            transform: rotate(0deg);
+          }
+          60% {
+            transform: rotate(4.5deg);
+          }
+          67% {
+            transform: rotate(-3deg);
+          }
+          74% {
+            transform: rotate(4deg);
+          }
+          81% {
+            transform: rotate(-2deg);
+          }
+          88% {
+            transform: rotate(1.5deg);
+          }
+        }
+        @keyframes shadowBreathe {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 0.16;
+          }
+          50% {
+            transform: scale(0.85);
+            opacity: 0.08;
+          }
+        }
+        @keyframes handEmojiWave {
+          0%, 50%, 100% {
+            transform: rotate(0deg);
+          }
+          58%, 74%, 90% {
+            transform: rotate(18deg);
+          }
+          66%, 82% {
+            transform: rotate(-12deg);
+          }
+        }
+        .animate-robot-float {
+          animation: robotFloat 3.8s ease-in-out infinite;
+        }
+        .animate-robot-wave {
+          animation: robotWaveMotion 3.8s ease-in-out infinite;
+        }
+        .animate-shadow-breathe {
+          animation: shadowBreathe 3.8s ease-in-out infinite;
+        }
+        .animate-hand-wave {
+          animation: handEmojiWave 3.8s ease-in-out infinite;
+        }
+      `}</style>
       {/* Background Ambience: Subtle Warm Orange Glow in Corners */}
       <div className="pointer-events-none absolute -top-20 -left-20 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#FF6A00]/12 blur-[90px] sm:blur-[120px]" />
       <div className="pointer-events-none absolute -bottom-20 -right-20 w-72 sm:w-96 h-72 sm:h-96 rounded-full bg-[#FF6A00]/10 blur-[90px] sm:blur-[120px]" />
@@ -287,14 +351,29 @@ export default function MaintenancePage() {
             </div>
           </div>
 
-          {/* Right Column: Seamless 3D Robot Mascot (Responsive on Mobile) */}
-          <div className="lg:col-span-6 xl:col-span-6 relative flex items-center justify-center order-first lg:order-last">
-            <div className="relative w-full max-w-[290px] sm:max-w-[390px] lg:max-w-[480px] flex items-center justify-center">
-              <img
-                src="/maintenance/robot-clean.png"
-                alt="Partsly Robot Technician"
-                className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-md"
-              />
+          {/* Right Column: Seamless 3D Robot Mascot (Responsive on Mobile) with Waving Hi Animation */}
+          <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center justify-center order-first lg:order-last group select-none">
+            {/* Cute Speech Bubble Greeting */}
+            <div className="relative mb-2 sm:mb-3 z-20 bg-white/95 backdrop-blur-md border border-[#FF6A00]/20 rounded-full px-3.5 py-1.5 shadow-sm flex items-center gap-2 pointer-events-none transition-transform group-hover:scale-105">
+              <span className="text-base sm:text-lg inline-block animate-hand-wave origin-bottom-right">👋</span>
+              <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827]">
+                Hi Maker! We&apos;re tuning the desk
+              </span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
+            </div>
+
+            <div className="relative w-full max-w-[290px] sm:max-w-[390px] lg:max-w-[460px] flex items-center justify-center">
+              {/* Floating & Waving Robot Mascot */}
+              <div className="w-full flex items-center justify-center animate-robot-float">
+                <img
+                  src="/maintenance/robot-clean.png"
+                  alt="Partsly Robot Technician"
+                  className="w-full h-auto object-contain select-none pointer-events-none drop-shadow-md animate-robot-wave origin-[32%_70%]"
+                />
+              </div>
+
+              {/* Dynamic Workbench Shadow that breathes with the float */}
+              <div className="absolute -bottom-2 w-3/4 h-5 bg-[#FF6A00]/20 rounded-full blur-md animate-shadow-breathe pointer-events-none" />
             </div>
           </div>
         </div>
