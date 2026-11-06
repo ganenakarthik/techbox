@@ -90,7 +90,7 @@ export const Footer: React.FC = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Verified Hardware
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#FF6A00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#B33E00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
                 Commercial Order Receipt
               </span>
             </div>
@@ -198,6 +198,9 @@ export const Footer: React.FC = () => {
                   </span>
                   <input
                     type="email"
+                    id="newsletter-email"
+                    name="email"
+                    aria-label="Email address for component dispatch updates"
                     value={emailSub}
                     onChange={(e) => setEmailSub(e.target.value)}
                     placeholder="engineer@college.edu"
@@ -234,7 +237,7 @@ export const Footer: React.FC = () => {
               <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#FF6A00] hover:underline">grievance@partsly.in</a>)
+              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#FF6A00] underline font-semibold">grievance@partsly.in</a>)
             </div>
           </div>
         </div>

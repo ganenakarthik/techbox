@@ -162,6 +162,7 @@ export const Navbar: React.FC = () => {
             {/* Rex AI Pill Button with Cute Mascot (AI Parts Assistant) */}
             <button
               onClick={() => openRex()}
+              aria-label="Rex AI: Parts & BOM Hardware Assistant"
               className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2.5 sm:px-3 rounded-full bg-gradient-to-r from-[#FFF0E4] via-white to-[#FFF7F0] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-heading font-extrabold text-xs transition-all shadow-2xs hover:shadow-[0_4px_16px_rgba(255,106,0,0.2)] cursor-pointer group"
               title="Rex AI: Parts & BOM Hardware Assistant (Ctrl+J)"
             >
@@ -209,6 +210,7 @@ export const Navbar: React.FC = () => {
             ) : (
               <button
                 onClick={() => openAuthModal("login")}
+                aria-label="Sign In to Partsly"
                 className="flex items-center gap-1 sm:gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-full border border-[#FF6A00]/30 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer shadow-2xs"
               >
                 <User className="w-4 h-4 text-[#171717]" />
@@ -237,6 +239,7 @@ export const Navbar: React.FC = () => {
             {/* Cart Capsule Pill */}
             <button
               onClick={() => setIsCartOpen(true)}
+              aria-label={`Shopping Cart with ${totalCartCount} items`}
               className="btn-electric-sweep flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white px-3 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-[0_4px_20px_rgba(255,106,0,0.35)] hover:shadow-[0_6px_26px_rgba(255,106,0,0.45)] active:scale-95 cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4 text-white" />
@@ -258,6 +261,8 @@ export const Navbar: React.FC = () => {
             <div className="relative flex-shrink-0">
               <button
                 onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
+                aria-expanded={isCategoryMenuOpen}
+                aria-label="Toggle All Departments Menu"
                 className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs ${
                   isCategoryMenuOpen
                     ? "bg-[#FF6A00] text-white shadow-[0_4px_16px_rgba(255,106,0,0.35)]"
@@ -426,13 +431,13 @@ export const Navbar: React.FC = () => {
                     href={tab.href}
                     className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
                       isActive
-                        ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
+                        ? "bg-[#FFF0E4] text-[#B33E00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
                         : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
                     }`}
                   >
                     {(() => {
                       const TabIcon = TAB_ICONS[tab.icon] || Cpu;
-                      return <TabIcon className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${isActive ? "text-[#FF6A00]" : "text-[#94A3B8]"}`} />;
+                      return <TabIcon className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${isActive ? "text-[#B33E00]" : "text-[#94A3B8]"}`} />;
                     })()}
                     <span>{tab.label}</span>
                   </Link>
@@ -447,7 +452,7 @@ export const Navbar: React.FC = () => {
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
                   pathname === "/pcb"
                     ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
-                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
+                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#B33E00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
                 }`}
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
@@ -494,8 +499,8 @@ export const Navbar: React.FC = () => {
             aria-label="Home page"
             className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
               pathname === "/"
-                ? "text-[#FF6A00] font-heading font-black"
-                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+                ? "text-[#CC4E00] font-heading font-black"
+                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
             <span className="material-symbols-outlined text-2xl leading-none">home</span>
@@ -507,8 +512,8 @@ export const Navbar: React.FC = () => {
             aria-label="Components catalog"
             className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
               pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                ? "text-[#FF6A00] font-heading font-black"
-                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+                ? "text-[#CC4E00] font-heading font-black"
+                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
             <span className="material-symbols-outlined text-2xl leading-none">grid_view</span>
@@ -529,8 +534,8 @@ export const Navbar: React.FC = () => {
             aria-label="Saved components"
             className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all relative ${
               pathname.includes("wishlist")
-                ? "text-[#FF6A00] font-heading font-black"
-                : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
+                ? "text-[#CC4E00] font-heading font-black"
+                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
             <span className="material-symbols-outlined text-2xl leading-none">favorite</span>

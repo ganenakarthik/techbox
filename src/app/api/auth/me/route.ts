@@ -5,7 +5,7 @@ export async function GET(req: NextRequest) {
   try {
     const session = await getSessionUser(req);
     if (!session) {
-      return NextResponse.json({ success: false, user: null }, { status: 401 });
+      return NextResponse.json({ success: false, user: null, authenticated: false }, { status: 200 });
     }
 
     const response = NextResponse.json({
@@ -35,8 +35,8 @@ export async function GET(req: NextRequest) {
     return response;
   } catch {
     return NextResponse.json(
-      { success: false, user: null, message: "Authentication validation error." },
-      { status: 401 }
+      { success: false, user: null, authenticated: false, message: "Authentication validation error." },
+      { status: 200 }
     );
   }
 }

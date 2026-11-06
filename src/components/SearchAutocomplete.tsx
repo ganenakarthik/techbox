@@ -269,6 +269,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             <button
               type="button"
               onClick={handleClear}
+              aria-label="Clear search query"
               className="w-5 h-5 rounded-full text-[#94A3B8] hover:text-[#171717] hover:bg-[#F1F5F9] flex items-center justify-center transition-colors mr-1 cursor-pointer"
               title="Clear search"
             >
@@ -288,6 +289,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
         {/* Action Button */}
         <button
           type="submit"
+          aria-label="Search Hardware Catalog"
           className="btn-electric-sweep w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center transition-all shadow-[0_2px_12px_rgba(255,106,0,0.35)] hover:scale-105 active:scale-95 cursor-pointer flex-shrink-0"
           title="Search Hardware Catalog"
         >
