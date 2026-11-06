@@ -2,6 +2,7 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { pool, sql } from "@/lib/neon";
+import { isCloudStorageConfigured, uploadToCloudStorage } from "@/lib/cloudStorage";
 
 export const MAX_UPLOAD_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
 export const MAX_ZIP_UNCOMPRESSED_BYTES = 100 * 1024 * 1024; // 100 MB max expanded size (anti zip-bomb)
@@ -174,12 +175,32 @@ export async function processManufacturingUpload({
   const fileId = `UPL-${type}-${crypto.randomUUID()}`;
   const safeExt = path.extname(originalName).toLowerCase() || (type === "PCB" ? ".zip" : ".stl");
 
-  // Storage path isolated by userId
-  const storageDir = path.join(process.cwd(), "storage", "private", "manufacturing", userId);
-  const targetPath = path.join(storageDir, `${fileId}${safeExt}`);
+  let finalStoragePath: string;
 
-  await fs.mkdir(storageDir, { recursive: true }).catch(() => {});
-  await fs.writeFile(targetPath, buffer).catch(() => {});
+  // 1. Primary: Cloudflare R2 / AWS S3 Private Object Storage
+  if (isCloudStorageConfigured()) {
+    const cloudKey = `manufacturing/${userId}/${fileId}${safeExt}`;
+    const contentType = type === "PCB" ? "application/zip" : "model/stl";
+    const uploadRes = await uploadToCloudStorage({
+      key: cloudKey,
+      buffer,
+      contentType,
+      metadata: {
+        userId,
+        fileSha256,
+        originalName,
+        type,
+      },
+    });
+    finalStoragePath = uploadRes.storageUri;
+  } else {
+    // 2. Secondary Local Disk Fallback (Local Dev & Offline Testing)
+    const storageDir = path.join(process.cwd(), "storage", "private", "manufacturing", userId);
+    const targetPath = path.join(storageDir, `${fileId}${safeExt}`);
+    await fs.mkdir(storageDir, { recursive: true }).catch(() => {});
+    await fs.writeFile(targetPath, buffer).catch(() => {});
+    finalStoragePath = targetPath;
+  }
 
   const record: UploadedFileRecord = {
     id: fileId,
@@ -188,7 +209,7 @@ export async function processManufacturingUpload({
     fileName: originalName,
     fileSize: buffer.length,
     fileSha256,
-    storagePath: targetPath,
+    storagePath: finalStoragePath,
     createdAt: new Date().toISOString(),
   };
 
@@ -200,7 +221,7 @@ export async function processManufacturingUpload({
       await client.query(
         `INSERT INTO manufacturing_uploads (id, user_id, type, original_name, file_size, file_sha256, storage_path, created_at)
          VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
-        [fileId, userId, type, originalName, buffer.length, fileSha256, targetPath]
+        [fileId, userId, type, originalName, buffer.length, fileSha256, finalStoragePath]
       );
     } catch (err) {
       console.warn("Neon upload insert note:", err);
