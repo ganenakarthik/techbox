@@ -119,6 +119,32 @@ describe("CartContext State & Financial Ledger", () => {
     expect(result.current.grandTotal).toBe(949);
   });
 
+  it("should apply VIP200 voucher and deduct flat ₹200", () => {
+    const { result } = renderHook(() => useCart(), { wrapper });
+
+    act(() => {
+      result.current.clearCart();
+      result.current.addToCart({
+        id: "board-esp32",
+        name: "ESP32",
+        price: 600,
+        specs: "Wi-Fi + BT",
+        image: "/esp32.png",
+      });
+    });
+
+    let applied = false;
+    act(() => {
+      applied = result.current.applyCoupon("VIP200");
+    });
+
+    expect(applied).toBe(true);
+    expect(result.current.couponCode).toBe("VIP200");
+    expect(result.current.discountAmount).toBe(200);
+    // Net items = 400 + 49 shipping = 449
+    expect(result.current.grandTotal).toBe(449);
+  });
+
   it("should reject invalid coupons", () => {
     const { result } = renderHook(() => useCart(), { wrapper });
 

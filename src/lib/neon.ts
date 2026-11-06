@@ -279,10 +279,13 @@ export async function ensureDatabaseSchema() {
       );
     `;
 
-    // Seed default coupon
+    // Seed default coupons
     await sql`
       INSERT INTO coupons (code, discount_type, discount_value, min_order_amount, is_active)
-      VALUES ('PARTSLY10', 'PERCENTAGE', 10.00, 499.00, true)
+      VALUES 
+        ('PARTSLY10', 'PERCENTAGE', 10.00, 499.00, true),
+        ('VIP200', 'FIXED', 200.00, 499.00, true),
+        ('WELCOME200', 'FIXED', 200.00, 499.00, true)
       ON CONFLICT (code) DO NOTHING;
     `;
   } catch (err) {

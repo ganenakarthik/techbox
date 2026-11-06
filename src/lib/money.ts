@@ -62,14 +62,23 @@ export function computeOrderPricing(
 
   // 2. Coupon Validation & Discount in Paise
   let discountPercentage = 0;
+  let fixedDiscountPaise = 0;
   const cleanCoupon = (couponCode || "").trim().toUpperCase();
   if (cleanCoupon === "PARTSLY10" || cleanCoupon === "WELCOME10") {
     discountPercentage = 10;
   } else if (cleanCoupon === "PARTSLY20") {
     discountPercentage = 20;
+  } else if (cleanCoupon === "VIP200" || cleanCoupon === "WELCOME200" || cleanCoupon === "LAUNCH200") {
+    // ₹200 launch VIP voucher (min subtotal ₹499 = 49,900 paise)
+    if (subtotalPaise >= 49900) {
+      fixedDiscountPaise = 20000; // ₹200 = 20,000 paise
+    }
   }
 
-  const discountPaise = Math.round((subtotalPaise * discountPercentage) / 100);
+  const discountPaise =
+    fixedDiscountPaise > 0
+      ? Math.min(subtotalPaise, fixedDiscountPaise)
+      : Math.round((subtotalPaise * discountPercentage) / 100);
   const netItemsPaise = Math.max(0, subtotalPaise - discountPaise);
 
   // 3. GST Calculation (18% inclusive in catalog MRP prices)

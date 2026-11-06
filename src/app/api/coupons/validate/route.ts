@@ -35,6 +35,27 @@ const DEFAULT_COUPONS: Record<string, CouponRule> = {
     maxDiscountAmount: 1000,
     isActive: true,
   },
+  VIP200: {
+    code: "VIP200",
+    discountType: "FIXED",
+    discountValue: 200,
+    minOrderAmount: 499,
+    isActive: true,
+  },
+  WELCOME200: {
+    code: "WELCOME200",
+    discountType: "FIXED",
+    discountValue: 200,
+    minOrderAmount: 499,
+    isActive: true,
+  },
+  LAUNCH200: {
+    code: "LAUNCH200",
+    discountType: "FIXED",
+    discountValue: 200,
+    minOrderAmount: 499,
+    isActive: true,
+  },
 };
 
 export async function POST(req: Request) {

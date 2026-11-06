@@ -78,6 +78,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [pincode, setPincode] = useState("560001");
   const [couponCode, setCouponCode] = useState("");
   const [discountPercentage, setDiscountPercentage] = useState(0);
+  const [fixedDiscount, setFixedDiscount] = useState(0);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const applyCoupon = (code: string): boolean => {
@@ -85,10 +86,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (formatted === "PARTSLY10" || formatted === "WELCOME10") {
       setCouponCode(formatted);
       setDiscountPercentage(10);
+      setFixedDiscount(0);
       return true;
     } else if (formatted === "PARTSLY20") {
       setCouponCode(formatted);
       setDiscountPercentage(20);
+      setFixedDiscount(0);
+      return true;
+    } else if (formatted === "VIP200" || formatted === "WELCOME200" || formatted === "LAUNCH200") {
+      setCouponCode(formatted);
+      setFixedDiscount(200);
+      setDiscountPercentage(0);
       return true;
     }
     return false;
@@ -145,7 +153,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discountAmount = Math.round((subtotal * discountPercentage) / 100);
+  const discountAmount =
+    fixedDiscount > 0
+      ? Math.min(subtotal, fixedDiscount)
+      : Math.round((subtotal * discountPercentage) / 100);
   const netItemsAmount = Math.max(0, subtotal - discountAmount);
   // Catalog prices are GST-inclusive: Extract 18% GST rather than double-charging
   const taxableAmount = Math.round((netItemsAmount / 1.18) * 100) / 100;

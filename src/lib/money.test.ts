@@ -71,4 +71,28 @@ describe("Money & Currency Engine (Rule A4: Integer Paise Arithmetic)", () => {
     expect(breakdown.grandTotalPaise).toBe(94900);
     expect(breakdown.grandTotalRupees).toBe(949);
   });
+
+  it("should apply VIP200 flat ₹200 voucher accurately when subtotal meets threshold", () => {
+    // Subtotal = ₹600 (60,000 paise) >= ₹499
+    // Voucher: VIP200 -> ₹200 off (20,000 paise)
+    // Net items = 40,000 paise (₹400) < ₹999 -> Shipping = ₹49 (4,900 paise)
+    // Grand Total = 40,000 + 4,900 = 44,900 paise (₹449)
+    const breakdown = computeOrderPricing([{ priceRupees: 600, quantity: 1 }], "VIP200");
+
+    expect(breakdown.subtotalPaise).toBe(60000);
+    expect(breakdown.discountPaise).toBe(20000);
+    expect(breakdown.discountRupees).toBe(200);
+    expect(breakdown.shippingPaise).toBe(4900);
+    expect(breakdown.grandTotalPaise).toBe(44900);
+    expect(breakdown.grandTotalRupees).toBe(449);
+  });
+
+  it("should reject VIP200 when subtotal is below minimum threshold of ₹499", () => {
+    // Subtotal = ₹300 (30,000 paise) < ₹499 -> 0 discount
+    const breakdown = computeOrderPricing([{ priceRupees: 300, quantity: 1 }], "VIP200");
+
+    expect(breakdown.subtotalPaise).toBe(30000);
+    expect(breakdown.discountPaise).toBe(0);
+    expect(breakdown.discountRupees).toBe(0);
+  });
 });
