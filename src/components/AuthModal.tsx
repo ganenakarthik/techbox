@@ -216,7 +216,7 @@ export function AuthModal() {
                 Enter the code sent to <strong className="text-[#171717] font-semibold">{identifier}</strong>
               </span>
             ) : view === "login" ? (
-              "Get access to your Orders, Wishlist & Instant Quotes"
+              "Access component orders, tracking & GST invoices"
             ) : (
               "Join 10,000+ makers & engineering teams across India"
             )}
@@ -430,7 +430,7 @@ export function AuthModal() {
               </>
             ) : (
               <>
-                <span>Sign In</span>
+                <span>Sign In to Partsly</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
@@ -560,7 +560,7 @@ export function AuthModal() {
         <div className="pt-2 border-t border-[#171717]/8 flex items-center justify-center gap-3 text-[10px] font-heading font-semibold text-[#737373]">
           <div className="flex items-center gap-1">
             <Shield className="w-3 h-3 text-[#FF6A00]" />
-            <span>100% Genuine</span>
+            <span>Verified Components</span>
           </div>
           <span className="text-[#171717]/20">•</span>
           <div className="flex items-center gap-1">
