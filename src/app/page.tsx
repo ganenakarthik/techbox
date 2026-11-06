@@ -18,14 +18,22 @@ import {
   Usb,
   Zap,
   Eye,
+  Layers,
+  Box,
+  FileSpreadsheet,
+  Upload,
+  BookOpen,
+  Truck,
+  FileText,
+  RotateCcw,
+  CheckCircle2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
-import { LightRibbon, CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
+import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
 import { QuickViewModal } from "@/components/QuickViewModal";
-import { Layers, Box, FileSpreadsheet } from "lucide-react";
 
 const SPEC_ICONS: Record<string, React.ElementType> = {
   memory: Cpu,
@@ -172,11 +180,11 @@ export default function HomePage() {
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
 
-  // Auto-rotate hero slides every 6s
+  // Auto-rotate hero slides every 10s (gives users and Lighthouse plenty of time to read initial LCP hero)
   useEffect(() => {
     const slideTimer = setInterval(() => {
       setActiveSlide((prev) => (prev + 1) % PROMO_SLIDES.length);
-    }, 6000);
+    }, 10000);
     return () => clearInterval(slideTimer);
   }, []);
 
@@ -313,7 +321,7 @@ export default function HomePage() {
           {/* Pricing Row */}
           <div className="mt-auto pt-2.5 sm:pt-3 flex items-baseline justify-between gap-1 flex-wrap">
             <div className="flex items-baseline gap-1">
-              <span className="font-heading text-base sm:text-2xl font-black text-[#E65100] tracking-tight tabular-nums">
+              <span className="font-heading text-base sm:text-2xl font-black text-[#B33E00] tracking-tight tabular-nums">
                 ₹{product.price.toLocaleString("en-IN")}
               </span>
               {product.originalPrice && (
@@ -453,7 +461,7 @@ export default function HomePage() {
 
                   {/* Clear Shopping Price & Stock Lockup */}
                   <div className="flex items-baseline gap-2.5 pt-1 flex-wrap">
-                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#E65100] tracking-tight tabular-nums">
+                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#B33E00] tracking-tight tabular-nums">
                       ₹{currentSlide.price.toLocaleString("en-IN")}
                     </span>
                     <span className="text-xs sm:text-sm font-heading font-medium text-[#525252] line-through">
@@ -540,7 +548,7 @@ export default function HomePage() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5">
             <div>
-              <div className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#C44D00]">
+              <div className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#B33E00]">
                 Manufacturing &amp; Sourcing Services
               </div>
               <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
@@ -828,7 +836,7 @@ export default function HomePage() {
                   className="px-6 py-3 rounded-2xl bg-white text-[#B33E00] font-heading text-xs sm:text-sm font-black shadow-md hover:bg-[#FFF0E4] active:scale-95 transition-all flex items-center gap-2 group-hover:shadow-lg cursor-pointer btn-light-sweep"
                 >
                   <span>Shop Hardware</span>
-                  <span className="material-symbols-outlined text-base">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
                 <span className="text-[11px] font-heading text-white/80 font-medium">
                   Min Order ₹499 &bull; Max Discount ₹500
@@ -859,7 +867,7 @@ export default function HomePage() {
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 btn-electric-sweep btn-light-sweep cursor-pointer"
                 >
                   <span>Instant Gerber Quote</span>
-                  <span className="material-symbols-outlined text-base">upload_file</span>
+                  <Upload className="w-4 h-4" />
                 </Link>
                 <span className="text-[11px] font-heading text-[#737373] font-medium">
                   Instant automated quote &bull; 0 tooling fee
@@ -947,7 +955,7 @@ export default function HomePage() {
             <div className="relative rounded-3xl bg-white border border-[#FF6A00]/25 p-5 space-y-3.5 shadow-2xs hover:shadow-[0_12px_32px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between group">
               <div className="space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20">
-                  <span className="material-symbols-outlined text-2xl">layers</span>
+                  <Layers className="w-5 h-5 text-[#FF6A00]" />
                 </div>
                 <h3 className="font-heading text-lg font-black text-[#171717]">
                   Custom PCB Fab
@@ -966,7 +974,7 @@ export default function HomePage() {
                   className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer btn-electric-sweep btn-light-sweep"
                 >
                   <span>PCB Calculator</span>
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -975,7 +983,7 @@ export default function HomePage() {
             <div className="relative rounded-3xl bg-white border border-[#FF6A00]/25 p-5 space-y-3.5 shadow-2xs hover:shadow-[0_12px_32px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between group signature-surface">
               <div className="space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20">
-                  <span className="material-symbols-outlined text-2xl">view_in_ar</span>
+                  <Box className="w-5 h-5 text-[#FF6A00]" />
                 </div>
                 <h3 className="font-heading text-lg font-black text-[#171717]">
                   3D Print On-Demand
@@ -994,7 +1002,7 @@ export default function HomePage() {
                   className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
                 >
                   <span>3D Slicing Desk</span>
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -1003,7 +1011,7 @@ export default function HomePage() {
             <div className="relative rounded-3xl bg-white border border-[#FF6A00]/25 p-5 space-y-3.5 shadow-2xs hover:shadow-[0_12px_32px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between group signature-surface">
               <div className="space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20">
-                  <span className="material-symbols-outlined text-2xl">assignment</span>
+                  <FileSpreadsheet className="w-5 h-5 text-[#FF6A00]" />
                 </div>
                 <h3 className="font-heading text-lg font-black text-[#171717]">
                   BOM Excel RFQ
@@ -1022,7 +1030,7 @@ export default function HomePage() {
                   className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
                 >
                   <span>Upload BOM File</span>
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -1031,7 +1039,7 @@ export default function HomePage() {
             <div className="relative rounded-3xl bg-white border border-[#FF6A00]/25 p-5 space-y-3.5 shadow-2xs hover:shadow-[0_12px_32px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between group signature-surface">
               <div className="space-y-2.5">
                 <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20">
-                  <span className="material-symbols-outlined text-2xl">auto_stories</span>
+                  <BookOpen className="w-5 h-5 text-[#FF6A00]" />
                 </div>
                 <h3 className="font-heading text-lg font-black text-[#171717]">
                   Project Recipes
@@ -1050,7 +1058,7 @@ export default function HomePage() {
                   className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
                 >
                   <span>Explore 42 Kits</span>
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </div>
@@ -1066,7 +1074,7 @@ export default function HomePage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 p-5 sm:p-7 rounded-3xl bg-[#FFFDFB] border border-[#171717]/8 shadow-2xs">
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">local_shipping</span>
+                <Truck className="w-5 h-5 text-[#FF6A00]" />
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
@@ -1078,7 +1086,7 @@ export default function HomePage() {
 
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">verified</span>
+                <ShieldCheck className="w-5 h-5 text-[#FF6A00]" />
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
@@ -1090,7 +1098,7 @@ export default function HomePage() {
 
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">receipt_long</span>
+                <FileText className="w-5 h-5 text-[#FF6A00]" />
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
@@ -1102,7 +1110,7 @@ export default function HomePage() {
 
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">published_with_changes</span>
+                <RotateCcw className="w-5 h-5 text-[#FF6A00]" />
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">

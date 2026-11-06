@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { MapPin, X, Truck } from "lucide-react";
 
 export const TopUtilityBar: React.FC = () => {
   const pathname = usePathname();
@@ -47,13 +48,11 @@ export const TopUtilityBar: React.FC = () => {
               onClick={() => setIsPincodeModalOpen(true)}
               className="flex items-center gap-1.5 text-[#171717] hover:text-[#FF6A00] transition-all group cursor-pointer bg-[#FFF0E4]/60 hover:bg-[#FFF0E4] px-2.5 py-0.5 rounded-full border border-[#FF6A00]/15"
             >
-              <span className="material-symbols-outlined text-[#FF6A00] text-xs group-hover:scale-110 transition-transform">
-                location_on
-              </span>
+              <MapPin className="text-[#FF6A00] w-3 h-3 group-hover:scale-110 transition-transform" />
               <span>
                 Deliver to: <strong className="text-[#171717] font-extrabold">{locationName} ({pincode})</strong>
               </span>
-              <span className="text-[10px] text-[#FF6A00] underline font-bold ml-0.5">Change</span>
+              <span className="text-[10px] text-[#B33E00] underline font-bold ml-0.5">Change</span>
             </button>
             <span className="text-[#FF6A00]/20">&bull;</span>
             <span className="text-emerald-700 font-semibold flex items-center gap-1.5 text-[10px] bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
@@ -96,11 +95,11 @@ export const TopUtilityBar: React.FC = () => {
               onClick={() => setIsPincodeModalOpen(false)}
               className="absolute top-4 right-4 text-[#737373] hover:text-[#171717] transition-colors cursor-pointer w-8 h-8 rounded-full bg-[#F8F9FA] flex items-center justify-center border border-[#171717]/8"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <X className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2 mb-2 text-[#FF6A00]">
               <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center shadow-xs">
-                <span className="material-symbols-outlined text-xl">local_shipping</span>
+                <Truck className="w-5 h-5 text-white" />
               </div>
               <h3 className="font-heading text-lg font-extrabold text-[#171717]">Select Delivery Hub</h3>
             </div>

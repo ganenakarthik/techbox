@@ -21,6 +21,10 @@ import {
   Tv,
   Wrench,
   Menu,
+  Zap,
+  Sparkles,
+  Rocket,
+  Lock,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -40,6 +44,13 @@ const TAB_ICONS: Record<string, React.ElementType> = {
   tv: Tv,
   layers: Layers,
   box: Box,
+  wifi: Radio,
+  bolt: Zap,
+  build: Wrench,
+  view_in_ar: Box,
+  assignment: FileSpreadsheet,
+  auto_awesome: Sparkles,
+  rocket_launch: Rocket,
 };
 
 const HARDWARE_TABS = [
@@ -122,7 +133,7 @@ export const Navbar: React.FC = () => {
             title="Lock Store and return to Maintenance Screen"
           >
             <span>Lock Store (Exit)</span>
-            <span className="material-symbols-outlined text-xs">lock</span>
+            <Lock className="w-3 h-3" />
           </button>
         </div>
       )}
@@ -291,7 +302,7 @@ export const Navbar: React.FC = () => {
                     {/* Column 1: Compute & Ecosystems */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
-                        <span className="material-symbols-outlined text-xs">memory</span>
+                        <Cpu className="w-3.5 h-3.5" />
                         <span>Boards & Silicon</span>
                       </div>
                       <div className="space-y-0.5">
@@ -301,33 +312,36 @@ export const Navbar: React.FC = () => {
                           { label: "ESP32 & Wireless", href: "/catalog?search=ESP32", desc: "WROOM, S3, C3, LoRa", icon: "wifi" },
                           { label: "Development Boards", href: "/catalog?category=Development+Boards", desc: "All 28+ In-Stock Platforms", icon: "developer_board" },
                           { label: "Microcontrollers & ICs", href: "/catalog?category=Microcontrollers", desc: "STM32, Logic, Regulators", icon: "memory" },
-                        ].map((cat) => (
-                          <Link
-                            key={cat.label}
-                            href={cat.href}
-                            onClick={() => setIsCategoryMenuOpen(false)}
-                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
-                          >
-                            <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
-                              <span className="material-symbols-outlined text-xs">{cat.icon}</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                                {cat.label}
+                        ].map((cat) => {
+                          const IconComp = TAB_ICONS[cat.icon] || Cpu;
+                          return (
+                            <Link
+                              key={cat.label}
+                              href={cat.href}
+                              onClick={() => setIsCategoryMenuOpen(false)}
+                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                            >
+                              <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                                <IconComp className="w-3.5 h-3.5" />
                               </div>
-                              <div className="text-[9px] text-[#737373] truncate leading-tight">
-                                {cat.desc}
+                              <div className="flex-1 min-w-0">
+                                <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                                  {cat.label}
+                                </div>
+                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                  {cat.desc}
+                                </div>
                               </div>
-                            </div>
-                          </Link>
-                        ))}
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
 
                     {/* Column 2: Hardware & Electronics */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
-                        <span className="material-symbols-outlined text-xs">precision_manufacturing</span>
+                        <Layers className="w-3.5 h-3.5" />
                         <span>Hardware & Parts</span>
                       </div>
                       <div className="space-y-0.5">
@@ -337,33 +351,36 @@ export const Navbar: React.FC = () => {
                           { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
                           { label: "Power & Batteries", href: "/catalog?category=Power", desc: "BMS, Boost, Regulators", icon: "bolt" },
                           { label: "Connectors & Lab Tools", href: "/catalog", desc: "Headers, Cables, Soldering", icon: "build" },
-                        ].map((cat) => (
-                          <Link
-                            key={cat.label}
-                            href={cat.href}
-                            onClick={() => setIsCategoryMenuOpen(false)}
-                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
-                          >
-                            <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
-                              <span className="material-symbols-outlined text-xs">{cat.icon}</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                                {cat.label}
+                        ].map((cat) => {
+                          const IconComp = TAB_ICONS[cat.icon] || Cpu;
+                          return (
+                            <Link
+                              key={cat.label}
+                              href={cat.href}
+                              onClick={() => setIsCategoryMenuOpen(false)}
+                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                            >
+                              <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                                <IconComp className="w-3.5 h-3.5" />
                               </div>
-                              <div className="text-[9px] text-[#737373] truncate leading-tight">
-                                {cat.desc}
+                              <div className="flex-1 min-w-0">
+                                <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                                  {cat.label}
+                                </div>
+                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                  {cat.desc}
+                                </div>
                               </div>
-                            </div>
-                          </Link>
-                        ))}
+                            </Link>
+                          );
+                        })}
                       </div>
                     </div>
 
                     {/* Column 3: On-Demand Engineering Desks */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
-                        <span className="material-symbols-outlined text-xs">rocket_launch</span>
+                        <Rocket className="w-3.5 h-3.5" />
                         <span>Engineering Labs</span>
                       </div>
                       <div className="space-y-0.5">
@@ -372,42 +389,45 @@ export const Navbar: React.FC = () => {
                           { label: "3D Printing On-Demand", href: "/3d-printing", desc: "Live STL quote & 24hr build", icon: "view_in_ar", badge: "24h" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
                           { label: "Rex AI Copilot", href: "/projects", desc: "Pinouts & parts assistant", icon: "auto_awesome", badge: "AI" },
-                        ].map((lab) => (
-                          <Link
-                            key={lab.label}
-                            href={lab.href}
-                            onClick={(e) => {
-                              setIsCategoryMenuOpen(false);
-                              if (lab.label === "Rex AI Copilot") {
-                                e.preventDefault();
-                                openRex();
-                              }
-                            }}
-                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
-                          >
-                            <div className="w-6 h-6 rounded-lg bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
-                              <span className="material-symbols-outlined text-xs">{lab.icon}</span>
-                            </div>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1">
-                                <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                                  {lab.label}
-                                </span>
-                                <span className="px-1 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00]">
-                                  {lab.badge}
-                                </span>
+                        ].map((lab) => {
+                          const IconComp = TAB_ICONS[lab.icon] || Cpu;
+                          return (
+                            <Link
+                              key={lab.label}
+                              href={lab.href}
+                              onClick={(e) => {
+                                setIsCategoryMenuOpen(false);
+                                if (lab.label === "Rex AI Copilot") {
+                                  e.preventDefault();
+                                  openRex();
+                                }
+                              }}
+                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                            >
+                              <div className="w-6 h-6 rounded-lg bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
+                                <IconComp className="w-3.5 h-3.5" />
                               </div>
-                              <div className="text-[9px] text-[#737373] truncate leading-tight">
-                                {lab.desc}
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                                    {lab.label}
+                                  </span>
+                                  <span className="px-1 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00]">
+                                    {lab.badge}
+                                  </span>
+                                </div>
+                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                  {lab.desc}
+                                </div>
                               </div>
-                            </div>
-                          </Link>
-                        ))}
+                            </Link>
+                          );
+                        })}
                       </div>
 
                       {/* Assurance Footer in Flyout */}
                       <div className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/20 text-[10px] text-[#525252] flex items-center gap-2">
-                        <span className="material-symbols-outlined text-base text-emerald-600 shrink-0">verified</span>
+                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         <span>100% Genuine Components &bull; Same-Day Dispatch</span>
                       </div>
                     </div>
@@ -503,7 +523,7 @@ export const Navbar: React.FC = () => {
                 : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-2xl leading-none">home</span>
+            <Home className="w-5 h-5 leading-none" />
             <span className="text-[10px] mt-0.5 tracking-tight">Home</span>
           </Link>
 
@@ -516,16 +536,16 @@ export const Navbar: React.FC = () => {
                 : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-2xl leading-none">grid_view</span>
+            <LayoutGrid className="w-5 h-5 leading-none" />
             <span className="text-[10px] mt-0.5 tracking-tight">Catalog</span>
           </Link>
 
           <button
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search components"
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] transition-all cursor-pointer font-heading font-bold"
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#CC4E00] transition-all cursor-pointer font-heading font-bold"
           >
-            <span className="material-symbols-outlined text-2xl leading-none">search</span>
+            <Search className="w-5 h-5 leading-none" />
             <span className="text-[10px] mt-0.5 tracking-tight">Search</span>
           </button>
 
@@ -538,7 +558,7 @@ export const Navbar: React.FC = () => {
                 : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-2xl leading-none">favorite</span>
+            <Heart className="w-5 h-5 leading-none" />
             {wishlist.length > 0 && (
               <span
                 key={wishlist.length}
@@ -553,9 +573,9 @@ export const Navbar: React.FC = () => {
           <button
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] relative transition-all cursor-pointer font-heading font-bold"
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#CC4E00] relative transition-all cursor-pointer font-heading font-bold"
           >
-            <span className="material-symbols-outlined text-2xl leading-none">shopping_cart</span>
+            <ShoppingCart className="w-5 h-5 leading-none" />
             {totalCartCount > 0 && (
               <span
                 key={totalCartCount}

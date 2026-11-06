@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { Mail, ArrowRight, AtSign, CheckCircle2 } from "lucide-react";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 import { usePathname } from "next/navigation";
 
@@ -40,8 +41,8 @@ export const Footer: React.FC = () => {
 
             <div className="space-y-1.5 text-xs text-[#525252] font-sans">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-sm text-[#FF6A00]">mail</span>
-                <span>Customer Support: <a href="mailto:support@partsly.in" className="text-[#FF6A00] font-semibold hover:underline">support@partsly.in</a></span>
+                <Mail className="w-3.5 h-3.5 text-[#B33E00]" />
+                <span>Customer Support: <a href="mailto:support@partsly.in" className="text-[#B33E00] font-bold underline hover:text-[#171717]">support@partsly.in</a></span>
               </div>
             </div>
 
@@ -128,7 +129,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/catalog" className="text-[#FF6A00] font-heading font-bold hover:underline transition-all">
+                <Link href="/catalog" className="text-[#B33E00] font-heading font-bold hover:underline transition-all">
                   Browse All 103 Components &rarr;
                 </Link>
               </li>
@@ -144,7 +145,7 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
-                  <span className="text-[10px] bg-[#FFF0E4] text-[#FF6A00] px-1.5 py-0.2 rounded font-bold">48hr</span>
+                  <span className="text-[10px] bg-[#FFF0E4] text-[#B33E00] px-1.5 py-0.2 rounded font-bold">48hr</span>
                 </Link>
               </li>
               <li>
@@ -177,7 +178,7 @@ export const Footer: React.FC = () => {
 
               <div className="flex items-center gap-2">
                 <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25">
-                  <span className="material-symbols-outlined text-lg">mail</span>
+                  <Mail className="w-4 h-4 text-[#FF6A00]" />
                 </span>
                 <div>
                   <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
@@ -193,9 +194,7 @@ export const Footer: React.FC = () => {
 
               <form onSubmit={handleSubscribe} className="space-y-2">
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-base">
-                    alternate_email
-                  </span>
+                  <AtSign className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] w-4 h-4" />
                   <input
                     type="email"
                     id="newsletter-email"
@@ -213,7 +212,7 @@ export const Footer: React.FC = () => {
                   className="btn-light-sweep w-full py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white rounded-2xl text-xs font-heading font-extrabold transition-all shadow-[0_4px_16px_rgba(255,106,0,0.25)] cursor-pointer flex items-center justify-center gap-1.5"
                 >
                   <span>Subscribe to Dispatch</span>
-                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                  <ArrowRight className="w-4 h-4" />
                 </button>
                 <p className="text-[10px] text-[#737373] font-sans leading-tight pt-1">
                   We’ll only use your email for updates, unsubscribe anytime.
@@ -222,7 +221,7 @@ export const Footer: React.FC = () => {
 
               {subMessage && (
                 <p className="text-xs text-emerald-700 font-bold font-heading flex items-center gap-1">
-                  <span className="material-symbols-outlined text-sm">check_circle</span>
+                  <CheckCircle2 className="w-4 h-4" />
                   <span>Subscribed! Unsubscribe anytime with 1-click.</span>
                 </p>
               )}
@@ -237,7 +236,7 @@ export const Footer: React.FC = () => {
               <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#FF6A00] underline font-semibold">grievance@partsly.in</a>)
+              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#B33E00] underline font-bold">grievance@partsly.in</a>)
             </div>
           </div>
         </div>
@@ -251,7 +250,7 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">
-            <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
+            <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#B33E00]">
               About Us
             </Link>
             <Link href="/contact" className="hover:text-[#171717] transition-colors font-bold text-[#171717]">

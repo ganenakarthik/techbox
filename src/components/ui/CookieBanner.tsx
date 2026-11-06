@@ -60,7 +60,7 @@ export const CookieBanner: React.FC = () => {
         <div className="flex items-center justify-end gap-2 pt-1 border-t border-white/10">
           <button
             onClick={handleAccept}
-            className="px-4 py-1.5 rounded-xl bg-[#FF6A00] hover:bg-[#ff8a24] text-white font-heading font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95"
+            className="px-4 py-1.5 rounded-xl bg-[#B33E00] hover:bg-[#8F3200] text-white font-heading font-bold text-xs shadow-xs transition-all cursor-pointer active:scale-95"
           >
             Accept &amp; Continue
           </button>
