@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ success: false, user: null }, { status: 401 });
     }
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       user: {
         id: session.user.id,
@@ -19,6 +19,20 @@ export async function GET(req: NextRequest) {
       },
       isAdmin: session.isAdmin,
     });
+
+    // Rolling Session: Refresh session cookie for another 30 days on active visit
+    const token = req.cookies.get("partsly_session")?.value;
+    if (token) {
+      response.cookies.set("partsly_session", token, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30, // 30 days
+      });
+    }
+
+    return response;
   } catch {
     return NextResponse.json(
       { success: false, user: null, message: "Authentication validation error." },

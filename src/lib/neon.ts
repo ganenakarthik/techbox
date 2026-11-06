@@ -279,6 +279,15 @@ export async function ensureDatabaseSchema() {
       );
     `;
 
+    // 8. User Persistent Carts Table (Cross-Device Flipkart Sync)
+    await sql`
+      CREATE TABLE IF NOT EXISTS user_carts (
+        user_id VARCHAR(64) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        items JSONB NOT NULL DEFAULT '[]',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
     // Seed default coupons
     await sql`
       INSERT INTO coupons (code, discount_type, discount_value, min_order_amount, is_active)
@@ -736,4 +745,51 @@ export async function submitBOMRFQToDB(rfqData: Omit<DBRFQ, "id" | "status" | "c
 
   inMemoryRFQs.unshift(newRFQ);
   return newRFQ;
+}
+
+// In-Memory Fallback for User Carts
+export const inMemoryUserCarts: Record<string, any[]> = {};
+
+/**
+ * Retrieve persistent user cart from database (Cross-device sync)
+ */
+export async function getUserCartFromDB(userId: string): Promise<any[]> {
+  if (sql) {
+    try {
+      await ensureDatabaseSchema();
+      const rows = await sql`
+        SELECT items FROM user_carts WHERE user_id = ${userId} LIMIT 1
+      `;
+      if (rows && rows.length > 0) {
+        return rows[0].items || [];
+      }
+      return [];
+    } catch {
+      return inMemoryUserCarts[userId] || [];
+    }
+  }
+  return inMemoryUserCarts[userId] || [];
+}
+
+/**
+ * Save / Update persistent user cart in database
+ */
+export async function saveUserCartToDB(userId: string, items: any[]): Promise<boolean> {
+  inMemoryUserCarts[userId] = items;
+  if (sql) {
+    try {
+      await ensureDatabaseSchema();
+      await sql`
+        INSERT INTO user_carts (user_id, items, updated_at)
+        VALUES (${userId}, ${JSON.stringify(items)}, CURRENT_TIMESTAMP)
+        ON CONFLICT (user_id) 
+        DO UPDATE SET items = ${JSON.stringify(items)}, updated_at = CURRENT_TIMESTAMP;
+      `;
+      return true;
+    } catch (err) {
+      console.warn("Neon user cart save fallback:", err);
+      return false;
+    }
+  }
+  return true;
 }

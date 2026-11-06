@@ -63,8 +63,8 @@ export async function verifySessionToken(token: string): Promise<{ id: string; e
   try {
     const decoded = Buffer.from(data, "base64url").toString("utf-8");
     const parsed = JSON.parse(decoded);
-    const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-    if (!parsed.issuedAt || typeof parsed.issuedAt !== "number" || Date.now() - parsed.issuedAt > SEVEN_DAYS_MS) {
+    const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+    if (!parsed.issuedAt || typeof parsed.issuedAt !== "number" || Date.now() - parsed.issuedAt > THIRTY_DAYS_MS) {
       return null; // Expired or missing timestamp
     }
     return {

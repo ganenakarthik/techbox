@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useRef } from "react";
+import { AuthContext } from "@/context/AuthContext";
 
 export interface CartItem {
   id: string;
@@ -44,10 +45,15 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const auth = useContext(AuthContext);
+  const user = auth?.user || null;
+
   // Production Store: Starts empty and loads user's real cart from localStorage
   const [cart, setCart] = useState<CartItem[]>([]);
   const [isInitialized, setIsInitialized] = useState(false);
+  const isSyncingServer = useRef(false);
 
+  // 1. Initial Load from Local Storage (Fast local restore)
   useEffect(() => {
     try {
       const saved = localStorage.getItem("partsly_cart_items");
@@ -64,15 +70,75 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, []);
 
+  // 2. Cross-Device Server Sync (Flipkart-Style)
   useEffect(() => {
-    if (isInitialized) {
+    if (!user || !isInitialized) return;
+
+    let isCancelled = false;
+    async function syncDatabaseCart() {
       try {
-        localStorage.setItem("partsly_cart_items", JSON.stringify(cart));
+        const res = await fetch("/api/cart");
+        if (res.ok && !isCancelled) {
+          const data = await res.json();
+          if (data.success && Array.isArray(data.items) && data.items.length > 0) {
+            setCart((currentLocal) => {
+              const merged = [...currentLocal];
+              for (const serverItem of data.items) {
+                const idx = merged.findIndex((i) => i.id === serverItem.id);
+                if (idx >= 0) {
+                  merged[idx] = {
+                    ...merged[idx],
+                    quantity: Math.max(merged[idx].quantity, serverItem.quantity),
+                  };
+                } else {
+                  merged.push(serverItem);
+                }
+              }
+              return merged;
+            });
+          }
+        }
       } catch {
-        // Ignore quota errors
+        // Fall back to local items silently
       }
     }
-  }, [cart, isInitialized]);
+
+    syncDatabaseCart();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [user?.id, isInitialized]);
+
+  // 3. Persist cart changes to LocalStorage and Database
+  useEffect(() => {
+    if (!isInitialized) return;
+
+    try {
+      localStorage.setItem("partsly_cart_items", JSON.stringify(cart));
+    } catch {
+      // Ignore quota errors
+    }
+
+    if (user && !isSyncingServer.current) {
+      const timer = setTimeout(async () => {
+        try {
+          isSyncingServer.current = true;
+          await fetch("/api/cart", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ items: cart }),
+          });
+        } catch {
+          // ignore network failure
+        } finally {
+          isSyncingServer.current = false;
+        }
+      }, 500);
+
+      return () => clearTimeout(timer);
+    }
+  }, [cart, isInitialized, user?.id]);
 
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [pincode, setPincode] = useState("560001");
