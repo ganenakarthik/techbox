@@ -31,25 +31,29 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   const { addToCart, wishlist, toggleWishlist } = useCart();
   const [justAdded, setJustAdded] = React.useState(false);
 
+  // All Hooks must run on every render before any conditional returns
+  React.useEffect(() => {
+    if (!isOpen || !product) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [isOpen, product, onClose]);
+
   if (!isOpen || !product) return null;
 
   const isSaved = wishlist.includes(product.id);
   const isLowStock = product.inStockCount !== undefined && product.inStockCount > 0 && product.inStockCount <= 10;
   const isOutOfStock = product.inStockCount !== undefined && product.inStockCount <= 0;
-
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", handleKeyDown);
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [isOpen, onClose]);
 
   const discountPercent = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)

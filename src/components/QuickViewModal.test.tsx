@@ -3,7 +3,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { QuickViewModal } from "./QuickViewModal";
 import { CartProvider } from "@/context/CartContext";
-import { ComponentItem } from "@/data/componentsCatalog";
+import { ComponentItem, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 
 const mockProduct: ComponentItem = {
   id: "esp32-devkit-v1",
@@ -60,5 +60,40 @@ describe("QuickViewModal Component", () => {
 
     fireEvent.keyDown(document, { key: "Escape" });
     expect(handleClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("safely handles transitions from closed to open without React Hook rule violations", () => {
+    const { rerender } = renderWithCart(
+      <QuickViewModal product={null} isOpen={false} onClose={vi.fn()} />
+    );
+
+    // Transition from closed/null to open with product
+    rerender(
+      <CartProvider>
+        <QuickViewModal product={mockProduct} isOpen={true} onClose={vi.fn()} />
+      </CartProvider>
+    );
+
+    expect(screen.getByText("ESP32-WROOM-32D Dual-Core DevKit")).toBeInTheDocument();
+
+    // Transition back to closed
+    rerender(
+      <CartProvider>
+        <QuickViewModal product={null} isOpen={false} onClose={vi.fn()} />
+      </CartProvider>
+    );
+  });
+
+  it("renders successfully for all catalog items without throwing", () => {
+    for (const item of COMPONENTS_CATALOG) {
+      try {
+        const { unmount } = renderWithCart(
+          <QuickViewModal product={item} isOpen={true} onClose={vi.fn()} />
+        );
+        unmount();
+      } catch (err: any) {
+        throw new Error(`Failed on item ${item.id} (${item.name}): ${err.message}`);
+      }
+    }
   });
 });
