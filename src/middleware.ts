@@ -79,9 +79,11 @@ export async function middleware(req: NextRequest) {
     pathname.startsWith("/api/waitlist") ||
     pathname === "/favicon.ico" ||
     pathname === "/favicon.png" ||
+    pathname === "/apple-touch-icon.png" ||
     pathname === "/logo.png" ||
     pathname === "/icon.png" ||
     pathname === "/pa-logo.png" ||
+    pathname === "/og-image.png" ||
     pathname === "/hero-team.jpg" ||
     pathname.startsWith("/brand") ||
     pathname.startsWith("/products") ||

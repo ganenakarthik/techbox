@@ -7,30 +7,21 @@ interface PartslyLogoProps {
 }
 
 /**
- * Pure Vector SVG Partsly Monogram Mark
- * Razor-sharp at any retina resolution, zero gray compression artifacts, true transparent canvas.
+ * Canonical Partsly Monogram Mark
+ * Directly renders the official brand emblem mark.
  */
 export const PartslyLogoMark: React.FC<{ className?: string; size?: number }> = ({
   className = "w-6 h-6",
 }) => {
   return (
-    <svg
-      viewBox="0 0 100 100"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-    >
-      {/* Precision Dark Silicon Semiconductor Chip */}
-      <rect x="4" y="4" width="92" height="92" rx="22" fill="#171717" />
-      {/* Bold, Clean Upright P Monogram */}
-      <path
-        d="M32 26H56C66.5 26 73 32.5 73 43C73 53.5 66.5 60 56 60H45V74H32V26ZM45 37.5V48.5H55C59 48.5 61.5 46.5 61.5 43C61.5 39.5 59 37.5 55 37.5H45Z"
-        fill="white"
-      />
-      {/* Electric Orange Circuit Node Accent */}
-      <circle cx="70" cy="22" r="7" fill="#FF6A00" />
-      <path d="M70 22L56 22" stroke="#FF6A00" strokeWidth="3.5" strokeLinecap="round" />
-    </svg>
+    <img
+      src="/brand/partsly-logo.png"
+      alt="Partsly"
+      width={128}
+      height={128}
+      className={`${className} object-contain rounded-[4px] select-none`}
+      loading="eager"
+    />
   );
 };
 

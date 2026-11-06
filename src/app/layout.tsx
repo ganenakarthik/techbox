@@ -19,18 +19,28 @@ export const metadata: Metadata = {
     siteName: "Partsly",
     locale: "en_IN",
     type: "website",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1024,
+        height: 1024,
+        alt: "Partsly Official Monogram Mark",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Partsly | Hardware Procurement Desk",
     description: "100% Genuine Silicon Guarantee & Rapid Manufacturing for Indian Makers.",
+    images: ["/og-image.png"],
   },
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
       { url: "/favicon.png", type: "image/png" },
       { url: "/icon.png", type: "image/png" },
-      { url: "/pa-logo.png", type: "image/png" }
+      { url: "/brand/partsly-logo.png", type: "image/png" },
+      { url: "/pa-logo.png", type: "image/png" },
     ],
     shortcut: ["/favicon.ico"],
     apple: [
