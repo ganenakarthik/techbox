@@ -30,11 +30,11 @@ export default function LoginPage() {
       const params = new URLSearchParams(window.location.search);
       const err = params.get("error");
       if (err === "google_unconfigured") {
-        setErrorMsg("Google Sign-In is awaiting configuration. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel, or use Password/OTP.");
+        setErrorMsg("Google Sign-In is awaiting configuration. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Vercel, or use Mobile OTP / Password.");
       } else if (err === "access_denied") {
-        setErrorMsg("Google sign-in was cancelled. Please select your Google account to sign in.");
+        setErrorMsg("Google sign-in was cancelled or your email is not added as a Test User in Google Cloud Console (Audience tab).");
       } else if (err === "google_auth_failed" || err === "google_auth_error") {
-        setErrorMsg("Google authentication failed or was cancelled. Please try again.");
+        setErrorMsg("Google authentication failed or was cancelled. You can sign in instantly using Mobile OTP or Password below.");
       }
     }
   }, []);

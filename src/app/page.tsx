@@ -217,41 +217,41 @@ export default function HomePage() {
     return (
       <div
         key={product.id}
-        className="group relative h-full flex flex-col justify-between rounded-[28px] bg-white p-5 sm:p-6 border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] product-card-lift signature-surface select-none"
+        className="group relative h-full flex flex-col justify-between rounded-2xl sm:rounded-[28px] bg-white p-3 sm:p-5 border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_2px_16px_rgba(0,0,0,0.03)] product-card-lift signature-surface select-none"
       >
-        {/* Generous Ceramic Hardware Stage with Breathing Room */}
-        <div className="relative w-full h-48 sm:h-60 rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] p-4 flex items-center justify-center transition-all duration-300 group-hover:bg-[#FFF6EF] border border-[#171717]/5 overflow-hidden">
+        {/* Hardware Stage Container */}
+        <div className="relative w-full h-36 sm:h-56 rounded-xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] p-2.5 sm:p-4 flex items-center justify-center transition-all duration-300 group-hover:bg-[#FFF6EF] border border-[#171717]/5 overflow-hidden">
           {/* Ambient Orange Diffuse Glow */}
           <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/14 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-          {/* Stock Status & Category Badge (Top-Left) */}
-          <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 items-start">
+          {/* Stock Status Badge (Top-Left) */}
+          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 z-10 flex flex-col gap-1 items-start">
             {isLowStock ? (
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[10px] font-heading font-extrabold shadow-2xs">
+              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[9px] sm:text-[10px] font-heading font-extrabold shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                <span>Only {product.inStockCount} left!</span>
+                <span>Only {product.inStockCount} left</span>
               </span>
             ) : (
-              <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/95 backdrop-blur-md border border-emerald-500/20 text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
+              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-emerald-500/20 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-status" />
                 <span>In Stock</span>
               </span>
             )}
             {product.badge && (
-              <span className="px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[9px] font-heading font-extrabold text-[#171717] shadow-2xs">
+              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[9px] font-heading font-extrabold text-[#171717] shadow-2xs">
                 {product.badge}
               </span>
             )}
           </div>
 
-          {/* Minimalist Floating Wishlist Heart (Top-Right) */}
+          {/* Floating Wishlist Heart (Top-Right) */}
           <FavoriteHeartButton
             isSaved={isSaved}
             onToggle={() => toggleWishlist(product.id)}
-            className="absolute top-3 right-3 z-10"
+            className="absolute top-2 sm:top-3 right-2 sm:right-3 z-10"
           />
 
-          {/* Quick View Button (Visible on Mobile & Hover on Desktop) */}
+          {/* Quick View Button (Desktop Hover Only — Hidden on mobile to keep images unobstructed) */}
           <button
             type="button"
             onClick={(e) => {
@@ -259,7 +259,7 @@ export default function HomePage() {
               e.stopPropagation();
               setQuickViewProduct(product);
             }}
-            className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 opacity-90 sm:opacity-0 sm:group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-3.5 py-1.5 rounded-full border border-[#171717]/10 text-[11px] font-heading font-extrabold shadow-sm flex items-center gap-1.5 cursor-pointer backdrop-blur-xs active:scale-95"
+            className="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-3.5 py-1.5 rounded-full border border-[#171717]/10 text-[11px] font-heading font-extrabold shadow-sm items-center gap-1.5 cursor-pointer backdrop-blur-xs active:scale-95"
             title="Quick View Specs"
           >
             <Eye className="w-3.5 h-3.5" />
@@ -267,86 +267,83 @@ export default function HomePage() {
           </button>
 
           {/* Clean Floating Centered Hardware Image */}
-          <Link href={`/product/${product.id}`} className="w-full h-full flex items-center justify-center p-2">
+          <Link href={`/product/${product.id}`} className="w-full h-full flex items-center justify-center p-1 sm:p-2">
             <img
               src={product.image}
               alt={product.name}
-              className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md group-hover:scale-106 group-hover:-translate-y-1 transition-all duration-300 ease-out"
+              className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md group-hover:scale-106 transition-all duration-300 ease-out"
               loading="lazy"
             />
           </Link>
         </div>
 
-        {/* Clean, De-cluttered Information Architecture with WCAG AA High Contrast */}
-        <div className="flex-1 flex flex-col pt-3.5 sm:pt-4">
-          {/* Full-Width Manufacturer Row (Zero truncation) */}
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="font-mono text-[11px] font-bold text-[#525252] uppercase tracking-wider">
+        {/* Product Information */}
+        <div className="flex-1 flex flex-col pt-2.5 sm:pt-4">
+          {/* Manufacturer */}
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
+            <span className="font-mono font-bold text-[#737373] uppercase tracking-wider truncate">
               {product.manufacturer}
             </span>
           </div>
 
-          {/* Spacious Product Name */}
-          <Link href={`/product/${product.id}`} className="mt-1.5 block">
-            <h3 className="font-heading font-black text-sm sm:text-[16px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 min-h-[2.5rem]">
+          {/* Product Name */}
+          <Link href={`/product/${product.id}`} className="mt-1 block">
+            <h3 className="font-heading font-black text-xs sm:text-[15px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
               {product.name}
             </h3>
           </Link>
 
-          {/* Real Hardware Specs Pills (Voltage, Short Attributes) */}
-          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {/* Hardware Specs Chips */}
+          <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {operatingVoltage && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/25 text-[10px] font-heading font-bold text-[#FF6A00]">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/20 text-[9px] sm:text-[10px] font-heading font-bold text-[#FF6A00]">
                 ⚡ {operatingVoltage}
               </span>
             )}
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040]">
+            <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040]">
               {formatShortSpec(product.specs)}
             </span>
           </div>
 
-          {/* Spacious Pricing Lockup with Clear Unit Price */}
-          <div className="mt-auto pt-4 flex items-baseline justify-between gap-2">
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-heading text-xl sm:text-2xl font-black text-[#FF6A00] tracking-tight tabular-nums">
-                  ₹{product.price.toLocaleString("en-IN")}
+          {/* Pricing Row */}
+          <div className="mt-auto pt-2.5 sm:pt-3 flex items-baseline justify-between gap-1 flex-wrap">
+            <div className="flex items-baseline gap-1">
+              <span className="font-heading text-base sm:text-2xl font-black text-[#FF6A00] tracking-tight tabular-nums">
+                ₹{product.price.toLocaleString("en-IN")}
+              </span>
+              {product.originalPrice && (
+                <span className="text-[10px] sm:text-xs text-[#71717A] line-through font-mono font-medium">
+                  ₹{product.originalPrice.toLocaleString("en-IN")}
                 </span>
-                <span className="text-[11px] font-heading font-semibold text-[#525252]">/ unit</span>
-                {product.originalPrice && (
-                  <span className="text-xs text-[#71717A] line-through font-mono font-medium ml-1">
-                    ₹{product.originalPrice.toLocaleString("en-IN")}
-                  </span>
-                )}
-              </div>
+              )}
             </div>
 
             {discountPercent && (
-              <span className="text-[10px] font-heading font-extrabold text-white bg-emerald-600 px-2 py-0.5 rounded-full shadow-2xs">
+              <span className="text-[9px] sm:text-[10px] font-heading font-extrabold text-white bg-emerald-600 px-1.5 sm:px-2 py-0.5 rounded-full shadow-2xs">
                 {discountPercent}% OFF
               </span>
             )}
           </div>
         </div>
 
-        {/* Tactile Add to Cart Capsule Button with Seamless Hover & Lift */}
-        <div className="pt-3 mt-3 border-t border-[#171717]/6">
+        {/* Add to Cart Button */}
+        <div className="pt-2.5 mt-2.5 border-t border-[#171717]/6">
           <button
             onClick={() => handleAddToCart(product)}
-            className={`w-full h-11 sm:h-12 rounded-2xl font-heading text-xs sm:text-sm font-extrabold transition-all duration-300 ease-out flex items-center justify-center gap-2 cursor-pointer shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] ${
+            className={`w-full h-9 sm:h-11 rounded-xl sm:rounded-2xl font-heading text-[11px] sm:text-xs font-extrabold transition-all duration-300 ease-out flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs active:scale-[0.98] ${
               isJustAdded
                 ? "bg-emerald-600 text-white shadow-emerald-500/25 animate-btn-success"
-                : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_8px_24px_rgba(255,106,0,0.38)] btn-electric-sweep"
+                : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_6px_20px_rgba(255,106,0,0.35)] btn-electric-sweep"
             }`}
           >
             {isJustAdded ? (
               <>
-                <Check className="w-4 h-4 text-white" />
-                <span>Added to Workbench!</span>
+                <Check className="w-3.5 h-3.5 text-white" />
+                <span>Added!</span>
               </>
             ) : (
               <>
-                <ShoppingCart className="w-4 h-4 text-white" />
+                <ShoppingCart className="w-3.5 h-3.5 text-white" />
                 <span>Add to Cart</span>
               </>
             )}
@@ -411,20 +408,34 @@ export default function HomePage() {
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
                 {/* Left Column (Content, Specs & Direct Shopping Action) */}
-                <div className="lg:col-span-7 space-y-4 text-left relative z-10">
+                <div className="lg:col-span-7 space-y-3.5 text-left relative z-10 flex flex-col">
                   {/* Authenticity & Dispatch Assurance Tag */}
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#FF6A00] text-[11px] font-heading font-extrabold uppercase tracking-wider">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#FF6A00] text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider w-fit">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
                     <span>{currentSlide.tag} • Pan-India Tracked Dispatch</span>
                   </div>
 
                   {/* Punchy Product Heading */}
-                  <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.18]">
+                  <h1 className="font-heading text-2xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.16]">
                     {currentSlide.titleLine1} {currentSlide.titleLine2}{" "}
                     <span className="text-[#FF6A00]">{currentSlide.highlightText}</span>
                   </h1>
+
+                  {/* MOBILE ONLY: Product Image immediately visible in initial viewport */}
+                  <div className="lg:hidden w-full py-2 my-1 flex items-center justify-center">
+                    <Link
+                      href={currentSlide.ctaLink}
+                      className="block group/hw cursor-pointer w-full max-w-[280px] sm:max-w-[340px]"
+                    >
+                      <img
+                        src={currentSlide.image}
+                        alt={currentSlide.titleLine1}
+                        className="w-full h-44 sm:h-56 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-300 ease-out mx-auto"
+                      />
+                    </Link>
+                  </div>
 
                   {/* Description */}
                   <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans whitespace-pre-line">
@@ -432,31 +443,31 @@ export default function HomePage() {
                   </p>
 
                   {/* Clear Shopping Price & Stock Lockup */}
-                  <div className="flex items-baseline gap-3 pt-1 flex-wrap">
-                    <span className="text-3xl sm:text-4xl font-black font-heading text-[#FF6A00] tracking-tight tabular-nums">
+                  <div className="flex items-baseline gap-2.5 pt-1 flex-wrap">
+                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#FF6A00] tracking-tight tabular-nums">
                       ₹{currentSlide.price.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-sm font-heading font-medium text-[#737373] line-through">
+                    <span className="text-xs sm:text-sm font-heading font-medium text-[#737373] line-through">
                       ₹{currentSlide.originalPrice.toLocaleString("en-IN")}
                     </span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-heading font-black">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-heading font-black">
                       {Math.round(((currentSlide.originalPrice - currentSlide.price) / currentSlide.originalPrice) * 100)}% OFF
                     </span>
-                    <span className="text-xs text-[#525252] font-heading font-semibold flex items-center gap-1.5 ml-auto sm:ml-2">
+                    <span className="text-[11px] sm:text-xs text-[#525252] font-heading font-semibold flex items-center gap-1.5 ml-auto sm:ml-2">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                       <span>In Stock ({currentSlide.inStockCount} units) &bull; Ready to Ship</span>
                     </span>
                   </div>
 
                   {/* Clear Distinction Between Buying and Browsing CTAs */}
-                  <div className="pt-2 flex items-center gap-3 flex-wrap">
+                  <div className="pt-2 flex items-center gap-2.5 sm:gap-3 flex-wrap">
                     <button
                       type="button"
                       onClick={() => {
                         const found = COMPONENTS_CATALOG.find((p) => p.id === currentSlide.productId);
                         if (found) handleAddToCart(found);
                       }}
-                      className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_18px_rgba(255,106,0,0.32)] hover:shadow-[0_8px_28px_rgba(255,106,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer btn-electric-sweep"
+                      className="flex-1 sm:flex-initial px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_18px_rgba(255,106,0,0.32)] hover:shadow-[0_8px_28px_rgba(255,106,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer btn-electric-sweep"
                     >
                       <ShoppingCart className="w-4 h-4" />
                       <span>Buy Now — ₹{currentSlide.price.toLocaleString("en-IN")}</span>
@@ -464,24 +475,24 @@ export default function HomePage() {
 
                     <Link
                       href="/catalog"
-                      className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
+                      className="px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <span>Explore 5,000+ Parts</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
 
                   {/* Grounded Hardware Specs Row */}
-                  <div className="pt-5 mt-3 border-t border-[#171717]/10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                  <div className="pt-4 mt-2 border-t border-[#171717]/10 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
                     {currentSlide.specs.map((sp) => {
                       const IconComp = SPEC_ICONS[sp.icon] || Cpu;
                       return (
-                        <div key={sp.label}>
-                          <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#525252] flex items-center gap-1">
-                            <IconComp className="w-3.5 h-3.5 text-[#FF6A00]" />
+                        <div key={sp.label} className="p-2 sm:p-0 rounded-xl sm:rounded-none bg-[#FAF8F5] sm:bg-transparent border sm:border-0 border-[#171717]/6">
+                          <div className="text-[9px] sm:text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#525252] flex items-center gap-1">
+                            <IconComp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF6A00]" />
                             <span>{sp.sub}</span>
                           </div>
-                          <div className="font-heading font-black text-sm text-[#171717] mt-0.5">
+                          <div className="font-heading font-black text-xs sm:text-sm text-[#171717] mt-0.5 truncate">
                             {sp.label}
                           </div>
                         </div>
@@ -490,8 +501,8 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Right Column: Heroic Large Product Image (Zero Dead Space) */}
-                <div className="lg:col-span-5 flex items-center justify-center relative select-none py-2 lg:py-0">
+                {/* Right Column (Desktop Only): Heroic Large Product Image */}
+                <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative select-none py-2 lg:py-0">
                   <Link
                     href={currentSlide.ctaLink}
                     className="relative z-10 block group/hw cursor-pointer w-full max-w-[480px] lg:max-w-[520px] p-2"

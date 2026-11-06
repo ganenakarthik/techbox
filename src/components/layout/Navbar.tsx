@@ -483,57 +483,57 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Docked Mobile Bottom Navigation Bar (Hidden on /cart to avoid stacked sticky bars) */}
+      {/* Docked Mobile Bottom Navigation Bar (100% Solid Opaque Background to Prevent Orange Bleed) */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/98 backdrop-blur-2xl border-t border-[#FF6A00]/20 shadow-[0_-8px_30px_rgba(0,0,0,0.08)] px-1 pt-1.5 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex items-center justify-around select-none"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#171717]/10 shadow-[0_-4px_24px_rgba(0,0,0,0.08)] px-1 pt-1 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex items-center justify-around select-none"
         >
           <Link
             href="/"
             aria-label="Home page"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all ${
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
               pathname === "/"
                 ? "text-[#FF6A00] font-heading font-black"
                 : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-xl leading-none">home</span>
+            <span className="material-symbols-outlined text-2xl leading-none">home</span>
             <span className="text-[10px] mt-0.5 tracking-tight">Home</span>
           </Link>
 
           <Link
             href="/catalog"
             aria-label="Components catalog"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all ${
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
               pathname.startsWith("/catalog") && !pathname.includes("wishlist")
                 ? "text-[#FF6A00] font-heading font-black"
                 : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-xl leading-none">grid_view</span>
+            <span className="material-symbols-outlined text-2xl leading-none">grid_view</span>
             <span className="text-[10px] mt-0.5 tracking-tight">Catalog</span>
           </Link>
 
           <button
             onClick={() => setIsSearchOpen(true)}
             aria-label="Search components"
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] transition-all cursor-pointer font-heading font-bold"
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] transition-all cursor-pointer font-heading font-bold"
           >
-            <span className="material-symbols-outlined text-xl leading-none">search</span>
+            <span className="material-symbols-outlined text-2xl leading-none">search</span>
             <span className="text-[10px] mt-0.5 tracking-tight">Search</span>
           </button>
 
           <Link
             href="/catalog?wishlist=true"
             aria-label="Saved components"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl transition-all relative ${
+            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all relative ${
               pathname.includes("wishlist")
                 ? "text-[#FF6A00] font-heading font-black"
                 : "text-[#525252] hover:text-[#FF6A00] font-heading font-bold"
             }`}
           >
-            <span className="material-symbols-outlined text-xl leading-none">favorite</span>
+            <span className="material-symbols-outlined text-2xl leading-none">favorite</span>
             {wishlist.length > 0 && (
               <span
                 key={wishlist.length}
@@ -548,9 +548,9 @@ export const Navbar: React.FC = () => {
           <button
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[44px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] relative transition-all cursor-pointer font-heading font-bold"
+            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#FF6A00] relative transition-all cursor-pointer font-heading font-bold"
           >
-            <span className="material-symbols-outlined text-xl leading-none">shopping_cart</span>
+            <span className="material-symbols-outlined text-2xl leading-none">shopping_cart</span>
             {totalCartCount > 0 && (
               <span
                 key={totalCartCount}

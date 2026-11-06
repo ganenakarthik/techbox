@@ -25,7 +25,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
     <div className="site-shell min-h-screen flex flex-col justify-between">
       <div>
         <Navbar />
-        <main className="pb-24 sm:pb-0 page-enter">{children}</main>
+        <main className="pb-28 sm:pb-0 page-enter">{children}</main>
       </div>
 
       {/* Commercial E-Commerce Footer */}

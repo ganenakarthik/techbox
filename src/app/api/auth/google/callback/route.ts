@@ -25,7 +25,9 @@ function isStateValid(state: string | null, storedCookieState: string | undefine
         const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "partsly-oauth-secret";
         const payload = `${nonce}_${timestampStr}`;
         const expectedSig = crypto.createHmac("sha256", hmacSecret).update(payload).digest("hex");
-        if (crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+        const sigBuf = Buffer.from(sig);
+        const expectedBuf = Buffer.from(expectedSig);
+        if (sigBuf.length === expectedBuf.length && crypto.timingSafeEqual(sigBuf, expectedBuf)) {
           return true;
         }
       }
