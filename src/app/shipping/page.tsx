@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import { Truck } from "lucide-react";
 
 export const metadata = {
   title: "Shipping & Fulfillment Policy | Partsly Hardware Network",
@@ -27,7 +28,7 @@ export default function ShippingPage() {
           
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-xl text-[#FF6A00]">local_shipping</span>
+              <Truck className="w-5 h-5 text-[#FF6A00]" />
               <h3 className="font-bold text-sm text-[var(--text)]">Express Doorstep Courier Delivery</h3>
             </div>
             <p className="text-[var(--muted)]">

@@ -1,6 +1,22 @@
 "use client";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { RollingNumber } from "@/components/ui/RollingNumber";
+import {
+  CheckCircle2,
+  Check,
+  ShoppingCart,
+  Camera,
+  RotateCcw,
+  Cpu,
+  Zap,
+  Wifi,
+  Battery,
+  ShieldCheck,
+  Truck,
+  FileText,
+  Download,
+  Star,
+} from "lucide-react";
 
 import React, { use, useState, useRef, useEffect } from "react";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
@@ -175,7 +191,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       {/* Floating Added to Cart Toast */}
       {showToast && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#101010] text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/10 animate-in slide-in-from-bottom duration-300">
-          <span className="material-symbols-outlined text-[#ff6a00]">check_circle</span>
+          <CheckCircle2 className="w-5 h-5 text-[#ff6a00]" />
           <div>
             <p className="font-['Space_Grotesk'] text-xs font-bold">Added {product.name} (x{qty}) to Cart!</p>
             <p className="text-[11px] text-[#8e95a5]">Total in Cart: ₹{(product.price * qty).toFixed(0)}</p>
@@ -266,7 +282,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     />
                   </div>
                   <div className="absolute bottom-6 flex items-center gap-2 bg-white/95 border border-neutral-200/90 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[#111827] shadow-md text-[11px] font-['Space_Grotesk'] font-bold">
-                    <span className="material-symbols-outlined text-sm text-[#FF6A00]">swipe</span>
+                    <RotateCcw className="w-3.5 h-3.5 text-[#FF6A00]" />
                     <span>Drag horizontally to rotate 360°</span>
                   </div>
                 </div>
@@ -312,7 +328,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">photo</span>
+                  <Camera className="w-3.5 h-3.5" />
                   <span>Photo</span>
                 </button>
                 <button
@@ -323,7 +339,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                   }`}
                 >
-                  <span className="material-symbols-outlined text-sm">360</span>
+                  <RotateCcw className="w-3.5 h-3.5" />
                   <span>360° View</span>
                 </button>
                 {hasPinout && (
@@ -335,7 +351,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                         : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
                     }`}
                   >
-                    <span className="material-symbols-outlined text-sm">cable</span>
+                    <Cpu className="w-3.5 h-3.5" />
                     <span>Pinout</span>
                   </button>
                 )}
@@ -395,19 +411,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             {/* Reference Feature Badges */}
             <div className="grid grid-cols-2 gap-2 text-xs font-['Space_Grotesk']">
               <div className="flex items-center gap-2 p-2 bg-[#f8f9fb] rounded-xl border border-[#e7e9ed]">
-                <span className="material-symbols-outlined text-[#ff6a00] text-base">speed</span>
+                <Zap className="w-4 h-4 text-[#ff6a00]" />
                 <span>Dual Core 240MHz</span>
               </div>
               <div className="flex items-center gap-2 p-2 bg-[#f8f9fb] rounded-xl border border-[#e7e9ed]">
-                <span className="material-symbols-outlined text-[#ff6a00] text-base">wifi</span>
+                <Wifi className="w-4 h-4 text-[#ff6a00]" />
                 <span>Wi-Fi + Bluetooth</span>
               </div>
               <div className="flex items-center gap-2 p-2 bg-[#f8f9fb] rounded-xl border border-[#e7e9ed]">
-                <span className="material-symbols-outlined text-[#ff6a00] text-base">battery_saver</span>
+                <Battery className="w-4 h-4 text-[#ff6a00]" />
                 <span>Low Power</span>
               </div>
               <div className="flex items-center gap-2 p-2 bg-[#f8f9fb] rounded-xl border border-[#e7e9ed]">
-                <span className="material-symbols-outlined text-[#ff6a00] text-base">memory</span>
+                <Cpu className="w-4 h-4 text-[#ff6a00]" />
                 <span>38 GPIO Pins</span>
               </div>
             </div>
@@ -446,12 +462,12 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               >
                 {isAdded ? (
                   <>
-                    <span className="material-symbols-outlined text-lg">check</span>
+                    <Check className="w-5 h-5" />
                     <span>Added to Cart!</span>
                   </>
                 ) : (
                   <>
-                    <span className="material-symbols-outlined text-lg">shopping_cart</span>
+                    <ShoppingCart className="w-5 h-5" />
                     <span>Add to Cart</span>
                   </>
                 )}
@@ -474,15 +490,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </div>
               <div className="grid grid-cols-3 gap-2 pt-2 text-[11px] text-[#5e5e64] border-t border-[#e7e9ed]">
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#ff6a00] text-sm">verified</span>
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Tested &amp; Verified</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#ff6a00] text-sm">shield</span>
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Secure Payment</span>
                 </div>
                 <div className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[#ff6a00] text-sm">assignment_return</span>
+                  <Truck className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Easy Returns</span>
                 </div>
               </div>
@@ -573,7 +589,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                 )}
                 <div className="p-4 rounded-2xl bg-[#FFF8F2] border border-[#FF6A00]/20 flex items-start gap-3">
-                  <span className="material-symbols-outlined text-[#ff6a00] text-xl shrink-0 mt-0.5">verified_user</span>
+                  <ShieldCheck className="w-5 h-5 text-[#ff6a00] shrink-0 mt-0.5" />
                   <div className="text-xs space-y-0.5">
                     <p className="font-['Space_Grotesk'] font-bold text-[#101010]">Partsly Genuine Hardware Assurance</p>
                     <p className="text-[#5e5e64]">
@@ -647,7 +663,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
             {activeTab === "datasheet" && hasDatasheet && (
               <div className="max-w-xl bg-[#f8f9fb] p-6 rounded-2xl border border-[#e7e9ed] space-y-3">
                 <div className="flex items-center gap-3">
-                  <span className="material-symbols-outlined text-3xl text-red-600">picture_as_pdf</span>
+                  <FileText className="w-8 h-8 text-red-600" />
                   <div>
                     <h4 className="font-['Space_Grotesk'] text-sm font-bold text-[#101010]">
                       {product.name} Technical Datasheet
@@ -661,7 +677,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">download</span>
+                  <Download className="w-3.5 h-3.5" />
                   <span>Open Official Datasheet PDF</span>
                 </a>
               </div>
@@ -680,7 +696,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 ) : (
                   <div className="rounded-2xl border border-[#171717]/10 bg-[#FAF9F6] p-6 text-center space-y-2">
                     <div className="w-10 h-10 mx-auto rounded-full bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
-                      <span className="material-symbols-outlined text-xl">reviews</span>
+                      <Star className="w-5 h-5" />
                     </div>
                     <h4 className="font-heading font-extrabold text-sm text-[#171717]">
                       No Customer Reviews Yet

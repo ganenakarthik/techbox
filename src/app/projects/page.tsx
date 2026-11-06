@@ -8,6 +8,28 @@ import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
 import { InteractivePinoutVisualizer } from "@/components/rex/InteractivePinoutVisualizer";
 import { RexFormattedMessage } from "@/components/rex/RexFormattedMessage";
 import { PinoutRow, BomKit, CodeSnippet } from "@/lib/rexAiBrain";
+import {
+  CheckCircle,
+  History,
+  SlidersHorizontal,
+  Store,
+  Cpu,
+  Search,
+  Wrench,
+  Zap,
+  CheckCheck,
+  Cable,
+  Code,
+  Check,
+  Copy,
+  ShoppingCart,
+  ArrowUp,
+  Clock,
+  Brain,
+  Users,
+  ArrowRight,
+  CheckCircle2,
+} from "lucide-react";
 
 interface ProjectRecipe {
   id: string;
@@ -275,7 +297,7 @@ void loop() {
     <div className="w-full bg-[#f9f9ff] min-h-screen text-[#161c27] pb-24 font-body-md antialiased">
       {addedKitToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#161c27] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-white/10 animate-in fade-in slide-in-from-bottom duration-300">
-          <span className="material-symbols-outlined text-[#ff6a00]">check_circle</span>
+          <CheckCircle className="w-5 h-5 text-[#ff6a00]" />
           <span className="text-sm font-medium">{addedKitToast}</span>
         </div>
       )}
@@ -305,11 +327,11 @@ void loop() {
               onClick={() => handleSendPrompt(undefined, "ESP32 low power sleep mode current draw and capacitor sizing")}
               className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold transition-colors"
             >
-              <span className="material-symbols-outlined text-base">history</span>
+              <History className="w-4 h-4" />
               <span>Sleep Mode Specs</span>
             </button>
             <div className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold">
-              <span className="material-symbols-outlined text-base text-[#ff6a00]">tune</span>
+              <SlidersHorizontal className="w-4 h-4 text-[#ff6a00]" />
               <span>Target: ESP32-WROOM-32D</span>
             </div>
             <Link
@@ -317,7 +339,7 @@ void loop() {
               className="flex items-center justify-center p-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white rounded-lg transition-transform active:scale-95 shadow-[0_0_20px_-4px_rgba(255,106,0,0.4)]"
               title="Explore Hardware Store"
             >
-              <span className="material-symbols-outlined text-lg">storefront</span>
+              <Store className="w-4.5 h-4.5" />
             </Link>
           </div>
         </div>
@@ -346,7 +368,7 @@ void loop() {
                 {/* Greeting Typography */}
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-1 font-['Space_Grotesk'] text-xs uppercase tracking-wider text-[#ffdbcc]">
-                    <span className="material-symbols-outlined text-sm">memory</span>
+                    <Cpu className="w-4 h-4" />
                     <span>Partsly Hardware AI Engine Online</span>
                   </div>
                   <h1 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold text-white mt-1">
@@ -364,28 +386,28 @@ void loop() {
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Find low-power Wi-Fi & BLE microcontrollers in stock")}
                 >
-                  <span className="material-symbols-outlined text-sm text-[#ff6a00]">search</span>
+                  <Search className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Find components</span>
                 </button>
                 <button
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Build an obstacle avoiding robot rover kit")}
                 >
-                  <span className="material-symbols-outlined text-sm text-[#ff6a00]">construction</span>
+                  <Wrench className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Build a robot kit</span>
                 </button>
                 <button
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Show ESP32 Pinout and I2C wiring diagram")}
                 >
-                  <span className="material-symbols-outlined text-sm text-[#ff6a00]">bolt</span>
+                  <Zap className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Interactive pinout</span>
                 </button>
                 <button
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Why is my ESP32 bootlooping with brownout detector error?")}
                 >
-                  <span className="material-symbols-outlined text-sm text-[#ff6a00]">electrical_services</span>
+                  <Cpu className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Diagnose brownout</span>
                 </button>
               </div>
@@ -400,7 +422,7 @@ void loop() {
                       <p className="text-sm font-medium text-slate-900">{msg.text}</p>
                       <div className="flex items-center justify-end gap-1 mt-1 text-[11px] text-[#5e5e64]">
                         <span>{msg.time}</span>
-                        <span className="material-symbols-outlined text-xs text-[#a14000]">done_all</span>
+                        <CheckCheck className="w-3.5 h-3.5 text-[#a14000]" />
                       </div>
                     </div>
                     <div className="w-8 h-8 rounded-full bg-[#ff6a00] text-white flex items-center justify-center font-bold text-xs flex-shrink-0">
@@ -410,7 +432,7 @@ void loop() {
                 ) : (
                   <div key={msg.id} className="flex items-start gap-3">
                     <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#ff6a00] to-amber-500 flex items-center justify-center flex-shrink-0 shadow-[0_0_12px_rgba(255,106,0,0.5)]">
-                      <span className="material-symbols-outlined text-white text-sm">bolt</span>
+                      <Zap className="text-white w-4 h-4" />
                     </div>
                     <div className="flex-1 flex flex-col gap-3.5 bg-[#16171E] p-4 sm:p-5 rounded-2xl rounded-tl-none shadow-sm border border-white/5">
                       <div className="flex items-center justify-between">
@@ -437,7 +459,7 @@ void loop() {
                       {msg.pinoutTable && msg.pinoutTable.length > 0 && (
                         <div className="bg-[#0B0C10] p-3.5 rounded-xl overflow-x-auto text-xs border border-white/5">
                           <div className="font-['Space_Grotesk'] text-[11px] uppercase tracking-wider text-[#dee2f2] mb-2 flex items-center gap-1.5 font-bold">
-                            <span className="material-symbols-outlined text-sm text-[#ff6a00]">cable</span>
+                            <Cable className="w-4 h-4 text-[#ff6a00]" />
                             Verified Pin Hookup Matrix
                           </div>
                           <div className="grid grid-cols-4 gap-2 text-xs py-1 border-b border-white/10 text-[#5e5e61] font-semibold">
@@ -464,7 +486,7 @@ void loop() {
                         <div className="bg-[#08090C] rounded-xl p-3.5 border border-white/10">
                           <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 text-xs text-[#dee2f2]">
                             <div className="flex items-center gap-1.5">
-                              <span className="material-symbols-outlined text-sm text-[#ff6a00]">code</span>
+                              <Code className="w-4 h-4 text-[#ff6a00]" />
                               <span className="font-['Space_Grotesk'] font-semibold font-mono text-white">
                                 {msg.codeSnippet.filename}
                               </span>
@@ -473,9 +495,11 @@ void loop() {
                               className="flex items-center gap-1 hover:text-white transition-colors bg-white/5 px-2.5 py-1 rounded text-[11px]"
                               onClick={() => handleCopyCode(msg.id, msg.codeSnippet!.code)}
                             >
-                              <span className="material-symbols-outlined text-xs">
-                                {copiedCodeId === msg.id ? "check" : "content_copy"}
-                              </span>
+                              {copiedCodeId === msg.id ? (
+                                <Check className="w-3.5 h-3.5 text-emerald-400" />
+                              ) : (
+                                <Copy className="w-3.5 h-3.5" />
+                              )}
                               <span className={copiedCodeId === msg.id ? "text-emerald-400" : ""}>
                                 {copiedCodeId === msg.id ? "Copied!" : "Copy Code"}
                               </span>
@@ -525,7 +549,7 @@ void loop() {
                               }
                               className="px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white font-['Space_Grotesk'] text-xs font-bold rounded-lg shadow-[0_0_15px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-1.5"
                             >
-                              <span className="material-symbols-outlined text-sm">shopping_cart</span>
+                              <ShoppingCart className="w-4 h-4" />
                               <span>1-Click Add Kit</span>
                             </button>
                           </div>
@@ -611,7 +635,7 @@ void loop() {
                   className="p-2 text-[#d5daea] hover:text-white hover:bg-white/5 rounded-lg transition-colors"
                   title="Show Pinout"
                 >
-                  <span className="material-symbols-outlined text-lg">cable</span>
+                  <Cable className="w-5 h-5" />
                 </button>
                 <input
                   type="text"
@@ -627,7 +651,7 @@ void loop() {
                   className="flex items-center justify-center px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 disabled:opacity-50 text-white rounded-lg text-xs font-['Space_Grotesk'] font-bold transition-all active:scale-95 shadow-[0_0_20px_rgba(255,106,0,0.4)]"
                 >
                   <span>Send</span>
-                  <span className="material-symbols-outlined text-base ml-1">arrow_upward</span>
+                  <ArrowUp className="w-4 h-4 ml-1" />
                 </button>
               </form>
               <div className="flex flex-col sm:flex-row items-center justify-between gap-1 mt-3 px-1 text-[11px] text-[#d5daea]">
@@ -662,7 +686,7 @@ void loop() {
               {/* Search & Filter Badges */}
               <div className="flex flex-col gap-2.5">
                 <div className="relative">
-                  <span className="material-symbols-outlined absolute left-3 top-2.5 text-[#5e5e61] text-lg">tune</span>
+                  <SlidersHorizontal className="w-4 h-4 absolute left-3 top-2.5 text-[#5e5e61]" />
                   <input
                     type="text"
                     value={searchQuery}
@@ -742,13 +766,13 @@ void loop() {
                     <span className="text-xs text-[#5e5e64] flex items-center gap-1">
                       {recipe.buildTime && (
                         <>
-                          <span className="material-symbols-outlined text-sm text-amber-500">schedule</span>
+                          <Clock className="w-3.5 h-3.5 text-amber-500" />
                           Build time: {recipe.buildTime}
                         </>
                       )}
                       {recipe.featureBadge && (
                         <>
-                          <span className="material-symbols-outlined text-sm text-[#ff6a00]">psychology</span>
+                          <Brain className="w-3.5 h-3.5 text-[#ff6a00]" />
                           {recipe.featureBadge}
                         </>
                       )}
@@ -758,14 +782,14 @@ void loop() {
                         onClick={() => handleSendPrompt(undefined, `Explain hardware diagram, wiring pinout and code for ${recipe.title}`)}
                         className="px-3 py-1.5 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold transition-colors flex items-center gap-1"
                       >
-                        <span className="material-symbols-outlined text-sm text-[#ff6a00]">psychology</span>
+                        <Brain className="w-3.5 h-3.5 text-[#ff6a00]" />
                         <span>Ask Rex</span>
                       </button>
                       <button
                         onClick={() => handleAddKit(recipe.title, recipe.price, recipe.image, recipe.specs)}
                         className="px-3 py-1.5 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white rounded-lg text-xs font-['Space_Grotesk'] font-bold shadow-sm active:scale-95 transition-transform flex items-center gap-1"
                       >
-                        <span className="material-symbols-outlined text-sm">add_shopping_cart</span>
+                        <ShoppingCart className="w-3.5 h-3.5" />
                         <span>Add Kit</span>
                       </button>
                     </div>
@@ -777,7 +801,7 @@ void loop() {
             {/* Dynamic Live Kit Accumulator Strip */}
             <div className="bg-[#ff6a00] text-white p-4 sm:p-5 rounded-2xl flex items-center justify-between shadow-[0_0_28px_-4px_rgba(255,106,0,0.45)]">
               <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-2xl">electric_bolt</span>
+                <Zap className="w-6 h-6" />
                 <div>
                   <div className="font-['Space_Grotesk'] text-sm font-bold">1-Click Fast Assembly</div>
                   <div className="text-xs opacity-90">All project kits include pinout stickers &amp; pre-soldered headers</div>
@@ -797,12 +821,12 @@ void loop() {
         <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-[#dee2f2]/60 flex flex-col gap-4 mt-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#ff6a00]">groups</span>
+              <Users className="w-5 h-5 text-[#ff6a00]" />
               <h2 className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">Community Built with Rex AI</h2>
             </div>
             <Link href="/catalog" className="text-xs font-['Space_Grotesk'] font-bold text-[#a14000] hover:underline flex items-center gap-1">
               Explore Maker Showcase
-              <span className="material-symbols-outlined text-sm">arrow_forward</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
@@ -821,7 +845,7 @@ void loop() {
                 &ldquo;Rex solved my SPI bus conflict with multiple MCP2515 CAN controllers in 30 seconds. The autogenerated pin mapping saved our formula student telemetry system.&rdquo;
               </p>
               <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
-                <span className="material-symbols-outlined text-sm">verified</span>
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Project: Formula Student Telemetry</span>
               </div>
             </div>
@@ -840,7 +864,7 @@ void loop() {
                 &ldquo;We converted our firmware from polling to FreeRTOS timer tasks using Rex&apos;s refactoring engine. Power consumption fell by 64% in sleep states.&rdquo;
               </p>
               <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
-                <span className="material-symbols-outlined text-sm">verified</span>
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Project: Solar Inverter Node</span>
               </div>
             </div>
@@ -859,7 +883,7 @@ void loop() {
                 &ldquo;The 1-click cart assembly for kits is seamless. My students can order exactly the matched components without buying mismatched logic-level parts.&rdquo;
               </p>
               <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
-                <span className="material-symbols-outlined text-sm">verified</span>
+                <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Project: Drone Flight Deck</span>
               </div>
             </div>

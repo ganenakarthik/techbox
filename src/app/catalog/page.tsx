@@ -9,7 +9,7 @@ import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFil
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
-import { Eye } from "lucide-react";
+import { Eye, ShoppingCart, Check, SlidersHorizontal, LayoutGrid, List, PackageOpen } from "lucide-react";
 
 const CATEGORIES_LIST = [
   "All Categories",
@@ -158,7 +158,7 @@ function CatalogContent() {
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 liquid-glass-panel text-[#171717] px-5 py-3.5 rounded-2xl shadow-[0_16px_36px_rgba(255,106,0,0.2)] flex items-center gap-3 border border-[#FF6A00]/30 animate-in fade-in slide-in-from-bottom duration-300">
           <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center shadow-xs">
-            <span className="material-symbols-outlined text-base">check</span>
+            <Check className="w-4 h-4" />
           </div>
           <div>
             <span className="text-xs font-heading font-bold text-[#171717] block">{toastMessage}</span>
@@ -202,7 +202,7 @@ function CatalogContent() {
               <div className="flex items-center justify-between pb-3.5 border-b border-[#171717]/8">
                 <div className="flex items-center gap-2 font-heading font-extrabold text-sm text-[#171717]">
                   <div className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center shadow-2xs">
-                    <span className="material-symbols-outlined text-lg">tune</span>
+                    <SlidersHorizontal className="w-4 h-4" />
                   </div>
                   <span>Refine Catalog</span>
                 </div>
@@ -250,7 +250,7 @@ function CatalogContent() {
                       >
                         <span>{cat}</span>
                         {isSelected && (
-                          <span className="material-symbols-outlined text-sm font-bold text-[#FF6A00]">check</span>
+                          <Check className="w-3.5 h-3.5 font-bold text-[#FF6A00]" />
                         )}
                       </button>
                     );
@@ -350,7 +350,7 @@ function CatalogContent() {
                         <span className="text-xs">&amp; Up</span>
                       </div>
                       {minRating === stars && (
-                        <span className="material-symbols-outlined text-sm font-bold text-[#FF6A00]">check</span>
+                        <Check className="w-3.5 h-3.5 font-bold text-[#FF6A00]" />
                       )}
                     </button>
                   ))}
@@ -392,9 +392,7 @@ function CatalogContent() {
                             }`}
                           >
                             {isChecked && (
-                              <span className="material-symbols-outlined text-xs leading-none font-bold">
-                                check
-                              </span>
+                              <Check className="w-3 h-3 text-white stroke-[3]" />
                             )}
                           </div>
                           <span className={`truncate text-xs ${isChecked ? "font-bold text-[#171717]" : "text-[#525252]"}`}>
@@ -425,7 +423,7 @@ function CatalogContent() {
                   className="lg:hidden px-3.5 py-2 border border-[#FF6A00]/30 rounded-xl text-xs font-heading font-extrabold flex items-center gap-1.5 bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] shadow-2xs active:scale-95 transition-all cursor-pointer flex-shrink-0"
                   title="Open mobile filters & sorting"
                 >
-                  <span className="material-symbols-outlined text-base">tune</span>
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ""}</span>
                 </button>
                 <div className="text-xs font-heading text-[#525252]">
@@ -462,7 +460,7 @@ function CatalogContent() {
                     }`}
                     title="Grid View"
                   >
-                    <span className="material-symbols-outlined text-base block">grid_view</span>
+                    <LayoutGrid className="w-4 h-4 block" />
                   </button>
                   <button
                     onClick={() => setViewMode("list")}
@@ -471,7 +469,7 @@ function CatalogContent() {
                     }`}
                     title="List View"
                   >
-                    <span className="material-symbols-outlined text-base block">view_list</span>
+                    <List className="w-4 h-4 block" />
                   </button>
                 </div>
               </div>
@@ -581,7 +579,7 @@ function CatalogContent() {
             {filtered.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-3xl border border-[#171717]/8 p-8 space-y-4 shadow-sm">
                 <div className="w-16 h-16 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mx-auto shadow-xs">
-                  <span className="material-symbols-outlined text-3xl">inventory_2</span>
+                  <PackageOpen className="w-8 h-8" />
                 </div>
                 <h3 className="font-heading text-lg font-extrabold text-[#171717]">
                   No components match your active filters
@@ -784,12 +782,12 @@ function CatalogContent() {
                         >
                           {isJustAdded ? (
                             <>
-                              <span className="material-symbols-outlined text-sm sm:text-base">check</span>
+                              <Check className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                               <span>Added!</span>
                             </>
                           ) : (
                             <>
-                              <span className="material-symbols-outlined text-sm sm:text-base">shopping_cart</span>
+                              <ShoppingCart className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                               <span>Add to cart</span>
                             </>
                           )}
@@ -883,9 +881,11 @@ function CatalogContent() {
                                 : "bg-[#171717] hover:bg-[#FF6A00] text-white btn-electric-sweep"
                             }`}
                           >
-                            <span className="material-symbols-outlined text-base">
-                              {isJustAdded ? "check" : "shopping_cart"}
-                            </span>
+                            {isJustAdded ? (
+                              <Check className="w-4 h-4" />
+                            ) : (
+                              <ShoppingCart className="w-4 h-4" />
+                            )}
                             <span>{isJustAdded ? "Added!" : "Add to cart"}</span>
                           </button>
                         </div>

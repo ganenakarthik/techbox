@@ -7,6 +7,7 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
 import { RexFormattedMessage } from "@/components/rex/RexFormattedMessage";
+import { RotateCcw, X, MessageSquare, Cpu, Layers, Truck, Info, ClipboardList, ShoppingBag, Send } from "lucide-react";
 
 interface RexMessage {
   id: string;
@@ -295,14 +296,14 @@ export const RexWorkbench: React.FC = () => {
                 className="w-7 h-7 rounded-xl hover:bg-[#F8F9FA] text-[#737373] hover:text-[#FF6A00] flex items-center justify-center transition-colors cursor-pointer"
                 title="Clear Session"
               >
-                <span className="material-symbols-outlined text-sm">refresh</span>
+                <RotateCcw className="w-3.5 h-3.5" />
               </button>
               <button
                 onClick={closeRex}
                 className="w-7 h-7 rounded-xl hover:bg-[#F8F9FA] text-[#737373] hover:text-[#171717] flex items-center justify-center transition-colors cursor-pointer"
                 title="Minimize Workbench (Esc)"
               >
-                <span className="material-symbols-outlined text-base">close</span>
+                <X className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -317,7 +318,7 @@ export const RexWorkbench: React.FC = () => {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-xs">chat</span>
+              <MessageSquare className="w-3 h-3" />
               <span>Chat</span>
             </button>
             <button
@@ -331,7 +332,7 @@ export const RexWorkbench: React.FC = () => {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-xs">electrical_services</span>
+              <Cpu className="w-3 h-3" />
               <span>Pinouts</span>
             </button>
             <button
@@ -345,7 +346,7 @@ export const RexWorkbench: React.FC = () => {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-xs">layers</span>
+              <Layers className="w-3 h-3" />
               <span>PCB DRC</span>
             </button>
             <button
@@ -359,14 +360,14 @@ export const RexWorkbench: React.FC = () => {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-xs">local_shipping</span>
+              <Truck className="w-3 h-3" />
               <span>Orders</span>
             </button>
           </div>
 
           {/* AI Maker Safety Disclaimer Banner */}
           <div className="px-3.5 py-2 bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200/60 text-[10.5px] text-amber-900 flex items-start gap-2 relative z-10 leading-tight">
-            <span className="material-symbols-outlined text-sm text-[#FF6A00] shrink-0 mt-0.5">info</span>
+            <Info className="w-3.5 h-3.5 text-[#FF6A00] shrink-0 mt-0.5" />
             <div className="flex-1">
               <span className="font-heading font-extrabold text-[#171717]">Maker Notice: </span>
               Rex provides automated advice. Verify pinouts and logic voltages with official manufacturer datasheets before wiring live circuits.
@@ -401,7 +402,7 @@ export const RexWorkbench: React.FC = () => {
                     <div className="mt-2 rounded-2xl bg-white border border-[#FF6A00]/25 p-3 space-y-2.5 shadow-xs">
                       <div className="flex items-center justify-between pb-1.5 border-b border-[#171717]/8">
                         <span className="font-heading font-extrabold text-[11px] text-[#171717] flex items-center gap-1">
-                          <span className="material-symbols-outlined text-xs text-[#FF6A00]">assignment</span>
+                          <ClipboardList className="w-3.5 h-3.5 text-[#FF6A00]" />
                           <span>{msg.bomKit.title}</span>
                         </span>
                         <span className="px-2 py-0.2 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-heading font-extrabold text-emerald-700">
@@ -439,7 +440,7 @@ export const RexWorkbench: React.FC = () => {
                           onClick={() => msg.bomKit && handleAddBundleToCart(msg.bomKit)}
                           className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading font-extrabold text-xs shadow-2xs hover:shadow-xs active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer btn-light-sweep"
                         >
-                          <span className="material-symbols-outlined text-sm">shopping_bag</span>
+                          <ShoppingBag className="w-3.5 h-3.5" />
                           <span>Add Kit to Cart</span>
                         </button>
                       </div>
@@ -450,7 +451,7 @@ export const RexWorkbench: React.FC = () => {
                   {msg.pinout && (
                     <div className="mt-2 rounded-2xl bg-[#FFFBF8] border border-[#FF6A00]/25 p-3 space-y-2 text-[11px]">
                       <div className="font-heading font-extrabold text-[#171717] flex items-center gap-1.5">
-                        <span className="material-symbols-outlined text-sm text-[#FF6A00]">electrical_services</span>
+                        <Cpu className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>{msg.pinout.board}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-1.5 text-[10px]">
@@ -564,7 +565,7 @@ export const RexWorkbench: React.FC = () => {
                 className="w-8 h-8 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center transition-all disabled:opacity-40 hover:opacity-95 active:scale-95 cursor-pointer shadow-xs"
                 title="Send query to Rex"
               >
-                <span className="material-symbols-outlined text-sm">send</span>
+                <Send className="w-3.5 h-3.5" />
               </button>
             </form>
           </div>

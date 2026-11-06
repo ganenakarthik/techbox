@@ -5,7 +5,7 @@ import { useCart } from "@/context/CartContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { RollingNumber } from "@/components/ui/RollingNumber";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, X, Truck, Trash2, ArrowRight, ShieldCheck } from "lucide-react";
 
 export const CartDrawerGlobal: React.FC = () => {
   const {
@@ -95,7 +95,7 @@ export const CartDrawerGlobal: React.FC = () => {
             className="w-9 h-9 rounded-full bg-[#171717]/5 hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-[#737373] flex items-center justify-center transition-colors cursor-pointer"
             title="Close Cart"
           >
-            <span className="material-symbols-outlined text-xl">close</span>
+            <X className="w-5 h-5" />
           </button>
         </div>
 
@@ -107,7 +107,7 @@ export const CartDrawerGlobal: React.FC = () => {
           <div className="rounded-2xl bg-gradient-to-br from-[#FFFBF8] to-[#FFF4EB] border border-[#FF6A00]/20 p-4 space-y-2.5 shadow-2xs">
             <div className="flex items-center justify-between text-xs font-heading text-[#171717]">
               <span className="flex items-center gap-1.5 font-bold">
-                <span className="material-symbols-outlined text-[#FF6A00] text-base">local_shipping</span>
+                <Truck className="w-4 h-4 text-[#FF6A00]" />
                 {amountNeededForFreeShipping === 0 ? (
                   <span className="text-emerald-700 font-extrabold uppercase tracking-wider text-[11px] flex items-center gap-1">
                     <svg className="w-3.5 h-3.5 text-emerald-600 inline" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -137,7 +137,7 @@ export const CartDrawerGlobal: React.FC = () => {
           {cart.length === 0 ? (
             <div className="py-20 text-center space-y-4">
               <div className="relative w-20 h-20 mx-auto rounded-3xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20 shadow-xs">
-                <span className="material-symbols-outlined text-4xl">shopping_cart_off</span>
+                <ShoppingCart className="w-8 h-8 opacity-60" />
                 <span className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white border border-[#FF6A00]/30 text-[#FF6A00] text-xs font-mono font-bold flex items-center justify-center">
                   0
                 </span>
@@ -207,7 +207,7 @@ export const CartDrawerGlobal: React.FC = () => {
                       title="Remove from Cart"
                       aria-label="Remove item"
                     >
-                      <span className="material-symbols-outlined text-base">delete_outline</span>
+                      <Trash2 className="w-4 h-4" />
                     </button>
 
                     <div className="flex items-center bg-[#FAF8F5] rounded-xl p-1 border border-[#171717]/10 shadow-2xs">
@@ -243,7 +243,7 @@ export const CartDrawerGlobal: React.FC = () => {
                   onClick={clearCart}
                   className="text-[11px] font-heading font-semibold text-[#737373] hover:text-red-600 flex items-center gap-1 transition-colors cursor-pointer"
                 >
-                  <span className="material-symbols-outlined text-sm">delete_sweep</span>
+                  <Trash2 className="w-3.5 h-3.5" />
                   <span>Clear Cart</span>
                 </button>
               </div>
@@ -323,13 +323,13 @@ export const CartDrawerGlobal: React.FC = () => {
               className="btn-electric-sweep btn-light-sweep w-full flex items-center justify-center gap-2 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white py-4 px-5 rounded-2xl font-heading text-sm font-extrabold shadow-[0_8px_24px_rgba(255,106,0,0.35)] active:scale-98 transition-all cursor-pointer"
             >
               <span>Proceed to Checkout</span>
-              <span className="material-symbols-outlined text-base">arrow_forward</span>
+              <ArrowRight className="w-4 h-4" />
             </button>
 
             {/* Payment & Security Badges */}
             <div className="flex items-center justify-center gap-3 pt-1 text-[11px] text-[#737373] font-heading font-medium">
               <span className="flex items-center gap-1 text-emerald-700 font-bold">
-                <span className="material-symbols-outlined text-sm">shield</span>
+                <ShieldCheck className="w-3.5 h-3.5" />
                 Secure Checkout by Razorpay
               </span>
               <span>&bull;</span>

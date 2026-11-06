@@ -2,6 +2,7 @@
 
 import React from "react";
 import { DBOrder } from "@/lib/neon";
+import { Receipt, Printer } from "lucide-react";
 
 interface GSTInvoiceModalProps {
   order: DBOrder | null;
@@ -35,7 +36,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
         {/* Modal Controls (Hidden in Print) */}
         <div className="flex items-center justify-between border-b pb-4 print:hidden">
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-xl text-[#FF6A00]">receipt_long</span>
+            <Receipt className="w-5 h-5 text-[#FF6A00]" />
             <span className="text-sm font-bold text-neutral-800">
               Tax Invoice Preview • {invoiceNo}
             </span>
@@ -45,7 +46,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
               onClick={handlePrint}
               className="rounded-xl bg-[#FF6A00] px-4 py-2 text-xs font-bold text-white hover:opacity-90 shadow flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-sm">print</span>
+              <Printer className="w-4 h-4" />
               <span>Print / Save as PDF</span>
             </button>
             <button

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { DBOrder } from "@/lib/neon";
+import { XCircle, X, Info } from "lucide-react";
 
 interface CancelOrderModalProps {
   order: DBOrder;
@@ -66,7 +67,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200/80 text-rose-600 flex items-center justify-center flex-shrink-0">
-              <span className="material-symbols-outlined text-2xl">cancel</span>
+              <XCircle className="w-6 h-6" />
             </div>
             <div>
               <h3 className="font-['Space_Grotesk'] text-lg font-bold text-[#111827]">
@@ -82,14 +83,14 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             onClick={onClose}
             className="w-8 h-8 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined text-base">close</span>
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Warning Callout */}
         <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs font-['Inter'] text-amber-900 space-y-1">
           <div className="flex items-center gap-1.5 font-bold">
-            <span className="material-symbols-outlined text-base text-amber-700">info</span>
+            <Info className="w-4 h-4 text-amber-700" />
             <span>Cancellation Policy</span>
           </div>
           <p className="text-[11px] leading-relaxed text-amber-800">
@@ -159,7 +160,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
                 </>
               ) : (
                 <>
-                  <span className="material-symbols-outlined text-sm">cancel</span>
+                  <XCircle className="w-3.5 h-3.5" />
                   <span>Confirm Cancellation</span>
                 </>
               )}

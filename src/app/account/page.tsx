@@ -7,6 +7,17 @@ import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
+import {
+  UserCheck,
+  ShieldCheck,
+  Receipt,
+  LogOut,
+  Truck,
+  User,
+  PackageOpen,
+  XCircle,
+  ExternalLink,
+} from "lucide-react";
 
 export default function AccountPage() {
   const { user, isLoading, logout, openAuthModal } = useAuth();
@@ -86,7 +97,7 @@ export default function AccountPage() {
       <div className="w-full bg-[#FFFFFF] min-h-screen py-16 px-4 sm:px-6 lg:px-8 font-sans antialiased">
         <div className="max-w-md mx-auto text-center space-y-6">
           <div className="w-20 h-20 bg-gradient-to-tr from-[#FFF0E4] to-[#FFF7F0] text-[#FF6A00] rounded-3xl flex items-center justify-center mx-auto border border-[#FF6A00]/25 shadow-sm">
-            <span className="material-symbols-outlined text-4xl">lock_person</span>
+            <UserCheck className="w-9 h-9" />
           </div>
 
           <div className="space-y-2">
@@ -115,11 +126,11 @@ export default function AccountPage() {
 
           <div className="pt-6 border-t border-[#171717]/8 text-[11px] text-[#737373] flex items-center justify-center gap-4">
             <span className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-xs text-emerald-600">verified_user</span>
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
               100% Genuine Silicon
             </span>
             <span className="flex items-center gap-1">
-              <span className="material-symbols-outlined text-xs text-[#FF6A00]">receipt</span>
+              <Receipt className="w-3.5 h-3.5 text-[#FF6A00]" />
               GST Compliant Invoices
             </span>
           </div>
@@ -164,7 +175,7 @@ export default function AccountPage() {
               onClick={() => logout()}
               className="px-4 py-2 rounded-xl bg-[#FFF0E4] hover:bg-[#FFE4D0] text-[#FF6A00] text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs flex items-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-sm">logout</span>
+              <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
             </button>
           </div>
@@ -182,7 +193,7 @@ export default function AccountPage() {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-base">local_shipping</span>
+              <Truck className="w-4 h-4" />
               <span>Your Orders ({orders.length})</span>
             </button>
             <button
@@ -193,7 +204,7 @@ export default function AccountPage() {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-base">badge</span>
+              <User className="w-4 h-4" />
               <span>Profile &amp; GSTIN</span>
             </button>
             <button
@@ -204,7 +215,7 @@ export default function AccountPage() {
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <span className="material-symbols-outlined text-base">receipt_long</span>
+              <Receipt className="w-4 h-4" />
               <span>Payment Transactions</span>
             </button>
           </div>
@@ -227,7 +238,7 @@ export default function AccountPage() {
                 {orders.length === 0 ? (
                   <div className="text-center py-12 space-y-4">
                     <div className="w-16 h-16 bg-[#FFF0E4] text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto border border-[#FF6A00]/20 shadow-xs">
-                      <span className="material-symbols-outlined text-3xl">inventory_2</span>
+                      <PackageOpen className="w-7 h-7" />
                     </div>
                     <p className="text-sm font-heading font-bold text-[#171717]">No orders placed yet</p>
                     <p className="text-xs text-[#737373] max-w-sm mx-auto">
@@ -281,7 +292,7 @@ export default function AccountPage() {
                                     onClick={() => setSelectedCancelOrder(ord)}
                                     className="rounded-xl border border-neutral-200 bg-white px-2.5 py-1.5 text-xs font-heading font-bold text-neutral-600 hover:text-rose-600 hover:border-rose-300 transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
                                   >
-                                    <span className="material-symbols-outlined text-sm text-rose-500">cancel</span>
+                                    <XCircle className="w-3.5 h-3.5 text-rose-500" />
                                     <span>Cancel</span>
                                   </button>
                                 )}
@@ -289,7 +300,7 @@ export default function AccountPage() {
                                 onClick={() => setSelectedInvoiceOrder(ord)}
                                 className="rounded-xl border border-[#171717]/10 bg-white px-3 py-1.5 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00]/40 transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer"
                               >
-                                <span className="material-symbols-outlined text-sm text-[#FF6A00]">receipt_long</span>
+                                <Receipt className="w-3.5 h-3.5 text-[#FF6A00]" />
                                 <span>GST Tax Invoice</span>
                               </button>
                             </div>
@@ -321,7 +332,7 @@ export default function AccountPage() {
                           {ord.trackingNumber && (
                             <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50/90 to-amber-50/70 border border-blue-200/80 rounded-2xl px-4 py-2.5 text-xs">
                               <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-base text-blue-600">local_shipping</span>
+                                <Truck className="w-4 h-4 text-blue-600" />
                                 <span className="font-heading font-bold text-neutral-800">
                                   {ord.courierPartner || "Express Courier"}:
                                 </span>
@@ -336,7 +347,7 @@ export default function AccountPage() {
                                 className="font-heading text-xs font-extrabold text-blue-700 hover:text-blue-900 transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Track Shipment</span>
-                                <span className="material-symbols-outlined text-xs">open_in_new</span>
+                                <ExternalLink className="w-3 h-3" />
                               </a>
                             </div>
                           )}

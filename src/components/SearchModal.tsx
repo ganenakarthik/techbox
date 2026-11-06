@@ -5,13 +5,35 @@ import { useRouter } from "next/navigation";
 import { COMPONENTS_CATALOG, ComponentItem } from "../data/componentsCatalog";
 import { searchComponents } from "@/lib/search";
 import { useCart } from "@/context/CartContext";
-import { ShoppingCart, Check } from "lucide-react";
+import {
+  ShoppingCart,
+  Check,
+  Search,
+  X,
+  History,
+  Flame,
+  SearchX,
+  Cpu,
+  Radio,
+  Tv,
+  BatteryCharging,
+  Factory,
+} from "lucide-react";
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectProduct?: (product: ComponentItem) => void;
 }
+
+const CATEGORY_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
+  developer_board: Cpu,
+  sensors: Radio,
+  memory: Cpu,
+  precision_manufacturing: Factory,
+  tv: Tv,
+  battery_charging_full: BatteryCharging,
+};
 
 const POPULAR_CATEGORIES = [
   { label: "Dev Boards", category: "Development Boards", icon: "developer_board" },
@@ -182,9 +204,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             }}
             className="relative flex items-center"
           >
-            <span className="material-symbols-outlined absolute left-4 text-[#FF6A00] text-2xl pointer-events-none">
-              search
-            </span>
+            <Search className="absolute left-4 text-[#FF6A00] w-5 h-5 pointer-events-none" />
 
             <input
               ref={inputRef}
@@ -211,7 +231,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                   className="p-1.5 rounded-full text-[#737373] hover:text-[#171717] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
                   title="Clear input"
                 >
-                  <span className="material-symbols-outlined text-lg leading-none">close</span>
+                  <X className="w-4 h-4 leading-none" />
                 </button>
               )}
               <button
@@ -220,7 +240,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 aria-label="Close search"
                 className="p-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-white border border-[#171717]/10 text-xs font-heading font-bold text-[#525252] hover:text-[#FF6A00] hover:border-[#FF6A00]/40 cursor-pointer shadow-2xs transition-colors flex items-center gap-1 active:scale-95"
               >
-                <span className="material-symbols-outlined text-base leading-none">close</span>
+                <X className="w-4 h-4 leading-none" />
                 <span className="hidden sm:inline text-[11px] font-mono font-bold">ESC</span>
               </button>
             </div>
@@ -237,7 +257,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#737373] flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-sm text-[#FF6A00]">history</span>
+                      <History className="w-3.5 h-3.5 text-[#FF6A00]" />
                       <span>Recent Searches</span>
                     </span>
                     <button
@@ -258,9 +278,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         }}
                         className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/8 hover:border-[#FF6A00]/30 text-xs font-heading font-semibold text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
                       >
-                        <span className="material-symbols-outlined text-xs text-[#94A3B8] group-hover:text-[#FF6A00]">
-                          search
-                        </span>
+                        <Search className="w-3 h-3 text-[#94A3B8] group-hover:text-[#FF6A00]" />
                         <span>{term}</span>
                         <button
                           onClick={(e) => removeRecentSearch(term, e)}
@@ -278,25 +296,28 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               {/* Popular Departments */}
               <div className="space-y-2.5">
                 <span className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#737373] flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-sm text-[#FF6A00]">local_fire_department</span>
+                  <Flame className="w-3.5 h-3.5 text-[#FF6A00]" />
                   <span>Popular Departments</span>
                 </span>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {POPULAR_CATEGORIES.map((cat) => (
-                    <button
-                      key={cat.category}
-                      onClick={() => handleCategoryClick(cat.category)}
-                      className="group flex items-center gap-2.5 p-3 rounded-2xl bg-[#FFFBF8] hover:bg-white border border-[#FF6A00]/15 hover:border-[#FF6A00]/40 transition-all hover:shadow-[0_4px_16px_rgba(255,106,0,0.14)] text-left cursor-pointer"
-                    >
-                      <div className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
-                        <span className="material-symbols-outlined text-base">{cat.icon}</span>
-                      </div>
-                      <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                        {cat.label}
-                      </span>
-                    </button>
-                  ))}
+                  {POPULAR_CATEGORIES.map((cat) => {
+                    const IconComp = CATEGORY_ICON_MAP[cat.icon] || Cpu;
+                    return (
+                      <button
+                        key={cat.category}
+                        onClick={() => handleCategoryClick(cat.category)}
+                        className="group flex items-center gap-2.5 p-3 rounded-2xl bg-[#FFFBF8] hover:bg-white border border-[#FF6A00]/15 hover:border-[#FF6A00]/40 transition-all hover:shadow-[0_4px_16px_rgba(255,106,0,0.14)] text-left cursor-pointer"
+                      >
+                        <div className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                          <IconComp className="w-4 h-4" />
+                        </div>
+                        <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                          {cat.label}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -304,7 +325,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             /* No Results Found State */
             <div className="py-14 text-center space-y-3">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center text-2xl border border-[#FF6A00]/25 shadow-2xs">
-                <span className="material-symbols-outlined text-3xl">search_off</span>
+                <SearchX className="w-7 h-7" />
               </div>
               <p className="text-base font-heading font-extrabold text-[#171717]">
                 No matching hardware found for &quot;{query}&quot;

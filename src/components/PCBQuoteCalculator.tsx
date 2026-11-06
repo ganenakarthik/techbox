@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { calculatePCBQuotePrice } from "@/lib/manufacturingCalculations";
+import { ShoppingCart, Upload, Cpu } from "lucide-react";
 
 interface PCBQuoteCalculatorProps {
   onAddToCart?: (item: {
@@ -87,7 +88,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
       <div className="mb-8 flex flex-wrap items-center justify-between gap-6 border-b border-[#171717]/8 pb-6">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#FF6A00]/25 bg-[#FFF0E4] px-3.5 py-1 text-xs font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
-            <span className="material-symbols-outlined text-sm">precision_manufacturing</span>
+            <Cpu className="w-3.5 h-3.5" />
             <span>Instant DRC &amp; Price Engine</span>
           </div>
           <h2 className="mt-2 text-2xl font-heading font-extrabold tracking-tight text-[#171717]">
@@ -254,7 +255,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         <label className="cursor-pointer block">
           <input type="file" accept=".zip,.rar,.tar,.gerber,.gbr" onChange={handleFileUpload} className="hidden" />
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mb-3 border border-[#FF6A00]/25 shadow-xs">
-            <span className="material-symbols-outlined text-2xl">upload_file</span>
+            <Upload className="w-6 h-6" />
           </div>
           <div className="text-xs font-heading font-bold text-[#171717]">
             {gerberFile ? `Uploaded: ${gerberFile.name} (${Math.round(gerberFile.size / 1024)} KB)` : "Drop Gerber RS-274X Archive here or click to browse"}
@@ -280,7 +281,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
           onClick={handleAddToCart}
           className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center gap-2"
         >
-          <span className="material-symbols-outlined text-base">shopping_cart</span>
+          <ShoppingCart className="w-4 h-4" />
           <span>{isAdded ? "✓ Added PCB Job to Cart" : `Add PCB Job to Cart (₹${estimatedPrice.toLocaleString("en-IN")})`}</span>
         </button>
       </div>

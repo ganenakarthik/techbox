@@ -1,6 +1,18 @@
 "use client";
 
 import React, { useState } from "react";
+import {
+  Settings,
+  Check,
+  Mail,
+  ArrowRight,
+  Cpu,
+  Rocket,
+  ShieldCheck,
+  Smile,
+  Zap,
+  Key,
+} from "lucide-react";
 
 export default function MaintenancePage() {
   const [passkey, setPasskey] = useState("");
@@ -218,9 +230,7 @@ export default function MaintenancePage() {
           <div className="lg:col-span-6 xl:col-span-6 flex flex-col items-center sm:items-start text-center sm:text-left space-y-4 sm:space-y-6">
             {/* Site Under Maintenance Pill Badge */}
             <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-[#FFF0E5] border border-[#FED7AA] text-[#E05C00] shadow-2xs">
-              <span className="material-symbols-outlined text-xs sm:text-sm animate-spin" style={{ animationDuration: "12s" }}>
-                settings
-              </span>
+              <Settings className="w-3.5 h-3.5 animate-spin" style={{ animationDuration: "12s" }} />
               <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold tracking-tight">
                 Site Under Maintenance
               </span>
@@ -246,7 +256,7 @@ export default function MaintenancePage() {
               {waitlistStatus === "success" ? (
                 <div className="flex items-center gap-3 bg-emerald-50/90 border border-emerald-200/80 rounded-2xl p-3.5 sm:p-4 text-xs font-['Inter'] text-emerald-800 backdrop-blur-sm animate-in zoom-in-95 duration-200 shadow-2xs">
                   <div className="w-8 h-8 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0">
-                    <span className="material-symbols-outlined text-lg">check</span>
+                    <Check className="w-5 h-5" />
                   </div>
                   <div>
                     <span className="font-['Space_Grotesk'] font-bold text-emerald-950 block text-xs sm:text-sm">
@@ -261,7 +271,7 @@ export default function MaintenancePage() {
                 <form onSubmit={handleWaitlistSubmit} className="space-y-2">
                   <div className="relative flex items-center bg-white rounded-full p-1.5 shadow-[0_4px_24px_rgba(0,0,0,0.05)] border border-neutral-300/80 focus-within:border-[#FF6A00] focus-within:ring-4 focus-within:ring-[#FF6A00]/12 transition-all">
                     <div className="pl-3.5 pr-2 text-neutral-400 flex items-center">
-                      <span className="material-symbols-outlined text-lg">mail</span>
+                      <Mail className="w-4.5 h-4.5" />
                     </div>
                     <input
                       type="text"
@@ -277,7 +287,7 @@ export default function MaintenancePage() {
                       className="rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white px-5 sm:px-6 py-2.5 text-xs font-['Space_Grotesk'] font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer flex-shrink-0 active:scale-95 disabled:opacity-50"
                     >
                       <span>{waitlistStatus === "loading" ? "Joining..." : "Get Invite"}</span>
-                      <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   {waitlistStatus === "error" && (
@@ -312,7 +322,7 @@ export default function MaintenancePage() {
               {/* 1. Better Performance */}
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base sm:text-lg">memory</span>
+                  <Cpu className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
                 <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                   Better<br />Performance
@@ -322,7 +332,7 @@ export default function MaintenancePage() {
               {/* 2. New Features */}
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base sm:text-lg">rocket_launch</span>
+                  <Rocket className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
                 <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                   New<br />Features
@@ -332,7 +342,7 @@ export default function MaintenancePage() {
               {/* 3. Improved Experience */}
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base sm:text-lg">verified_user</span>
+                  <ShieldCheck className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
                 <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                   Improved<br />Experience
@@ -342,7 +352,7 @@ export default function MaintenancePage() {
               {/* 4. Same Partsly */}
               <div className="flex flex-col items-center sm:items-start text-center sm:text-left space-y-1 sm:space-y-1.5 p-3 sm:p-3.5 rounded-2xl bg-white/80 border border-neutral-200/60 shadow-2xs backdrop-blur-xs">
                 <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
-                  <span className="material-symbols-outlined text-base sm:text-lg">sentiment_satisfied</span>
+                  <Smile className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </div>
                 <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827] leading-tight">
                   Same<br />Partsly
@@ -387,9 +397,7 @@ export default function MaintenancePage() {
         <div className="w-full flex items-center">
           <div className="flex-1 h-px bg-gradient-to-r from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
           <div className="px-3 sm:px-4 flex items-center justify-center">
-            <span className="material-symbols-outlined text-sm sm:text-base text-[#FF6A00]">
-              bolt
-            </span>
+            <Zap className="w-4 h-4 text-[#FF6A00]" />
           </div>
           <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
         </div>
@@ -430,7 +438,7 @@ export default function MaintenancePage() {
               className="hover:text-[#FF6A00] transition-colors flex items-center gap-1 cursor-pointer"
               title="Authorized Engineering Access"
             >
-              <span className="material-symbols-outlined text-xs">key</span>
+              <Key className="w-3.5 h-3.5" />
               <span>Passkey Bypass</span>
             </button>
           </div>
@@ -443,7 +451,7 @@ export default function MaintenancePage() {
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-neutral-200 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="material-symbols-outlined text-[#FF6A00]">key</span>
+                <Key className="w-4 h-4 text-[#FF6A00]" />
                 <h3 className="font-['Space_Grotesk'] font-bold text-base text-[#111827]">
                   Engineer Passkey
                 </h3>

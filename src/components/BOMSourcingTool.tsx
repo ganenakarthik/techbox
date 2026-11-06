@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useCart } from "@/context/CartContext";
+import { FileSpreadsheet, Plus, Trash2, ShoppingCart, Send, Layers } from "lucide-react";
 
 interface BOMItem {
   id: string;
@@ -120,7 +121,7 @@ export const BOMSourcingTool: React.FC = () => {
       <div className="mb-8 flex flex-wrap items-center justify-between gap-6 border-b border-[#171717]/8 pb-6">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full border border-[#FF6A00]/25 bg-[#FFF0E4] px-3.5 py-1 text-xs font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
-            <span className="material-symbols-outlined text-sm">assignment</span>
+            <Layers className="w-3.5 h-3.5" />
             <span>Strategic Component Procurement</span>
           </div>
           <h2 className="mt-2 text-2xl font-heading font-extrabold tracking-tight text-[#171717]">
@@ -149,7 +150,7 @@ export const BOMSourcingTool: React.FC = () => {
         <label className="cursor-pointer block">
           <input type="file" accept=".csv,.xlsx,.xls" onChange={handleCsvUpload} className="hidden" />
           <div className="w-12 h-12 mx-auto rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mb-3 border border-[#FF6A00]/25 shadow-xs">
-            <span className="material-symbols-outlined text-2xl">table_chart</span>
+            <FileSpreadsheet className="w-6 h-6" />
           </div>
           <div className="text-xs font-heading font-bold text-[#171717]">
             {csvFile ? `Import Complete: ${csvFile.name}` : "Upload BOM Spreadsheet (.CSV or .XLSX)"}
@@ -188,7 +189,7 @@ export const BOMSourcingTool: React.FC = () => {
           onClick={handleAddPart}
           className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-4 py-3 text-xs font-heading font-extrabold text-white shadow-xs transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5"
         >
-          <span className="material-symbols-outlined text-base">add</span>
+          <Plus className="w-4 h-4" />
           <span>Add Line Item</span>
         </button>
       </div>
@@ -231,7 +232,7 @@ export const BOMSourcingTool: React.FC = () => {
                     className="p-1 text-[#94A3B8] hover:text-red-600 transition-colors cursor-pointer"
                     title="Remove item"
                   >
-                    <span className="material-symbols-outlined text-base">delete</span>
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </td>
               </tr>
@@ -251,14 +252,14 @@ export const BOMSourcingTool: React.FC = () => {
             onClick={handleAddAllToCart}
             className="rounded-2xl border border-[#171717]/15 bg-white px-5 py-3 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00]/40 transition-all flex items-center gap-2 shadow-2xs cursor-pointer"
           >
-            <span className="material-symbols-outlined text-base text-[#FF6A00]">add_shopping_cart</span>
+            <ShoppingCart className="w-4 h-4 text-[#FF6A00]" />
             <span>{addedAll ? "✓ Added All Items to Cart" : "Add In-Stock Items to Cart"}</span>
           </button>
           <button
             onClick={handleSubmitRFQ}
             className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
           >
-            <span className="material-symbols-outlined text-base">send</span>
+            <Send className="w-4 h-4" />
             <span>{submitted ? "✓ RFQ Transmitted to Sourcing Team!" : "Submit BOM RFQ to Sourcing Desk"}</span>
           </button>
         </div>

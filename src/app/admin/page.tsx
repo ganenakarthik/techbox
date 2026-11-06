@@ -6,6 +6,28 @@ import { useAuth } from "@/context/AuthContext";
 import { SecurityLog } from "@/lib/security";
 import { DBOrder, DBUser } from "@/lib/neon";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
+import {
+  ShieldAlert,
+  ShieldCheck,
+  RefreshCw,
+  Store,
+  Receipt,
+  Clock,
+  Truck,
+  Shield,
+  PackageOpen,
+  PlusCircle,
+  Users,
+  Search,
+  Inbox,
+  CheckCircle,
+  Package,
+  Edit2,
+  CheckCircle2,
+  XCircle,
+  UserCheck,
+  User,
+} from "lucide-react";
 
 export default function AdminPage() {
   const { user, isAdmin, openAuthModal } = useAuth();
@@ -152,7 +174,7 @@ export default function AdminPage() {
       <div className="w-full bg-[#FFFFFF] min-h-[80vh] py-16 px-4 sm:px-6 flex items-center justify-center font-sans antialiased">
         <div className="mx-auto max-w-lg rounded-3xl border border-red-200 bg-white p-8 text-center space-y-6 shadow-[0_20px_50px_rgba(239,68,68,0.1)]">
           <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-red-50 text-red-600 border border-red-200 text-3xl shadow-xs">
-            <span className="material-symbols-outlined text-4xl">admin_panel_settings</span>
+            <ShieldAlert className="w-10 h-10" />
           </div>
           <div className="space-y-2">
             <span className="rounded-full bg-red-50 px-3 py-1 font-heading text-xs font-extrabold uppercase text-red-700 border border-red-200 inline-block">
@@ -205,7 +227,7 @@ export default function AdminPage() {
           <div className="space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-[#FFF0E4] px-3 py-1 font-heading text-[11px] font-extrabold text-[#FF6A00] border border-[#FF6A00]/30 uppercase tracking-wider flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-sm">verified</span>
+                <ShieldCheck className="w-3.5 h-3.5" />
                 Sole Administrator Desk
               </span>
               <span className="rounded-full bg-emerald-50 px-3 py-1 font-heading text-[11px] font-extrabold text-emerald-800 border border-emerald-200 flex items-center gap-1.5">
@@ -227,16 +249,14 @@ export default function AdminPage() {
               disabled={isLoading}
               className="rounded-2xl border border-[#171717]/10 bg-white px-4 py-2.5 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00]/40 transition-all flex items-center gap-2 shadow-2xs cursor-pointer disabled:opacity-50"
             >
-              <span className={`material-symbols-outlined text-base text-[#FF6A00] ${isLoading ? "animate-spin" : ""}`}>
-                sync
-              </span>
+              <RefreshCw className={`w-4 h-4 text-[#FF6A00] ${isLoading ? "animate-spin" : ""}`} />
               <span>{isLoading ? "Refreshing..." : "Sync Live DB"}</span>
             </button>
             <Link
               href="/catalog"
               className="rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-4 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs hover:opacity-95 transition-all flex items-center gap-1.5"
             >
-              <span className="material-symbols-outlined text-base">storefront</span>
+              <Store className="w-4 h-4" />
               <span>View Store</span>
             </Link>
           </div>
@@ -247,7 +267,7 @@ export default function AdminPage() {
           <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
               <span>Total Orders</span>
-              <span className="material-symbols-outlined text-base text-[#FF6A00]">receipt_long</span>
+              <Receipt className="w-4 h-4 text-[#FF6A00]" />
             </div>
             <div className="text-3xl font-heading font-extrabold text-[#171717] price-scannable">{orders.length}</div>
             <div className="text-[11px] text-[#737373] font-sans">All-time customer checkouts</div>
@@ -256,7 +276,7 @@ export default function AdminPage() {
           <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
               <span>Pending UTR</span>
-              <span className="material-symbols-outlined text-base text-amber-500">pending_actions</span>
+              <Clock className="w-4 h-4 text-amber-500" />
             </div>
             <div className="text-3xl font-heading font-extrabold text-amber-600 price-scannable">
               {orders.filter((o) => o.status === "UTR_PENDING").length}
@@ -267,7 +287,7 @@ export default function AdminPage() {
           <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
               <span>Dispatched</span>
-              <span className="material-symbols-outlined text-base text-emerald-600">local_shipping</span>
+              <Truck className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="text-3xl font-heading font-extrabold text-emerald-600 price-scannable">
               {orders.filter((o) => o.status === "VERIFIED" || o.status === "DISPATCHED" || o.status === "DELIVERED").length}
@@ -278,7 +298,7 @@ export default function AdminPage() {
           <div className="rounded-3xl border border-[#171717]/8 bg-white p-5 shadow-2xs space-y-1">
             <div className="flex items-center justify-between text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
               <span>Security Events</span>
-              <span className="material-symbols-outlined text-base text-blue-600">security</span>
+              <Shield className="w-4 h-4 text-blue-600" />
             </div>
             <div className="text-3xl font-heading font-extrabold text-[#171717] price-scannable">{logs.length}</div>
             <div className="text-[11px] text-[#737373] font-sans">Logged audit events</div>
@@ -295,7 +315,7 @@ export default function AdminPage() {
                 : "border-transparent text-[#737373] hover:text-[#171717]"
             }`}
           >
-            <span className="material-symbols-outlined text-base">inventory_2</span>
+            <PackageOpen className="w-4 h-4" />
             <span>Orders &amp; UTR Approvals ({orders.length})</span>
           </button>
           <button
@@ -306,7 +326,7 @@ export default function AdminPage() {
                 : "border-transparent text-[#737373] hover:text-[#171717]"
             }`}
           >
-            <span className="material-symbols-outlined text-base">add_circle</span>
+            <PlusCircle className="w-4 h-4" />
             <span>Add Hardware Component</span>
           </button>
           <button
@@ -317,7 +337,7 @@ export default function AdminPage() {
                 : "border-transparent text-[#737373] hover:text-[#171717]"
             }`}
           >
-            <span className="material-symbols-outlined text-base">group</span>
+            <Users className="w-4 h-4" />
             <span>Registered Accounts ({usersList.length})</span>
           </button>
           <button
@@ -328,7 +348,7 @@ export default function AdminPage() {
                 : "border-transparent text-[#737373] hover:text-[#171717]"
             }`}
           >
-            <span className="material-symbols-outlined text-base">shield</span>
+            <Shield className="w-4 h-4" />
             <span>Security Audit Trail ({logs.length})</span>
           </button>
         </div>
@@ -339,9 +359,7 @@ export default function AdminPage() {
             {/* Filter and Search Controls */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#F8F9FA] p-3 rounded-2xl border border-[#171717]/8">
               <div className="relative flex-1">
-                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-base">
-                  search
-                </span>
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -371,7 +389,7 @@ export default function AdminPage() {
             <div className="space-y-4">
               {filteredOrders.length === 0 ? (
                 <div className="py-16 text-center rounded-3xl border border-[#171717]/8 bg-white p-8 space-y-3">
-                  <span className="material-symbols-outlined text-4xl text-[#94A3B8]">inbox</span>
+                  <Inbox className="w-10 h-10 text-[#94A3B8] mx-auto" />
                   <p className="text-xs font-heading font-bold text-[#737373]">
                     No customer orders found matching your filter criteria.
                   </p>
@@ -470,7 +488,7 @@ export default function AdminPage() {
                             onClick={() => setSelectedInvoiceOrder(ord)}
                             className="rounded-xl border border-[#171717]/10 bg-white px-3 py-1.5 font-bold text-[#171717] hover:border-[#FF6A00] transition-all flex items-center gap-1 cursor-pointer shadow-2xs"
                           >
-                            <span className="material-symbols-outlined text-sm text-[#FF6A00]">receipt_long</span>
+                            <Receipt className="w-3.5 h-3.5 text-[#FF6A00]" />
                             <span>Print Invoice &amp; Slip</span>
                           </button>
                         </div>
@@ -481,7 +499,7 @@ export default function AdminPage() {
                               onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
                               className="rounded-xl bg-teal-600 px-3.5 py-1.5 font-bold text-white hover:bg-teal-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-sm">verified</span>
+                              <ShieldCheck className="w-3.5 h-3.5" />
                               <span>Verify UTR</span>
                             </button>
                           )}
@@ -491,7 +509,7 @@ export default function AdminPage() {
                               onClick={() => handleUpdateStatus(ord.id, "PROCESSING")}
                               className="rounded-xl bg-indigo-600 px-3.5 py-1.5 font-bold text-white hover:bg-indigo-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-sm">inventory_2</span>
+                              <Package className="w-3.5 h-3.5" />
                               <span>Pack in ESD Pouch</span>
                             </button>
                           )}
@@ -501,7 +519,7 @@ export default function AdminPage() {
                               onClick={() => handleOpenDispatchModal(ord)}
                               className="rounded-xl bg-[#FF6A00] px-3.5 py-1.5 font-bold text-white hover:opacity-90 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                             >
-                              <span className="material-symbols-outlined text-sm">local_shipping</span>
+                              <Truck className="w-3.5 h-3.5" />
                               <span>Dispatch with AWB</span>
                             </button>
                           )}
@@ -512,14 +530,14 @@ export default function AdminPage() {
                                 onClick={() => handleOpenDispatchModal(ord)}
                                 className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-1.5 font-bold text-blue-700 hover:bg-blue-100 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                               >
-                                <span className="material-symbols-outlined text-sm">edit</span>
+                                <Edit2 className="w-3.5 h-3.5" />
                                 <span>Edit AWB</span>
                               </button>
                               <button
                                 onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
                                 className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
                               >
-                                <span className="material-symbols-outlined text-sm">task_alt</span>
+                                <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Mark Delivered</span>
                               </button>
                             </>
@@ -529,7 +547,7 @@ export default function AdminPage() {
                             onClick={() => handleUpdateStatus(ord.id, "REJECTED")}
                             className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100 transition-all flex items-center gap-1 cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-sm">cancel</span>
+                            <XCircle className="w-3.5 h-3.5" />
                             <span>Reject</span>
                           </button>
                         </div>
@@ -554,7 +572,7 @@ export default function AdminPage() {
 
             {catalogMsg && (
               <div className="rounded-2xl bg-emerald-50 border border-emerald-200 p-3.5 text-xs font-bold text-emerald-800 flex items-center gap-2">
-                <span className="material-symbols-outlined text-base text-emerald-600">check_circle</span>
+                <CheckCircle className="w-4 h-4 text-emerald-600" />
                 <span>{catalogMsg}</span>
               </div>
             )}
@@ -668,12 +686,12 @@ export default function AdminPage() {
                   >
                     {u.role === "admin" ? (
                       <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs">shield_person</span>
+                        <UserCheck className="w-3.5 h-3.5" />
                         <span>Sole Administrator</span>
                       </span>
                     ) : (
                       <span className="flex items-center gap-1">
-                        <span className="material-symbols-outlined text-xs">person</span>
+                        <User className="w-3.5 h-3.5" />
                         <span>Maker</span>
                       </span>
                     )}
@@ -730,7 +748,7 @@ export default function AdminPage() {
               <div className="flex items-center justify-between border-b border-[#171717]/8 pb-4">
                 <div className="flex items-center gap-2">
                   <div className="w-9 h-9 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
-                    <span className="material-symbols-outlined text-lg">local_shipping</span>
+                    <Truck className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-heading font-extrabold text-[#171717] text-base">
@@ -823,7 +841,7 @@ export default function AdminPage() {
                     disabled={isSubmittingDispatch}
                     className="rounded-2xl bg-[#FF6A00] px-6 py-2.5 font-heading text-xs font-extrabold text-white hover:opacity-90 transition-all shadow-md flex items-center gap-2 cursor-pointer disabled:opacity-50"
                   >
-                    <span className="material-symbols-outlined text-sm">local_shipping</span>
+                    <Truck className="w-4 h-4" />
                     <span>{isSubmittingDispatch ? "Dispatching..." : "Confirm & Dispatch"}</span>
                   </button>
                 </div>

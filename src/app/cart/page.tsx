@@ -676,7 +676,7 @@ export default function CartPage() {
                               <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
                                 isSelected ? "border-[#FF6A00] bg-[#FF6A00] text-white" : "border-neutral-300 bg-white"
                               }`}>
-                                {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                                {isSelected && <Check className="w-2.5 h-2.5 text-white stroke-[3]" />}
                               </div>
                             </div>
 

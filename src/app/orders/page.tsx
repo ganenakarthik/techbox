@@ -8,6 +8,21 @@ import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
+import {
+  ShoppingBag,
+  Search,
+  Truck,
+  ArrowRight,
+  Layers,
+  XCircle,
+  Receipt,
+  CheckCircle,
+  Clock,
+  CheckCircle2,
+  Info,
+  ExternalLink,
+  MapPin,
+} from "lucide-react";
 
 export default function OrdersPage() {
   const router = useRouter();
@@ -74,7 +89,7 @@ export default function OrdersPage() {
               href="/catalog"
               className="btn-electric-sweep px-5 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <span className="material-symbols-outlined text-base">shopping_bag</span>
+              <ShoppingBag className="w-4 h-4" />
               <span>Explore Store</span>
             </Link>
           </div>
@@ -83,9 +98,7 @@ export default function OrdersPage() {
         {/* Search Order Bar */}
         <div className="bg-white p-4 rounded-2xl border border-[#171717]/8 shadow-2xs flex flex-col sm:flex-row items-center gap-3">
           <div className="relative flex-1 w-full">
-            <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] text-lg">
-              search
-            </span>
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] w-4 h-4" />
             <input
               type="text"
               value={searchQuery}
@@ -122,7 +135,7 @@ export default function OrdersPage() {
 
               <div className="relative z-10 space-y-4 max-w-lg mx-auto">
                 <div className="w-20 h-20 bg-gradient-to-br from-[#FFF0E4] to-[#FFE2CE] text-[#FF6A00] rounded-3xl flex items-center justify-center mx-auto border border-[#FF6A00]/25 shadow-[0_8px_24px_rgba(255,106,0,0.18)]">
-                  <span className="material-symbols-outlined text-4xl">local_shipping</span>
+                  <Truck className="w-9 h-9" />
                 </div>
                 <div>
                   <h3 className="text-xl sm:text-2xl font-heading font-black text-[#171717] tracking-tight">
@@ -141,7 +154,7 @@ export default function OrdersPage() {
                     className="btn-electric-sweep btn-light-sweep px-7 py-3.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold rounded-2xl shadow-[0_4px_16px_rgba(255,106,0,0.3)] transition-all cursor-pointer flex items-center gap-2"
                   >
                     <span>Browse 100+ Components</span>
-                    <span className="material-symbols-outlined text-base">arrow_forward</span>
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
 
                   <Link
@@ -149,7 +162,7 @@ export default function OrdersPage() {
                     className="px-6 py-3.5 bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] border border-[#FF6A00]/30 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-1.5"
                   >
                     <span>Instant PCB Quote</span>
-                    <span className="material-symbols-outlined text-base">layers</span>
+                    <Layers className="w-4 h-4" />
                   </Link>
                 </div>
               </div>
@@ -268,7 +281,7 @@ export default function OrdersPage() {
                             onClick={() => setSelectedCancelOrder(order)}
                             className="px-3 py-1.5 bg-white hover:bg-rose-50 border border-neutral-200 hover:border-rose-300 rounded-xl text-xs font-heading font-bold text-neutral-600 hover:text-rose-600 transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
                           >
-                            <span className="material-symbols-outlined text-sm text-rose-500">cancel</span>
+                            <XCircle className="w-3.5 h-3.5 text-rose-500" />
                             <span>Cancel</span>
                           </button>
                         )}
@@ -276,7 +289,7 @@ export default function OrdersPage() {
                         onClick={() => setSelectedInvoiceOrder(order)}
                         className="px-3.5 py-1.5 bg-white hover:bg-[#FFF7F0] border border-[#171717]/10 hover:border-[#FF6A00]/30 rounded-xl text-xs font-heading font-bold text-[#171717] transition-all flex items-center gap-1 shadow-2xs cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-sm text-[#FF6A00]">receipt_long</span>
+                        <Receipt className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>Invoice</span>
                       </button>
                     </div>
@@ -294,28 +307,28 @@ export default function OrdersPage() {
                       const isUtrPending = st === "UTR_PENDING";
 
                       let badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
-                      let badgeIcon = "check_circle";
+                      let badgeIconNode = <CheckCircle className="w-3.5 h-3.5" />;
                       let badgeText = "Confirmed";
 
                       if (isCancelled) {
                         badgeColor = "bg-rose-50 text-rose-800 border-rose-200";
-                        badgeIcon = "cancel";
+                        badgeIconNode = <XCircle className="w-3.5 h-3.5" />;
                         badgeText = "Order Cancelled";
                       } else if (isUtrPending) {
                         badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
-                        badgeIcon = "schedule";
+                        badgeIconNode = <Clock className="w-3.5 h-3.5" />;
                         badgeText = "UTR Verification Pending";
                       } else if (isDelivered) {
                         badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
-                        badgeIcon = "task_alt";
+                        badgeIconNode = <CheckCircle2 className="w-3.5 h-3.5" />;
                         badgeText = "Delivered to Campus";
                       } else if (isDispatched) {
                         badgeColor = "bg-blue-50 text-blue-800 border-blue-200";
-                        badgeIcon = "local_shipping";
+                        badgeIconNode = <Truck className="w-3.5 h-3.5" />;
                         badgeText = "In Transit (Express Pan-India)";
                       } else if (isVerified) {
                         badgeColor = "bg-teal-50 text-teal-800 border-teal-200";
-                        badgeIcon = "verified";
+                        badgeIconNode = <CheckCircle className="w-3.5 h-3.5" />;
                         badgeText = "Payment Verified & Packing";
                       }
 
@@ -323,7 +336,7 @@ export default function OrdersPage() {
                         <div className="bg-[#FFFDFB] border border-[#FF6A00]/15 p-4 rounded-2xl shadow-2xs space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-heading">
                             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[11px] font-bold ${badgeColor}`}>
-                              <span className="material-symbols-outlined text-sm">{badgeIcon}</span>
+                              {badgeIconNode}
                               <span>{badgeText}</span>
                             </span>
                             <span className="text-[#525252] font-medium">
@@ -340,7 +353,7 @@ export default function OrdersPage() {
                           {isCancelled ? (
                             <div className="bg-rose-50/70 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-rose-600 text-base">info</span>
+                                <Info className="text-rose-600 w-4 h-4" />
                                 <span className="font-heading font-bold">Order cancelled prior to dispatch.</span>
                               </div>
                               {order.cancellationReason && (
@@ -380,7 +393,7 @@ export default function OrdersPage() {
                           {order.trackingNumber && (
                             <div className="flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 to-orange-50 border border-blue-200/80 rounded-xl px-3.5 py-2 text-xs">
                               <div className="flex items-center gap-2">
-                                <span className="material-symbols-outlined text-sm text-blue-600">local_shipping</span>
+                                <Truck className="w-4 h-4 text-blue-600" />
                                 <span className="font-heading font-bold text-neutral-800">
                                   {order.courierPartner || "Express Courier"}:
                                 </span>
@@ -395,7 +408,7 @@ export default function OrdersPage() {
                                 className="font-heading text-xs font-extrabold text-blue-700 hover:text-blue-900 transition-colors flex items-center gap-1 cursor-pointer"
                               >
                                 <span>Track Live</span>
-                                <span className="material-symbols-outlined text-xs">open_in_new</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
                               </a>
                             </div>
                           )}
@@ -439,9 +452,7 @@ export default function OrdersPage() {
 
                     {/* Delivery Address footer */}
                     <div className="bg-[#F8F9FA] p-3.5 rounded-2xl text-xs text-[#525252] flex items-start gap-2.5 border border-[#171717]/6">
-                      <span className="material-symbols-outlined text-base text-[#FF6A00] flex-shrink-0 mt-0.5">
-                        pin_drop
-                      </span>
+                      <MapPin className="w-4 h-4 text-[#FF6A00] flex-shrink-0 mt-0.5" />
                       <span>
                         <strong className="text-[#171717] font-heading font-bold">Shipping Destination:</strong> {order.address}
                       </span>
