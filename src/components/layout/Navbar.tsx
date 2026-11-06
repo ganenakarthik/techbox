@@ -212,7 +212,7 @@ export const Navbar: React.FC = () => {
                   {user.name?.[0]?.toUpperCase() || "M"}
                 </div>
                 <div className="hidden 2xl:flex flex-col text-left">
-                  <span className="text-[10px] text-[#737373] leading-none">Hello,</span>
+                  <span className="text-[10px] text-[#525252] leading-none">Hello,</span>
                   <span className="text-xs font-heading font-bold text-[#171717] truncate max-w-[80px]">
                     {user.name?.split(" ")[0]}
                   </span>
@@ -328,7 +328,7 @@ export const Navbar: React.FC = () => {
                                 <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                <div className="text-[9px] text-[#525252] truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>
@@ -367,7 +367,7 @@ export const Navbar: React.FC = () => {
                                 <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                <div className="text-[9px] text-[#525252] truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>
@@ -416,7 +416,7 @@ export const Navbar: React.FC = () => {
                                     {lab.badge}
                                   </span>
                                 </div>
-                                <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                <div className="text-[9px] text-[#525252] truncate leading-tight">
                                   {lab.desc}
                                 </div>
                               </div>

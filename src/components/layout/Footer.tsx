@@ -184,7 +184,7 @@ export const Footer: React.FC = () => {
                   <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
                     Maker Component Dispatch
                   </h4>
-                  <p className="text-[11px] text-[#737373] font-sans">Fresh component drops &amp; coupons</p>
+                  <p className="text-[11px] text-[#525252] font-sans">Fresh component drops &amp; coupons</p>
                 </div>
               </div>
 
@@ -214,7 +214,7 @@ export const Footer: React.FC = () => {
                   <span>Subscribe to Dispatch</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
-                <p className="text-[10px] text-[#737373] font-sans leading-tight pt-1">
+                <p className="text-[10px] text-[#525252] font-sans leading-tight pt-1">
                   We’ll only use your email for updates, unsubscribe anytime.
                 </p>
               </form>
@@ -230,7 +230,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Statutory Address & Grievance Panel */}
-        <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#737373] font-sans space-y-3">
+        <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#525252] font-sans space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
               <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Hyderabad, Telangana, India
@@ -242,7 +242,7 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Divider & Legal Links */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#737373] font-heading text-center sm:text-left">
+        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525252] font-heading text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
             <span>&copy; {new Date().getFullYear()} Partsly. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>

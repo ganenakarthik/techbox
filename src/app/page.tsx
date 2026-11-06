@@ -332,7 +332,7 @@ export default function HomePage() {
             </div>
 
             {discountPercent && (
-              <span className="text-[9px] sm:text-[10px] font-heading font-extrabold text-white bg-emerald-600 px-1.5 sm:px-2 py-0.5 rounded-full shadow-2xs">
+              <span className="text-[9px] sm:text-[10px] font-heading font-extrabold text-white bg-emerald-800 px-1.5 sm:px-2 py-0.5 rounded-full shadow-2xs">
                 {discountPercent}% OFF
               </span>
             )}
@@ -449,6 +449,7 @@ export default function HomePage() {
                         height={224}
                         sizes="(max-width: 640px) 340px, 480px"
                         priority
+                        unoptimized
                         className="w-full h-44 sm:h-56 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-300 ease-out mx-auto"
                       />
                     </Link>
@@ -531,6 +532,7 @@ export default function HomePage() {
                       height={380}
                       sizes="(min-width: 1024px) 520px, 480px"
                       priority
+                      unoptimized
                       className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
                     />
                   </Link>
@@ -963,7 +965,7 @@ export default function HomePage() {
                 <p className="text-xs text-[#525252] leading-relaxed">
                   Precision 1 to 6-layer FR-4 circuit boards with flying-probe electrical testing and 48hr delivery.
                 </p>
-                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#737373]">
+                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">ENIG &amp; HASL</span>
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">48hr Dispatch</span>
                 </div>
@@ -991,7 +993,7 @@ export default function HomePage() {
                 <p className="text-xs text-[#525252] leading-relaxed">
                   Rapid additive manufacturing in PLA, PETG, ABS, and Tough Resin. Upload .STL or .STEP for instant slicing.
                 </p>
-                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#737373]">
+                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">0.1mm Tolerance</span>
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Resin &amp; FDM</span>
                 </div>
@@ -1019,7 +1021,7 @@ export default function HomePage() {
                 <p className="text-xs text-[#525252] leading-relaxed">
                   Upload project Bill of Materials spreadsheets for factory-direct component volume quotes and GST invoices.
                 </p>
-                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#737373]">
+                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Volume Tiers</span>
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">CSV / Excel</span>
                 </div>
@@ -1047,7 +1049,7 @@ export default function HomePage() {
                 <p className="text-xs text-[#525252] leading-relaxed">
                   42 Verified hardware starter recipes with Rex AI wiring schematics and 1-click cart bundling.
                 </p>
-                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#737373]">
+                <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Rex AI Assist</span>
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">1-Click Kits</span>
                 </div>
