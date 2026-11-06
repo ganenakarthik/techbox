@@ -94,12 +94,11 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Maintenance Mode Gate:
-  // Pre-launch site is IN MAINTENANCE MODE by default for all public visitors.
-  // Only explicitly passing MAINTENANCE_MODE="false" will make the site open to the public.
-  const isMaintenanceDisabled = process.env.MAINTENANCE_MODE === "false";
+  // 3. Maintenance Mode Gate (Temporarily disabled for user website testing)
+  // Set isMaintenanceActive = true when user requests to turn maintenance back on.
+  const isMaintenanceActive = false;
 
-  if (isMaintenanceDisabled) {
+  if (!isMaintenanceActive) {
     return NextResponse.next();
   }
 
