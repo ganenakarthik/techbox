@@ -5,9 +5,15 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const appUrl =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "https://partsly.in");
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+  const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
+  const isPartsly = host.includes("partsly.in");
+
+  const appUrl = isPartsly
+    ? "https://partsly.in"
+    : isLocal
+    ? `http://${host}`
+    : (process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in");
 
   if (!clientId) {
     const errorUrl = new URL("/login", req.url);
