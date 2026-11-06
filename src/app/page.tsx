@@ -275,7 +275,7 @@ export default function HomePage() {
               alt={product.name}
               width={240}
               height={180}
-              sizes="(max-width: 640px) 180px, (max-width: 1024px) 240px, 280px"
+              sizes="(max-width: 640px) 160px, (max-width: 1024px) 200px, 200px"
               loading="lazy"
               className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md group-hover:scale-106 transition-all duration-300 ease-out"
             />
@@ -398,14 +398,14 @@ export default function HomePage() {
                     onClick={() => setActiveSlide(idx)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                       activeSlide === idx
-                        ? "bg-[#FF6A00] text-white shadow-xs"
-                        : "bg-[#FAF8F5] text-[#525252] hover:text-[#171717] border border-[#171717]/8 hover:border-[#FF6A00]/30"
+                        ? "bg-[#171717] text-white shadow-xs border border-[#171717]"
+                        : "bg-[#FAF8F5] text-[#404040] hover:text-[#171717] border border-[#171717]/10 hover:border-[#171717]/30"
                     }`}
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-75" />
+                    <span className={`w-1.5 h-1.5 rounded-full ${activeSlide === idx ? "bg-[#FF6A00]" : "bg-[#737373]"}`} />
                     <span>{slide.titleLine1}</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      activeSlide === idx ? "bg-white/20 text-white" : "bg-[#171717]/6 text-[#B33E00] font-bold"
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono font-bold ${
+                      activeSlide === idx ? "bg-white/20 text-white" : "bg-[#171717]/6 text-[#733000]"
                     }`}>
                       ₹{slide.price.toLocaleString("en-IN")}
                     </span>
@@ -513,7 +513,7 @@ export default function HomePage() {
                 </div>
 
                 {/* Right Column (Desktop Only): Heroic Large Product Image */}
-                <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative select-none py-2 lg:py-0">
+                <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative select-none py-2 lg:py-0 min-h-[340px]">
                   <Link
                     href={currentSlide.ctaLink}
                     className="relative z-10 block group/hw cursor-pointer w-full max-w-[480px] lg:max-w-[520px] p-2"
@@ -527,7 +527,7 @@ export default function HomePage() {
                       priority
                       unoptimized
                       fetchPriority="high"
-                      className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
+                      className="w-full h-auto aspect-[520/380] max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
                     />
                   </Link>
                 </div>

@@ -261,7 +261,6 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             autoComplete="off"
             spellCheck="false"
             aria-label="Search components"
-            aria-expanded={isOpen}
           />
 
           {/* Clear Button */}
