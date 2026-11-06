@@ -442,6 +442,7 @@ export default function HomePage() {
                         sizes="(max-width: 640px) 340px, 480px"
                         priority
                         unoptimized
+                        fetchPriority="high"
                         className="w-full h-44 sm:h-56 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-300 ease-out mx-auto"
                       />
                     </Link>
@@ -525,6 +526,7 @@ export default function HomePage() {
                       sizes="(min-width: 1024px) 520px, 480px"
                       priority
                       unoptimized
+                      fetchPriority="high"
                       className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
                     />
                   </Link>

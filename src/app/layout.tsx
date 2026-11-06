@@ -76,17 +76,6 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${spaceGrotesk.variable}`}>
-      <head>
-        {/* Early LCP Image Preload Hint for Mobile Preload Scanner */}
-        <link
-          rel="preload"
-          as="image"
-          href="/products/raspberry-pi-4-clean.webp"
-          type="image/webp"
-          // @ts-expect-error fetchPriority attribute for high-priority LCP discovery
-          fetchpriority="high"
-        />
-      </head>
       <body className="bg-[#FFFFFF] text-[#171717] font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <ThemeProvider>
           <AuthProvider>
