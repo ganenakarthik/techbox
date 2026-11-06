@@ -53,12 +53,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   const isWishlisted = wishlist.includes(product.id);
 
-  const thumbnails = [
-    product.image || "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuCyccDM0IpMv2dhiReiduCCT-9bSJePii6Q9FB7AXgImdl-tQNWFJ21Q4vbXQ1rY7z2YdiBkP8v-eMBsn_UFgL9pdaPpursMvOCMd963KK93Upq21TyD16eGaCa2RMQreFEVy64dEW54IVRaX3LkQsUjoGYMfu4u1ol8iMJr7cX5ioFQtifoj3MlMr-e3S26A0tqjAXudRdAqCTLdAxrsbY-M_qWvHMJ4XDCyUAdNQeCLuZsrGmlgaV",
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuC1M2gfJmvWePpJwZ1thavOORmL1oBOnSmYcCiR7bRdLiU209wgps0efHzGJWxiiJIuajLS6R4hscyS127qnx2PIY8iIa1MZzQSCBuZBInewpc_-TnCBOWZ-GgWjtTyh0YWrQaW8E0UUs9yj_EZXEO34dtoSmPwIZ6QdJq29NGE2KtlImqS1G2frC0exdtBskrcEzCfsD218NTvFiLRZHM-V82gUeD7e76a2absA3RAff_Ox92kMOOR",
-    "https://lh3.googleusercontent.com/aida-public/AB6AXuB2Ht1P5c3rjzPuh2iVi6ZtbGhNwudAV3ZMNc7gNxNlKCZK6YSALUELOcA6TFyVEfDTREwL6cpsCGELCJlTv8w7rIkZ5hGG4V4JEMyeDuhJ2pdAI-6Yq8TT3lW4OQLTH0iLh1_gqCRwNVgI2tU4CPX_OlAYtOpC9GycIWp5ObbkJ8WaIe3az2GN5NP7qTJ7yLfkroYnUZ6QGr0Fnrzj0ndQiOAU-UsMx91ND6CB5o46C1WatLywdo5a",
-  ];
+  // Dynamic image gallery: use product image or product.images if provided
+  const thumbnails = [product.image || "/products/esp32-clean.png?v=2"];
 
   const handleMouseDown = (e: React.MouseEvent) => {
     setIsDragging(true);
@@ -105,8 +101,28 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     window.location.href = "/cart";
   };
 
+  // Complementary maker accessories for the 1-click bundle
+  const companion1 = {
+    id: "breadboard-830",
+    name: "Solderless Breadboard 830 Points",
+    price: 120,
+    specs: "830 Tie Points Prototyping Base",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBrXTtEVA9YVl9neh9k6y3wH5Ij19QuRB1FnUX341vhih4fvbc_VmS3j0wEVrdJANoprVvw44f-w2oYFevVHLFdV-QcguwuKKAOyCnk28k3xDi7gZXoPC7AYBv8_MZ7Upqz2aBvWmjxL3gkTFFhbHEL04M0LOd0bAbYkdjt7TCeNo8NUNatWUDi7t8MPUN1tCUPAfGsjADF2aSiI1TSH3dCb-gO5_5dCPEj4ANWNofkzK2w0KAPzm_8",
+  };
+
+  const companion2 = {
+    id: "jumper-wires-40x",
+    name: "40x Dupont Ribbon Jumpers (20cm)",
+    price: 89,
+    specs: "Male to Female 20cm",
+    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDJkH48jXxev7OcdkZ7e8oV3lpvbhEFOFsFAN3DrArwjIwBilFECc4VoK2l_-TGOoP0xkHDu7FScU2OUwLJQ3mgbs-dxILZOTFgA_15FuLXOKxx3jgiN3fHY34GdQavxvCKYQDmlHxE75g-S0io0siLxS8DOhz2lhbePeaYqevoq-SmQHHi8DAG54jnNejC_dhE6ofb37E7nIhVDZwgSqK-0ze-Gn6_ynJ1kUNVyiYuQbp1CGe3FEFP",
+  };
+
+  const bundleTotal = product.price + companion1.price + companion2.price;
+  const bundleDiscount = 60;
+  const bundleFinalPrice = Math.max(product.price, bundleTotal - bundleDiscount);
+
   const handleAddPrototypingBundle = () => {
-    // Adds ESP32 + Breadboard + Jumper wires
     addToCart({
       id: product.id,
       name: product.name,
@@ -116,19 +132,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       quantity: 1,
     });
     addToCart({
-      id: "breadboard-830",
-      name: "Breadboard 830 Tie Points",
-      price: 120,
-      specs: "Solderless Prototyping Base",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBrXTtEVA9YVl9neh9k6y3wH5Ij19QuRB1FnUX341vhih4fvbc_VmS3j0wEVrdJANoprVvw44f-w2oYFevVHLFdV-QcguwuKKAOyCnk28k3xDi7gZXoPC7AYBv8_MZ7Upqz2aBvWmjxL3gkTFFhbHEL04M0LOd0bAbYkdjt7TCeNo8NUNatWUDi7t8MPUN1tCUPAfGsjADF2aSiI1TSH3dCb-gO5_5dCPEj4ANWNofkzK2w0KAPzm_8",
+      id: companion1.id,
+      name: companion1.name,
+      price: companion1.price,
+      specs: companion1.specs,
+      image: companion1.image,
       quantity: 1,
     });
     addToCart({
-      id: "jumper-wires-40x",
-      name: "40x Dupont Ribbon Jumpers",
-      price: 89,
-      specs: "Male to Female 20cm",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDJkH48jXxev7OcdkZ7e8oV3lpvbhEFOFsFAN3DrArwjIwBilFECc4VoK2l_-TGOoP0xkHDu7FScU2OUwLJQ3mgbs-dxILZOTFgA_15FuLXOKxx3jgiN3fHY34GdQavxvCKYQDmlHxE75g-S0io0siLxS8DOhz2lhbePeaYqevoq-SmQHHi8DAG54jnNejC_dhE6ofb37E7nIhVDZwgSqK-0ze-Gn6_ynJ1kUNVyiYuQbp1CGe3FEFP",
+      id: companion2.id,
+      name: companion2.name,
+      price: companion2.price,
+      specs: companion2.specs,
+      image: companion2.image,
       quantity: 1,
     });
     setBundleAdded(true);
@@ -136,7 +152,23 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     setTimeout(() => setBundleAdded(false), 3000);
   };
 
-  const relatedProducts = COMPONENTS_CATALOG.filter((p) => p.id !== product.id).slice(0, 4);
+  // Only MCUs and Dev Boards have hardware pinout diagrams
+  const hasPinout = product.category === "Development Boards" || product.category === "Microcontrollers";
+  const hasDatasheet = Boolean(product.datasheetUrl);
+
+  const availableTabs: { id: "overview" | "specs" | "pinout" | "datasheet" | "reviews"; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "specs", label: "Specifications" },
+    ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
+    ...(hasDatasheet ? [{ id: "datasheet" as const, label: "Datasheet" }] : []),
+    { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
+  ];
+
+  // Dynamic related products matching same category first
+  const relatedProducts = [
+    ...COMPONENTS_CATALOG.filter((p) => p.category === product.category && p.id !== product.id),
+    ...COMPONENTS_CATALOG.filter((p) => p.id !== product.id),
+  ].slice(0, 4);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-20">
@@ -240,30 +272,30 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Mode 3: Interactive SVG Pinout */}
-              {viewerMode === "pinout" && (
+              {/* Mode 3: Interactive SVG Pinout (Only for Dev Boards and Microcontrollers) */}
+              {viewerMode === "pinout" && hasPinout && (
                 <div className="w-full h-full flex flex-col items-center justify-center py-2">
                   <div className="text-center mb-2">
                     <span className="text-[10px] font-['Space_Grotesk'] text-[#ff6a00] font-bold uppercase tracking-wider">
-                      Interactive Pinout
+                      Interactive Pinout &amp; Bus Map
                     </span>
                     <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#101010]">
-                      Espressif ESP32 38-Pin Layout
+                      {product.name} Pin Definition
                     </h4>
                   </div>
                   <div className="w-full max-w-md bg-[#f8f9fb] p-3 rounded-2xl border border-[#e7e9ed] text-xs font-mono">
                     <div className="grid grid-cols-2 gap-2 text-[11px]">
                       <div className="space-y-1">
-                        <div className="p-1 rounded bg-red-100 text-red-900 font-bold">3V3 (Power 3.3V)</div>
+                        <div className="p-1 rounded bg-red-100 text-red-900 font-bold">VCC / 3V3 / 5V (Power)</div>
                         <div className="p-1 rounded bg-black/10 text-neutral-800 font-bold">GND (Common Ground)</div>
-                        <div className="p-1 rounded bg-amber-100 text-amber-900 font-bold">GPIO 21 (I2C SDA)</div>
-                        <div className="p-1 rounded bg-amber-100 text-amber-900 font-bold">GPIO 22 (I2C SCL)</div>
+                        <div className="p-1 rounded bg-amber-100 text-amber-900 font-bold">SDA / MOSI (Data Bus)</div>
+                        <div className="p-1 rounded bg-amber-100 text-amber-900 font-bold">SCL / SCK (Clock Bus)</div>
                       </div>
                       <div className="space-y-1">
-                        <div className="p-1 rounded bg-blue-100 text-blue-900 font-bold">GPIO 18 (SPI CLK)</div>
-                        <div className="p-1 rounded bg-blue-100 text-blue-900 font-bold">GPIO 19 (SPI MISO)</div>
-                        <div className="p-1 rounded bg-blue-100 text-blue-900 font-bold">GPIO 23 (SPI MOSI)</div>
-                        <div className="p-1 rounded bg-emerald-100 text-emerald-900 font-bold">GPIO 34 (ADC1 In)</div>
+                        <div className="p-1 rounded bg-blue-100 text-blue-900 font-bold">TX / MISO (Serial Out)</div>
+                        <div className="p-1 rounded bg-blue-100 text-blue-900 font-bold">RX / CS (Serial In)</div>
+                        <div className="p-1 rounded bg-purple-100 text-purple-900 font-bold">PWM / GPIO Pins</div>
+                        <div className="p-1 rounded bg-emerald-100 text-emerald-900 font-bold">ADC (Analog Inputs)</div>
                       </div>
                     </div>
                   </div>
@@ -294,17 +326,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <span className="material-symbols-outlined text-sm">360</span>
                   <span>360° View</span>
                 </button>
-                <button
-                  onClick={() => setViewerMode("pinout")}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    viewerMode === "pinout"
-                      ? "bg-[#FF6A00] text-white shadow-xs"
-                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
-                  }`}
-                >
-                  <span className="material-symbols-outlined text-sm">cable</span>
-                  <span>Pinout</span>
-                </button>
+                {hasPinout && (
+                  <button
+                    onClick={() => setViewerMode("pinout")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      viewerMode === "pinout"
+                        ? "bg-[#FF6A00] text-white shadow-xs"
+                        : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-sm">cable</span>
+                    <span>Pinout</span>
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -468,18 +502,18 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </h3>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
-                  <img src={thumbnails[0]} alt="ESP32" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#101010]">ESP32 Dev Board (₹{product.price})</span>
+                  <img src={thumbnails[0]} alt={product.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{product.name} (₹{product.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#ff6a00]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
-                  <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBrXTtEVA9YVl9neh9k6y3wH5Ij19QuRB1FnUX341vhih4fvbc_VmS3j0wEVrdJANoprVvw44f-w2oYFevVHLFdV-QcguwuKKAOyCnk28k3xDi7gZXoPC7AYBv8_MZ7Upqz2aBvWmjxL3gkTFFhbHEL04M0LOd0bAbYkdjt7TCeNo8NUNatWUDi7t8MPUN1tCUPAfGsjADF2aSiI1TSH3dCb-gO5_5dCPEj4ANWNofkzK2w0KAPzm_8" alt="Breadboard" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#101010]">Breadboard 830 pt (₹120)</span>
+                  <img src={companion1.image} alt={companion1.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{companion1.name} (₹{companion1.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#ff6a00]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
-                  <img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJkH48jXxev7OcdkZ7e8oV3lpvbhEFOFsFAN3DrArwjIwBilFECc4VoK2l_-TGOoP0xkHDu7FScU2OUwLJQ3mgbs-dxILZOTFgA_15FuLXOKxx3jgiN3fHY34GdQavxvCKYQDmlHxE75g-S0io0siLxS8DOhz2lhbePeaYqevoq-SmQHHi8DAG54jnNejC_dhE6ofb37E7nIhVDZwgSqK-0ze-Gn6_ynJ1kUNVyiYuQbp1CGe3FEFP" alt="Jumpers" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#101010]">40x Jumpers (₹89)</span>
+                  <img src={companion2.image} alt={companion2.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{companion2.name} (₹{companion2.price})</span>
                 </div>
               </div>
             </div>
@@ -488,13 +522,13 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <div className="text-right">
                 <div className="text-xs text-[#5e5e64]">Bundle Price:</div>
                 <div className="font-['Space_Grotesk'] text-2xl font-bold text-[#101010] font-mono">
-                  ₹{product.price + 120 + 89}
+                  ₹{bundleFinalPrice}
                 </div>
-                <div className="text-[10px] text-emerald-700 font-bold">Save ₹60 with pack</div>
+                <div className="text-[10px] text-emerald-700 font-bold">Save ₹{bundleDiscount} with pack</div>
               </div>
               <button
                 onClick={handleAddPrototypingBundle}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl font-['Space_Grotesk'] text-xs font-bold shadow transition-all active:scale-95"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl font-['Space_Grotesk'] text-xs font-bold shadow transition-all active:scale-95 cursor-pointer"
               >
                 {bundleAdded ? "Bundle Added!" : "1-Click Add All 3 to Cart"}
               </button>
@@ -505,17 +539,11 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
         {/* Developer Tabs: Overview, Specifications, Pinout, Datasheet, Reviews */}
         <div className="mt-14">
           <div className="flex items-center gap-6 border-b border-[#e7e9ed] text-xs font-['Space_Grotesk'] font-bold overflow-x-auto scrollbar-none">
-            {[
-              { id: "overview", label: "Overview" },
-              { id: "specs", label: "Specifications" },
-              { id: "pinout", label: "Pinout" },
-              { id: "datasheet", label: "Datasheet" },
-              { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
-            ].map((tab) => (
+            {availableTabs.map((tab) => (
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id as any)}
-                className={`py-3 transition-colors relative whitespace-nowrap ${
+                className={`py-3 transition-colors relative whitespace-nowrap cursor-pointer ${
                   activeTab === tab.id
                     ? "text-[#ff6a00] border-b-2 border-[#ff6a00]"
                     : "text-[#5e5e64] hover:text-[#101010]"
@@ -528,84 +556,113 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
           <div className="py-6">
             {activeTab === "overview" && (
-              <div className="space-y-4 max-w-3xl text-xs text-[#5e5e64] leading-relaxed font-['Inter']">
-                <p>
-                  The ESP32 Dev Board is a versatile microcontroller featuring dual-core processor, Wi-Fi and Bluetooth connectivity, and a rich set of peripherals. Ideal for IoT projects, smart devices, and embedded systems.
+              <div className="space-y-5 max-w-3xl text-xs text-[#5e5e64] leading-relaxed font-['Inter']">
+                <p className="text-sm text-[#101010] leading-relaxed font-normal">
+                  {product.description || product.specs}
                 </p>
-                <h4 className="font-['Space_Grotesk'] text-sm font-bold text-[#101010]">Key Features:</h4>
-                <ul className="list-disc pl-5 space-y-1">
-                  <li>Dual-core Xtensa 32-bit LX6 microprocessor up to 240 MHz</li>
-                  <li>Integrated 802.11 b/g/n Wi-Fi transceiver and Bluetooth v4.2 BR/EDR and BLE</li>
-                  <li>Ultra-low power co-processor for deep-sleep current management</li>
-                  <li>38-pin breadboard friendly layout with accessible GPIOs, ADCs, and DACs</li>
-                </ul>
+                {product.whatsIncluded && product.whatsIncluded.length > 0 && (
+                  <div className="bg-[#f8f9fb] p-4 rounded-2xl border border-[#e7e9ed] space-y-2">
+                    <h4 className="font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider text-[#101010]">
+                      What&apos;s Included in the Box
+                    </h4>
+                    <ul className="list-disc pl-5 space-y-1 text-xs text-[#5e5e64]">
+                      {product.whatsIncluded.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="p-4 rounded-2xl bg-[#FFF8F2] border border-[#FF6A00]/20 flex items-start gap-3">
+                  <span className="material-symbols-outlined text-[#ff6a00] text-xl shrink-0 mt-0.5">verified_user</span>
+                  <div className="text-xs space-y-0.5">
+                    <p className="font-['Space_Grotesk'] font-bold text-[#101010]">Partsly Genuine Hardware Assurance</p>
+                    <p className="text-[#5e5e64]">
+                      Sourced directly from authorized manufacturers and verified lab reels. Shipped from our fulfillment hub in Hyderabad (36 TG) with full GST tax invoice.
+                    </p>
+                  </div>
+                </div>
               </div>
             )}
 
             {activeTab === "specs" && (
               <div className="max-w-2xl bg-white rounded-2xl border border-[#e7e9ed] overflow-hidden text-xs">
                 <div className="divide-y divide-[#e7e9ed]">
-                  {[
-                    { key: "Processor", val: "ESP32-D0WDQ6 Dual Core" },
-                    { key: "Clock Speed", val: "240 MHz" },
-                    { key: "Wi-Fi Protocol", val: "802.11 b/g/n (up to 150 Mbps)" },
-                    { key: "Bluetooth", val: "v4.2 BR/EDR and BLE" },
-                    { key: "Operating Voltage", val: "3.0V – 3.6V (3.3V Logic)" },
-                    { key: "Flash Memory", val: "4MB SPI Flash" },
-                    { key: "USB-UART Bridge", val: "CP2102 High Speed" },
-                  ].map((row, idx) => (
-                    <div key={idx} className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
-                      <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">{row.key}</span>
-                      <span className="text-[#101010] font-bold font-mono">{row.val}</span>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Manufacturer</span>
+                    <span className="text-[#101010] font-bold font-mono">{product.manufacturer}</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">SKU</span>
+                    <span className="text-[#101010] font-bold font-mono">{product.sku}</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Category</span>
+                    <span className="text-[#101010] font-bold font-mono">{product.category}</span>
+                  </div>
+                  {product.techSpecs && Object.keys(product.techSpecs).length > 0 ? (
+                    Object.entries(product.techSpecs).map(([key, val], idx) => (
+                      <div key={idx} className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                        <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">{key}</span>
+                        <span className="text-[#101010] font-bold font-mono">{String(val)}</span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                      <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Core Specs</span>
+                      <span className="text-[#101010] font-bold font-mono">{product.specs}</span>
                     </div>
-                  ))}
+                  )}
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Warranty</span>
+                    <span className="text-[#101010] font-bold font-mono">7-Day Replacement Guarantee</span>
+                  </div>
                 </div>
               </div>
             )}
 
-            {activeTab === "pinout" && (
+            {activeTab === "pinout" && hasPinout && (
               <div className="space-y-3 max-w-3xl">
-                <p className="text-xs text-[#5e5e64]">Color-coded hardware bus assignments:</p>
+                <p className="text-xs text-[#5e5e64]">Hardware pin assignments and standard bus configurations for {product.name}:</p>
                 <div className="bg-[#f8f9fb] p-4 rounded-2xl border border-[#e7e9ed] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                   <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
-                    <div className="font-bold text-[#ff6a00] font-['Space_Grotesk']">I2C Master Bus</div>
-                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">SDA: GPIO 21<br />SCL: GPIO 22</div>
+                    <div className="font-bold text-[#ff6a00] font-['Space_Grotesk']">Power Rails</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">VCC: 3.3V / 5.0V<br />GND: Common Ground</div>
                   </div>
                   <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
-                    <div className="font-bold text-blue-600 font-['Space_Grotesk']">HSPI Bus</div>
-                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">MOSI: GPIO 23<br />MISO: GPIO 19<br />SCK: GPIO 18</div>
+                    <div className="font-bold text-blue-600 font-['Space_Grotesk']">Serial / UART</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">TX: Serial Data Out<br />RX: Serial Data In</div>
                   </div>
                   <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
-                    <div className="font-bold text-emerald-600 font-['Space_Grotesk']">Hardware UART</div>
-                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">TX0: GPIO 1<br />RX0: GPIO 3</div>
+                    <div className="font-bold text-emerald-600 font-['Space_Grotesk']">I2C / SPI Bus</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">SDA / MOSI: Data<br />SCL / SCK: Clock</div>
                   </div>
                   <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
-                    <div className="font-bold text-amber-600 font-['Space_Grotesk']">ADC Channels</div>
-                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">12-bit SAR ADC<br />GPIO 32 to 39</div>
+                    <div className="font-bold text-amber-600 font-['Space_Grotesk']">Analog / ADC</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">Multi-channel ADC<br />PWM Timers</div>
                   </div>
                 </div>
               </div>
             )}
 
-            {activeTab === "datasheet" && (
+            {activeTab === "datasheet" && hasDatasheet && (
               <div className="max-w-xl bg-[#f8f9fb] p-6 rounded-2xl border border-[#e7e9ed] space-y-3">
                 <div className="flex items-center gap-3">
                   <span className="material-symbols-outlined text-3xl text-red-600">picture_as_pdf</span>
                   <div>
                     <h4 className="font-['Space_Grotesk'] text-sm font-bold text-[#101010]">
-                      Espressif ESP32 Series Official Datasheet (V4.2)
+                      {product.name} Technical Datasheet
                     </h4>
-                    <p className="text-[11px] text-[#5e5e64]">Pin definitions, electrical characteristics, and power modes.</p>
+                    <p className="text-[11px] text-[#5e5e64]">Pin definitions, operating voltages, electrical characteristics, and mechanical dimensions.</p>
                   </div>
                 </div>
                 <a
-                  href="https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf"
+                  href={product.datasheetUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-sm">download</span>
-                  <span>Download PDF Datasheet (2.4 MB)</span>
+                  <span>Open Official Datasheet PDF</span>
                 </a>
               </div>
             )}

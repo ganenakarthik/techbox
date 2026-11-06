@@ -1,0 +1,229 @@
+import { NextResponse } from "next/server";
+import { getOrderByIdFromDB } from "@/lib/neon";
+import { requireAuth } from "@/lib/auth";
+import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  request: Request,
+  props: { params: Promise<{ id: string }> }
+) {
+  try {
+    const params = await props.params;
+    const orderId = sanitizeInput(params.id);
+
+    if (!orderId) {
+      return NextResponse.json(
+        { success: false, message: "Valid Order ID is required." },
+        { status: 400 }
+      );
+    }
+
+    // 1. Session Authentication Check
+    const { session, errorResponse } = await requireAuth(request);
+    if (errorResponse) return errorResponse;
+
+    // 2. Fetch Order from DB
+    const order = await getOrderByIdFromDB(orderId);
+    if (!order) {
+      return NextResponse.json(
+        { success: false, message: "Order not found." },
+        { status: 404 }
+      );
+    }
+
+    // 3. IDOR Prevention: Only order owner or admin can access invoice
+    const isOwner =
+      (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
+      (order.userId && order.userId === session.user.id);
+
+    if (!isOwner && !session.isAdmin) {
+      recordSecurityEvent(
+        "IDOR_ATTEMPT_BLOCKED",
+        session.user.email,
+        `Unauthorized invoice access attempt for order ${orderId}`,
+        "HIGH"
+      );
+      return NextResponse.json(
+        { success: false, message: "Unauthorized. You cannot view invoices for other customers." },
+        { status: 403 }
+      );
+    }
+
+    const invoiceNo = `INV-2026-${order.id.replace("ORD-", "")}`;
+    const invoiceDate = new Date(order.createdAt).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+
+    const subtotal = order.subtotal || Math.round(order.grandTotal / 1.18);
+    const gstAmount = order.gstAmount || Math.round(subtotal * 0.18);
+    const cgstAmount = Math.round(gstAmount / 2);
+    const sgstAmount = gstAmount - cgstAmount;
+    const shippingFee = order.shippingFee || 0;
+    const grandTotal = order.grandTotal;
+
+    const url = new URL(request.url);
+    const format = url.searchParams.get("format");
+    const acceptsHtml = request.headers.get("accept")?.includes("text/html");
+
+    // Return HTML if specifically requested or browser navigation
+    if (format === "html" || (acceptsHtml && format !== "json")) {
+      const itemsRows = (Array.isArray(order.items) ? order.items : []).map((item: any, idx: number) => {
+        const itemTotal = Number(item.price) * Number(item.quantity);
+        return `
+          <tr style="border-bottom: 1px solid #e5e7eb;">
+            <td style="padding: 10px 8px; text-align: center; color: #6b7280;">${idx + 1}</td>
+            <td style="padding: 10px 8px;">
+              <div style="font-weight: 600; color: #111827;">${item.name}</div>
+              <div style="font-size: 10px; color: #6b7280; font-family: monospace;">SKU: ${item.id || 'GEN-PART'}</div>
+            </td>
+            <td style="padding: 10px 8px; text-align: center; font-family: monospace;">85423100</td>
+            <td style="padding: 10px 8px; text-align: center;">${item.quantity}</td>
+            <td style="padding: 10px 8px; text-align: right; font-family: monospace;">₹${Number(item.price).toFixed(2)}</td>
+            <td style="padding: 10px 8px; text-align: right; font-family: monospace; font-weight: 600;">₹${itemTotal.toFixed(2)}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tax Invoice - ${invoiceNo} | Partsly Technologies</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 24px; color: #111827; background: #f9fafb; }
+    .invoice-card { max-width: 800px; margin: 0 auto; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 32px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #ff6a00; padding-bottom: 20px; }
+    .brand { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+    .brand span { color: #ff6a00; }
+    .badge { background: #fff0e4; color: #ff6a00; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 24px 0; font-size: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 20px 0; }
+    th { background: #f3f4f6; padding: 10px 8px; text-align: left; font-weight: 700; color: #374151; }
+    .totals { margin-left: auto; width: 280px; font-size: 12px; margin-top: 16px; }
+    .totals-row { display: flex; justify-content: space-between; padding: 4px 0; }
+    .grand-total { border-top: 2px solid #111827; font-weight: 800; font-size: 14px; padding-top: 8px; margin-top: 8px; }
+    .btn-print { background: #ff6a00; color: white; border: none; padding: 8px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; float: right; margin-bottom: 16px; }
+    @media print {
+      body { background: white; padding: 0; }
+      .invoice-card { border: none; box-shadow: none; padding: 0; }
+      .btn-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div style="max-width: 800px; margin: 0 auto;">
+    <button class="btn-print" onclick="window.print()">Print / Save PDF</button>
+  </div>
+  <div class="invoice-card">
+    <div class="header">
+      <div>
+        <div class="brand">partsly<span>.in</span> <span class="badge">ORIGINAL TAX INVOICE</span></div>
+        <p style="margin: 6px 0 2px 0; font-size: 12px; font-weight: 700;">PARTSLY TECHNOLOGIES PRIVATE LIMITED</p>
+        <p style="margin: 0; font-size: 11px; color: #6b7280;">Madhapur, Hyderabad, Telangana - 500081, India</p>
+        <p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State Code:</strong> 36 (Telangana) • <strong>GSTIN:</strong> 36AABCP1234F1Z5</p>
+      </div>
+      <div style="text-align: right; font-size: 12px;">
+        <div><strong>Invoice No:</strong> <span style="font-family: monospace;">${invoiceNo}</span></div>
+        <div style="margin: 4px 0;"><strong>Date:</strong> ${invoiceDate}</div>
+        <div><strong>Order ID:</strong> <span style="font-family: monospace;">${order.id}</span></div>
+        <div style="margin-top: 4px; font-size: 11px; color: #059669;"><strong>Status:</strong> ${order.status || 'VERIFIED'}</div>
+      </div>
+    </div>
+
+    <div class="details-grid">
+      <div style="background: #f9fafb; padding: 14px; border-radius: 10px; border: 1px solid #e5e7eb;">
+        <strong style="color: #6b7280; font-size: 10px; text-transform: uppercase;">Billed &amp; Shipped To:</strong>
+        <div style="font-weight: 700; margin-top: 4px; font-size: 13px;">${order.customerName || 'Customer'}</div>
+        <div style="color: #4b5563; margin-top: 2px;">${order.address}</div>
+        <div style="margin-top: 4px; color: #4b5563;">Email: ${order.email}</div>
+        ${order.phone ? `<div style="color: #4b5563;">Phone: ${order.phone}</div>` : ''}
+      </div>
+
+      <div style="background: #f9fafb; padding: 14px; border-radius: 10px; border: 1px solid #e5e7eb;">
+        <strong style="color: #6b7280; font-size: 10px; text-transform: uppercase;">Payment &amp; Logistics:</strong>
+        <div style="margin-top: 4px;"><strong>Payment Method:</strong> ${order.paymentMethod || 'Online'}</div>
+        <div style="margin-top: 2px;"><strong>Ref / UTR:</strong> <span style="font-family: monospace;">${order.utrNumber || 'PRE_PAID'}</span></div>
+        <div style="margin-top: 2px;"><strong>Courier Partner:</strong> ${order.courierPartner || 'Express Air Courier'}</div>
+        ${order.trackingNumber ? `<div style="margin-top: 2px;"><strong>Waybill / AWB:</strong> <span style="font-family: monospace;">${order.trackingNumber}</span></div>` : ''}
+      </div>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width: 30px; text-align: center;">#</th>
+          <th>Item Description</th>
+          <th style="text-align: center;">HSN</th>
+          <th style="text-align: center;">Qty</th>
+          <th style="text-align: right;">Unit Rate</th>
+          <th style="text-align: right;">Total Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${itemsRows}
+      </tbody>
+    </table>
+
+    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+      <div style="font-size: 11px; color: #6b7280; max-width: 440px;">
+        <p style="margin: 0 0 4px 0;"><strong>Declaration:</strong></p>
+        <p style="margin: 0;">We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct. Computer-generated tax invoice pursuant to Section 31 of CGST Act, 2017.</p>
+      </div>
+
+      <div class="totals">
+        <div class="totals-row"><span>Taxable Amount:</span> <span>₹${subtotal.toFixed(2)}</span></div>
+        <div class="totals-row"><span>CGST (9.0%):</span> <span>₹${cgstAmount.toFixed(2)}</span></div>
+        <div class="totals-row"><span>SGST (9.0%):</span> <span>₹${sgstAmount.toFixed(2)}</span></div>
+        <div class="totals-row"><span>Shipping &amp; Handling:</span> <span>₹${shippingFee.toFixed(2)}</span></div>
+        <div class="totals-row grand-total"><span>Grand Total (INR):</span> <span>₹${grandTotal.toFixed(2)}</span></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      return new NextResponse(html, {
+        headers: { "Content-Type": "text/html; charset=utf-8" },
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      invoice: {
+        invoiceNo,
+        invoiceDate,
+        orderId: order.id,
+        customerName: order.customerName,
+        email: order.email,
+        phone: order.phone,
+        address: order.address,
+        subtotal,
+        gstAmount,
+        cgstAmount,
+        sgstAmount,
+        shippingFee,
+        grandTotal,
+        paymentMethod: order.paymentMethod,
+        utrNumber: order.utrNumber,
+        status: order.status,
+        company: {
+          name: "PARTSLY TECHNOLOGIES PRIVATE LIMITED",
+          location: "Hyderabad, Telangana, India",
+          stateCode: "36",
+          stateName: "Telangana",
+          gstin: "36AABCP1234F1Z5",
+        },
+        items: order.items,
+      },
+    });
+  } catch (err: any) {
+    return NextResponse.json(
+      { success: false, message: err.message || "Failed to generate invoice." },
+      { status: 500 }
+    );
+  }
+}

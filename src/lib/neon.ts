@@ -66,6 +66,23 @@ export interface DBRFQ {
   createdAt: string;
 }
 
+export interface UserAddress {
+  id: string;
+  userId: string;
+  name: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
+  landmark?: string;
+  city: string;
+  state: string;
+  pincode: string;
+  addressType: "HOME" | "WORK" | "LAB" | "OTHER";
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 // Default Admin Password Pre-hashed with scrypt (password: "admin123")
 const ADMIN_INIT_HASH = "scrypt$32768$8$1$UGFydHNseUFkbWluU2FsdA==$z1on2RkkZQAK0361Ulh4oxiCmNaB2Jwd0zj0pdmWwdItUQhcKMhG2iorry++x03TaqPKY0x7d7HJMmo3N4N2tw==";
 
@@ -112,6 +129,24 @@ export const inMemoryOrders: DBOrder[] = [
 ];
 
 export const inMemoryRFQs: DBRFQ[] = [];
+
+export const inMemoryAddresses: UserAddress[] = [
+  {
+    id: "ADDR-001",
+    userId: "USR-0002",
+    name: "Sample Customer",
+    phone: "9876543210",
+    addressLine1: "Flat 402, Silicon Heights, HITEC City",
+    addressLine2: "Madhapur",
+    landmark: "Near Cyber Towers",
+    city: "Hyderabad",
+    state: "Telangana",
+    pincode: "500081",
+    addressType: "HOME",
+    isDefault: true,
+    createdAt: new Date().toISOString(),
+  }
+];
 
 /**
  * Auto-initialize complete enterprise database tables in Neon if not exists
@@ -284,6 +319,26 @@ export async function ensureDatabaseSchema() {
       CREATE TABLE IF NOT EXISTS user_carts (
         user_id VARCHAR(64) PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
         items JSONB NOT NULL DEFAULT '[]',
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+
+    // 9. Saved Delivery Address Book (Flipkart 1-Click Checkout)
+    await sql`
+      CREATE TABLE IF NOT EXISTS user_addresses (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        name VARCHAR(255) NOT NULL,
+        phone VARCHAR(32) NOT NULL,
+        address_line1 TEXT NOT NULL,
+        address_line2 TEXT DEFAULT '',
+        landmark TEXT DEFAULT '',
+        city VARCHAR(128) NOT NULL,
+        state VARCHAR(128) NOT NULL,
+        pincode VARCHAR(16) NOT NULL,
+        address_type VARCHAR(32) DEFAULT 'HOME',
+        is_default BOOLEAN DEFAULT false,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
@@ -791,5 +846,168 @@ export async function saveUserCartToDB(userId: string, items: any[]): Promise<bo
       return false;
     }
   }
+  return true;
+}
+
+/**
+ * Retrieve saved delivery address book for user (Flipkart 1-Click Checkout)
+ */
+export async function getUserAddressesFromDB(userId: string): Promise<UserAddress[]> {
+  if (sql) {
+    try {
+      await ensureDatabaseSchema();
+      const rows = await sql`
+        SELECT 
+          id, 
+          user_id as "userId", 
+          name, 
+          phone, 
+          address_line1 as "addressLine1", 
+          address_line2 as "addressLine2", 
+          landmark, 
+          city, 
+          state, 
+          pincode, 
+          address_type as "addressType", 
+          is_default as "isDefault", 
+          created_at as "createdAt"
+        FROM user_addresses
+        WHERE user_id = ${userId}
+        ORDER BY is_default DESC, created_at DESC;
+      `;
+      if (rows && rows.length > 0) {
+        return rows as unknown as UserAddress[];
+      }
+      return inMemoryAddresses.filter((a) => a.userId === userId);
+    } catch {
+      return inMemoryAddresses.filter((a) => a.userId === userId);
+    }
+  }
+  return inMemoryAddresses.filter((a) => a.userId === userId);
+}
+
+/**
+ * Save or update user address
+ */
+export async function saveUserAddressToDB(
+  userId: string,
+  data: {
+    id?: string;
+    name: string;
+    phone: string;
+    addressLine1: string;
+    addressLine2?: string;
+    landmark?: string;
+    city: string;
+    state: string;
+    pincode: string;
+    addressType?: "HOME" | "WORK" | "LAB" | "OTHER";
+    isDefault?: boolean;
+  }
+): Promise<UserAddress> {
+  const addressId = data.id || `ADDR-${Math.floor(100000 + Math.random() * 900000)}`;
+  const now = new Date().toISOString();
+
+  // If set to default, clear other default flags for this user
+  if (data.isDefault) {
+    if (sql) {
+      await sql`UPDATE user_addresses SET is_default = false WHERE user_id = ${userId}`.catch(() => {});
+    }
+    inMemoryAddresses.forEach((a) => {
+      if (a.userId === userId) a.isDefault = false;
+    });
+  }
+
+  const newAddress: UserAddress = {
+    id: addressId,
+    userId,
+    name: data.name,
+    phone: data.phone,
+    addressLine1: data.addressLine1,
+    addressLine2: data.addressLine2 || "",
+    landmark: data.landmark || "",
+    city: data.city,
+    state: data.state,
+    pincode: data.pincode,
+    addressType: data.addressType || "HOME",
+    isDefault: data.isDefault ?? false,
+    createdAt: now,
+  };
+
+  if (sql) {
+    try {
+      await ensureDatabaseSchema();
+      await sql`
+        INSERT INTO user_addresses (
+          id, user_id, name, phone, address_line1, address_line2, landmark, city, state, pincode, address_type, is_default, created_at, updated_at
+        ) VALUES (
+          ${newAddress.id}, ${userId}, ${newAddress.name}, ${newAddress.phone}, ${newAddress.addressLine1},
+          ${newAddress.addressLine2 || ''}, ${newAddress.landmark || ''}, ${newAddress.city}, ${newAddress.state},
+          ${newAddress.pincode}, ${newAddress.addressType}, ${newAddress.isDefault}, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+        )
+        ON CONFLICT (id) DO UPDATE SET
+          name = EXCLUDED.name,
+          phone = EXCLUDED.phone,
+          address_line1 = EXCLUDED.address_line1,
+          address_line2 = EXCLUDED.address_line2,
+          landmark = EXCLUDED.landmark,
+          city = EXCLUDED.city,
+          state = EXCLUDED.state,
+          pincode = EXCLUDED.pincode,
+          address_type = EXCLUDED.address_type,
+          is_default = EXCLUDED.is_default,
+          updated_at = CURRENT_TIMESTAMP;
+      `;
+    } catch (err) {
+      console.warn("Neon address save fallback:", err);
+    }
+  }
+
+  const existingIdx = inMemoryAddresses.findIndex((a) => a.id === addressId);
+  if (existingIdx >= 0) {
+    inMemoryAddresses[existingIdx] = newAddress;
+  } else {
+    inMemoryAddresses.unshift(newAddress);
+  }
+
+  return newAddress;
+}
+
+/**
+ * Delete user address
+ */
+export async function deleteUserAddressFromDB(userId: string, addressId: string): Promise<boolean> {
+  if (sql) {
+    try {
+      await sql`DELETE FROM user_addresses WHERE id = ${addressId} AND user_id = ${userId};`;
+    } catch (err) {
+      console.warn("Neon address delete fallback:", err);
+    }
+  }
+  const idx = inMemoryAddresses.findIndex((a) => a.id === addressId && a.userId === userId);
+  if (idx >= 0) {
+    inMemoryAddresses.splice(idx, 1);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Set an address as default
+ */
+export async function setDefaultUserAddressInDB(userId: string, addressId: string): Promise<boolean> {
+  if (sql) {
+    try {
+      await sql`UPDATE user_addresses SET is_default = false WHERE user_id = ${userId};`;
+      await sql`UPDATE user_addresses SET is_default = true WHERE id = ${addressId} AND user_id = ${userId};`;
+    } catch (err) {
+      console.warn("Neon default address update fallback:", err);
+    }
+  }
+  inMemoryAddresses.forEach((a) => {
+    if (a.userId === userId) {
+      a.isDefault = a.id === addressId;
+    }
+  });
   return true;
 }

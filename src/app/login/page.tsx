@@ -71,7 +71,7 @@ export default function LoginPage() {
       setIsSubmitting(false);
       setOtpSent(true);
       setCountdown(30);
-      setSuccessMsg(`Verification code sent to ${identifier} (${5 - attempts.count} daily requests remaining). Use 123456 for instant testing.`);
+      setSuccessMsg(`Verification code sent to ${identifier}. Please enter your 6-digit OTP.`);
       const timer = setInterval(() => {
         setCountdown((prev) => {
           if (prev <= 1) {

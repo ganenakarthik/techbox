@@ -71,6 +71,13 @@ export default function CartPage() {
   const [couponInput, setCouponInput] = useState("");
   const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
 
+  // Flipkart-Style Address Book
+  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(null);
+  const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
+  const [saveAddressToBook, setSaveAddressToBook] = useState(true);
+  const [addressType, setAddressType] = useState<"HOME" | "WORK" | "LAB" | "OTHER">("HOME");
+
   // Mobile order summary collapse toggle
   const [isMobileSummaryOpen, setIsMobileSummaryOpen] = useState(false);
 
@@ -82,8 +89,47 @@ export default function CartPage() {
         setLastName(parts.slice(1).join(" ") || "");
       }
       if (user.email && !email) setEmail(user.email);
+
+      // Fetch user's saved addresses for 1-click checkout
+      fetch("/api/user/addresses")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.addresses) && data.addresses.length > 0) {
+            setSavedAddresses(data.addresses);
+            const defaultAddr = data.addresses.find((a: any) => a.isDefault) || data.addresses[0];
+            if (defaultAddr) {
+              setSelectedAddressId(defaultAddr.id);
+              setAddress(defaultAddr.addressLine1 + (defaultAddr.addressLine2 ? `, ${defaultAddr.addressLine2}` : ""));
+              setCity(defaultAddr.city);
+              setStateName(defaultAddr.state);
+              setPincode(defaultAddr.pincode);
+              if (defaultAddr.phone) setPhone(defaultAddr.phone);
+              if (defaultAddr.name) {
+                const parts = defaultAddr.name.split(" ");
+                setFirstName(parts[0] || "");
+                setLastName(parts.slice(1).join(" ") || "");
+              }
+            }
+          }
+        })
+        .catch(() => {});
     }
   }, [user]);
+
+  const handleSelectAddress = (addr: any) => {
+    setSelectedAddressId(addr.id);
+    setIsAddingNewAddress(false);
+    setAddress(addr.addressLine1 + (addr.addressLine2 ? `, ${addr.addressLine2}` : ""));
+    setCity(addr.city);
+    setStateName(addr.state);
+    setPincode(addr.pincode);
+    if (addr.phone) setPhone(addr.phone);
+    if (addr.name) {
+      const parts = addr.name.split(" ");
+      setFirstName(parts[0] || "");
+      setLastName(parts.slice(1).join(" ") || "");
+    }
+  };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const freeShippingThreshold = 1000;
@@ -152,6 +198,25 @@ export default function CartPage() {
     const data = await res.json();
     if (res.ok && data.success && data.order) {
       setLastOrderId(data.order.id);
+
+      // Auto-save address to book if user opted in or new address
+      if (user && (isAddingNewAddress || savedAddresses.length === 0) && saveAddressToBook && address.trim()) {
+        fetch("/api/user/addresses", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: customerFullName,
+            phone,
+            addressLine1: address,
+            city,
+            state: stateName,
+            pincode,
+            addressType,
+            isDefault: savedAddresses.length === 0,
+          }),
+        }).catch(() => {});
+      }
+
       clearCart();
       setCheckoutStep("success");
     } else {
@@ -562,95 +627,214 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3.5 bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#171717]/8">
-                  <div>
-                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                      Full Street Address *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={address}
-                      onChange={(e) => {
-                        setAddress(e.target.value);
-                        if (fieldErrors.address) setFieldErrors((prev) => ({ ...prev, address: undefined }));
-                      }}
-                      placeholder="House / Flat / Building name, Street, Area"
-                      className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
-                        fieldErrors.address ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
-                      } focus:outline-none focus:border-[#FF6A00] font-sans`}
-                    />
-                    {fieldErrors.address && (
-                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                        {fieldErrors.address}
-                      </p>
+                {/* Flipkart-Style Saved Address Book */}
+                {user && savedAddresses.length > 0 && !isAddingNewAddress ? (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-heading font-bold text-[#737373] uppercase tracking-wider">
+                        Saved Delivery Addresses ({savedAddresses.length})
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setIsAddingNewAddress(true);
+                          setAddress("");
+                          setPincode("500001");
+                          setSelectedAddressId(null);
+                        }}
+                        className="text-xs font-heading font-extrabold text-[#FF6A00] hover:underline flex items-center gap-1 cursor-pointer"
+                      >
+                        <span>+ Add New Address</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {savedAddresses.map((addr) => {
+                        const isSelected = selectedAddressId === addr.id;
+                        return (
+                          <div
+                            key={addr.id}
+                            onClick={() => handleSelectAddress(addr)}
+                            className={`p-4 rounded-2xl border transition-all cursor-pointer relative ${
+                              isSelected
+                                ? "border-[#FF6A00] bg-[#FFF8F2] shadow-sm ring-1 ring-[#FF6A00]/20"
+                                : "border-[#171717]/10 bg-[#FAF8F5] hover:border-[#171717]/25"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2 mb-2">
+                              <div className="flex items-center gap-2">
+                                <span className="font-heading font-bold text-xs text-[#171717]">{addr.name}</span>
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-heading font-black bg-[#FFF0E4] text-[#FF6A00] uppercase tracking-wider">
+                                  {addr.addressType || "HOME"}
+                                </span>
+                                {addr.isDefault && (
+                                  <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-neutral-200 text-neutral-700">
+                                    Default
+                                  </span>
+                                )}
+                              </div>
+                              <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 ${
+                                isSelected ? "border-[#FF6A00] bg-[#FF6A00] text-white" : "border-neutral-300 bg-white"
+                              }`}>
+                                {isSelected && <span className="material-symbols-outlined text-xs">check</span>}
+                              </div>
+                            </div>
+
+                            <p className="text-xs text-[#525252] leading-relaxed line-clamp-2">
+                              {addr.addressLine1}{addr.addressLine2 ? `, ${addr.addressLine2}` : ""}, {addr.city}, {addr.state} - {addr.pincode}
+                            </p>
+                            <p className="text-[11px] font-mono font-medium text-[#737373] mt-2">
+                              Mobile: {addr.phone}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-3.5 bg-[#FAF8F5] p-4 sm:p-5 rounded-2xl border border-[#171717]/8">
+                    {user && savedAddresses.length > 0 && (
+                      <div className="flex items-center justify-between pb-2 border-b border-[#171717]/8">
+                        <span className="text-xs font-heading font-bold text-[#171717]">
+                          Enter New Delivery Address
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAddingNewAddress(false);
+                            if (savedAddresses[0]) handleSelectAddress(savedAddresses[0]);
+                          }}
+                          className="text-xs font-heading font-bold text-[#737373] hover:text-[#171717] underline cursor-pointer"
+                        >
+                          Cancel &amp; Use Saved Address
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Address Type Selector */}
+                    {user && (
+                      <div className="flex items-center gap-2 pb-1">
+                        <span className="text-[11px] font-heading font-bold text-[#525252]">Address Tag:</span>
+                        {(["HOME", "WORK", "LAB", "OTHER"] as const).map((type) => (
+                          <button
+                            key={type}
+                            type="button"
+                            onClick={() => setAddressType(type)}
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-heading font-bold transition-all cursor-pointer ${
+                              addressType === type
+                                ? "bg-[#FF6A00] text-white"
+                                : "bg-white text-[#737373] border border-[#171717]/10 hover:border-black"
+                            }`}
+                          >
+                            {type}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <div>
+                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                        Full Street Address *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={address}
+                        onChange={(e) => {
+                          setAddress(e.target.value);
+                          if (fieldErrors.address) setFieldErrors((prev) => ({ ...prev, address: undefined }));
+                        }}
+                        placeholder="House / Flat / Building name, Street, Area"
+                        className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                          fieldErrors.address ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                        } focus:outline-none focus:border-[#FF6A00] font-sans`}
+                      />
+                      {fieldErrors.address && (
+                        <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                          {fieldErrors.address}
+                        </p>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                          City *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={city}
+                          onChange={(e) => {
+                            setCity(e.target.value);
+                            if (fieldErrors.city) setFieldErrors((prev) => ({ ...prev, city: undefined }));
+                          }}
+                          placeholder="e.g. Hyderabad"
+                          className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                            fieldErrors.city ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                          } focus:outline-none focus:border-[#FF6A00] font-sans`}
+                        />
+                        {fieldErrors.city && (
+                          <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                            {fieldErrors.city}
+                          </p>
+                        )}
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                          State *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={stateName}
+                          onChange={(e) => setStateName(e.target.value)}
+                          placeholder="e.g. Telangana"
+                          className="w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
+                          Pincode *
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          inputMode="numeric"
+                          pattern="[0-9]{6}"
+                          maxLength={6}
+                          value={pincode}
+                          onChange={(e) => {
+                            setPincode(e.target.value);
+                            if (fieldErrors.pincode) setFieldErrors((prev) => ({ ...prev, pincode: undefined }));
+                          }}
+                          placeholder="e.g. 500001"
+                          className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                            fieldErrors.pincode ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
+                          } focus:outline-none focus:border-[#FF6A00] font-sans`}
+                        />
+                        {fieldErrors.pincode && (
+                          <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
+                            {fieldErrors.pincode}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {user && (
+                      <label className="flex items-center gap-2 pt-1 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={saveAddressToBook}
+                          onChange={(e) => setSaveAddressToBook(e.target.checked)}
+                          className="rounded text-[#FF6A00] focus:ring-[#FF6A00] w-4 h-4 cursor-pointer"
+                        />
+                        <span className="text-xs text-[#525252] font-heading font-medium">
+                          Save this delivery address to my account for 1-click checkout next time
+                        </span>
+                      </label>
                     )}
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                        City *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={city}
-                        onChange={(e) => {
-                          setCity(e.target.value);
-                          if (fieldErrors.city) setFieldErrors((prev) => ({ ...prev, city: undefined }));
-                        }}
-                        placeholder="e.g. Hyderabad"
-                        className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
-                          fieldErrors.city ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
-                        } focus:outline-none focus:border-[#FF6A00] font-sans`}
-                      />
-                      {fieldErrors.city && (
-                        <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                          {fieldErrors.city}
-                        </p>
-                      )}
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                        State *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={stateName}
-                        onChange={(e) => setStateName(e.target.value)}
-                        placeholder="e.g. Telangana"
-                        className="w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] font-sans"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                        Pincode *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        inputMode="numeric"
-                        pattern="[0-9]{6}"
-                        maxLength={6}
-                        value={pincode}
-                        onChange={(e) => {
-                          setPincode(e.target.value);
-                          if (fieldErrors.pincode) setFieldErrors((prev) => ({ ...prev, pincode: undefined }));
-                        }}
-                        placeholder="e.g. 500001"
-                        className={`w-full min-h-[44px] bg-white p-3 rounded-xl text-xs sm:text-sm text-[#171717] border ${
-                          fieldErrors.pincode ? "border-red-500 bg-red-50/20" : "border-[#171717]/10"
-                        } focus:outline-none focus:border-[#FF6A00] font-sans`}
-                      />
-                      {fieldErrors.pincode && (
-                        <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                          {fieldErrors.pincode}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* 3. Payment Method Card with Dynamic UPI QR Code */}

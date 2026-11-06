@@ -63,7 +63,7 @@ export function AuthModal() {
       setIsSubmitting(false);
       setView("otp-verify");
       setCountdown(30);
-      setSuccessMsg(`Verification code sent to ${identifier}. Use 123456 for instant testing.`);
+      setSuccessMsg(`Verification code sent to ${identifier}. Please enter your 6-digit OTP.`);
 
       const timer = setInterval(() => {
         setCountdown((prev) => {
@@ -279,10 +279,6 @@ export function AuthModal() {
                     className="w-10 h-11 sm:w-11 sm:h-12 text-center text-base sm:text-lg font-black font-mono rounded-xl border border-[#171717]/12 bg-[#FAFAFA] hover:border-[#171717]/25 focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white focus:outline-none transition-all shadow-2xs"
                   />
                 ))}
-              </div>
-
-              <div className="text-[10px] text-center text-[#737373] bg-[#F8F9FA] py-1.5 px-2 rounded-lg border border-[#171717]/5">
-                Instant test bypass code: <span className="font-mono font-bold text-[#171717]">123456</span>
               </div>
             </div>
           ) : (
