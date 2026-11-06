@@ -38,15 +38,20 @@ const TAB_ICONS: Record<string, React.ElementType> = {
   sensors: Radio,
   precision_manufacturing: Wrench,
   tv: Tv,
+  layers: Layers,
+  box: Box,
 };
 
-const SILICON_TABS = [
-  { label: "All Parts", href: "/catalog", icon: "memory", queryCat: null },
+const HARDWARE_TABS = [
+  { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", icon: "developer_board", queryCat: "Raspberry Pi" },
+  { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", queryCat: "Arduino" },
+  { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", queryCat: "ESP32" },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
   { label: "Sensors", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
-  { label: "MCUs & ICs", href: "/catalog?category=Microcontrollers", icon: "memory", queryCat: "Microcontrollers" },
-  { label: "Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "Motors & Robotics", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
+  { label: "Custom PCB", href: "/pcb", icon: "layers" },
+  { label: "3D Printing", href: "/3d-printing", icon: "box" },
 ];
 
 export const Navbar: React.FC = () => {
@@ -148,38 +153,48 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Seamless Integrated Liquid-Glass Search Capsule with Live Autocomplete */}
-          <div className="flex-1 max-w-2xl hidden md:block relative z-50">
+          <div className="flex-1 max-w-lg lg:max-w-xl hidden md:block relative z-50">
             <SearchAutocomplete initialCategory={searchCategory} />
           </div>
 
           {/* Right Action Controls: Uniform Height & Capsule Geometry */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-            {/* Rex AI Pill Button with Cute Mascot (Single Canonical Rex Trigger) */}
+            {/* Rex AI Pill Button with Cute Mascot (AI Parts Assistant) */}
             <button
               onClick={() => openRex()}
-              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2.5 sm:px-3.5 rounded-full bg-gradient-to-r from-[#FFF0E4] via-white to-[#FFF7F0] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-heading font-extrabold text-xs transition-all shadow-2xs hover:shadow-[0_4px_16px_rgba(255,106,0,0.2)] cursor-pointer group"
-              title="Rex AI Hardware Copilot (⌘J)"
+              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2.5 sm:px-3 rounded-full bg-gradient-to-r from-[#FFF0E4] via-white to-[#FFF7F0] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-heading font-extrabold text-xs transition-all shadow-2xs hover:shadow-[0_4px_16px_rgba(255,106,0,0.2)] cursor-pointer group"
+              title="Rex AI: Parts & BOM Hardware Assistant (Ctrl+J)"
             >
               <CuteRexMascot mood="waving" size="sm" />
-              <span className="hidden sm:inline">Rex AI</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="flex flex-col text-left leading-tight hidden sm:flex">
+                <span className="text-xs font-black font-heading text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                  Rex AI
+                </span>
+                <span className="text-[9px] font-heading font-bold text-[#FF6A00] hidden lg:inline -mt-0.5">
+                  Parts Assistant
+                </span>
+              </div>
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
             </button>
 
-            {/* Orders Tracker Pill */}
-            <Link
-              href="/orders"
-              className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
-            >
-              <Truck className="w-4 h-4 text-[#737373]" />
-              <span>Orders</span>
-            </Link>
+            {/* Orders Tracker Pill (Shown only for authenticated users) */}
+            {user && (
+              <Link
+                href="/orders"
+                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
+                title="View & Track Your Orders"
+              >
+                <Truck className="w-4 h-4 text-[#737373]" />
+                <span>Orders</span>
+              </Link>
+            )}
 
             {/* User Account / Profile Pill */}
             {user ? (
               <Link
                 href="/account"
                 className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2 sm:px-3 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 transition-all cursor-pointer shadow-2xs"
-                title="Account Dashboard"
+                title="Account Dashboard & Orders"
               >
                 <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white font-heading font-bold text-[10px] sm:text-xs flex items-center justify-center shadow-xs">
                   {user.name?.[0]?.toUpperCase() || "M"}
@@ -201,13 +216,14 @@ export const Navbar: React.FC = () => {
               </button>
             )}
 
-            {/* Wishlist Circular Pill (Desktop only - mobile has it in bottom dock) */}
+            {/* Wishlist Pill (With accessible label & tooltip) */}
             <Link
               href="/catalog?wishlist=true"
-              className="hidden md:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white"
-              title="Saved Components"
+              className="hidden md:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
+              title="Wishlist (Saved Components)"
+              aria-label="Wishlist (Saved Components)"
             >
-              <Heart className="w-4 h-4 text-[#525252]" />
+              <Heart className="w-4 h-4 text-[#525252] group-hover:scale-110 transition-transform" />
               {wishlist.length > 0 && (
                 <span
                   key={wishlist.length}
@@ -264,38 +280,37 @@ export const Navbar: React.FC = () => {
               {isCategoryMenuOpen && (
                 <div
                   onMouseLeave={() => setIsCategoryMenuOpen(false)}
-                  className="absolute top-11 left-0 w-[580px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150 signature-surface"
+                  className="absolute top-11 left-0 w-[720px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150 signature-surface"
                 >
-                  <div className="grid grid-cols-2 gap-5">
-                    {/* Column 1: Core Hardware Catalog */}
+                  <div className="grid grid-cols-3 gap-4">
+                    {/* Column 1: Compute & Ecosystems */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
                         <span className="material-symbols-outlined text-xs">memory</span>
-                        <span>Electronic Components</span>
+                        <span>Boards & Silicon</span>
                       </div>
                       <div className="space-y-0.5">
                         {[
-                          { label: "All Components Catalog", href: "/catalog", desc: "103 Verified SKUs in stock", icon: "memory" },
-                          { label: "Development Boards", href: "/catalog?category=Development+Boards", desc: "ESP32, RP2040, Arduino", icon: "developer_board" },
-                          { label: "Sensors & Telemetry", href: "/catalog?category=Sensors", desc: "BME280, IMU, Optical", icon: "sensors" },
+                          { label: "Raspberry Pi & CM4", href: "/catalog?search=Raspberry+Pi", desc: "Pi 4, 5, Zero 2W, Pico", icon: "developer_board" },
+                          { label: "Arduino Ecosystem", href: "/catalog?search=Arduino", desc: "Uno R3/R4, Nano, Mega", icon: "developer_board" },
+                          { label: "ESP32 & Wireless", href: "/catalog?search=ESP32", desc: "WROOM, S3, C3, LoRa", icon: "wifi" },
+                          { label: "Development Boards", href: "/catalog?category=Development+Boards", desc: "All 28+ In-Stock Platforms", icon: "developer_board" },
                           { label: "Microcontrollers & ICs", href: "/catalog?category=Microcontrollers", desc: "STM32, Logic, Regulators", icon: "memory" },
-                          { label: "Motors & Actuators", href: "/catalog?category=Motors", desc: "Steppers, Servos, Drivers", icon: "precision_manufacturing" },
-                          { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
                         ].map((cat) => (
                           <Link
                             key={cat.label}
                             href={cat.href}
                             onClick={() => setIsCategoryMenuOpen(false)}
-                            className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
                           >
-                            <div className="w-7 h-7 rounded-xl bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
-                              <span className="material-symbols-outlined text-sm">{cat.icon}</span>
+                            <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                              <span className="material-symbols-outlined text-xs">{cat.icon}</span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                                 {cat.label}
                               </div>
-                              <div className="text-[10px] text-[#737373] truncate">
+                              <div className="text-[9px] text-[#737373] truncate leading-tight">
                                 {cat.desc}
                               </div>
                             </div>
@@ -304,18 +319,54 @@ export const Navbar: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Column 2: On-Demand Engineering Desks */}
+                    {/* Column 2: Hardware & Electronics */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
                         <span className="material-symbols-outlined text-xs">precision_manufacturing</span>
+                        <span>Hardware & Parts</span>
+                      </div>
+                      <div className="space-y-0.5">
+                        {[
+                          { label: "Sensors & Telemetry", href: "/catalog?category=Sensors", desc: "BME280, IMU, Optical", icon: "sensors" },
+                          { label: "Motors & Robotics", href: "/catalog?category=Motors", desc: "Steppers, Servos, NEMA", icon: "precision_manufacturing" },
+                          { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
+                          { label: "Power & Batteries", href: "/catalog?category=Power", desc: "BMS, Boost, Regulators", icon: "bolt" },
+                          { label: "Connectors & Lab Tools", href: "/catalog", desc: "Headers, Cables, Soldering", icon: "build" },
+                        ].map((cat) => (
+                          <Link
+                            key={cat.label}
+                            href={cat.href}
+                            onClick={() => setIsCategoryMenuOpen(false)}
+                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                          >
+                            <div className="w-6 h-6 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 flex items-center justify-center text-[#737373] group-hover:text-[#FF6A00] transition-colors shrink-0">
+                              <span className="material-symbols-outlined text-xs">{cat.icon}</span>
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                                {cat.label}
+                              </div>
+                              <div className="text-[9px] text-[#737373] truncate leading-tight">
+                                {cat.desc}
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+
+                    {/* Column 3: On-Demand Engineering Desks */}
+                    <div className="space-y-2">
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
+                        <span className="material-symbols-outlined text-xs">rocket_launch</span>
                         <span>Engineering Labs</span>
                       </div>
                       <div className="space-y-0.5">
                         {[
-                          { label: "PCB Fabrication Desk", href: "/pcb", desc: "Instant DRC & rapid 48-72hr dispatch", icon: "layers", badge: "Live" },
-                          { label: "3D Printing Desk", href: "/3d-printing", desc: "Automated STL slicing & quote", icon: "view_in_ar", badge: "Rapid" },
-                          { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Bulk part matching & volume rates", icon: "assignment", badge: "Bulk" },
-                          { label: "Rex AI Copilot", href: "/projects", desc: "Circuit diagnostics & pinouts", icon: "auto_awesome", badge: "AI" },
+                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Instant DRC & 48hr delivery", icon: "layers", badge: "Live" },
+                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "Live STL quote & 24hr build", icon: "view_in_ar", badge: "24h" },
+                          { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
+                          { label: "Rex AI Copilot", href: "/projects", desc: "Pinouts & parts assistant", icon: "auto_awesome", badge: "AI" },
                         ].map((lab) => (
                           <Link
                             key={lab.label}
@@ -327,21 +378,21 @@ export const Navbar: React.FC = () => {
                                 openRex();
                               }
                             }}
-                            className="flex items-center gap-2.5 p-2 rounded-2xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
+                            className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
                           >
-                            <div className="w-7 h-7 rounded-xl bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
-                              <span className="material-symbols-outlined text-sm">{lab.icon}</span>
+                            <div className="w-6 h-6 rounded-lg bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
+                              <span className="material-symbols-outlined text-xs">{lab.icon}</span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <div className="flex items-center gap-1.5">
-                                <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                              <div className="flex items-center gap-1">
+                                <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                                   {lab.label}
                                 </span>
-                                <span className="px-1.5 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[9px] font-heading font-extrabold text-[#FF6A00]">
+                                <span className="px-1 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00]">
                                   {lab.badge}
                                 </span>
                               </div>
-                              <div className="text-[10px] text-[#737373] truncate">
+                              <div className="text-[9px] text-[#737373] truncate leading-tight">
                                 {lab.desc}
                               </div>
                             </div>
@@ -360,9 +411,9 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* 2. Middle: Silicon Component Categories Rail with Gradient Edge Mask */}
+            {/* 2. Middle: Hardware Component Categories Rail with Gradient Edge Mask */}
             <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
-              {SILICON_TABS.map((tab) => {
+              {HARDWARE_TABS.map((tab) => {
                 const isActive = tab.queryCat
                   ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
                   : tab.href === "/catalog"

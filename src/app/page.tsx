@@ -38,55 +38,67 @@ const SPEC_ICONS: Record<string, React.ElementType> = {
 
 const PROMO_SLIDES = [
   {
+    productId: "raspberry-pi-4-4gb",
     tag: "FEATURED BOARD",
     titleLine1: "Raspberry Pi 4",
     titleLine2: "Model B",
     highlightText: "(4GB RAM)",
     subtitle: "Quad-Core 64-bit ARM Cortex-A72 @ 1.5GHz • Dual 4K Micro-HDMI\nGigabit Ethernet • Ready for Express Dispatch",
-    ctaText: "Shop Now",
+    price: 5499,
+    originalPrice: 6499,
+    inStockCount: 142,
+    ctaText: "Buy Now — ₹5,499",
     ctaLink: "/product/raspberry-pi-4-4gb",
     badgeLabel: "Raspberry Pi 4",
     badgeSub: "4GB RAM",
     image: "/products/raspberry-pi-4-clean.png?v=3",
     specs: [
-      { label: "4GB RAM", sub: "LPDDR4", icon: "memory" },
+      { label: "4GB LPDDR4", sub: "SDRAM", icon: "memory" },
       { label: "Dual 4K", sub: "Micro-HDMI", icon: "tv" },
-      { label: "Gigabit Ethernet", sub: "10/100/1000", icon: "lan" },
+      { label: "Gigabit Ethernet", sub: "Realtek GbE", icon: "lan" },
       { label: "Genuine", sub: "Raspberry Pi", icon: "verified" },
     ],
   },
   {
+    productId: "esp32-devkit-v1",
     tag: "EDGE COMPUTE & WIRELESS",
     titleLine1: "ESP32-WROOM-32D",
     titleLine2: "Dual-Core DevKit",
     highlightText: "(Wi-Fi + BLE)",
     subtitle: "240MHz Dual-Core Xtensa LX6 • 38 Breadboard-Friendly GPIOs\nUltra-Low 5µA Deep Sleep • Ready for Express Dispatch",
-    ctaText: "Shop Now",
+    price: 349,
+    originalPrice: 499,
+    inStockCount: 480,
+    ctaText: "Buy Now — ₹349",
     ctaLink: "/product/esp32-devkit-v1",
     badgeLabel: "ESP32 DevKit",
     badgeSub: "NodeMCU",
     image: "/products/esp32-hero-wide.png?v=3",
     specs: [
       { label: "240MHz", sub: "Xtensa LX6", icon: "memory" },
-      { label: "Wi-Fi + BLE", sub: "802.11 b/g/n", icon: "wifi" },
+      { label: "Wi-Fi + BLE 4.2", sub: "802.11 b/g/n", icon: "wifi" },
       { label: "38 GPIOs", sub: "3.3V Logic", icon: "cable" },
       { label: "Genuine", sub: "Espressif Silicon", icon: "verified" },
     ],
   },
   {
+    productId: "arduino-uno-r3",
     tag: "MAKER ESSENTIAL",
     titleLine1: "Arduino Uno R3",
     titleLine2: "Development Board",
     highlightText: "(ATmega328P)",
     subtitle: "16MHz Clock Speed • 14 Digital I/O Pins • 6 Analog Inputs\nUSB Plug-and-Play • Ready for Express Dispatch",
-    ctaText: "Shop Now",
+    price: 549,
+    originalPrice: 799,
+    inStockCount: 310,
+    ctaText: "Buy Now — ₹549",
     ctaLink: "/product/arduino-uno-r3",
     badgeLabel: "Arduino Uno",
     badgeSub: "ATmega328P",
     image: "/products/arduino-uno-hero-wide.png?v=3",
     specs: [
       { label: "16MHz", sub: "ATmega328P", icon: "memory" },
-      { label: "14 Digital", sub: "I/O Channels", icon: "cable" },
+      { label: "14 Digital Pins", sub: "6 PWM Channels", icon: "cable" },
       { label: "5V Logic", sub: "USB-B Interface", icon: "usb" },
       { label: "Genuine", sub: "Arduino Uno", icon: "verified" },
     ],
@@ -95,60 +107,60 @@ const PROMO_SLIDES = [
 
 const FEATURED_CATEGORIES = [
   {
-    id: "dev-boards",
-    name: "Dev Boards",
-    subtitle: "ESP32, Arduino, Pi, etc.",
-    link: "/catalog?category=Development+Boards",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
+    id: "raspberry-pi",
+    name: "Raspberry Pi",
+    subtitle: "Pi 4, 5, Zero, Pico",
+    link: "/catalog?search=Raspberry+Pi",
+    image: "/products/raspberry-pi-4-clean.png",
+  },
+  {
+    id: "arduino",
+    name: "Arduino",
+    subtitle: "Uno, Nano, Mega, Kits",
+    link: "/catalog?search=Arduino",
+    image: "/products/arduino-uno-clean.png",
+  },
+  {
+    id: "esp32",
+    name: "ESP32 & Wireless",
+    subtitle: "Wi-Fi, Bluetooth, LoRa",
+    link: "/catalog?search=ESP32",
+    image: "/products/esp32-clean.png",
   },
   {
     id: "sensors",
-    name: "Sensors",
-    subtitle: "Motion, Temp, Env, etc.",
+    name: "Sensors & Modules",
+    subtitle: "Temp, Motion, Gas, IMU",
     link: "/catalog?category=Sensors",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCWsOLCKmJTeYoSLC3NI1nPvH220K7hrEg77ZXullHMkd0IPBatn7Hglqf9SFjYN7JcSX596c9X6EX_CHummOHIb4Mwn0ovjo83SOm5Uw7MVCW2-xdweZQ0CFfjQtbJzZaue7-8oZ9Jq4vSl5k9e9kw5AeqKDdVIX2TVKhtwhQlcsYudh7JtIZ1_CGj6fUhokiigvm31AGWI0uoExKkZ1twK1oSQMQy8VQo1UVgCUmROhNqxlvQlqUU",
-  },
-  {
-    id: "modules",
-    name: "Modules",
-    subtitle: "Display, LoRa, GSM, etc.",
-    link: "/catalog?category=Modules",
     image: "/products/bme280.jpg",
   },
   {
-    id: "microcontrollers",
-    name: "Microcontrollers",
-    subtitle: "ATmega, STM32, etc.",
-    link: "/catalog?category=Microcontrollers",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq",
-  },
-  {
     id: "motors",
-    name: "Motors & Drivers",
-    subtitle: "Stepper, DC, Servo, etc.",
+    name: "Motors & Robotics",
+    subtitle: "Stepper, DC, Servo, Drivers",
     link: "/catalog?category=Motors",
     image: "/products/nema17.jpg",
   },
   {
-    id: "displays",
-    name: "Displays",
-    subtitle: "LCD, OLED, TFT, etc.",
-    link: "/catalog?category=Displays",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDVbqkSTM1Ly5Vxq4g7G1uXHhWRVnxG9WYppeeFoz7tCA-JtPzVXYGNISEM_QEPxRR2mQyFnswN950Z22gG1GBlryExr6Zgnn8PZdnc5On_33zEmL4hVZ8cUGqfA1BWjBmys5oMS7t2nnZ3Qm5uxh7O8ELK8OoEWh1Y8Yh6yCtZfORmjOsUOUNdtWDrsKwaQ2o6kl_U3ZTFEklVZKRMHUcrnaDo4hMbGGwtvddjpqIXKbNyPp2RF516",
-  },
-  {
     id: "power",
     name: "Power & Battery",
-    subtitle: "BMS, Boost, Charger, etc.",
+    subtitle: "BMS, Buck/Boost, USB-C",
     link: "/catalog?category=Power",
     image: "/products/lm2596.jpg",
   },
   {
-    id: "tools",
-    name: "Tools & Lab",
-    subtitle: "Soldering, Multimeter, etc.",
-    link: "/catalog",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDiPz5-ZgBTegM6srTzAv-_TpWlhoGT87JePWm1UsP1FARxrCLKQfdiuC4Y-0bOUAmY58rzUVCSrQT6y3qajLhvW5NpYCOTBR_O3x01l361XrX-YoAi0WtuWkQdzDjrQCnMN0_6GHbXCJLX_jsoTD4m79xqIPBXrOzJg3ayaAwl_xVE-dfHP_YbYWMWdrcg9dij6c7_r-gT7GDoNTLLv8CDG0vbnRIBrzZ8fQ75Y_phSVFuoomgXP2-",
+    id: "pcb",
+    name: "Custom PCB Fab",
+    subtitle: "Gerber DRC, 2-6 Layers",
+    link: "/pcb",
+    image: "/products/pcb-fab.jpg",
+  },
+  {
+    id: "3d-printing",
+    name: "3D Printing",
+    subtitle: "PLA+, PETG Enclosures",
+    link: "/3d-printing",
+    image: "/products/petg-filament.jpg",
   },
 ];
 
@@ -363,26 +375,26 @@ export default function HomePage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 3. HERO SECTION (PURE WHITE ATMOSPHERIC SHOWCASE WITH ROTATING SLIDES)    */}
+      {/* 3. HERO SECTION (DYNAMIC INTERACTIVE CAROUSEL SHOWCASE)                   */}
       {/* ========================================================================= */}
       {(() => {
         const currentSlide = PROMO_SLIDES[activeSlide] || PROMO_SLIDES[0];
 
         return (
-          <section className="relative w-full bg-white select-none overflow-hidden pt-6 pb-10 sm:pt-10 sm:pb-14 border-b border-[#171717]/6">
+          <section className="relative w-full bg-white select-none overflow-hidden pt-5 pb-8 sm:pt-8 sm:pb-12 border-b border-[#171717]/6">
             {/* Ambient Lighting */}
             <div className="pointer-events-none absolute right-[5%] lg:right-[10%] top-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-gradient-to-br from-[#FF6A00]/12 via-[#FFA24C]/06 to-transparent blur-[100px]" />
             <div className="pointer-events-none absolute top-0 left-1/3 -translate-x-1/2 w-[420px] h-32 bg-gradient-to-b from-[#FF6A00]/05 to-transparent blur-3xl" />
 
             <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Slide Navigation Tabs */}
+              {/* Dynamic Slide Navigation Tabs (Product & Live Price) */}
               <div className="flex items-center gap-2 pb-5 overflow-x-auto no-scrollbar">
                 {PROMO_SLIDES.map((slide, idx) => (
                   <button
                     key={slide.titleLine1}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                       activeSlide === idx
                         ? "bg-[#FF6A00] text-white shadow-xs"
                         : "bg-[#FAF8F5] text-[#525252] hover:text-[#171717] border border-[#171717]/8 hover:border-[#FF6A00]/30"
@@ -390,52 +402,77 @@ export default function HomePage() {
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-75" />
                     <span>{slide.titleLine1}</span>
+                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+                      activeSlide === idx ? "bg-white/20 text-white" : "bg-[#171717]/6 text-[#FF6A00]"
+                    }`}>
+                      ₹{slide.price.toLocaleString("en-IN")}
+                    </span>
                   </button>
                 ))}
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-center">
-                {/* Left Column (Content & Specifications) */}
-                <div className="lg:col-span-7 space-y-5 text-left relative z-10">
-                  {/* Authenticity Tag */}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+                {/* Left Column (Content, Specs & Direct Shopping Action) */}
+                <div className="lg:col-span-7 space-y-4 text-left relative z-10">
+                  {/* Authenticity & Dispatch Assurance Tag */}
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#FF6A00] text-[11px] font-heading font-extrabold uppercase tracking-wider">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
                     <span>{currentSlide.tag} • Pan-India Tracked Dispatch</span>
                   </div>
 
-                  {/* Headline */}
-                  <h1 className="font-heading text-3xl sm:text-4xl lg:text-[46px] font-black text-[#171717] tracking-tight leading-[1.26]">
-                    <span className="block">{currentSlide.titleLine1}</span>
-                    <span className="block mt-1 sm:mt-1.5">
-                      {currentSlide.titleLine2} <span className="text-[#FF6A00]">{currentSlide.highlightText}</span>
-                    </span>
+                  {/* Punchy Product Heading */}
+                  <h1 className="font-heading text-3xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.18]">
+                    {currentSlide.titleLine1} {currentSlide.titleLine2}{" "}
+                    <span className="text-[#FF6A00]">{currentSlide.highlightText}</span>
                   </h1>
 
                   {/* Description */}
-                  <p className="text-sm sm:text-base text-[#525252] leading-relaxed max-w-xl font-sans whitespace-pre-line">
+                  <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans whitespace-pre-line">
                     {currentSlide.subtitle}
                   </p>
 
-                  {/* CTAs */}
-                  <div className="pt-2 flex items-center gap-3.5 flex-wrap">
-                    <Link
-                      href={currentSlide.ctaLink}
-                      className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_18px_rgba(255,106,0,0.32)] hover:shadow-[0_8px_28px_rgba(255,106,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 ease-out flex items-center gap-2 cursor-pointer btn-electric-sweep"
+                  {/* Clear Shopping Price & Stock Lockup */}
+                  <div className="flex items-baseline gap-3 pt-1 flex-wrap">
+                    <span className="text-3xl sm:text-4xl font-black font-heading text-[#FF6A00] tracking-tight tabular-nums">
+                      ₹{currentSlide.price.toLocaleString("en-IN")}
+                    </span>
+                    <span className="text-sm font-heading font-medium text-[#737373] line-through">
+                      ₹{currentSlide.originalPrice.toLocaleString("en-IN")}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-heading font-black">
+                      {Math.round(((currentSlide.originalPrice - currentSlide.price) / currentSlide.originalPrice) * 100)}% OFF
+                    </span>
+                    <span className="text-xs text-[#525252] font-heading font-semibold flex items-center gap-1.5 ml-auto sm:ml-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span>In Stock ({currentSlide.inStockCount} units) &bull; Ready to Ship</span>
+                    </span>
+                  </div>
+
+                  {/* Clear Distinction Between Buying and Browsing CTAs */}
+                  <div className="pt-2 flex items-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const found = COMPONENTS_CATALOG.find((p) => p.id === currentSlide.productId);
+                        if (found) handleAddToCart(found);
+                      }}
+                      className="px-7 py-3.5 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_18px_rgba(255,106,0,0.32)] hover:shadow-[0_8px_28px_rgba(255,106,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer btn-electric-sweep"
                     >
-                      <span>{currentSlide.ctaText}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </Link>
+                      <ShoppingCart className="w-4 h-4" />
+                      <span>Buy Now — ₹{currentSlide.price.toLocaleString("en-IN")}</span>
+                    </button>
 
                     <Link
-                      href="/catalog?category=Development+Boards"
-                      className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all duration-200 ease-out flex items-center gap-2 cursor-pointer"
+                      href="/catalog"
+                      className="px-6 py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center gap-2 cursor-pointer"
                     >
-                      <span>Explore Catalog</span>
+                      <span>Explore 5,000+ Parts</span>
+                      <ArrowRight className="w-4 h-4" />
                     </Link>
                   </div>
 
-                  {/* Grounded Specs Row */}
-                  <div className="pt-6 mt-4 border-t border-[#171717]/10 grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6">
+                  {/* Grounded Hardware Specs Row */}
+                  <div className="pt-5 mt-3 border-t border-[#171717]/10 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     {currentSlide.specs.map((sp) => {
                       const IconComp = SPEC_ICONS[sp.icon] || Cpu;
                       return (
@@ -453,16 +490,16 @@ export default function HomePage() {
                   </div>
                 </div>
 
-                {/* Right Column: High-Quality Product Visual */}
-                <div className="lg:col-span-5 flex items-center justify-center relative select-none py-4 lg:py-0">
+                {/* Right Column: Heroic Large Product Image (Zero Dead Space) */}
+                <div className="lg:col-span-5 flex items-center justify-center relative select-none py-2 lg:py-0">
                   <Link
                     href={currentSlide.ctaLink}
-                    className="relative z-10 block group/hw cursor-pointer w-full max-w-[420px] lg:max-w-[460px] p-4"
+                    className="relative z-10 block group/hw cursor-pointer w-full max-w-[480px] lg:max-w-[520px] p-2"
                   >
                     <img
                       src={currentSlide.image}
                       alt={currentSlide.titleLine1}
-                      className="w-full h-auto max-h-[340px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-103 transition-transform duration-500 ease-out mx-auto"
+                      className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
                     />
                   </Link>
                 </div>
@@ -473,102 +510,157 @@ export default function HomePage() {
       })()}
 
       {/* ========================================================================= */}
-      {/* 3-CARD DIFFERENTIATOR ROW: ON-DEMAND ENGINEERING DESKS                     */}
+      {/* 4. REDESIGNED ON-DEMAND SERVICES SECTION (CLEAR PRODUCTS CUSTOMERS BUY)    */}
       {/* ========================================================================= */}
       <section className="py-8 bg-[#FAF8F5] border-b border-[#171717]/8 select-none">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5">
             <div>
               <div className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
-                Beyond Standard Silicon
+                Manufacturing &amp; Sourcing Services
               </div>
               <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
-                On-Demand Engineering Desks
+                On-Demand Engineering Services
               </h2>
             </div>
             <p className="text-xs text-[#525252] max-w-md font-sans">
-              Order your electronic components, custom PCBs, 3D printed enclosures, and volume BOM sourcing under one unified verified invoice.
+              Fabricate custom circuit boards, rapid 3D printed enclosures, and bulk BOM procurement under one verified commercial tax invoice.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {/* Card 1: PCB Desk */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {/* Service 1: Custom PCB Manufacturing */}
             <Link
               href="/pcb"
-              className="group relative p-6 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
+              className="group relative p-5 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
             >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
-                  <Layers className="w-6 h-6" />
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
+                  <Layers className="w-5 h-5" />
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-heading font-extrabold border border-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   <span>48hr Turnaround</span>
                 </div>
-                <h3 className="font-heading text-lg font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  Custom PCB Fabrication
+                <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                  Custom PCB Manufacturing
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Instant Gerber DRC check, 1-6 layers, FR-4 TG150, HASL lead-free or ENIG gold finish. From ₹180 with zero setup fees.
+                  Instant Gerber DRC check, 1-6 layers, FR-4 TG150, HASL lead-free or ENIG gold finish from ₹180 with zero setup fees.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
-                <span>Launch Gerber DRC Quoter</span>
+              <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
+                <span>Upload Gerber File</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
 
-            {/* Card 2: 3D Printing Desk */}
+            {/* Service 2: On-Demand 3D Printing */}
             <Link
               href="/3d-printing"
-              className="group relative p-6 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
+              className="group relative p-5 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
             >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
-                  <Box className="w-6 h-6" />
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
+                  <Box className="w-5 h-5" />
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[10px] font-heading font-extrabold border border-blue-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
                   <span>24hr Rapid Prototyping</span>
                 </div>
-                <h3 className="font-heading text-lg font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  3D Printing On-Demand
+                <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                  On-Demand 3D Printing
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Automated browser STL slicer with live pricing. Tough PLA+, PETG, and Resin enclosures built for your custom circuits.
+                  Automated browser STL slicer with live pricing. Tough PLA+, PETG, and Resin electronic enclosures built for your boards.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
-                <span>Upload STL for Instant Quote</span>
+              <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
+                <span>Upload STL Model</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
 
-            {/* Card 3: BOM Sourcing RFQ */}
+            {/* Service 3: Volume BOM Sourcing RFQ */}
             <Link
               href="/sourcing"
-              className="group relative p-6 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
+              className="group relative p-5 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
             >
-              <div className="space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
-                  <FileSpreadsheet className="w-6 h-6" />
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
+                  <FileSpreadsheet className="w-5 h-5" />
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-900 text-[10px] font-heading font-extrabold border border-amber-300">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  <span>Bulk Maker Discounts</span>
+                  <span>Bulk Project Discounts</span>
                 </div>
-                <h3 className="font-heading text-lg font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  BOM Sourcing RFQ
+                <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                  Volume BOM Sourcing
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Upload your Excel or CSV Bill of Materials. Automated part matching with volume price breaks and unified kitted dispatch.
+                  Upload your Excel or CSV Bill of Materials. Automated part matching with volume price breaks and single-box kitted dispatch.
                 </p>
               </div>
-              <div className="pt-4 mt-4 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
-                <span>Upload Excel / CSV BOM</span>
+              <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
+                <span>Upload BOM Spreadsheet</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
+
+            {/* Service 4: Component Procurement */}
+            <Link
+              href="/catalog"
+              className="group relative p-5 rounded-3xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_4px_24px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_36px_rgba(255,106,0,0.12)] transition-all flex flex-col justify-between cursor-pointer"
+            >
+              <div className="space-y-2.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
+                  <Cpu className="w-5 h-5" />
+                </div>
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-heading font-extrabold border border-purple-300">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple-500" />
+                  <span>100% Genuine Silicon</span>
+                </div>
+                <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                  Component Procurement
+                </h3>
+                <p className="text-xs text-[#525252] leading-relaxed font-sans">
+                  Direct authorized supply chain for active ICs, sensors, MCUs, factory cut-tapes, and reels with full traceability.
+                </p>
+              </div>
+              <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#FF6A00]">
+                <span>Browse 5,000+ Parts</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </div>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 5. VERIFIED BRANDS & AUTHENTICITY ASSURANCE BAR (MARKETPLACE TRUST)       */}
+      {/* ========================================================================= */}
+      <section className="py-6 bg-white border-b border-[#171717]/8 select-none">
+        <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <span className="text-[10px] font-heading font-extrabold uppercase tracking-widest text-[#737373]">
+              Authorized Distribution &amp; Genuine Ecosystems:
+            </span>
+            <div className="flex items-center gap-4 sm:gap-8 flex-wrap text-xs font-heading font-black text-[#171717]">
+              {[
+                "Raspberry Pi",
+                "Arduino",
+                "Espressif",
+                "STMicroelectronics",
+                "Texas Instruments",
+                "Microchip",
+                "Adafruit",
+                "SparkFun",
+              ].map((brand) => (
+                <span key={brand} className="text-[#525252] hover:text-[#FF6A00] transition-colors cursor-pointer">
+                  {brand}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
       </section>
