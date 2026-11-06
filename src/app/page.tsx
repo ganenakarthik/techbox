@@ -765,7 +765,7 @@ export default function HomePage() {
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#525252] font-medium mt-0.5">
-                  Pre-dispatch electrical testing with 7-Day DOA replacement warranty
+                  Pre-dispatch electrical testing with instant DOA replacement warranty
                 </p>
               </div>
             </div>
@@ -1090,7 +1090,7 @@ export default function HomePage() {
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
-                  7-Day Replacement
+                  Replacement Guarantee
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">DOA &amp; transit warranty</div>
               </div>
