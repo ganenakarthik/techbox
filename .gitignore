@@ -31,3 +31,6 @@ Thumbs.db
 # Temporary scripts & scratch files
 scratch/
 
+
+.vercel
+.env*

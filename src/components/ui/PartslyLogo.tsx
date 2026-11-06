@@ -15,25 +15,21 @@ export const PartslyLogoMark: React.FC<{ className?: string; size?: number }> = 
 }) => {
   return (
     <svg
-      viewBox="0 0 230 220"
+      viewBox="0 0 100 100"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
     >
-      {/* Charcoal Monogram Blocks (P & A with Continuous, Flawless Chevron Geometry) */}
+      {/* Precision Dark Silicon Semiconductor Chip */}
+      <rect x="4" y="4" width="92" height="92" rx="22" fill="#171717" />
+      {/* Bold, Clean Upright P Monogram */}
       <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M4 6H104L146 62L104 117H38V213H4V6ZM38 37H88L107 62L88 86H38V37ZM226 6H191V138H118L77 213H115L140 171H191V213H226V6Z"
-        fill="#171717"
+        d="M32 26H56C66.5 26 73 32.5 73 43C73 53.5 66.5 60 56 60H45V74H32V26ZM45 37.5V48.5H55C59 48.5 61.5 46.5 61.5 43C61.5 39.5 59 37.5 55 37.5H45Z"
+        fill="white"
       />
-      {/* Electric Orange PCB Circuit Routing Trace */}
-      <path
-        fillRule="evenodd"
-        clipRule="evenodd"
-        d="M178 6H148L135 20L158 62L112 127H152L178 101V6ZM110 129H66L50 145V213H62L110 129Z"
-        fill="#FF6A00"
-      />
+      {/* Electric Orange Circuit Node Accent */}
+      <circle cx="70" cy="22" r="7" fill="#FF6A00" />
+      <path d="M70 22L56 22" stroke="#FF6A00" strokeWidth="3.5" strokeLinecap="round" />
     </svg>
   );
 };
