@@ -22,7 +22,14 @@ export async function GET(req: NextRequest) {
   }
 
   const redirectUri = `${appUrl}/api/auth/google/callback`;
-  const state = crypto.randomBytes(16).toString("hex");
+
+  // Cryptographically sign state with HMAC so it survives cross-site cookie drops
+  const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "partsly-oauth-secret";
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const timestamp = Date.now().toString();
+  const payload = `${nonce}_${timestamp}`;
+  const sig = crypto.createHmac("sha256", hmacSecret).update(payload).digest("hex");
+  const state = `${payload}_${sig}`;
 
   const googleAuthUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   googleAuthUrl.searchParams.set("client_id", clientId);
@@ -33,6 +40,7 @@ export async function GET(req: NextRequest) {
   googleAuthUrl.searchParams.set("prompt", "select_account");
 
   const response = NextResponse.redirect(googleAuthUrl.toString());
+  // Set lax cookie as supplementary check
   response.cookies.set("partsly_google_state", state, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

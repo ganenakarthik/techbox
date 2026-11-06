@@ -1,15 +1,46 @@
 import { NextRequest, NextResponse } from "next/server";
+import crypto from "crypto";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
 import { createSessionToken } from "@/lib/auth";
 import { recordSecurityEvent } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
+function isStateValid(state: string | null, storedCookieState: string | undefined): boolean {
+  if (!state) return false;
+
+  // 1. Check if identical to cookie
+  if (storedCookieState && state === storedCookieState) {
+    return true;
+  }
+
+  // 2. Cryptographic HMAC verification (for cases where cross-site cookies were dropped)
+  try {
+    const parts = state.split("_");
+    if (parts.length === 3) {
+      const [nonce, timestampStr, sig] = parts;
+      const timestamp = parseInt(timestampStr, 10);
+      // Valid for 15 minutes
+      if (!isNaN(timestamp) && Date.now() - timestamp < 15 * 60 * 1000) {
+        const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "partsly-oauth-secret";
+        const payload = `${nonce}_${timestampStr}`;
+        const expectedSig = crypto.createHmac("sha256", hmacSecret).update(payload).digest("hex");
+        if (crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) {
+          return true;
+        }
+      }
+    }
+  } catch {}
+
+  return false;
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const code = searchParams.get("code");
   const state = searchParams.get("state");
   const error = searchParams.get("error");
+  const errorDescription = searchParams.get("error_description");
 
   const storedState = req.cookies.get("partsly_google_state")?.value;
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
@@ -22,7 +53,15 @@ export async function GET(req: NextRequest) {
     ? `http://${host}`
     : (process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in");
 
-  if (error || !code || !state || state !== storedState) {
+  if (error) {
+    console.warn("Google OAuth callback returned error:", error, errorDescription);
+    const loginUrl = new URL("/login", req.url);
+    loginUrl.searchParams.set("error", error === "access_denied" ? "access_denied" : "google_auth_failed");
+    return NextResponse.redirect(loginUrl);
+  }
+
+  if (!code || !state || !isStateValid(state, storedState)) {
+    console.warn("Google OAuth callback state or code invalid:", { hasCode: !!code, state, storedState });
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("error", "google_auth_failed");
     return NextResponse.redirect(loginUrl);
@@ -54,7 +93,9 @@ export async function GET(req: NextRequest) {
     });
 
     if (!tokenRes.ok) {
-      throw new Error("Failed to exchange code with Google");
+      const errText = await tokenRes.text();
+      console.error("Failed to exchange code with Google:", errText);
+      throw new Error(`Google token exchange failed: ${errText}`);
     }
 
     const tokenData = await tokenRes.json();
