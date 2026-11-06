@@ -60,7 +60,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/raspberry-pi-4-4gb",
     badgeLabel: "Raspberry Pi 4",
     badgeSub: "4GB RAM",
-    image: "/products/raspberry-pi-4-clean.png",
+    image: "/products/raspberry-pi-4-clean.webp",
     specs: [
       { label: "4GB LPDDR4", sub: "SDRAM", icon: "memory" },
       { label: "Dual 4K", sub: "Micro-HDMI", icon: "tv" },
@@ -82,7 +82,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/esp32-devkit-v1",
     badgeLabel: "ESP32 DevKit",
     badgeSub: "NodeMCU",
-    image: "/products/esp32-hero-wide.png",
+    image: "/products/esp32-hero-wide.webp",
     specs: [
       { label: "240MHz", sub: "Xtensa LX6", icon: "memory" },
       { label: "Wi-Fi + BLE 4.2", sub: "802.11 b/g/n", icon: "wifi" },
@@ -104,7 +104,7 @@ const PROMO_SLIDES = [
     ctaLink: "/product/arduino-uno-r3",
     badgeLabel: "Arduino Uno",
     badgeSub: "ATmega328P",
-    image: "/products/arduino-uno-hero-wide.png",
+    image: "/products/arduino-uno-hero-wide.webp",
     specs: [
       { label: "16MHz", sub: "ATmega328P", icon: "memory" },
       { label: "14 Digital Pins", sub: "6 PWM Channels", icon: "cable" },
@@ -120,7 +120,7 @@ const FEATURED_CATEGORIES = [
     name: "Raspberry Pi",
     subtitle: "Pi 4, 5, Zero, Pico",
     link: "/catalog?search=Raspberry+Pi",
-    image: "/products/raspberry-pi-4-clean.png",
+    image: "/products/raspberry-pi-4-clean.webp",
   },
   {
     id: "arduino",
@@ -134,7 +134,7 @@ const FEATURED_CATEGORIES = [
     name: "ESP32 & Wireless",
     subtitle: "Wi-Fi, Bluetooth, LoRa",
     link: "/catalog?search=ESP32",
-    image: "/products/esp32-clean.png",
+    image: "/products/esp32-clean.webp",
   },
   {
     id: "sensors",
@@ -179,14 +179,6 @@ export default function HomePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
-
-  // Auto-rotate hero slides every 10s (gives users and Lighthouse plenty of time to read initial LCP hero)
-  useEffect(() => {
-    const slideTimer = setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % PROMO_SLIDES.length);
-    }, 10000);
-    return () => clearInterval(slideTimer);
-  }, []);
 
   const handleAddToCart = (product: ComponentItem) => {
     addToCart(product);

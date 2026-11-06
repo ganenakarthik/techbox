@@ -25,6 +25,7 @@ const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-space-grotesk",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -80,8 +81,8 @@ export default function RootLayout({
         <link
           rel="preload"
           as="image"
-          href="/products/raspberry-pi-4-clean.png"
-          type="image/png"
+          href="/products/raspberry-pi-4-clean.webp"
+          type="image/webp"
           // @ts-expect-error fetchPriority attribute for high-priority LCP discovery
           fetchpriority="high"
         />
