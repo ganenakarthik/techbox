@@ -1,12 +1,21 @@
 "use client";
 
 import React from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { CartDrawerGlobal } from "@/components/layout/CartDrawerGlobal";
-import { RexWorkbench } from "@/components/RexWorkbench";
 import { CookieBanner } from "@/components/ui/CookieBanner";
+
+const CartDrawerGlobal = dynamic(
+  () => import("@/components/layout/CartDrawerGlobal").then((m) => m.CartDrawerGlobal),
+  { ssr: false }
+);
+
+const RexWorkbench = dynamic(
+  () => import("@/components/RexWorkbench").then((m) => m.RexWorkbench),
+  { ssr: false }
+);
 
 export function StoreShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();

@@ -33,7 +33,8 @@ import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
-import { QuickViewModal } from "@/components/QuickViewModal";
+import dynamic from "next/dynamic";
+const QuickViewModal = dynamic(() => import("@/components/QuickViewModal").then((m) => m.QuickViewModal), { ssr: false });
 
 const SPEC_ICONS: Record<string, React.ElementType> = {
   memory: Cpu,
@@ -61,6 +62,7 @@ const PROMO_SLIDES = [
     badgeLabel: "Raspberry Pi 4",
     badgeSub: "4GB RAM",
     image: "/products/raspberry-pi-4-clean.webp",
+    mobileImage: "/products/raspberry-pi-4-mobile.webp",
     specs: [
       { label: "4GB LPDDR4", sub: "SDRAM", icon: "memory" },
       { label: "Dual 4K", sub: "Micro-HDMI", icon: "tv" },
@@ -275,7 +277,7 @@ export default function HomePage() {
               alt={product.name}
               width={240}
               height={180}
-              sizes="(max-width: 640px) 180px, (max-width: 1024px) 240px, 280px"
+              sizes="(max-width: 640px) 120px, (max-width: 1024px) 180px, 220px"
               loading="lazy"
               className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md group-hover:scale-106 transition-all duration-300 ease-out"
             />
@@ -398,14 +400,14 @@ export default function HomePage() {
                     onClick={() => setActiveSlide(idx)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                       activeSlide === idx
-                        ? "bg-[#FF6A00] text-white shadow-xs"
+                        ? "bg-[#B33E00] text-white shadow-xs"
                         : "bg-[#FAF8F5] text-[#525252] hover:text-[#171717] border border-[#171717]/8 hover:border-[#FF6A00]/30"
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-75" />
                     <span>{slide.titleLine1}</span>
                     <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      activeSlide === idx ? "bg-white/20 text-white" : "bg-[#171717]/6 text-[#B33E00] font-bold"
+                      activeSlide === idx ? "bg-black/20 text-white" : "bg-[#171717]/6 text-[#B33E00] font-bold"
                     }`}>
                       ₹{slide.price.toLocaleString("en-IN")}
                     </span>
@@ -435,7 +437,7 @@ export default function HomePage() {
                       className="block group/hw cursor-pointer w-full max-w-[280px] sm:max-w-[340px]"
                     >
                       <Image
-                        src={currentSlide.image}
+                        src={currentSlide.mobileImage || currentSlide.image}
                         alt={currentSlide.titleLine1}
                         width={340}
                         height={224}
