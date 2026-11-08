@@ -258,9 +258,9 @@ describe("API Security & Authorization Test Suite", () => {
           paymentId: "fake_pay_1234567890", // Attempted payment bypass
           items: [
             {
-              id: "esp32-wroom-32d",
+              id: "prt-007-esp32-devkit-v1-wroom-32",
               name: "ESP32 Module",
-              price: 249,
+              price: 434,
               quantity: 1,
             },
           ],

@@ -6,7 +6,6 @@ import {
   Check,
   ShoppingCart,
   Camera,
-  RotateCcw,
   Cpu,
   Zap,
   Wifi,
@@ -30,13 +29,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
   const [activeTab, setActiveTab] = useState<"overview" | "specs" | "pinout" | "datasheet" | "reviews">("overview");
-  const [viewerMode, setViewerMode] = useState<"photo" | "360" | "pinout">("photo");
+  const [viewerMode, setViewerMode] = useState<"photo" | "pinout">("photo");
   const [selectedThumb, setSelectedThumb] = useState(0);
   const [qty, setQty] = useState(1);
   const [showToast, setShowToast] = useState(false);
-  const [rotationDeg, setRotationDeg] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startX, setStartX] = useState(0);
   const [bundleAdded, setBundleAdded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
@@ -72,22 +68,6 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   // Dynamic image gallery: use product image or product.images if provided
   const thumbnails = [product.image || "/products/esp32-clean.png?v=2"];
 
-  const handleMouseDown = (e: React.MouseEvent) => {
-    setIsDragging(true);
-    setStartX(e.clientX);
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging) return;
-    const delta = e.clientX - startX;
-    setRotationDeg((prev) => prev + delta * 0.8);
-    setStartX(e.clientX);
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
   const handleAddToCart = () => {
     addToCart({
       id: product.id,
@@ -119,19 +99,19 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   // Complementary maker accessories for the 1-click bundle
   const companion1 = {
-    id: "breadboard-830",
-    name: "Solderless Breadboard 830 Points",
-    price: 120,
-    specs: "830 Tie Points Prototyping Base",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBrXTtEVA9YVl9neh9k6y3wH5Ij19QuRB1FnUX341vhih4fvbc_VmS3j0wEVrdJANoprVvw44f-w2oYFevVHLFdV-QcguwuKKAOyCnk28k3xDi7gZXoPC7AYBv8_MZ7Upqz2aBvWmjxL3gkTFFhbHEL04M0LOd0bAbYkdjt7TCeNo8NUNatWUDi7t8MPUN1tCUPAfGsjADF2aSiI1TSH3dCb-gO5_5dCPEj4ANWNofkzK2w0KAPzm_8",
+    id: "prt-214-breadboard-400830-point",
+    name: "Breadboard 400/830 point",
+    price: 140,
+    specs: "Solderless Prototyping Base",
+    image: "/products/items/prt-214-breadboard-400830-point.jpg",
   };
 
   const companion2 = {
-    id: "jumper-wires-40x",
-    name: "40x Dupont Ribbon Jumpers (20cm)",
-    price: 89,
-    specs: "Male to Female 20cm",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDJkH48jXxev7OcdkZ7e8oV3lpvbhEFOFsFAN3DrArwjIwBilFECc4VoK2l_-TGOoP0xkHDu7FScU2OUwLJQ3mgbs-dxILZOTFgA_15FuLXOKxx3jgiN3fHY34GdQavxvCKYQDmlHxE75g-S0io0siLxS8DOhz2lhbePeaYqevoq-SmQHHi8DAG54jnNejC_dhE6ofb37E7nIhVDZwgSqK-0ze-Gn6_ynJ1kUNVyiYuQbp1CGe3FEFP",
+    id: "prt-216-jumper-wires-dupont",
+    name: "Jumper wires Dupont (Pack of 40)",
+    price: 85,
+    specs: "Male/Female Jumper Ribbon",
+    image: "/products/items/prt-216-jumper-wires-dupont.jpg",
   };
 
   const bundleTotal = product.price + companion1.price + companion2.price;
@@ -263,32 +243,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Mode 2: 360° Drag Turntable */}
-              {viewerMode === "360" && (
-                <div
-                  onMouseDown={handleMouseDown}
-                  onMouseMove={handleMouseMove}
-                  onMouseUp={handleMouseUp}
-                  className="w-full h-full flex flex-col items-center justify-center cursor-grab active:cursor-grabbing select-none"
-                >
-                  <div
-                    style={{ transform: `rotateY(${rotationDeg}deg)` }}
-                    className="transition-transform duration-75 ease-out"
-                  >
-                    <img
-                      src={thumbnails[0]}
-                      alt="360 View"
-                      className="max-h-[360px] max-w-full object-contain pointer-events-none drop-shadow-xl"
-                    />
-                  </div>
-                  <div className="absolute bottom-6 flex items-center gap-2 bg-white/95 border border-neutral-200/90 backdrop-blur-md px-3.5 py-1.5 rounded-full text-[#111827] shadow-md text-[11px] font-['Space_Grotesk'] font-bold">
-                    <RotateCcw className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>Drag horizontally to rotate 360°</span>
-                  </div>
-                </div>
-              )}
-
-              {/* Mode 3: Interactive SVG Pinout (Only for Dev Boards and Microcontrollers) */}
+              {/* Mode 2: Interactive SVG Pinout (Only for Dev Boards and Microcontrollers) */}
               {viewerMode === "pinout" && hasPinout && (
                 <div className="w-full h-full flex flex-col items-center justify-center py-2">
                   <div className="text-center mb-2">
@@ -318,31 +273,20 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 </div>
               )}
 
-              {/* Sleek Light Floating 360° / 3D View Switcher Capsule */}
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-neutral-200/90 z-20">
-                <button
-                  onClick={() => setViewerMode("photo")}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    viewerMode === "photo"
-                      ? "bg-[#FF6A00] text-white shadow-xs"
-                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
-                  }`}
-                >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Photo</span>
-                </button>
-                <button
-                  onClick={() => setViewerMode("360")}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                    viewerMode === "360"
-                      ? "bg-[#FF6A00] text-white shadow-xs"
-                      : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
-                  }`}
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>360° View</span>
-                </button>
-                {hasPinout && (
+              {/* View Switcher Capsule (Photo / Pinout) */}
+              {hasPinout && (
+                <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-white/95 backdrop-blur-md p-1 rounded-full shadow-[0_4px_20px_rgba(0,0,0,0.08)] border border-neutral-200/90 z-20">
+                  <button
+                    onClick={() => setViewerMode("photo")}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                      viewerMode === "photo"
+                        ? "bg-[#FF6A00] text-white shadow-xs"
+                        : "text-[#525252] hover:text-[#111827] hover:bg-neutral-100/70"
+                    }`}
+                  >
+                    <Camera className="w-3.5 h-3.5" />
+                    <span>Photo</span>
+                  </button>
                   <button
                     onClick={() => setViewerMode("pinout")}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-['Space_Grotesk'] font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
@@ -354,8 +298,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                     <Cpu className="w-3.5 h-3.5" />
                     <span>Pinout</span>
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           </div>
 

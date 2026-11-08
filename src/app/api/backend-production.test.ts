@@ -59,8 +59,8 @@ describe("Production Backend Architecture Test Suite", () => {
 
   describe("2. Single Product Lookup (/api/products/[id])", () => {
     it("retrieves authentic product details by id", async () => {
-      const req = new Request("http://localhost:3000/api/products/esp32-devkit-v1");
-      const res = await getProductById(req, { params: Promise.resolve({ id: "esp32-devkit-v1" }) });
+      const req = new Request("http://localhost:3000/api/products/prt-007-esp32-devkit-v1-wroom-32");
+      const res = await getProductById(req, { params: Promise.resolve({ id: "prt-007-esp32-devkit-v1-wroom-32" }) });
       expect(res.status).toBe(200);
       const data = await res.json();
       expect(data.success).toBe(true);

@@ -24,9 +24,9 @@ describe("Components Catalog & Pricing Engine", () => {
     });
 
     it("should find valid product by ID", () => {
-      const esp32 = getProductById("esp32-wroom-32d");
+      const esp32 = getProductById("prt-007-esp32-devkit-v1-wroom-32");
       expect(esp32).toBeDefined();
-      expect(esp32?.name).toContain("ESP32-WROOM-32D");
+      expect(esp32?.name).toContain("ESP32 DevKit V1");
       expect(esp32?.manufacturer).toBe("Espressif Systems");
     });
 
@@ -89,19 +89,19 @@ describe("Components Catalog & Pricing Engine", () => {
 
   describe("filterProducts (Multi-Facet Search & Filter)", () => {
     it("should filter by category accurately", () => {
-      const mcuOnly = filterProducts(
+      const devBoardsOnly = filterProducts(
         COMPONENTS_CATALOG,
         "",
-        "Microcontrollers",
+        "Development Boards",
         0,
         5000,
         false,
         0,
         "popular"
       );
-      expect(mcuOnly.length).toBeGreaterThan(0);
-      mcuOnly.forEach((item) => {
-        expect(item.category).toBe("Microcontrollers");
+      expect(devBoardsOnly.length).toBeGreaterThan(0);
+      devBoardsOnly.forEach((item) => {
+        expect(item.category).toBe("Development Boards");
       });
     });
 

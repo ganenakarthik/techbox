@@ -48,7 +48,7 @@ const SPEC_ICONS: Record<string, React.ElementType> = {
 
 const PROMO_SLIDES = [
   {
-    productId: "raspberry-pi-4-4gb",
+    productId: "prt-016-raspberry-pi-4-5",
     tag: "FEATURED BOARD",
     titleLine1: "Raspberry Pi 4",
     titleLine2: "Model B",
@@ -58,7 +58,7 @@ const PROMO_SLIDES = [
     originalPrice: 6499,
     inStockCount: 142,
     ctaText: "Buy Now — ₹5,499",
-    ctaLink: "/product/raspberry-pi-4-4gb",
+    ctaLink: "/product/prt-016-raspberry-pi-4-5",
     badgeLabel: "Raspberry Pi 4",
     badgeSub: "4GB RAM",
     image: "/products/raspberry-pi-4-clean.webp",
@@ -71,7 +71,7 @@ const PROMO_SLIDES = [
     ],
   },
   {
-    productId: "esp32-devkit-v1",
+    productId: "prt-007-esp32-devkit-v1-wroom-32",
     tag: "EDGE COMPUTE & WIRELESS",
     titleLine1: "ESP32-WROOM-32D",
     titleLine2: "Dual-Core DevKit",
@@ -81,7 +81,7 @@ const PROMO_SLIDES = [
     originalPrice: 499,
     inStockCount: 480,
     ctaText: "Buy Now — ₹349",
-    ctaLink: "/product/esp32-devkit-v1",
+    ctaLink: "/product/prt-007-esp32-devkit-v1-wroom-32",
     badgeLabel: "ESP32 DevKit",
     badgeSub: "NodeMCU",
     image: "/products/esp32-hero-wide.webp",
@@ -93,7 +93,7 @@ const PROMO_SLIDES = [
     ],
   },
   {
-    productId: "arduino-uno-r3",
+    productId: "prt-001-arduino-uno-r3",
     tag: "MAKER ESSENTIAL",
     titleLine1: "Arduino Uno R3",
     titleLine2: "Development Board",
@@ -103,7 +103,7 @@ const PROMO_SLIDES = [
     originalPrice: 799,
     inStockCount: 310,
     ctaText: "Buy Now — ₹549",
-    ctaLink: "/product/arduino-uno-r3",
+    ctaLink: "/product/prt-001-arduino-uno-r3",
     badgeLabel: "Arduino Uno",
     badgeSub: "ATmega328P",
     image: "/products/arduino-uno-hero-wide.webp",

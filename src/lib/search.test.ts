@@ -19,9 +19,9 @@ describe("searchComponents algorithm", () => {
   });
 
   it("prioritizes exact SKU matches", () => {
-    const res = searchComponents(COMPONENTS_CATALOG, "PRT-ESP32DEV");
+    const res = searchComponents(COMPONENTS_CATALOG, "PRT-007");
     expect(res.results.length).toBeGreaterThan(0);
-    expect(res.results[0].sku).toBe("PRT-ESP32DEV");
+    expect(res.results[0].sku).toBe("PRT-007");
   });
 
   it("finds Raspberry Pi boards", () => {

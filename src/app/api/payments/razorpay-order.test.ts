@@ -23,7 +23,7 @@ describe("Server-Side Razorpay Order Creation Engine (/api/payments/razorpay-ord
       body: JSON.stringify({
         items: [
           {
-            id: "esp32-devkit-v1",
+            id: "prt-007-esp32-devkit-v1-wroom-32",
             name: "ESP32 DevKit V1",
             price: 1, // TAMPERED ATTEMPT
             quantity: 1,
@@ -38,11 +38,11 @@ describe("Server-Side Razorpay Order Creation Engine (/api/payments/razorpay-ord
     expect(data.success).toBe(true);
     expect(data.orderId).toBeDefined();
 
-    // The server must reject ₹1 and authoritatively use genuine catalog price ₹399
-    expect(data.pricing.subtotalRupees).toBe(399);
-    // Subtotal = 39900 paise (GST-inclusive), Shipping = ₹49 (4900 paise)
-    // Grand total = 39900 + 4900 = 44800 paise (no double GST charging)
-    expect(data.amount).toBe(44800);
+    // The server must reject ₹1 and authoritatively use genuine catalog price ₹434
+    expect(data.pricing.subtotalRupees).toBe(434);
+    // Subtotal = 43400 paise (GST-inclusive), Shipping = ₹49 (4900 paise)
+    // Grand total = 43400 + 4900 = 48300 paise (no double GST charging)
+    expect(data.amount).toBe(48300);
     expect(data.currency).toBe("INR");
   });
 });

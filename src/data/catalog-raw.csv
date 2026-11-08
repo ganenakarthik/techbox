@@ -1,0 +1,229 @@
+S.No,Category,Model / Family,Type / Function,Typical Voltage / Rating (per reference PDF),Unit,Price (₹),Product Photo,Photo Search,Image Source
+1,Microcontrollers & Development Boards,Arduino UNO R3,ATmega328P,5 V board; 16 MHz,pc,477,,View photos,Fritzing illustration (CC BY-SA 3.0)
+2,Microcontrollers & Development Boards,Arduino UNO R4 Minima / WiFi,Renesas RA4M1; ESP32-S3 on WiFi,5 V board I/O; wireless module 3.3 V domain,pc,1950,,View photos,Generated illustration (not a photo) - replace with product photo
+3,Microcontrollers & Development Boards,Arduino Mega 2560,ATmega2560,5 V; 16 MHz,pc,875,,View photos,Fritzing illustration (CC BY-SA 3.0)
+4,Microcontrollers & Development Boards,Arduino Nano / Nano Every,ATmega328P / ATmega4809,5 V typical board,pc,350,,View photos,Fritzing illustration (CC BY-SA 3.0)
+5,Microcontrollers & Development Boards,Arduino Leonardo / Micro,ATmega32U4,5 V,pc,625,,View photos,Fritzing illustration (CC BY-SA 3.0)
+6,Microcontrollers & Development Boards,ESP8266 NodeMCU / Wemos D1 mini,ESP8266EX,3.3 V logic; board powered by USB/5 V input,pc,315,,View photos,Fritzing illustration (CC BY-SA 3.0)
+7,Microcontrollers & Development Boards,ESP32 DevKit V1 / WROOM-32,ESP32,3.3 V logic; dev board commonly USB 5 V,pc,434,,View photos,Generated illustration (not a photo) - replace with product photo
+8,Microcontrollers & Development Boards,ESP32-S3 DevKitC,ESP32-S3,3.3 V logic; USB board input,pc,1100,,View photos,Generated illustration (not a photo) - replace with product photo
+9,Microcontrollers & Development Boards,ESP32-CAM AI-Thinker,ESP32 + OV2640 camera,3.3 V logic; board often 5 V input,pc,775,,View photos,Generated illustration (not a photo) - replace with product photo
+10,Microcontrollers & Development Boards,Raspberry Pi Pico / Pico W,RP2040,3.3 V GPIO; VSYS 1.8–5.5 V,pc,605,,View photos,Generated illustration (not a photo) - replace with product photo
+11,Microcontrollers & Development Boards,Raspberry Pi Pico 2 / W,RP2350,3.3 V GPIO,pc,610,,View photos,Generated illustration (not a photo) - replace with product photo
+12,Microcontrollers & Development Boards,STM32 Nucleo / Blue Pill,STM32F103 / STM32 families,Usually 3.3 V logic; board dependent,pc,425,,View photos,Fritzing illustration (CC BY-SA 3.0)
+13,Microcontrollers & Development Boards,Teensy 4.0 / 4.1,NXP i.MX RT1062,3.3 V I/O,pc,5400,,View photos,Generated illustration (not a photo) - replace with product photo
+14,Microcontrollers & Development Boards,PIC16F877A / PIC18F4550,PIC MCU families,Common 5 V designs; check exact part,pc,400,,View photos,Fritzing illustration (CC BY-SA 3.0)
+15,Microcontrollers & Development Boards,AVR ATmega328P / ATtiny85,AVR 8-bit MCU,Depends on clock and part; often 1.8–5.5 V family range,pc,235,,View photos,Fritzing illustration (CC BY-SA 3.0)
+16,Microcontrollers & Development Boards,Raspberry Pi 4 / 5,Broadcom application processor,5 V USB-C supply; GPIO 3.3 V,pc,8850,,View photos,Fritzing illustration (CC BY-SA 3.0)
+17,Microcontrollers & Development Boards,BeagleBone Black,AM335x,5 V input; 3.3 V I/O,pc,8250,,View photos,Generated illustration (not a photo) - replace with product photo
+18,Microcontrollers & Development Boards,Jetson Nano / Orin Nano,NVIDIA SoC,Board-specific supply; GPIO 3.3 V,pc,28500,,View photos,Generated illustration (not a photo) - replace with product photo
+19,Microcontrollers & Development Boards,RP2040-Zero / XIAO RP2040,RP2040,3.3 V GPIO,pc,600,,View photos,Generated illustration (not a photo) - replace with product photo
+20,Microcontrollers & Development Boards,XIAO ESP32-C3 / C6 / S3,Espressif ESP32 variants,3.3 V GPIO; board input varies,pc,825,,View photos,Generated illustration (not a photo) - replace with product photo
+21,"Sensors - Environment, Temperature & Light",DHT11,Temperature + humidity,3.3–5 V module variants,pc,85,,View photos,Generated illustration (not a photo) - replace with product photo
+22,"Sensors - Environment, Temperature & Light",DHT22 / AM2302,Temperature + humidity,3.3–5 V typical,pc,200,,View photos,Fritzing illustration (CC BY-SA 3.0)
+23,"Sensors - Environment, Temperature & Light",AHT10 / AHT20 / AHT21,Temperature + humidity,2.0–5.5 V IC; breakout varies,pc,200,,View photos,Generated illustration (not a photo) - replace with product photo
+24,"Sensors - Environment, Temperature & Light",SHT30 / SHT31 / SHT35,Temperature + humidity,2.4–5.5 V IC,pc,550,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic SHT15 sensor
+25,"Sensors - Environment, Temperature & Light",BME280,Temperature + humidity + pressure,1.71–3.6 V IC,pc,265,,View photos,Fritzing illustration (CC BY-SA 3.0)
+26,"Sensors - Environment, Temperature & Light",BMP280 / BMP388,Barometric pressure,1.2/1.7–3.6 V depending model,pc,105,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic BMP180 breakout
+27,"Sensors - Environment, Temperature & Light",BMP180,Barometric pressure + temperature,1.8–3.6 V IC; board varies,pc,150,,View photos,Fritzing illustration (CC BY-SA 3.0)
+28,"Sensors - Environment, Temperature & Light",DS18B20,Digital temperature,3.0–5.5 V,pc,90,,View photos,Fritzing illustration (CC BY-SA 3.0)
+29,"Sensors - Environment, Temperature & Light",LM35,Analog temperature,4–30 V,pc,55,,View photos,Fritzing illustration (CC BY-SA 3.0)
+30,"Sensors - Environment, Temperature & Light",TMP36,Analog temperature,2.7–5.5 V,pc,185,,View photos,Fritzing illustration (CC BY-SA 3.0)
+31,"Sensors - Environment, Temperature & Light",MCP9808,Digital temperature,2.7–5.5 V,pc,525,,View photos,Generated illustration (not a photo) - replace with product photo
+32,"Sensors - Environment, Temperature & Light",MAX6675 + K-type probe,Thermocouple interface,3.0–5.5 V,pc,335,,View photos,Generated illustration (not a photo) - replace with product photo
+33,"Sensors - Environment, Temperature & Light",MLX90614,Non-contact IR temperature,3.3–5 V breakout variants,pc,1200,,View photos,Fritzing illustration (CC BY-SA 3.0)
+34,"Sensors - Environment, Temperature & Light",BH1750,Ambient light lux,2.4–3.6 V IC,pc,145,,View photos,Generated illustration (not a photo) - replace with product photo
+35,"Sensors - Environment, Temperature & Light",TSL2561 / TSL2591,Ambient light,Low-voltage IC; breakout varies,pc,800,,View photos,Generated illustration (not a photo) - replace with product photo
+36,"Sensors - Environment, Temperature & Light",VEML7700,Ambient light,2.5–3.6 V,pc,650,,View photos,Generated illustration (not a photo) - replace with product photo
+37,"Sensors - Environment, Temperature & Light",LDR GL5528,Photoresistor,Passive; divider supply commonly 3.3/5 V,pc,13,,View photos,Fritzing illustration (CC BY-SA 3.0)
+38,"Sensors - Distance, Motion & Navigation",HC-SR04,Ultrasonic distance,5 V module; echo is 5 V,pc,85,,View photos,Fritzing illustration (CC BY-SA 3.0)
+39,"Sensors - Distance, Motion & Navigation",JSN-SR04T,Water-resistant ultrasonic,Often 5 V; variant-specific,pc,375,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic HC-SR04 ultrasonic
+40,"Sensors - Distance, Motion & Navigation",US-100,Ultrasonic distance,3–5 V variants; check mode,pc,350,,View photos,Fritzing illustration (CC BY-SA 3.0)
+41,"Sensors - Distance, Motion & Navigation",VL53L0X,Time-of-flight laser distance,2.6–3.5 V IC; breakout may accept 5 V,pc,400,,View photos,Generated illustration (not a photo) - replace with product photo
+42,"Sensors - Distance, Motion & Navigation",VL53L1X / VL53L4CD,Time-of-flight distance,Low-voltage IC; breakout varies,pc,1000,,View photos,Generated illustration (not a photo) - replace with product photo
+43,"Sensors - Distance, Motion & Navigation",Sharp GP2Y0A21YK0F,IR analog distance,4.5–5.5 V,pc,675,,View photos,Generated illustration (not a photo) - replace with product photo
+44,"Sensors - Distance, Motion & Navigation",PIR HC-SR501,Passive IR motion,5–20 V module commonly,pc,80,,View photos,Fritzing illustration (CC BY-SA 3.0)
+45,"Sensors - Distance, Motion & Navigation",AM312 mini PIR,Passive IR motion,2.7–12 V module variants,pc,135,,View photos,Generated illustration (not a photo) - replace with product photo
+46,"Sensors - Distance, Motion & Navigation",RCWL-0516,Microwave motion,4–28 V module variants,pc,100,,View photos,Generated illustration (not a photo) - replace with product photo
+47,"Sensors - Distance, Motion & Navigation",MPU-6050,6-axis accelerometer + gyro,2.375–3.46 V IC; breakout varies,pc,180,,View photos,Fritzing illustration (CC BY-SA 3.0)
+48,"Sensors - Distance, Motion & Navigation",MPU-9250,9-axis IMU,Low-voltage IC; breakout varies,pc,625,,View photos,Fritzing illustration (CC BY-SA 3.0)
+49,"Sensors - Distance, Motion & Navigation",ICM-20948,9-axis IMU,1.71–1.95 V IC; breakout varies,pc,1275,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic MPU-9250 IMU breakout
+50,"Sensors - Distance, Motion & Navigation",ADXL345,3-axis accelerometer,2.0–3.6 V IC,pc,280,,View photos,Fritzing illustration (CC BY-SA 3.0)
+51,"Sensors - Distance, Motion & Navigation",LIS3DH / LIS2DW12,3-axis accelerometer,1.7–3.6 V,pc,475,,View photos,Generated illustration (not a photo) - replace with product photo
+52,"Sensors - Distance, Motion & Navigation",QMC5883L / HMC5883L,Magnetometer/compass,3.3 V module common,pc,175,,View photos,Fritzing illustration (CC BY-SA 3.0)
+53,"Sensors - Distance, Motion & Navigation",NEO-6M / NEO-M8N,GNSS/GPS receiver,Module supply varies; UART logic often 3.3 V,pc,370,,View photos,Generated illustration (not a photo) - replace with product photo
+54,"Sensors - Distance, Motion & Navigation",AS5600,Magnetic rotary angle,3.3–5 V breakout variants,pc,425,,View photos,Fritzing illustration (CC BY-SA 3.0)
+55,"Sensors - Distance, Motion & Navigation",KY-040,Rotary encoder module,3.3–5 V,pc,105,,View photos,Fritzing illustration (CC BY-SA 3.0)
+56,"Sensors - Distance, Motion & Navigation",TCRT5000,IR reflectance sensor,3.3–5 V module,pc,50,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic reflective sensor
+57,"Sensors - Distance, Motion & Navigation",QRE1113,Reflective optical sensor,LED current and circuit set externally,pc,130,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic reflective sensor
+58,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-2,Smoke/LPG/flammable gas,5 V heater; high current,pc,155,,View photos,Generated illustration (not a photo) - replace with product photo
+59,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-3,Alcohol vapour,5 V heater,pc,155,,View photos,Generated illustration (not a photo) - replace with product photo
+60,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-4,Methane / natural gas,5 V heater,pc,155,,View photos,Generated illustration (not a photo) - replace with product photo
+61,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-5 / MQ-6,LPG / natural gas,5 V heater,pc,165,,View photos,Generated illustration (not a photo) - replace with product photo
+62,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-7,Carbon monoxide,5 V heater with heater cycling,pc,205,,View photos,Generated illustration (not a photo) - replace with product photo
+63,"Sensors - Gas, Air, Sound, Touch & Electrical",MQ-9,CO / combustible gas,5 V heater with heater cycling,pc,235,,View photos,Generated illustration (not a photo) - replace with product photo
+64,"Sensors - Gas, Air, Sound, Touch & Electrical",MiCS-5524,CO/VOC sensing,Low-voltage sensor; breakout dependent,pc,950,,View photos,Generated illustration (not a photo) - replace with product photo
+65,"Sensors - Gas, Air, Sound, Touch & Electrical",SCD30 / SCD40 / SCD41,NDIR CO2,3.3 V interface; board dependent,pc,5250,,View photos,Generated illustration (not a photo) - replace with product photo
+66,"Sensors - Gas, Air, Sound, Touch & Electrical",MH-Z19B,NDIR CO2,5 V supply; UART/PWM,pc,2500,,View photos,Generated illustration (not a photo) - replace with product photo
+67,"Sensors - Gas, Air, Sound, Touch & Electrical",PMS5003 / PMS7003,Particulate matter PM1/2.5/10,5 V supply; UART logic check,pc,2150,,View photos,Generated illustration (not a photo) - replace with product photo
+68,"Sensors - Gas, Air, Sound, Touch & Electrical",SDS011,Particulate matter,5 V supply; UART,pc,2050,,View photos,Generated illustration (not a photo) - replace with product photo
+69,"Sensors - Gas, Air, Sound, Touch & Electrical",Flame sensor module,IR flame indication,3.3–5 V module,pc,70,,View photos,Generated illustration (not a photo) - replace with product photo
+70,"Sensors - Gas, Air, Sound, Touch & Electrical",KY-038 / MAX9814,Sound / microphone,3.3–5 V module; IC dependent,pc,250,,View photos,Generated illustration (not a photo) - replace with product photo
+71,"Sensors - Gas, Air, Sound, Touch & Electrical",MAX4466 microphone amp,Electret microphone amplifier,2.4–5.5 V IC,pc,400,,View photos,Generated illustration (not a photo) - replace with product photo
+72,"Sensors - Gas, Air, Sound, Touch & Electrical",TTP223,Capacitive touch,2–5.5 V IC/module dependent,pc,40,,View photos,Generated illustration (not a photo) - replace with product photo
+73,"Sensors - Gas, Air, Sound, Touch & Electrical",MPR121,12-channel capacitive touch,1.71–3.6 V IC; breakout varies,pc,575,,View photos,Fritzing illustration (CC BY-SA 3.0)
+74,"Sensors - Gas, Air, Sound, Touch & Electrical",FC-51 IR obstacle,IR proximity switch,3.3–5 V module,pc,50,,View photos,Generated illustration (not a photo) - replace with product photo
+75,"Sensors - Gas, Air, Sound, Touch & Electrical",ACS712,Hall current sensor,5 V,pc,170,,View photos,Fritzing illustration (CC BY-SA 3.0)
+76,"Sensors - Gas, Air, Sound, Touch & Electrical",INA219,Voltage/current monitor,3.0–5.5 V IC; breakout varies,pc,275,,View photos,Generated illustration (not a photo) - replace with product photo
+77,"Sensors - Gas, Air, Sound, Touch & Electrical",INA226,Precision current/power monitor,2.7–5.5 V IC,pc,500,,View photos,Generated illustration (not a photo) - replace with product photo
+78,"Sensors - Gas, Air, Sound, Touch & Electrical",ZMPT101B,AC voltage sensor module,Module supply varies; isolated measurement design,pc,250,,View photos,Generated illustration (not a photo) - replace with product photo
+79,"Sensors - Gas, Air, Sound, Touch & Electrical",Voltage divider module,DC voltage measurement,Board-dependent; often up to 25 V,pc,50,,View photos,Generated illustration (not a photo) - replace with product photo
+80,"Sensors - Gas, Air, Sound, Touch & Electrical",SW-420,Vibration switch,3.3–5 V module,pc,55,,View photos,Generated illustration (not a photo) - replace with product photo
+81,"Sensors - Gas, Air, Sound, Touch & Electrical",Reed switch / Hall A3144,Magnetic proximity,3.3–24 V circuits depending board,pc,35,,View photos,Fritzing illustration (CC BY-SA 3.0)
+82,"Actuators, Relays & Solenoids",SG90 micro servo,Position servo,4.8–6 V; ~1.8 kg·cm class,pc,95,,View photos,Fritzing illustration (CC BY-SA 3.0)
+83,"Actuators, Relays & Solenoids",MG90S metal-gear servo,Position servo,4.8–6 V; ~2 kg·cm class,pc,200,,View photos,Fritzing illustration (CC BY-SA 3.0)
+84,"Actuators, Relays & Solenoids",MG996R,High-torque servo,4.8–7.2 V; ~9–11 kg·cm class,pc,345,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic generic servo
+85,"Actuators, Relays & Solenoids",DS3218 / 20 kg servo,Digital metal-gear servo,6–7.4 V variants; torque model-specific,pc,1250,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic generic servo
+86,"Actuators, Relays & Solenoids",DS3235 / 35 kg servo,Digital high-torque servo,6–7.4 V variants,pc,2500,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic generic servo
+87,"Actuators, Relays & Solenoids",Linear servo actuator,Linear motion,12/24 V or servo input variants,pc,6000,,View photos,Generated illustration (not a photo) - replace with product photo
+88,"Actuators, Relays & Solenoids",12 V push-pull solenoid,Electromagnetic actuator,12 V nominal; current varies,pc,400,,View photos,Fritzing illustration (CC BY-SA 3.0)
+89,"Actuators, Relays & Solenoids",24 V solenoid valve,Fluid control,12/24 V DC or AC variants,pc,1125,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic solenoid
+90,"Actuators, Relays & Solenoids",Relay SRD-05VDC-SL-C,Electromechanical relay,5 V coil; contact rating model-specific,pc,43,,View photos,Generated illustration (not a photo) - replace with product photo
+91,"Actuators, Relays & Solenoids",Relay SRD-12VDC-SL-C,Electromechanical relay,12 V coil,pc,43,,View photos,Generated illustration (not a photo) - replace with product photo
+92,"Actuators, Relays & Solenoids",SSR-10DA / 25DA,Solid-state relay,3–32 V DC control; AC load class,pc,475,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic solid-state relay
+93,"Actuators, Relays & Solenoids",Latching relay,Bistable relay,Coil pulse rating specific,pc,400,,View photos,Generated illustration (not a photo) - replace with product photo
+94,"Actuators, Relays & Solenoids",Stepper linear actuator,Stepper-driven linear motion,Motor/driver-specific,pc,3000,,View photos,Generated illustration (not a photo) - replace with product photo
+95,"Actuators, Relays & Solenoids",Pneumatic cylinder,Air actuator,Pressure-rated; not an electrical voltage device,pc,1725,,View photos,Generated illustration (not a photo) - replace with product photo
+96,"Actuators, Relays & Solenoids",Electric linear actuator,Screw-driven linear motion,12/24 V common,pc,4150,,View photos,Generated illustration (not a photo) - replace with product photo
+97,Motors,TT yellow plastic gear motor,Brushed DC geared,3–6 V | ~100–300 RPM,pc,115,,View photos,Fritzing illustration (CC BY-SA 3.0)
+98,Motors,N20 micro metal gearmotor,Brushed DC geared,3–12 V variants | ~30–1000 RPM options,pc,295,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+99,Motors,25GA-370 / 25mm gearmotor,Brushed DC geared,6/12/24 V variants | ~30–1000 RPM options,pc,425,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+100,Motors,37GB-520 / 37mm gearmotor,Brushed DC geared,6/12/24 V variants | ~10–1000 RPM options,pc,975,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+101,Motors,JGA25-370,Brushed DC geared,6/12/24 V | ~10–1000 RPM options,pc,575,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+102,Motors,RS-550 / RS-555,Brushed DC motor,"6–24 V variants | ~5,000–20,000 RPM unloaded",pc,425,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic DC motor
+103,Motors,775 DC motor,Brushed DC motor,"12–24 V common | ~5,000–20,000 RPM unloaded",pc,725,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic DC motor
+104,Motors,130 hobby motor,Brushed DC motor,"1.5–6 V | ~5,000–15,000 RPM unloaded",pc,28,,View photos,Fritzing illustration (CC BY-SA 3.0)
+105,Motors,12 V 300 RPM metal gearmotor,Brushed DC geared,12 V | ~300 RPM nominal class,pc,575,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+106,Motors,12 V 100 RPM gearmotor,Brushed DC geared,12 V | ~100 RPM nominal class,pc,575,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic gear motor
+107,Motors,SG90 / MG996R,RC servo motor,4.8–7.2 V | Position-controlled; not continuous RPM,pc,260,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic generic servo
+108,Motors,28BYJ-48 + ULN2003,Unipolar stepper,5 V common; 12 V version exists | ~5–15 RPM at output shaft,pc,140,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic unipolar stepper
+109,Motors,NEMA 17 42BYGH,Bipolar stepper,Rated by winding; often 12–48 V driver supply | Speed depends on driver/load,pc,1075,,View photos,Fritzing illustration (CC BY-SA 3.0)
+110,Motors,NEMA 23 stepper,Bipolar stepper,Driver supply commonly 24–48 V | Speed depends on torque/load,pc,2450,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic bipolar stepper
+111,Motors,NEMA 34 stepper,Bipolar stepper,Driver supply commonly 36–80 V | Speed depends on driver/load,pc,8000,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic bipolar stepper
+112,Motors,BLDC outrunner 2205 / 2212,Brushless DC,2S–4S LiPo common (model-specific) | KV rating e.g. 920/1000/2300 KV,pc,975,,View photos,Generated illustration (not a photo) - replace with product photo
+113,Motors,BLDC inrunner 3650,Brushless DC,2S–4S variants | KV e.g. 3000–6000 KV,pc,1550,,View photos,Generated illustration (not a photo) - replace with product photo
+114,Motors,BLDC hub motor,Brushless hub,24/36/48 V common | Wheel RPM depends on wheel size/gearing,pc,10000,,View photos,Generated illustration (not a photo) - replace with product photo
+115,Motors,AC induction motor,Single/three-phase AC,110/230/400 V systems | ~700/900/1400/2800 RPM synchronous families,pc,9250,,View photos,Generated illustration (not a photo) - replace with product photo
+116,Motors,Universal motor,Brushed AC/DC,"Mains-rated variants | High speed, often thousands RPM",pc,1250,,View photos,Generated illustration (not a photo) - replace with product photo
+117,Motors,Shaded-pole fan motor,AC induction variant,110/230 V AC variants | Application-specific,pc,525,,View photos,Generated illustration (not a photo) - replace with product photo
+118,Motors,Stepper pancake motor,Stepper,Winding-rated; driver supply varies | Position-controlled,pc,1650,,View photos,Generated illustration (not a photo) - replace with product photo
+119,Motors,Vibration coin motor,ERM vibration,"3 V common; 1.5–5 V variants | Eccentric vibration, not useful shaft RPM",pc,30,,View photos,Fritzing illustration (CC BY-SA 3.0)
+120,Motors,Coreless DC motor,Brushed DC,3–12 V variants | High RPM; model-dependent,pc,215,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic DC motor
+121,"Motor Drivers, ESCs & Motion Control",L298N dual H-bridge module,Brushed DC / stepper driver,Logic 5 V; motor supply commonly 5–35 V (thermal limits),pc,140,,View photos,Generated illustration (not a photo) - replace with product photo
+122,"Motor Drivers, ESCs & Motion Control",TB6612FNG,Dual H-bridge,VM ~2.5–13.5 V; logic 2.7–5.5 V,pc,135,,View photos,Fritzing illustration (CC BY-SA 3.0)
+123,"Motor Drivers, ESCs & Motion Control",DRV8833,Dual H-bridge,2.7–10.8 V motor supply,pc,210,,View photos,Generated illustration (not a photo) - replace with product photo
+124,"Motor Drivers, ESCs & Motion Control",DRV8871 / DRV8876,Single H-bridge,Model-specific; commonly 6–37 V family,pc,475,,View photos,Generated illustration (not a photo) - replace with product photo
+125,"Motor Drivers, ESCs & Motion Control",BTS7960 IBT-2,High-current H-bridge module,Motor supply often 6–27 V module class,pc,675,,View photos,Generated illustration (not a photo) - replace with product photo
+126,"Motor Drivers, ESCs & Motion Control",VNH2SP30,Automotive H-bridge,5.5–16 V motor supply,pc,825,,View photos,Fritzing illustration (CC BY-SA 3.0)
+127,"Motor Drivers, ESCs & Motion Control",A4988,Stepper driver,8–35 V motor supply; logic 3–5.5 V,pc,115,,View photos,Fritzing illustration (CC BY-SA 3.0)
+128,"Motor Drivers, ESCs & Motion Control",DRV8825,Stepper driver,8.2–45 V motor supply,pc,130,,View photos,Fritzing illustration (CC BY-SA 3.0)
+129,"Motor Drivers, ESCs & Motion Control",TMC2208 / TMC2209,Quiet stepper driver,5.5–29 V typical,pc,625,,View photos,Fritzing illustration (CC BY-SA 3.0)
+130,"Motor Drivers, ESCs & Motion Control",TB6600,Stepper driver module,Often 9–42 V module input,pc,625,,View photos,Generated illustration (not a photo) - replace with product photo
+131,"Motor Drivers, ESCs & Motion Control",DM542 / DM556,Digital stepper driver,"Model-specific, often 20–50 V",pc,2000,,View photos,Generated illustration (not a photo) - replace with product photo
+132,"Motor Drivers, ESCs & Motion Control",BLHeli 20A/30A ESC,Brushless ESC,Battery cell count and current rating model-specific,pc,1000,,View photos,Generated illustration (not a photo) - replace with product photo
+133,"Motor Drivers, ESCs & Motion Control",VESC 6 / compatible,FOC BLDC controller,Voltage/current depends on hardware,pc,16500,,View photos,Generated illustration (not a photo) - replace with product photo
+134,"Motor Drivers, ESCs & Motion Control",PCA9685,16-channel PWM controller,2.3–5.5 V IC; servo power separate,pc,340,,View photos,Fritzing illustration (CC BY-SA 3.0)
+135,"LEDs, Displays & Optical Modules",5 mm through-hole LED,Indicator LED,Forward voltage: red ~1.8–2.2 V; green/yellow ~2.0–2.4 V; blue/white ~2.8–3.4 V,pc,2,,View photos,Fritzing illustration (CC BY-SA 3.0)
+136,"LEDs, Displays & Optical Modules",3 mm LED,Indicator LED,Similar color-dependent Vf; typically 2–20 mA,pc,2,,View photos,Fritzing illustration (CC BY-SA 3.0)
+137,"LEDs, Displays & Optical Modules",SMD 0603 / 0805 / 1206 LED,Chip LED,Color-dependent Vf,pc,1.3,,View photos,Generated illustration (not a photo) - replace with product photo
+138,"LEDs, Displays & Optical Modules",WS2812B / NeoPixel,Addressable RGB LED,5 V,pc,14,,View photos,Fritzing illustration (CC BY-SA 3.0)
+139,"LEDs, Displays & Optical Modules",SK6812 RGBW,Addressable RGBW LED,5 V common,pc,23,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic WS2812B addressable LED
+140,"LEDs, Displays & Optical Modules",APA102 / DotStar,Addressable RGB LED,5 V common,pc,23,,View photos,Generated illustration (not a photo) - replace with product photo
+141,"LEDs, Displays & Optical Modules",12 V LED strip,Constant-voltage strip,12 V,5 m roll,500,,View photos,Generated illustration (not a photo) - replace with product photo
+142,"LEDs, Displays & Optical Modules",24 V LED strip,Constant-voltage strip,24 V,5 m roll,825,,View photos,Generated illustration (not a photo) - replace with product photo
+143,"LEDs, Displays & Optical Modules",COB LED module,High-density LED,"Common 3 V, 6 V, 12 V, 24 V or high-power strings",pc,135,,View photos,Generated illustration (not a photo) - replace with product photo
+144,"LEDs, Displays & Optical Modules",High-power 1 W / 3 W LED,Power LED,Typical Vf about 2–3.5 V depending color; current controlled,pc,35,,View photos,Generated illustration (not a photo) - replace with product photo
+145,"LEDs, Displays & Optical Modules",RGB LED 4-pin,Common-anode/cathode RGB,Three LED channels; Vf varies,pc,6.5,,View photos,Fritzing illustration (CC BY-SA 3.0)
+146,"LEDs, Displays & Optical Modules",IR LED 850/940 nm,Infrared emitter,Vf varies; current-limited,pc,6,,View photos,Generated illustration (not a photo) - replace with product photo
+147,"LEDs, Displays & Optical Modules",UV LED 365/395 nm,Ultraviolet emitter,Vf/current model-specific,pc,13,,View photos,Generated illustration (not a photo) - replace with product photo
+148,"LEDs, Displays & Optical Modules",Laser diode module,Laser emitter,3/5 V modules; diode current driver required,pc,80,,View photos,Generated illustration (not a photo) - replace with product photo
+149,"LEDs, Displays & Optical Modules",LCD 16x2 / 20x4,Character display,5 V common; 3.3 V variants,pc,180,,View photos,Fritzing illustration (CC BY-SA 3.0)
+150,"LEDs, Displays & Optical Modules",OLED 0.96 in SSD1306,Monochrome display,3.3 V IC; breakout may accept 3.3–5 V,pc,218,,View photos,Generated illustration (not a photo) - replace with product photo
+151,"LEDs, Displays & Optical Modules",TFT ST7735 / ILI9341,Color display,3.3 V logic; board input varies,pc,600,,View photos,Fritzing illustration (CC BY-SA 3.0)
+152,"LEDs, Displays & Optical Modules",MAX7219 8x8 matrix,LED matrix driver,4–5.5 V,pc,170,,View photos,Generated illustration (not a photo) - replace with product photo
+153,"LEDs, Displays & Optical Modules",TM1637 4-digit display,7-segment display driver,3.3–5 V modules,pc,130,,View photos,Generated illustration (not a photo) - replace with product photo
+154,"LEDs, Displays & Optical Modules",P10 LED panel,Outdoor/indoor matrix,5 V DC panel supply; high current,pc,675,,View photos,Generated illustration (not a photo) - replace with product photo
+155,"Remote Control, Wireless & Communication",HC-05 / HC-06,Bluetooth Classic serial,3.3 V module logic; breakout may accept 5 V VCC,pc,313,,View photos,Fritzing illustration (CC BY-SA 3.0)
+156,"Remote Control, Wireless & Communication",HM-10,BLE serial module,3.3 V logic; board varies,pc,425,,View photos,Generated illustration (not a photo) - replace with product photo
+157,"Remote Control, Wireless & Communication",ESP-01 / ESP-12E,Wi-Fi module,3.3 V only logic/supply at module,pc,180,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic ESP8266 module
+158,"Remote Control, Wireless & Communication",ESP32 built-in Wi-Fi/Bluetooth,Wi-Fi + BLE,3.3 V logic,pc,430,,View photos,Generated illustration (not a photo) - replace with product photo
+159,"Remote Control, Wireless & Communication",nRF24L01+,2.4 GHz transceiver,1.9–3.6 V,pc,105,,View photos,Fritzing illustration (CC BY-SA 3.0)
+160,"Remote Control, Wireless & Communication",433 MHz RF TX/RX,Simple RF link,3–5 V module variants,pair,100,,View photos,Generated illustration (not a photo) - replace with product photo
+161,"Remote Control, Wireless & Communication",CC1101,Sub-GHz transceiver,1.8–3.6 V,pc,475,,View photos,Generated illustration (not a photo) - replace with product photo
+162,"Remote Control, Wireless & Communication",LoRa SX1276 / RFM95,Long-range radio,3.3 V logic,pc,775,,View photos,Fritzing illustration (CC BY-SA 3.0)
+163,"Remote Control, Wireless & Communication",SX1262 LoRa module,Long-range radio,3.3 V logic,pc,1000,,View photos,Generated illustration (not a photo) - replace with product photo
+164,"Remote Control, Wireless & Communication",SIM800L,2G GSM/GPRS,~3.4–4.4 V supply; high burst current,pc,525,,View photos,Fritzing illustration (CC BY-SA 3.0)
+165,"Remote Control, Wireless & Communication",SIM7600 / A7670,4G LTE modem,Board and modem supply varies; UART logic check,pc,2500,,View photos,Generated illustration (not a photo) - replace with product photo
+166,"Remote Control, Wireless & Communication",NEO-6M GPS,GNSS receiver,Board dependent,pc,370,,View photos,Generated illustration (not a photo) - replace with product photo
+167,"Remote Control, Wireless & Communication",RC 2.4 GHz transmitter/receiver,Radio control,Receiver supply often 4.8–6 V; RF link 2.4 GHz,set,4350,,View photos,Generated illustration (not a photo) - replace with product photo
+168,"Remote Control, Wireless & Communication",IR remote + VS1838B receiver,Infrared remote,Receiver commonly 3.3–5 V,set,85,,View photos,Generated illustration (not a photo) - replace with product photo
+169,"Remote Control, Wireless & Communication",RFID RC522,13.56 MHz RFID,3.3 V only logic/supply,pc,93,,View photos,Generated illustration (not a photo) - replace with product photo
+170,"Remote Control, Wireless & Communication",PN532 NFC,NFC/RFID,3.3 V logic; board varies,pc,775,,View photos,Generated illustration (not a photo) - replace with product photo
+171,"Remote Control, Wireless & Communication",W5500 Ethernet,Ethernet controller,3.3 V IC; module varies,pc,625,,View photos,Generated illustration (not a photo) - replace with product photo
+172,"Remote Control, Wireless & Communication",CAN transceiver MCP2551 / SN65HVD230,CAN bus physical layer,5 V / 3.3 V variants,pc,250,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic SO-8 IC
+173,"Remote Control, Wireless & Communication",RS-485 MAX485 / MAX3485,Differential serial,5 V / 3.3 V variants,pc,68,,View photos,Generated illustration (not a photo) - replace with product photo
+174,"Power, Batteries & Charging",18650 Li-ion cell,Rechargeable cell,3.6/3.7 V nominal; 4.2 V full,pc,233,,View photos,Generated illustration (not a photo) - replace with product photo
+175,"Power, Batteries & Charging",LiPo 1S / 2S / 3S / 4S,Lithium polymer pack,3.7 / 7.4 / 11.1 / 14.8 V nominal,pc,1250,,View photos,Fritzing illustration (CC BY-SA 3.0)
+176,"Power, Batteries & Charging",LiFePO4 cell/pack,Lithium iron phosphate,3.2 V nominal per cell,pc,350,,View photos,Generated illustration (not a photo) - replace with product photo
+177,"Power, Batteries & Charging",Lead-acid SLA,Lead-acid battery,6 V or 12 V nominal,pc,875,,View photos,Generated illustration (not a photo) - replace with product photo
+178,"Power, Batteries & Charging",TP4056 charger module,1-cell Li-ion charger,5 V input; 4.2 V charge termination,pc,30,,View photos,Generated illustration (not a photo) - replace with product photo
+179,"Power, Batteries & Charging",BMS 1S/2S/3S/4S,Battery management,"Match cell count, chemistry and current",pc,165,,View photos,Generated illustration (not a photo) - replace with product photo
+180,"Power, Batteries & Charging",LM7805 / 7812,Linear regulator,Input higher than output; fixed 5/12 V,pc,19,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic voltage regulator
+181,"Power, Batteries & Charging",AMS1117-3.3,LDO regulator,Input/output and thermal limits board-specific,pc,24,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic SOT-223 regulator
+182,"Power, Batteries & Charging",LM2596 buck module,Step-down converter,Common modules accept ~4–35 V input,pc,50,,View photos,Fritzing illustration (CC BY-SA 3.0)
+183,"Power, Batteries & Charging",MP1584 buck module,Step-down converter,Module input often ~4.5–28 V,pc,80,,View photos,Generated illustration (not a photo) - replace with product photo
+184,"Power, Batteries & Charging",MT3608 boost module,Step-up converter,Low-voltage input; module often ~2–24 V input,pc,35,,View photos,Generated illustration (not a photo) - replace with product photo
+185,"Power, Batteries & Charging",XL6009 boost/buck-boost module,DC-DC converter,Module dependent,pc,150,,View photos,Fritzing illustration (CC BY-SA 3.0)
+186,"Power, Batteries & Charging",Mean Well LRS series,AC-DC power supply,Common 5/12/24/48 V DC outputs,pc,2100,,View photos,Generated illustration (not a photo) - replace with product photo
+187,"Power, Batteries & Charging",USB-C PD trigger board,USB power negotiation,Negotiates 5/9/12/15/20 V per source,pc,175,,View photos,Generated illustration (not a photo) - replace with product photo
+188,"Power, Batteries & Charging",Solar panel 6/12/24 V nominal,PV module,Vmp and Voc are panel-specific,pc,675,,View photos,Fritzing illustration (CC BY-SA 3.0)
+189,"Power, Batteries & Charging",MPPT/PWM solar charge controller,Battery charge controller,Must match panel and battery chemistry,pc,4000,,View photos,Generated illustration (not a photo) - replace with product photo
+190,"Discrete Components, ICs & Protection",Resistors,Fixed/variable,Common values 1 W–10 MW; power 1/8 W to multi-W,pc,0.6,,View photos,Fritzing illustration (CC BY-SA 3.0)
+191,"Discrete Components, ICs & Protection",Potentiometer 10k/100k,Variable resistor,Resistance and power rating specific,pc,24,,View photos,Fritzing illustration (CC BY-SA 3.0)
+192,"Discrete Components, ICs & Protection",Capacitors ceramic/electrolytic/film,Passive storage,Voltage rating must exceed circuit maximum,pc,7.8,,View photos,Fritzing illustration (CC BY-SA 3.0)
+193,"Discrete Components, ICs & Protection",Diodes 1N4148 / 1N4007,Signal/rectifier diode,Reverse voltage/current part-specific,pc,1.8,,View photos,Fritzing illustration (CC BY-SA 3.0)
+194,"Discrete Components, ICs & Protection",Schottky SS14 / 1N5819,Schottky diode,Current and reverse rating model-specific,pc,5,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic SMD Schottky diode
+195,"Discrete Components, ICs & Protection",MOSFET IRLZ44N / AO3400,N-channel power MOSFET,Gate drive and current depend on device,pc,68,,View photos,Generated illustration (not a photo) - replace with product photo
+196,"Discrete Components, ICs & Protection",MOSFET IRFZ44N,N-channel MOSFET,Not logic-level at 3.3 V; check RDS(on) gate voltage,pc,43,,View photos,Generated illustration (not a photo) - replace with product photo
+197,"Discrete Components, ICs & Protection",BJT BC547 / BC557,NPN/PNP transistor,Voltage/current limits datasheet-specific,pc,3.3,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic NPN transistor
+198,"Discrete Components, ICs & Protection",2N2222 / PN2222,NPN transistor,Part-specific limits,pc,6.5,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic NPN transistor
+199,"Discrete Components, ICs & Protection",TIP120 / TIP122,Darlington transistor,High saturation voltage; heatsinking as needed,pc,28,,View photos,Fritzing illustration (CC BY-SA 3.0)
+200,"Discrete Components, ICs & Protection",ULN2003A / ULN2803A,Darlington driver array,Logic input; output voltage/current limits,pc,30,,View photos,Fritzing illustration (CC BY-SA 3.0)
+201,"Discrete Components, ICs & Protection",NE555 / TLC555,Timer IC,Bipolar 555 commonly 4.5–16 V; CMOS variants wider,pc,17,,View photos,Fritzing illustration (CC BY-SA 3.0)
+202,"Discrete Components, ICs & Protection",LM358 / LM324,Op-amp,Single-supply ranges model-specific,pc,17,,View photos,Fritzing illustration (CC BY-SA 3.0)
+203,"Discrete Components, ICs & Protection",LM393,Dual comparator,Supply typically 2–36 V family,pc,17,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic SO-8 IC
+204,"Discrete Components, ICs & Protection",PC817,Optocoupler,LED input current-limited; output ratings specific,pc,10,,View photos,Fritzing illustration (CC BY-SA 3.0)
+205,"Discrete Components, ICs & Protection",4N35,Optocoupler,Part-specific,pc,28,,View photos,Fritzing illustration (CC BY-SA 3.0)
+206,"Discrete Components, ICs & Protection",ADS1115,16-bit ADC,2.0–5.5 V supply; input limits matter,pc,375,,View photos,Fritzing illustration (CC BY-SA 3.0)
+207,"Discrete Components, ICs & Protection",MCP3008,10-bit SPI ADC,2.7–5.5 V,pc,300,,View photos,Fritzing illustration (CC BY-SA 3.0)
+208,"Discrete Components, ICs & Protection",74HC595,8-bit shift register,2–6 V,pc,17,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic 74HC595
+209,"Discrete Components, ICs & Protection",CD4017,Decade counter,3–18 V family range,pc,20,,View photos,Generated illustration (not a photo) - replace with product photo
+210,"Discrete Components, ICs & Protection",PCF8574,I/O expander,2.5–6 V,pc,120,,View photos,Fritzing illustration (CC BY-SA 3.0)
+211,"Discrete Components, ICs & Protection",MAX485,RS-485 transceiver,5 V,pc,35,,View photos,Generated illustration (not a photo) - replace with product photo
+212,"Discrete Components, ICs & Protection",Fuse / resettable PTC,Overcurrent protection,"Select current, voltage and interrupt rating",pc,17,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic resettable fuse
+213,"Discrete Components, ICs & Protection",TVS diode,Transient suppression,Standoff voltage selected for circuit,pc,15,,View photos,Fritzing illustration (CC BY-SA 3.0)
+214,"Connectors, Prototyping & Common Modules",Breadboard 400/830 point,Solderless prototyping,"Low-voltage, low-current prototyping only",pc,140,,View photos,Fritzing illustration (CC BY-SA 3.0)
+215,"Connectors, Prototyping & Common Modules",Perfboard / stripboard / PCB,Prototyping board,Track/current design dependent,pc,75,,View photos,Generated illustration (not a photo) - replace with product photo
+216,"Connectors, Prototyping & Common Modules",Jumper wires Dupont,Male/female jumper,Current rating depends on wire/gauge,pack of 40,85,,View photos,Generated illustration (not a photo) - replace with product photo
+217,"Connectors, Prototyping & Common Modules",Screw terminal blocks,Wire termination,Pitch and current rating specific,pc,13,,View photos,Fritzing illustration (CC BY-SA 3.0)
+218,"Connectors, Prototyping & Common Modules",JST-XH / PH connectors,Wire-to-board,Current and pitch specific,set,17,,View photos,Generated illustration (not a photo) - replace with product photo
+219,"Connectors, Prototyping & Common Modules",XT30 / XT60 connectors,High-current DC,Current rating by genuine connector and wire,pair,73,,View photos,Generated illustration (not a photo) - replace with product photo
+220,"Connectors, Prototyping & Common Modules",USB-UART CP2102 / CH340 / FT232,USB serial bridge,3.3/5 V logic options; verify jumper,pc,170,,View photos,Generated illustration (not a photo) - replace with product photo
+221,"Connectors, Prototyping & Common Modules",Logic level shifter BSS138,Bidirectional I2C shifter,Low-voltage logic; board dependent,pc,65,,View photos,Fritzing illustration (CC BY-SA 3.0)
+222,"Connectors, Prototyping & Common Modules",MicroSD module,Storage interface,3.3 V card; level-shifted boards vary,pc,80,,View photos,Fritzing illustration (CC BY-SA 3.0)
+223,"Connectors, Prototyping & Common Modules",Camera OV2640 / OV5640,Image sensor,Module-specific; often 3.3 V domain,pc,975,,View photos,Fritzing illustration (CC BY-SA 3.0)
+224,"Connectors, Prototyping & Common Modules",RTC DS3231,Real-time clock,2.3–5.5 V,pc,215,,View photos,Fritzing illustration (CC BY-SA 3.0)
+225,"Connectors, Prototyping & Common Modules",Buzzer active/passive,Sounder,3.3/5/12 V variants,pc,25,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic buzzer
+226,"Connectors, Prototyping & Common Modules",Cooling fan 5/12/24 V,Brushless DC fan,Rated voltage printed on fan,pc,360,,View photos,Generated illustration (not a photo) - replace with product photo
+227,"Connectors, Prototyping & Common Modules",Heatsink / thermal pad,Thermal management,No voltage; size and thermal resistance matter,pc,55,,View photos,Fritzing illustration (CC BY-SA 3.0) - generic heatsink
+228,"Connectors, Prototyping & Common Modules",Enclosure IP-rated,Mechanical protection,No electrical rating; check IP rating,pc,575,,View photos,Generated illustration (not a photo) - replace with product photo

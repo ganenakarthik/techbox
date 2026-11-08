@@ -87,14 +87,14 @@ describe("MobileCatalogFilterDrawer", () => {
       />
     );
 
-    // Initial count is all 103 items
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("103 Parts");
+    // Initial count is all items in default price range (<= 10000)
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("226 Parts");
 
     // Click Development Boards
     fireEvent.click(screen.getByTestId("category-pill-development-boards"));
 
-    // Development Boards has 21 items
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("21 Parts");
+    // Development Boards has 20 items
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("19 Parts");
     expect(screen.getByTestId("draft-active-badge").textContent).toBe("1 active");
   });
 
@@ -194,7 +194,7 @@ describe("MobileCatalogFilterDrawer", () => {
 
     fireEvent.click(screen.getByTestId("mobile-filters-clear-all"));
     expect(screen.queryByTestId("draft-active-badge")).toBeNull();
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("103 Parts");
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("226 Parts");
   });
 
   it("calls onApply with updated filters and closes drawer on Apply", () => {

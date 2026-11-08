@@ -42,65 +42,58 @@ const SILICON_CATEGORIES: CategoryItem[] = [
   {
     name: "All Electronic Components",
     href: "/catalog",
-    desc: "Browse all 103 hardware SKUs",
-    count: 103,
+    desc: "Browse all 228 hardware SKUs",
+    count: 228,
     icon: Cpu,
   },
   {
     name: "Development Boards",
     href: "/catalog?category=Development+Boards",
     desc: "ESP32, RP2040, Arduino, Pi",
-    count: 21,
+    count: 20,
     icon: Cpu,
   },
   {
     name: "Sensors & Telemetry",
     href: "/catalog?category=Sensors",
     desc: "BME280, IMU, Optical, Sound",
-    count: 25,
+    count: 61,
     icon: Radio,
   },
   {
     name: "Modules & Wireless",
     href: "/catalog?category=Modules",
     desc: "Wi-Fi, Bluetooth, Relays, LoRa",
-    count: 16,
+    count: 48,
     icon: Zap,
   },
   {
     name: "Motors & Actuators",
     href: "/catalog?category=Motors",
-    desc: "Steppers, Servos, Motor Drivers",
-    count: 12,
+    desc: "Steppers, Servos, Gear Motors",
+    count: 24,
     icon: Wrench,
   },
   {
     name: "Tools & Accessories",
     href: "/catalog?category=Tools+%26+Accessories",
-    desc: "Breadboards, Jumpers, Connectors",
-    count: 10,
+    desc: "Breadboards, Jumpers, Resistors",
+    count: 39,
     icon: Wrench,
   },
   {
     name: "OLED & LCD Displays",
     href: "/catalog?category=Displays",
     desc: "0.96 I2C, 1602 LCD, TFT Color",
-    count: 8,
+    count: 20,
     icon: Tv,
   },
   {
     name: "Power & Battery",
     href: "/catalog?category=Power",
     desc: "Buck Converters, BMS, Chargers",
-    count: 6,
+    count: 16,
     icon: BatteryCharging,
-  },
-  {
-    name: "Microcontrollers & ICs",
-    href: "/catalog?category=Microcontrollers",
-    desc: "ATmega, STM32, Logic Regulators",
-    count: 5,
-    icon: Cpu,
   },
 ];
 
@@ -269,7 +262,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <span className="px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-[#FF6A00]/20">
-                    103 SKUs
+                    228 SKUs
                   </span>
                   <ChevronRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF6A00] transition-colors" />
                 </div>
@@ -317,7 +310,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   >
                     <div className="flex items-center gap-2.5">
                       <Cpu className="w-4 h-4 text-[#FF6A00]" />
-                      <span>Browse All 103 Components</span>
+                      <span>Browse All 228 Components</span>
                     </div>
                     <span className="text-[10px] text-[#737373] font-mono">Catalog &rarr;</span>
                   </Link>
@@ -377,7 +370,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   Electronic Components
                 </h3>
                 <p className="text-[11px] text-[#737373]">
-                  103 Verified Hardware SKUs in stock for express dispatch
+                  228 Verified Hardware SKUs in stock for express dispatch
                 </p>
               </div>
 

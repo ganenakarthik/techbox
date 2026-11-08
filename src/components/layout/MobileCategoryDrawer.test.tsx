@@ -24,7 +24,7 @@ describe("MobileCategoryDrawer", () => {
     expect(screen.getByTestId("mobile-category-drawer-panel")).toBeDefined();
     expect(screen.getByText("Electronic Components")).toBeDefined();
     expect(screen.getByText("Engineering Labs")).toBeDefined();
-    expect(screen.getByText("103 SKUs")).toBeDefined();
+    expect(screen.getByText("228 SKUs")).toBeDefined();
     expect(screen.getByText("4 Desks")).toBeDefined();
   });
 
