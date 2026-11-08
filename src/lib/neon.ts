@@ -494,6 +494,15 @@ export async function createOrderInDB(
   const orderId = orderData.id || `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
   const grandTotalPaise = orderData.grandTotalPaise || Math.round(orderData.grandTotal * 100);
 
+  // Idempotency guard: If an order already exists for this gatewayOrderId, return it immediately
+  // Prevents duplicate order creation and duplicate stock deductions on retries or double submissions
+  if (orderData.gatewayOrderId) {
+    const existing = await getOrderByGatewayOrderIdFromDB(orderData.gatewayOrderId);
+    if (existing) {
+      return existing;
+    }
+  }
+
   const newOrder: DBOrder = {
     ...orderData,
     id: orderId,
@@ -684,6 +693,39 @@ export async function getOrderByIdFromDB(orderId: string): Promise<DBOrder | nul
   }
 
   const found = inMemoryOrders.find((o) => o.id === orderId);
+  return found || null;
+}
+
+/**
+ * Fetch a single order by Gateway Order ID (e.g. Razorpay order_id)
+ */
+export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Promise<DBOrder | null> {
+  if (!gatewayOrderId) return null;
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `SELECT * FROM orders WHERE gateway_order_id = $1 LIMIT 1`,
+        [gatewayOrderId]
+      );
+      if (res.rowCount && res.rowCount > 0) return res.rows[0] as unknown as DBOrder;
+    } catch (err) {
+      console.warn("Neon DB getOrderByGatewayOrderId pool fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const rows = await sql`
+        SELECT * FROM orders WHERE gateway_order_id = ${gatewayOrderId} LIMIT 1
+      `;
+      if (rows && rows.length > 0) return rows[0] as unknown as DBOrder;
+    } catch (err) {
+      console.warn("Neon DB getOrderByGatewayOrderId sql fallback:", err);
+    }
+  }
+
+  const found = inMemoryOrders.find((o) => o.gatewayOrderId === gatewayOrderId);
   return found || null;
 }
 

@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { pool, sql, updateOrderStatusInDB } from "@/lib/neon";
+import { pool, sql, updateOrderStatusInDB, getOrderByGatewayOrderIdFromDB } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
 
 export async function POST(req: Request) {
@@ -56,6 +56,16 @@ export async function POST(req: Request) {
       const gatewayOrderId: string = paymentEntity.order_id;
       const grandTotalPaise: number = paymentEntity.amount;
       const customerEmail: string = paymentEntity.email || "customer";
+
+      // Idempotency Check: If already marked PAID, return success immediately without error
+      const existingOrder = await getOrderByGatewayOrderIdFromDB(gatewayOrderId);
+      if (existingOrder && existingOrder.status === "PAID") {
+        return NextResponse.json({
+          success: true,
+          message: "Webhook event already processed (idempotent).",
+          orderId: existingOrder.id,
+        });
+      }
 
       let rowsUpdated = 0;
 
@@ -114,7 +124,10 @@ export async function POST(req: Request) {
       }
 
       // Memory fallback for tests / local dev
-      if (gatewayOrderId) {
+      if (existingOrder) {
+        existingOrder.status = "PAID";
+        existingOrder.gatewayPaymentId = paymentId;
+      } else if (gatewayOrderId) {
         await updateOrderStatusInDB(gatewayOrderId, "PAID");
       }
     }

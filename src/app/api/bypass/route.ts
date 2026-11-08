@@ -2,20 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { createSignedBypassToken } from "@/lib/bypass";
 
 function getValidSecrets(): string[] {
-  const defaultSecrets = [
-    "partsly",
-    "partsly2026",
-    "hardwaredev2026",
-    "ganen",
-    "ganen2026",
-    "admin123",
-    "9014808515",
-  ];
-  const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
+  return (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  return Array.from(new Set([...defaultSecrets, ...envSecrets]));
 }
 
 async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: string) {
@@ -54,7 +44,9 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
     response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
       sameSite: "lax",
-      httpOnly: false, // Accessible to client so developer toolbar/banner can inspect
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
     });
     return response;
   }
@@ -97,7 +89,9 @@ export async function GET(req: NextRequest) {
     res.cookies.set("partsly_dev_bypass", token, {
       path: "/",
       sameSite: "lax",
-      httpOnly: false,
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
     });
     return res;
   }

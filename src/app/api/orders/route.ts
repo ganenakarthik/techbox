@@ -177,12 +177,63 @@ export async function POST(request: Request) {
       );
     }
 
-    // Payment Flow Architecture:
-    // Online orders: status = PENDING_PAYMENT, gatewayOrderId generated
-    // COD orders: status = COD_PENDING
+    // Authoritative Server-Side Payment Verification & State Assignment
+    const razorpayKeySecret = process.env.RAZORPAY_KEY_SECRET;
+    let initialStatus: "COD_PENDING" | "PAID" | "PENDING_PAYMENT" = "PENDING_PAYMENT";
+    let gatewayPaymentId: string | null = null;
+    let gatewayOrderId: string | null = null;
+
+    if (isCOD) {
+      initialStatus = "COD_PENDING";
+    } else {
+      gatewayOrderId = body.razorpayOrderId || body.gatewayOrderId || null;
+      const rawPaymentId = body.paymentId || body.razorpayPaymentId || null;
+      const rawSignature = body.razorpaySignature || null;
+
+      // Cryptographic Server-Side Signature Verification for Razorpay checkout
+      if (gatewayOrderId && rawPaymentId && rawSignature && razorpayKeySecret) {
+        try {
+          const bodyToSign = `${gatewayOrderId}|${rawPaymentId}`;
+          const expectedSig = crypto
+            .createHmac("sha256", razorpayKeySecret)
+            .update(bodyToSign)
+            .digest("hex");
+
+          const sigA = Buffer.from(String(rawSignature), "utf-8");
+          const sigB = Buffer.from(expectedSig, "utf-8");
+
+          if (sigA.length === sigB.length && crypto.timingSafeEqual(sigA, sigB)) {
+            // Signature cryptographically verified by server!
+            initialStatus = "PAID";
+            gatewayPaymentId = sanitizeInput(String(rawPaymentId));
+            recordSecurityEvent("WEBHOOK_PAYMENT_CAPTURED", email, `Order verified via Razorpay signature (${rawPaymentId})`, "LOW");
+          } else {
+            // Forged or tampered signature
+            recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", email, `Invalid Razorpay signature rejected for order ${gatewayOrderId}`, "CRITICAL");
+            return NextResponse.json(
+              { success: false, error: "Payment verification failed. Invalid gateway signature." },
+              { status: 400 }
+            );
+          }
+        } catch (err: any) {
+          recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", email, `Signature check error: ${err.message}`, "HIGH");
+          return NextResponse.json(
+            { success: false, error: "Payment verification processing error." },
+            { status: 400 }
+          );
+        }
+      } else {
+        // Without verified server signature, online orders are strictly PENDING_PAYMENT.
+        // Client-supplied paymentId is untrusted and cannot mark an order PAID.
+        initialStatus = "PENDING_PAYMENT";
+        gatewayPaymentId = null;
+        if (!gatewayOrderId) {
+          gatewayOrderId = `rzp_order_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+        }
+      }
+    }
+
     const orderId = `ORD-${crypto.randomUUID()}`;
-    const gatewayOrderId = isCOD ? null : (body.razorpayOrderId || body.gatewayOrderId || `rzp_order_${Date.now()}`);
-    const initialStatus = isCOD ? "COD_PENDING" : "PENDING_PAYMENT";
 
     const order = await createOrderInDB({
       id: orderId,
@@ -201,6 +252,7 @@ export async function POST(request: Request) {
       grandTotalPaise: pricing.grandTotalPaise,
       paymentMethod: isCOD ? "COD" : "RAZORPAY",
       gatewayOrderId,
+      gatewayPaymentId,
       status: initialStatus,
     });
 

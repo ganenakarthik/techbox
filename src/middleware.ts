@@ -21,27 +21,20 @@ export async function middleware(req: NextRequest) {
   }
 
   // 1. Server-Side Secret query bypass for staff & early testers (?secret=...)
+  // Exclusively reads from MAINTENANCE_PASSKEY server-side environment variable.
+  // Fails closed if the variable is absent or empty.
   const querySecret = searchParams.get("secret") || searchParams.get("dev");
-  const defaultSecrets = [
-    "partsly",
-    "partsly2026",
-    "hardwaredev2026",
-    "ganen",
-    "ganen2026",
-    "admin123",
-    "9014808515",
-  ];
-  const envSecrets = (process.env.MAINTENANCE_PASSKEY || "")
+  const envPasskeys = (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
-  const validSecrets = Array.from(new Set([...defaultSecrets, ...envSecrets]));
 
-  // If passkey matches authorized staff codes
+  // If passkey matches authorized staff codes from environment ONLY
   if (
     !pathname.startsWith("/api") &&
     querySecret &&
-    validSecrets.includes(querySecret.toLowerCase().trim())
+    envPasskeys.length > 0 &&
+    envPasskeys.includes(querySecret.toLowerCase().trim())
   ) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
@@ -54,6 +47,7 @@ export async function middleware(req: NextRequest) {
       sameSite: "lax",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
+      maxAge: 60 * 60 * 24 * 7, // 7 days
     });
     return response;
   }

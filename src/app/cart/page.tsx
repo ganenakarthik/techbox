@@ -57,6 +57,7 @@ export default function CartPage() {
   const [paymentMethod, setPaymentMethod] = useState<"gateway" | "cod">("gateway");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
+  const [lastOrder, setLastOrder] = useState<any | null>(null);
   const [validationError, setValidationError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<{
     firstName?: string;
@@ -172,7 +173,7 @@ export default function CartPage() {
 
   const createConfirmedOrder = async (paymentDetails: {
     paymentMethod: string;
-    paymentId: string;
+    paymentId?: string;
     razorpayOrderId?: string;
     razorpaySignature?: string;
   }) => {
@@ -198,6 +199,7 @@ export default function CartPage() {
     const data = await res.json();
     if (res.ok && data.success && data.order) {
       setLastOrderId(data.order.id);
+      setLastOrder(data.order);
 
       // Auto-save address to book if user opted in or new address
       if (user && (isAddingNewAddress || savedAddresses.length === 0) && saveAddressToBook && address.trim()) {
@@ -306,10 +308,10 @@ export default function CartPage() {
         });
         rzp.open();
       } else {
-        // Pre-launch Sandbox Simulation: verifies server price & generates verified order without fake manual UTR
+        // Pre-launch Sandbox / Pending Payment initiation: creates pending order without fake client payment ID
         await createConfirmedOrder({
           paymentMethod: "RAZORPAY",
-          paymentId: `pay_sim_${Math.floor(100000 + Math.random() * 900000)}`,
+          razorpayOrderId: rzpData.orderId,
         });
       }
     } catch {
@@ -323,24 +325,56 @@ export default function CartPage() {
   // SUCCESS / CONFIRMATION STATE
   // =========================================================================
   if (checkoutStep === "success") {
+    const orderStatus = (lastOrder?.status || "PENDING_PAYMENT").toUpperCase();
+    const isPaid = orderStatus === "PAID" || orderStatus === "VERIFIED";
+    const isCod = orderStatus === "COD_PENDING";
+    const isFailed = orderStatus === "PAYMENT_FAILED";
+    const isPending = !isPaid && !isCod && !isFailed;
+
+    let badgeClass = "text-amber-800 bg-amber-50 border-amber-200";
+    let badgeText = "Payment Awaiting Verification";
+    let headingText = "Order Initiated — Payment Pending";
+    let iconNode = <Clock className="w-10 h-10 stroke-[2.5] text-amber-600" />;
+    let iconBg = "from-amber-500 to-amber-600 shadow-[0_8px_30px_rgba(245,158,11,0.3)]";
+
+    if (isPaid) {
+      badgeClass = "text-emerald-800 bg-emerald-50 border-emerald-200";
+      badgeText = "Payment Verified & Queued for Dispatch";
+      headingText = "Order Confirmed Successfully!";
+      iconNode = <Check className="w-10 h-10 stroke-[3] text-white" />;
+      iconBg = "from-[#FF6A00] to-[#FFA756] shadow-[0_8px_30px_rgba(255,106,0,0.4)]";
+    } else if (isCod) {
+      badgeClass = "text-blue-800 bg-blue-50 border-blue-200";
+      badgeText = "Cash on Delivery Placed";
+      headingText = "COD Order Placed Successfully!";
+      iconNode = <Banknote className="w-10 h-10 stroke-[2.5] text-white" />;
+      iconBg = "from-blue-600 to-indigo-600 shadow-[0_8px_30px_rgba(37,99,235,0.3)]";
+    } else if (isFailed) {
+      badgeClass = "text-rose-800 bg-rose-50 border-rose-200";
+      badgeText = "Payment Verification Failed";
+      headingText = "Payment Could Not Be Verified";
+      iconNode = <AlertCircle className="w-10 h-10 stroke-[2.5] text-white" />;
+      iconBg = "from-rose-500 to-red-600 shadow-[0_8px_30px_rgba(225,29,72,0.3)]";
+    }
+
     return (
       <div className="relative w-full min-h-screen bg-white text-[#171717] py-16 px-4 font-sans flex items-center justify-center selection:bg-[#FF6A00]/20 selection:text-[#FF6A00] overflow-hidden">
         {/* Soft Radial Ambient Lighting */}
         <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/12 via-white to-white blur-3xl" />
 
         <div className="relative z-10 max-w-lg w-full bg-white/95 backdrop-blur-2xl rounded-[32px] p-8 sm:p-10 border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.16)] text-center space-y-6 animate-in zoom-in-95 duration-300">
-          {/* Glowing Animated Success Icon */}
-          <div className="relative w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-[#FF6A00] to-[#FFA756] flex items-center justify-center text-white shadow-[0_8px_30px_rgba(255,106,0,0.4)]">
-            <Check className="w-10 h-10 stroke-[3]" />
-            <div className="absolute inset-0 rounded-full bg-[#FF6A00] animate-ping opacity-25" />
+          {/* Animated Status Icon */}
+          <div className={`relative w-20 h-20 mx-auto rounded-full bg-gradient-to-tr ${iconBg} flex items-center justify-center`}>
+            {iconNode}
+            {isPaid && <div className="absolute inset-0 rounded-full bg-[#FF6A00] animate-ping opacity-25" />}
           </div>
 
           <div className="space-y-2">
-            <div className="text-[11px] font-heading text-emerald-800 uppercase tracking-wider font-extrabold bg-emerald-50 inline-block px-3.5 py-1 rounded-full border border-emerald-200">
-              Order Confirmed &amp; Queued for Dispatch
+            <div className={`text-[11px] font-heading uppercase tracking-wider font-extrabold inline-block px-3.5 py-1 rounded-full border ${badgeClass}`}>
+              {badgeText}
             </div>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
-              Order Confirmed Successfully!
+              {headingText}
             </h1>
             <p className="text-xs sm:text-sm text-[#737373] leading-relaxed max-w-md mx-auto">
               Tracking Reference:{" "}
@@ -348,6 +382,11 @@ export default function CartPage() {
                 {lastOrderId}
               </strong>
             </p>
+            {isPending && (
+              <p className="text-xs text-amber-900 bg-amber-50 p-3 rounded-xl border border-amber-200 mt-2 max-w-md mx-auto text-left leading-relaxed">
+                <strong>Payment Awaiting Gateway Confirmation:</strong> Your order request has been logged. Once your payment is verified and captured via Razorpay, your order will automatically proceed to dispatch.
+              </p>
+            )}
             {!user && (
               <p className="text-xs text-[#737373] bg-[#FAF8F5] p-3 rounded-xl border border-[#171717]/8 mt-2 max-w-md mx-auto text-left">
                 Confirmation logged for <strong className="text-[#171717]">{email || "your email"}</strong>. You can <Link href="/login" className="text-[#FF6A00] font-bold underline">create an account</Link> anytime using this email to view all your order invoices and live tracking.
@@ -358,9 +397,15 @@ export default function CartPage() {
           {/* Logistics Assurance Card */}
           <div className="bg-[#FAF8F5] p-5 rounded-2xl text-left space-y-2.5 text-xs border border-[#171717]/8 shadow-2xs">
             <div className="flex justify-between items-center text-[#525252]">
+              <span className="font-heading font-medium">Payment Status:</span>
+              <strong className={`font-heading font-bold ${isPaid ? "text-emerald-700" : isCod ? "text-blue-700" : isFailed ? "text-rose-700" : "text-amber-700"}`}>
+                {isPaid ? "PAID (Verified via Gateway)" : isCod ? "CASH ON DELIVERY (Pending Verification)" : isFailed ? "PAYMENT FAILED" : "PENDING (Awaiting Gateway Capture)"}
+              </strong>
+            </div>
+            <div className="flex justify-between items-center text-[#525252]">
               <span className="font-heading font-medium">Estimated Delivery:</span>
               <strong className="text-[#171717] font-heading font-bold">
-                2–4 Business Days (Pan-India Tracked Express)
+                {isPaid || isCod ? "2–4 Business Days (Pan-India Tracked Express)" : "Scheduled upon payment verification"}
               </strong>
             </div>
             <div className="flex justify-between items-center text-[#525252]">
