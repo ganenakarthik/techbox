@@ -50,11 +50,13 @@ export interface DBOrder {
     | "REFUNDED"
     | "REJECTED"
     | "VERIFIED"
-    | "UTR_PENDING";
+    | "UTR_PENDING"
+    | "PAYMENT_FAILED";
   trackingNumber?: string;
   courierPartner?: string;
   cancellationReason?: string;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface DBRFQ {
@@ -286,21 +288,20 @@ export async function ensureDatabaseSchema() {
       );
     `.catch(() => {});
 
-    // 5.2 Partial Unique Index on gateway_order_id (Safe concurrency & deduplication)
-    await sql`
-      DELETE FROM orders a USING orders b
-      WHERE a.created_at > b.created_at
-        AND a.gateway_order_id = b.gateway_order_id
-        AND a.gateway_order_id IS NOT NULL;
-    `.catch(() => {});
-
+    // 5.2 Partial Unique Indexes on gateway_order_id and gateway_payment_id (Safe Concurrency)
     await sql`
       CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_order_id 
       ON orders (gateway_order_id) 
       WHERE gateway_order_id IS NOT NULL;
     `.catch(() => {});
 
-    // 5.3 Order Intents Table (Authoritative Server-Side Intent & Price Binding)
+    await sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_payment_id 
+      ON orders (gateway_payment_id) 
+      WHERE gateway_payment_id IS NOT NULL;
+    `.catch(() => {});
+
+    // 5.3 Order Intents Table (Authoritative Server-Side Intent & Price Binding with 30-Min Expiry)
     await sql`
       CREATE TABLE IF NOT EXISTS order_intents (
         gateway_order_id VARCHAR(128) PRIMARY KEY,
@@ -320,20 +321,37 @@ export async function ensureDatabaseSchema() {
         currency VARCHAR(16) NOT NULL DEFAULT 'INR',
         status VARCHAR(32) NOT NULL DEFAULT 'CREATED',
         gateway_payment_id VARCHAR(128),
+        checkout_token_hash VARCHAR(128),
+        expires_at TIMESTAMPTZ NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '30 minutes'),
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `.catch(() => {});
 
-    // 5.4 Razorpay Webhook Events Ledger (Strict Deduplication & Replay Defense)
+    await sql`
+      ALTER TABLE order_intents 
+        ADD COLUMN IF NOT EXISTS checkout_token_hash VARCHAR(128),
+        ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL '30 minutes');
+    `.catch(() => {});
+
+    // 5.4 Razorpay Webhook Events Ledger (Durable State Machine: RECEIVED, PROCESSING, PROCESSED, FAILED)
     await sql`
       CREATE TABLE IF NOT EXISTS webhook_events (
         event_id VARCHAR(64) PRIMARY KEY,
         event_type VARCHAR(64) NOT NULL,
         gateway_order_id VARCHAR(128),
         payment_id VARCHAR(128),
-        processed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+        status VARCHAR(32) NOT NULL DEFAULT 'RECEIVED',
+        error_message TEXT,
+        processed_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+    `.catch(() => {});
+
+    await sql`
+      ALTER TABLE webhook_events 
+        ADD COLUMN IF NOT EXISTS status VARCHAR(32) DEFAULT 'RECEIVED',
+        ADD COLUMN IF NOT EXISTS error_message TEXT;
     `.catch(() => {});
 
     await sql`
@@ -595,6 +613,19 @@ export async function createOrderInDB(
           }
         }
 
+        // 0.1 Payment ID Lock & Database-Level Uniqueness Guard: Prevent duplicate redemption of same paymentId
+        if (newOrder.gatewayPaymentId) {
+          await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [newOrder.gatewayPaymentId]);
+
+          const existingPayRes = await client.query(
+            `SELECT id FROM orders WHERE gateway_payment_id = $1 LIMIT 1`,
+            [newOrder.gatewayPaymentId]
+          );
+          if (existingPayRes.rowCount && existingPayRes.rowCount > 0) {
+            throw new Error(`Payment ID '${newOrder.gatewayPaymentId}' has already been redeemed in order ${existingPayRes.rows[0].id}.`);
+          }
+        }
+
         // 1. Atomic inventory check & decrement (Zero overselling)
         for (const it of newOrder.items) {
           if (!it.id) continue;
@@ -696,6 +727,10 @@ export async function createOrderInDB(
         await client.query("COMMIT");
       } catch (err: any) {
         await client.query("ROLLBACK");
+        // If unique constraint violation on gateway_payment_id, reject duplicate payment attempt
+        if (err?.code === "23505" && (err?.constraint?.includes("gateway_payment_id") || err?.message?.includes("gateway_payment_id"))) {
+          throw new Error(`Payment ID '${newOrder.gatewayPaymentId}' has already been redeemed in another order.`);
+        }
         // If unique constraint violation on gateway_order_id, return existing order safely
         if (err?.code === "23505" && newOrder.gatewayOrderId) {
           const existingAfterConflict = await getOrderByGatewayOrderIdFromDB(newOrder.gatewayOrderId);
@@ -708,6 +743,16 @@ export async function createOrderInDB(
     } else if (process.env.NODE_ENV === "production") {
       // FAIL-HARD: Never fall back to transient memory in production!
       throw new Error("Database connection unavailable in production. Cannot place order.");
+    }
+
+    // In-memory paymentId uniqueness guard
+    if (newOrder.gatewayPaymentId) {
+      const alreadyRedeemed = inMemoryOrders.find(
+        (o) => o.gatewayPaymentId === newOrder.gatewayPaymentId && o.id !== newOrder.id
+      );
+      if (alreadyRedeemed) {
+        throw new Error(`Payment ID '${newOrder.gatewayPaymentId}' has already been redeemed in order ${alreadyRedeemed.id}.`);
+      }
     }
 
     inMemoryOrders.unshift(newOrder);
@@ -827,7 +872,7 @@ export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Pr
 }
 
 // =========================================================================
-// ORDER INTENTS & WEBHOOK IDEMPOTENCY SYSTEM (PHASE 2 REMEDIATION)
+// ORDER INTENTS & WEBHOOK IDEMPOTENCY SYSTEM (PHASE 2 & PHASE 3 REMEDIATION)
 // =========================================================================
 
 export interface DBOrderIntent {
@@ -848,21 +893,63 @@ export interface DBOrderIntent {
   currency: string;
   status: "CREATED" | "PAID" | "EXPIRED" | "CANCELLED";
   gatewayPaymentId?: string | null;
+  checkoutTokenHash?: string | null;
+  expiresAt: string;
   createdAt: string;
   updatedAt: string;
 }
 
+export interface DBWebhookEventRecord {
+  eventId: string;
+  eventType: string;
+  gatewayOrderId?: string | null;
+  paymentId?: string | null;
+  status: "RECEIVED" | "PROCESSING" | "PROCESSED" | "FAILED";
+  errorMessage?: string | null;
+  createdAt: string;
+  processedAt?: string | null;
+}
+
 export const inMemoryOrderIntents: Record<string, DBOrderIntent> = {};
-export const inMemoryWebhookEvents = new Set<string>();
+export const inMemoryWebhookEventsMap = new Map<string, DBWebhookEventRecord>();
+
+// Proxy/wrapper for inMemoryWebhookEvents to preserve compatibility with Set operations
+class WebhookEventsSet extends Set<string> {
+  add(value: string): this {
+    super.add(value);
+    if (!inMemoryWebhookEventsMap.has(value)) {
+      inMemoryWebhookEventsMap.set(value, {
+        eventId: value,
+        eventType: "unknown",
+        status: "PROCESSED",
+        createdAt: new Date().toISOString(),
+        processedAt: new Date().toISOString(),
+      });
+    }
+    return this;
+  }
+  clear(): void {
+    super.clear();
+    inMemoryWebhookEventsMap.clear();
+  }
+  delete(value: string): boolean {
+    inMemoryWebhookEventsMap.delete(value);
+    return super.delete(value);
+  }
+}
+
+export const inMemoryWebhookEvents = new WebhookEventsSet();
 
 /**
- * Persist an authoritative server-side order intent bound to a Gateway Order ID
+ * Persist an authoritative server-side order intent bound to a Gateway Order ID with 30-min expiry
  */
 export async function createOrderIntentInDB(
-  intent: Omit<DBOrderIntent, "createdAt" | "updatedAt">
+  intent: Omit<DBOrderIntent, "createdAt" | "updatedAt" | "expiresAt"> & { expiresAt?: string }
 ): Promise<DBOrderIntent> {
+  const expiresAt = intent.expiresAt || new Date(Date.now() + 30 * 60 * 1000).toISOString();
   const fullIntent: DBOrderIntent = {
     ...intent,
+    expiresAt,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -876,16 +963,18 @@ export async function createOrderIntentInDB(
         `INSERT INTO order_intents (
           gateway_order_id, user_id, customer_name, email, phone, address, items,
           subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
-          grand_total, grand_total_paise, currency, status, created_at, updated_at
+          grand_total, grand_total_paise, currency, status, checkout_token_hash, expires_at, created_at, updated_at
         ) VALUES (
           $1, $2, $3, $4, $5, $6, $7,
           $8, $9, $10, $11, $12,
-          $13, $14, $15, $16, now(), now()
+          $13, $14, $15, $16, $17, $18, now(), now()
         )
         ON CONFLICT (gateway_order_id) DO UPDATE SET
           items = EXCLUDED.items,
           grand_total = EXCLUDED.grand_total,
           grand_total_paise = EXCLUDED.grand_total_paise,
+          checkout_token_hash = COALESCE(EXCLUDED.checkout_token_hash, order_intents.checkout_token_hash),
+          expires_at = COALESCE(EXCLUDED.expires_at, order_intents.expires_at),
           updated_at = now()`,
         [
           intent.gatewayOrderId,
@@ -904,6 +993,8 @@ export async function createOrderIntentInDB(
           intent.grandTotalPaise,
           intent.currency || "INR",
           intent.status || "CREATED",
+          intent.checkoutTokenHash || null,
+          expiresAt,
         ]
       );
     } catch (err) {
@@ -949,6 +1040,8 @@ export async function getOrderIntentFromDB(gatewayOrderId: string): Promise<DBOr
           currency: row.currency || "INR",
           status: row.status,
           gatewayPaymentId: row.gateway_payment_id,
+          checkoutTokenHash: row.checkout_token_hash || null,
+          expiresAt: row.expires_at ? new Date(row.expires_at).toISOString() : new Date(Date.now() + 30 * 60 * 1000).toISOString(),
           createdAt: row.created_at,
           updatedAt: row.updated_at,
         };
@@ -1039,8 +1132,12 @@ export async function recordWebhookEventInDB(
 ): Promise<boolean> {
   if (!eventId) return true;
 
-  if (inMemoryWebhookEvents.has(eventId)) {
+  const inMem = inMemoryWebhookEventsMap.get(eventId);
+  if (inMem && inMem.status === "PROCESSED") {
     return false; // Already processed!
+  }
+  if (inMemoryWebhookEvents.has(eventId)) {
+    return false;
   }
   inMemoryWebhookEvents.add(eventId);
 
@@ -1048,8 +1145,8 @@ export async function recordWebhookEventInDB(
     const client = await pool.connect();
     try {
       const res = await client.query(
-        `INSERT INTO webhook_events (event_id, event_type, gateway_order_id, payment_id, processed_at)
-         VALUES ($1, $2, $3, $4, now())
+        `INSERT INTO webhook_events (event_id, event_type, gateway_order_id, payment_id, status, processed_at)
+         VALUES ($1, $2, $3, $4, 'PROCESSED', now())
          ON CONFLICT (event_id) DO NOTHING`,
         [eventId, eventType, gatewayOrderId || null, paymentId || null]
       );
@@ -1063,6 +1160,252 @@ export async function recordWebhookEventInDB(
   }
 
   return true;
+}
+
+/**
+ * Durable, transactional state machine for processing Razorpay webhooks atomically.
+ * Prevents crash-induced permanently silenced retries and protects against out-of-order delivery.
+ */
+export async function executeWebhookOrderTransactionInDB(params: {
+  eventId: string;
+  eventType: string;
+  gatewayOrderId: string;
+  paymentId?: string;
+  grandTotalPaise?: number;
+  errorDescription?: string;
+}): Promise<{
+  success: boolean;
+  alreadyProcessed?: boolean;
+  orderId?: string;
+  orderStatus?: string;
+  message?: string;
+}> {
+  const PAID_OR_FULFILLED_STATES = ["PAID", "PROCESSING", "PACKING", "DISPATCHED", "DELIVERED"];
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      // 1. Inspect existing webhook event status with lock
+      const evtRes = await client.query(
+        `SELECT status FROM webhook_events WHERE event_id = $1 FOR UPDATE`,
+        [params.eventId]
+      );
+
+      if (evtRes.rowCount && evtRes.rowCount > 0 && evtRes.rows[0].status === "PROCESSED") {
+        await client.query("COMMIT");
+        return {
+          success: true,
+          alreadyProcessed: true,
+          message: "Webhook event already processed (idempotent).",
+        };
+      }
+
+      await client.query(
+        `INSERT INTO webhook_events (event_id, event_type, gateway_order_id, payment_id, status, created_at)
+         VALUES ($1, $2, $3, $4, 'PROCESSING', now())
+         ON CONFLICT (event_id) DO UPDATE SET status = 'PROCESSING'`,
+        [params.eventId, params.eventType, params.gatewayOrderId || null, params.paymentId || null]
+      );
+
+      // 2. State transition logic
+      if (params.eventType === "payment.captured" || params.eventType === "order.paid") {
+        const orderRes = await client.query(
+          `SELECT id, status, grand_total_paise FROM orders WHERE gateway_order_id = $1 FOR UPDATE`,
+          [params.gatewayOrderId]
+        );
+
+        if (orderRes.rowCount && orderRes.rowCount > 0) {
+          const order = orderRes.rows[0];
+
+          if (PAID_OR_FULFILLED_STATES.includes(order.status)) {
+            await client.query(
+              `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+              [params.eventId]
+            );
+            await client.query("COMMIT");
+            return {
+              success: true,
+              alreadyProcessed: true,
+              orderId: order.id,
+              orderStatus: order.status,
+              message: `Webhook event already processed (idempotent - Order is in ${order.status}).`,
+            };
+          }
+
+          if (params.grandTotalPaise !== undefined && Number(order.grand_total_paise) !== Number(params.grandTotalPaise)) {
+            await client.query("ROLLBACK");
+            throw new Error(`Amount mismatch: expected ${order.grand_total_paise} paise, received ${params.grandTotalPaise} paise`);
+          }
+
+          await client.query(
+            `UPDATE orders 
+             SET status = 'PAID', 
+                 gateway_payment_id = $1, 
+                 updated_at = now() 
+             WHERE id = $2`,
+            [params.paymentId || null, order.id]
+          );
+
+          await client.query(
+            `UPDATE order_intents 
+             SET status = 'PAID', 
+                 gateway_payment_id = COALESCE($1, gateway_payment_id), 
+                 updated_at = now() 
+             WHERE gateway_order_id = $2`,
+            [params.paymentId || null, params.gatewayOrderId]
+          );
+        }
+
+        await client.query(
+          `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+          [params.eventId]
+        );
+        await client.query("COMMIT");
+        return { success: true, orderId: orderRes.rows?.[0]?.id, orderStatus: "PAID" };
+      } else if (params.eventType === "payment.failed") {
+        const orderRes = await client.query(
+          `SELECT id, status FROM orders WHERE gateway_order_id = $1 FOR UPDATE`,
+          [params.gatewayOrderId]
+        );
+
+        if (orderRes.rowCount && orderRes.rowCount > 0) {
+          const order = orderRes.rows[0];
+          if (!PAID_OR_FULFILLED_STATES.includes(order.status)) {
+            await client.query(
+              `UPDATE orders SET status = 'PAYMENT_FAILED', updated_at = now() WHERE id = $1`,
+              [order.id]
+            );
+          }
+        }
+
+        await client.query(
+          `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+          [params.eventId]
+        );
+        await client.query("COMMIT");
+        return { success: true, orderStatus: "PAYMENT_FAILED" };
+      } else if (params.eventType === "refund.processed") {
+        if (params.paymentId) {
+          await client.query(
+            `UPDATE orders SET status = 'REFUNDED', updated_at = now() WHERE gateway_payment_id = $1`,
+            [params.paymentId]
+          );
+        }
+        await client.query(
+          `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+          [params.eventId]
+        );
+        await client.query("COMMIT");
+        return { success: true, orderStatus: "REFUNDED" };
+      }
+
+      await client.query(
+        `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+        [params.eventId]
+      );
+      await client.query("COMMIT");
+      return { success: true };
+    } catch (err) {
+      await client.query("ROLLBACK");
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-Memory durable state machine simulation for tests / local runtime
+  const existingEvt = inMemoryWebhookEventsMap.get(params.eventId);
+  if (existingEvt && existingEvt.status === "PROCESSED") {
+    return {
+      success: true,
+      alreadyProcessed: true,
+      message: "Webhook event already processed (idempotent).",
+    };
+  }
+
+  inMemoryWebhookEventsMap.set(params.eventId, {
+    eventId: params.eventId,
+    eventType: params.eventType,
+    gatewayOrderId: params.gatewayOrderId,
+    paymentId: params.paymentId,
+    status: "PROCESSING",
+    createdAt: new Date().toISOString(),
+  });
+  inMemoryWebhookEvents.add(params.eventId);
+
+  try {
+    const existingOrder = inMemoryOrders.find((o) => o.gatewayOrderId === params.gatewayOrderId);
+
+    if (params.eventType === "payment.captured" || params.eventType === "order.paid") {
+      if (existingOrder) {
+        if (PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
+          inMemoryWebhookEventsMap.set(params.eventId, {
+            ...inMemoryWebhookEventsMap.get(params.eventId)!,
+            status: "PROCESSED",
+            processedAt: new Date().toISOString(),
+          });
+          return {
+            success: true,
+            alreadyProcessed: true,
+            orderId: existingOrder.id,
+            orderStatus: existingOrder.status,
+            message: `Webhook event already processed (idempotent - Order is in ${existingOrder.status}).`,
+          };
+        }
+
+        if (
+          params.grandTotalPaise !== undefined &&
+          existingOrder.grandTotalPaise !== undefined &&
+          existingOrder.grandTotalPaise !== params.grandTotalPaise
+        ) {
+          throw new Error(
+            `Payment capture anomaly: Gateway order [${params.gatewayOrderId}] amount mismatch.`
+          );
+        }
+
+        existingOrder.status = "PAID";
+        if (params.paymentId) existingOrder.gatewayPaymentId = params.paymentId;
+        existingOrder.updatedAt = new Date().toISOString();
+      }
+
+      if (inMemoryOrderIntents[params.gatewayOrderId]) {
+        inMemoryOrderIntents[params.gatewayOrderId].status = "PAID";
+        if (params.paymentId) inMemoryOrderIntents[params.gatewayOrderId].gatewayPaymentId = params.paymentId;
+      }
+    } else if (params.eventType === "payment.failed") {
+      if (existingOrder && !PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
+        existingOrder.status = "PAYMENT_FAILED";
+        existingOrder.updatedAt = new Date().toISOString();
+      }
+    } else if (params.eventType === "refund.processed") {
+      if (params.paymentId) {
+        const target = inMemoryOrders.find((o) => o.gatewayPaymentId === params.paymentId);
+        if (target) target.status = "REFUNDED";
+      }
+    }
+
+    inMemoryWebhookEventsMap.set(params.eventId, {
+      ...inMemoryWebhookEventsMap.get(params.eventId)!,
+      status: "PROCESSED",
+      processedAt: new Date().toISOString(),
+    });
+
+    return {
+      success: true,
+      orderId: existingOrder?.id,
+      orderStatus: existingOrder?.status,
+    };
+  } catch (err) {
+    inMemoryWebhookEventsMap.set(params.eventId, {
+      ...inMemoryWebhookEventsMap.get(params.eventId)!,
+      status: "FAILED",
+      errorMessage: (err as any)?.message,
+    });
+    inMemoryWebhookEvents.delete(params.eventId);
+    throw err;
+  }
 }
 
 /**

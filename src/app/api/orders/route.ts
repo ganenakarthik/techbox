@@ -10,7 +10,7 @@ import {
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
-import { requireAuth, getSessionUser } from "@/lib/auth";
+import { requireAuth, getSessionUser, verifyCheckoutToken } from "@/lib/auth";
 import { verifySignedQuote, isQuoteUsed, markQuoteAsUsed } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
@@ -228,21 +228,61 @@ export async function POST(request: Request) {
             );
           }
 
-          // 2. Authoritative Order Intent Binding & Amount Verification (P0 Tamper Defense)
+          // 2. Authoritative Order Intent Binding, Expiry & Guest Ownership Verification
           const intent = await getOrderIntentFromDB(gatewayOrderId);
           if (intent) {
+            // Intent Expiry Defense (P2): Reject orders attempted on expired intents (>30 min)
+            if (intent.expiresAt) {
+              const expiryMs = new Date(intent.expiresAt).getTime();
+              if (Date.now() > expiryMs) {
+                recordSecurityEvent(
+                  "ORDER_INTENT_EXPIRED",
+                  email,
+                  `Order attempt on expired intent: GatewayOrderID ${gatewayOrderId}, expired at ${intent.expiresAt}`,
+                  "MEDIUM"
+                );
+                return NextResponse.json(
+                  { success: false, error: "Order intent has expired. Please refresh your cart and re-initiate checkout." },
+                  { status: 400 }
+                );
+              }
+            }
+
             // User Ownership Verification: Ensure order cannot be hijacked by another authenticated user
-            if (intent.userId && userId && intent.userId !== userId) {
-              recordSecurityEvent(
-                "IDOR_ATTEMPT_BLOCKED", 
-                email, 
-                `User hijack attempt: gateway order ${gatewayOrderId} owned by ${intent.userId} submitted by ${userId}`, 
-                "CRITICAL"
-              );
-              return NextResponse.json(
-                { success: false, error: "Payment authorization belongs to a different user account." },
-                { status: 403 }
-              );
+            if (intent.userId) {
+              if (intent.userId !== userId) {
+                recordSecurityEvent(
+                  "IDOR_ATTEMPT_BLOCKED", 
+                  email, 
+                  `User hijack attempt: gateway order ${gatewayOrderId} owned by ${intent.userId} submitted by ${userId || "GUEST"}`, 
+                  "CRITICAL"
+                );
+                return NextResponse.json(
+                  { success: false, error: "Payment authorization belongs to a different user account." },
+                  { status: 403 }
+                );
+              }
+            } else {
+              // Guest Intent Ownership Defense: Validate cryptographically signed checkoutToken
+              const guestToken = body.checkoutToken || request.headers.get("x-checkout-token");
+              const isGuestAuthorized = verifyCheckoutToken(guestToken, {
+                gatewayOrderId,
+                userId: null,
+                amountPaise: intent.grandTotalPaise,
+              });
+
+              if (!isGuestAuthorized) {
+                recordSecurityEvent(
+                  "GUEST_CHECKOUT_HIJACK_ATTEMPT",
+                  email,
+                  `Guest checkout token missing or invalid for gateway order ${gatewayOrderId}`,
+                  "CRITICAL"
+                );
+                return NextResponse.json(
+                  { success: false, error: "Guest checkout authorization token is missing or invalid." },
+                  { status: 403 }
+                );
+              }
             }
 
             // Price Tampering Defense: Verify authorized amount matches current cart
@@ -268,47 +308,82 @@ export async function POST(request: Request) {
             }
           }
 
-          // 3. Authorization-Only vs Capture Verification
-          // Never transition to PAID if payment is authorization-only.
+          // 3. Fail-Closed Gateway Capture Verification (P0 Fix)
+          // Default to FALSE. Only set to TRUE after confirmed server-side REST capture verification.
+          let isCaptured = false;
+
           const isAuthOnly = 
             body.isAuthorizedOnly === true || 
             body.paymentStatus === "authorized" || 
             paymentIdStr.includes("auth_only");
 
           const keyId = process.env.RAZORPAY_KEY_ID;
-          let isCaptured = !isAuthOnly;
 
-          // If live Razorpay keys are configured, verify capture status directly via REST API
-          if (keyId && razorpayKeySecret && !keyId.includes("placeholder")) {
+          // Missing or placeholder gateway credentials must NEVER result in PAID
+          if (
+            !isAuthOnly && 
+            keyId && 
+            razorpayKeySecret && 
+            !keyId.includes("placeholder") && 
+            !razorpayKeySecret.includes("placeholder")
+          ) {
             try {
               const basicAuth = Buffer.from(`${keyId}:${razorpayKeySecret}`).toString("base64");
               const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentIdStr}`, {
                 headers: { Authorization: `Basic ${basicAuth}` },
+                signal: AbortSignal.timeout(5000),
               });
+
               if (rzpRes.ok) {
-                const payData = await rzpRes.json();
-                if (payData.order_id !== gatewayOrderId) {
-                  return NextResponse.json(
-                    { success: false, error: "Payment ID does not belong to this gateway order." },
-                    { status: 400 }
-                  );
+                let payData: any = null;
+                try {
+                  payData = await rzpRes.json();
+                } catch {
+                  // Malformed JSON from gateway must never result in PAID
+                  payData = null;
                 }
-                if (payData.amount !== pricing.grandTotalPaise) {
-                  return NextResponse.json(
-                    { success: false, error: "Payment amount recorded by gateway does not match order grand total." },
-                    { status: 400 }
-                  );
+
+                if (payData) {
+                  if (payData.order_id !== gatewayOrderId) {
+                    return NextResponse.json(
+                      { success: false, error: "Payment ID does not belong to this gateway order." },
+                      { status: 400 }
+                    );
+                  }
+                  if (payData.amount !== pricing.grandTotalPaise) {
+                    return NextResponse.json(
+                      { success: false, error: "Payment amount recorded by gateway does not match order grand total." },
+                      { status: 400 }
+                    );
+                  }
+                  if (payData.currency !== "INR") {
+                    return NextResponse.json(
+                      { success: false, error: "Payment currency is not INR." },
+                      { status: 400 }
+                    );
+                  }
+                  if (payData.status === "captured" && payData.id === paymentIdStr) {
+                    isCaptured = true;
+                  }
                 }
-                if (payData.currency !== "INR") {
-                  return NextResponse.json(
-                    { success: false, error: "Payment currency is not INR." },
-                    { status: 400 }
-                  );
-                }
-                isCaptured = payData.status === "captured";
+              } else {
+                // Non-200 responses (e.g. HTTP 401 Unauthorized, HTTP 500) must NEVER result in PAID
+                recordSecurityEvent(
+                  "GATEWAY_VERIFICATION_NON_200",
+                  email,
+                  `Razorpay API returned HTTP ${rzpRes.status} for payment ${paymentIdStr}`,
+                  "HIGH"
+                );
               }
             } catch (apiErr) {
-              console.warn("Razorpay API payment verification note:", apiErr);
+              // Network timeouts, connection resets, and exceptions must NEVER result in PAID
+              console.warn("Razorpay API payment verification network/timeout error:", apiErr);
+              recordSecurityEvent(
+                "GATEWAY_VERIFICATION_NETWORK_ERROR",
+                email,
+                `Razorpay payment verification exception: ${(apiErr as any)?.message}`,
+                "MEDIUM"
+              );
             }
           }
 
@@ -316,12 +391,12 @@ export async function POST(request: Request) {
             initialStatus = "PAID";
             gatewayPaymentId = paymentIdStr;
             await updateOrderIntentStatusInDB(gatewayOrderId, "PAID", gatewayPaymentId);
-            recordSecurityEvent("WEBHOOK_PAYMENT_CAPTURED", email, `Order verified via Razorpay signature & capture (${paymentIdStr})`, "LOW");
+            recordSecurityEvent("WEBHOOK_PAYMENT_CAPTURED", email, `Order verified via Razorpay signature & server capture (${paymentIdStr})`, "LOW");
           } else {
-            // Payment authorized but pending capture: strictly PENDING_PAYMENT
+            // Uncertain, pending, authorization-only, or failed capture: strictly PENDING_PAYMENT
             initialStatus = "PENDING_PAYMENT";
-            gatewayPaymentId = paymentIdStr;
-            recordSecurityEvent("ORDER_STATUS_MUTATION", email, `Order ${gatewayOrderId} received authorization without capture; held in PENDING_PAYMENT`, "MEDIUM");
+            gatewayPaymentId = null; // Unverified payments must not store an authoritative payment ID
+            recordSecurityEvent("ORDER_STATUS_MUTATION", email, `Order ${gatewayOrderId} unverified or pending capture; held in PENDING_PAYMENT`, "MEDIUM");
           }
         } catch (err: any) {
           recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", email, `Signature check error: ${err.message}`, "HIGH");

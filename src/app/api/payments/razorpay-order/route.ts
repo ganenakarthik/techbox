@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
@@ -6,7 +7,7 @@ import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rate
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { createOrderIntentInDB } from "@/lib/neon";
-import { getSessionUser } from "@/lib/auth";
+import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -116,6 +117,14 @@ export async function POST(req: Request) {
       const session = await getSessionUser(req);
       const userId = session?.user?.id || null;
 
+      const checkoutToken = generateCheckoutToken({
+        gatewayOrderId: rzpOrder.id,
+        userId,
+        amountPaise: pricing.grandTotalPaise,
+      });
+      const checkoutTokenHash = crypto.createHash("sha256").update(checkoutToken).digest("hex");
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+
       await createOrderIntentInDB({
         gatewayOrderId: rzpOrder.id,
         userId,
@@ -129,6 +138,8 @@ export async function POST(req: Request) {
         grandTotalPaise: pricing.grandTotalPaise,
         currency: "INR",
         status: "CREATED",
+        checkoutTokenHash,
+        expiresAt,
       });
 
       return NextResponse.json({
@@ -137,6 +148,8 @@ export async function POST(req: Request) {
         amount: pricing.grandTotalPaise,
         currency: "INR",
         keyId,
+        checkoutToken,
+        expiresAt,
         pricing,
       });
     }
@@ -145,6 +158,14 @@ export async function POST(req: Request) {
     const simulatedOrderId = `order_test_${Math.floor(100000 + Math.random() * 900000)}`;
     const session = await getSessionUser(req);
     const userId = session?.user?.id || null;
+
+    const checkoutToken = generateCheckoutToken({
+      gatewayOrderId: simulatedOrderId,
+      userId,
+      amountPaise: pricing.grandTotalPaise,
+    });
+    const checkoutTokenHash = crypto.createHash("sha256").update(checkoutToken).digest("hex");
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
     await createOrderIntentInDB({
       gatewayOrderId: simulatedOrderId,
@@ -159,6 +180,8 @@ export async function POST(req: Request) {
       grandTotalPaise: pricing.grandTotalPaise,
       currency: "INR",
       status: "CREATED",
+      checkoutTokenHash,
+      expiresAt,
     });
 
     return NextResponse.json({
@@ -168,6 +191,8 @@ export async function POST(req: Request) {
       currency: "INR",
       keyId: "rzp_test_placeholder",
       isSimulation: true,
+      checkoutToken,
+      expiresAt,
       pricing,
     });
   } catch (error) {

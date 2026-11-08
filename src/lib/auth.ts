@@ -162,3 +162,39 @@ export async function requireAdmin(req: Request | NextRequest) {
 
   return { session, errorResponse: null };
 }
+
+/**
+ * Generates an authoritative HMAC-signed checkout token binding the gateway order to user/guest & amount.
+ */
+export function generateCheckoutToken(params: {
+  gatewayOrderId: string;
+  userId?: string | null;
+  amountPaise: number;
+}): string {
+  const secret = getSessionSecret();
+  const payload = `${params.gatewayOrderId}:${params.userId || "GUEST"}:${params.amountPaise}`;
+  const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
+  return `${payload}.${hmac}`;
+}
+
+/**
+ * Validates the checkout token against the expected gateway order, user/guest, and amount.
+ */
+export function verifyCheckoutToken(
+  token: string | undefined | null,
+  expected: {
+    gatewayOrderId: string;
+    userId?: string | null;
+    amountPaise: number;
+  }
+): boolean {
+  if (!token || typeof token !== "string" || !token.includes(".")) return false;
+  const secret = getSessionSecret();
+  const expectedPayload = `${expected.gatewayOrderId}:${expected.userId || "GUEST"}:${expected.amountPaise}`;
+  const expectedHmac = crypto.createHmac("sha256", secret).update(expectedPayload).digest("hex");
+  const expectedToken = `${expectedPayload}.${expectedHmac}`;
+
+  const a = Buffer.from(token);
+  const b = Buffer.from(expectedToken);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}

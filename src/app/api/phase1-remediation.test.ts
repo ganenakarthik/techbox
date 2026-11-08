@@ -189,47 +189,70 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
     });
 
     it("cryptographically verifies authentic Razorpay payment signatures and marks order PAID", async () => {
+      process.env.RAZORPAY_KEY_ID = "rzp_live_test_valid_key";
       const gatewayOrderId = "order_test_valid_gateway_order_456";
       const paymentId = "pay_test_valid_payment_789";
 
-      // Compute authentic Razorpay signature using the server's key secret
-      const bodyToSign = `${gatewayOrderId}|${paymentId}`;
-      const validSignature = crypto
-        .createHmac("sha256", testRazorpaySecret)
-        .update(bodyToSign)
-        .digest("hex");
+      const origFetch = global.fetch;
+      global.fetch = (async (url: any) => {
+        if (typeof url === "string" && url.includes("/v1/payments/")) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              id: paymentId,
+              order_id: gatewayOrderId,
+              amount: 52600, // ₹477 + ₹49 standard shipping
+              currency: "INR",
+              status: "captured",
+            }),
+          } as any;
+        }
+        return origFetch(url);
+      }) as any;
 
-      const req = new Request("http://localhost:3000/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${customerToken}`,
-        },
-        body: JSON.stringify({
-          customerName: "Verified Maker",
-          email: "verified@test.com",
-          address: "Valid Delivery Lab, Bengaluru",
-          paymentMethod: "RAZORPAY",
-          razorpayOrderId: gatewayOrderId,
-          paymentId: paymentId,
-          razorpaySignature: validSignature,
-          items: [
-            {
-              id: "prt-001-arduino-uno-r3",
-              name: "Arduino UNO R3",
-              price: 477,
-              quantity: 1,
-            },
-          ],
-        }),
-      });
+      try {
+        // Compute authentic Razorpay signature using the server's key secret
+        const bodyToSign = `${gatewayOrderId}|${paymentId}`;
+        const validSignature = crypto
+          .createHmac("sha256", testRazorpaySecret)
+          .update(bodyToSign)
+          .digest("hex");
 
-      const res = await createOrder(req);
-      expect(res.status).toBe(200);
-      const data = await res.json();
-      expect(data.success).toBe(true);
-      expect(data.order.status).toBe("PAID");
-      expect(data.order.gatewayPaymentId).toBe(paymentId);
+        const req = new Request("http://localhost:3000/api/orders", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${customerToken}`,
+          },
+          body: JSON.stringify({
+            customerName: "Verified Maker",
+            email: "verified@test.com",
+            address: "Valid Delivery Lab, Bengaluru",
+            paymentMethod: "RAZORPAY",
+            razorpayOrderId: gatewayOrderId,
+            paymentId: paymentId,
+            razorpaySignature: validSignature,
+            items: [
+              {
+                id: "prt-001-arduino-uno-r3",
+                name: "Arduino UNO R3",
+                price: 477,
+                quantity: 1,
+              },
+            ],
+          }),
+        });
+
+        const res = await createOrder(req);
+        expect(res.status).toBe(200);
+        const data = await res.json();
+        expect(data.success).toBe(true);
+        expect(data.order.status).toBe("PAID");
+        expect(data.order.gatewayPaymentId).toBe(paymentId);
+      } finally {
+        global.fetch = origFetch;
+      }
     });
 
     it("webhook rejects forged signatures", async () => {
