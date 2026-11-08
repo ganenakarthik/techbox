@@ -233,6 +233,22 @@ export async function verifySignedQuote(quote: SignedQuote): Promise<{
     return { isValid: false, reason: "Quote has expired (48-hour validity period exceeded). Please recalculate." };
   }
 
+  // 1.1 Inconsistency & Tamper Defense: Ensure rupee representation matches integer paise
+  if (
+    quote.subtotalRupees !== undefined &&
+    quote.subtotalPaise !== undefined &&
+    quote.subtotalRupees !== Math.round(quote.subtotalPaise / 100)
+  ) {
+    return { isValid: false, reason: "Quote rupee/paise representation mismatch. Subtotal has been tampered with." };
+  }
+  if (
+    quote.grandTotalRupees !== undefined &&
+    quote.grandTotalPaise !== undefined &&
+    quote.grandTotalRupees !== Math.round(quote.grandTotalPaise / 100)
+  ) {
+    return { isValid: false, reason: "Quote rupee/paise representation mismatch. Grand total has been tampered with." };
+  }
+
   // 2. Compute parameters hash
   const currentParamsHash = quote.paramsHash || hashParams(quote.params);
 

@@ -286,6 +286,60 @@ export async function ensureDatabaseSchema() {
       );
     `.catch(() => {});
 
+    // 5.2 Partial Unique Index on gateway_order_id (Safe concurrency & deduplication)
+    await sql`
+      DELETE FROM orders a USING orders b
+      WHERE a.created_at > b.created_at
+        AND a.gateway_order_id = b.gateway_order_id
+        AND a.gateway_order_id IS NOT NULL;
+    `.catch(() => {});
+
+    await sql`
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_order_id 
+      ON orders (gateway_order_id) 
+      WHERE gateway_order_id IS NOT NULL;
+    `.catch(() => {});
+
+    // 5.3 Order Intents Table (Authoritative Server-Side Intent & Price Binding)
+    await sql`
+      CREATE TABLE IF NOT EXISTS order_intents (
+        gateway_order_id VARCHAR(128) PRIMARY KEY,
+        user_id VARCHAR(64),
+        customer_name VARCHAR(255),
+        email VARCHAR(255),
+        phone VARCHAR(32),
+        address TEXT,
+        items JSONB NOT NULL,
+        subtotal NUMERIC(10, 2) NOT NULL,
+        discount_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        coupon_code VARCHAR(32),
+        gst_amount NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        shipping_fee NUMERIC(10, 2) NOT NULL DEFAULT 0,
+        grand_total NUMERIC(10, 2) NOT NULL,
+        grand_total_paise BIGINT NOT NULL,
+        currency VARCHAR(16) NOT NULL DEFAULT 'INR',
+        status VARCHAR(32) NOT NULL DEFAULT 'CREATED',
+        gateway_payment_id VARCHAR(128),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
+    // 5.4 Razorpay Webhook Events Ledger (Strict Deduplication & Replay Defense)
+    await sql`
+      CREATE TABLE IF NOT EXISTS webhook_events (
+        event_id VARCHAR(64) PRIMARY KEY,
+        event_type VARCHAR(64) NOT NULL,
+        gateway_order_id VARCHAR(128),
+        payment_id VARCHAR(128),
+        processed_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_webhook_events_gateway_order ON webhook_events (gateway_order_id);
+    `.catch(() => {});
+
     // 6. Discount Coupons Table
     await sql`
       CREATE TABLE IF NOT EXISTS coupons (
@@ -466,6 +520,8 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
   return items;
 }
 
+const inMemoryOrderCreationLocks = new Map<string, Promise<DBOrder>>();
+
 /**
  * Order creation: Uses Neon Pool transaction with atomic stock checks, coupon verification,
  * and complete order_items relational insertion.
@@ -482,152 +538,193 @@ export async function createOrderInDB(
     grandTotalPaise?: number;
   }
 ): Promise<DBOrder> {
-  const isValidUtr = Boolean(orderData.utrNumber && orderData.utrNumber.trim().length >= 10);
-  const defaultStatus =
-    orderData.status ||
-    (orderData.paymentMethod === "COD"
-      ? "COD_PENDING"
-      : isValidUtr
-      ? "VERIFIED"
-      : "UTR_PENDING");
-
-  const orderId = orderData.id || `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
-  const grandTotalPaise = orderData.grandTotalPaise || Math.round(orderData.grandTotal * 100);
-
-  // Idempotency guard: If an order already exists for this gatewayOrderId, return it immediately
-  // Prevents duplicate order creation and duplicate stock deductions on retries or double submissions
   if (orderData.gatewayOrderId) {
-    const existing = await getOrderByGatewayOrderIdFromDB(orderData.gatewayOrderId);
-    if (existing) {
-      return existing;
+    const activeLock = inMemoryOrderCreationLocks.get(orderData.gatewayOrderId);
+    if (activeLock) {
+      return activeLock;
     }
   }
 
-  const newOrder: DBOrder = {
-    ...orderData,
-    id: orderId,
-    status: defaultStatus,
-    grandTotalPaise,
-    createdAt: new Date().toISOString(),
-  };
+  const doCreate = async (): Promise<DBOrder> => {
+    const isValidUtr = Boolean(orderData.utrNumber && orderData.utrNumber.trim().length >= 10);
+    const defaultStatus =
+      orderData.status ||
+      (orderData.paymentMethod === "COD"
+        ? "COD_PENDING"
+        : isValidUtr
+        ? "VERIFIED"
+        : "UTR_PENDING");
 
-  if (pool) {
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
+    const orderId = orderData.id || `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+    const grandTotalPaise = orderData.grandTotalPaise || Math.round(orderData.grandTotal * 100);
 
-      // 1. Atomic inventory check & decrement (Zero overselling)
-      for (const it of newOrder.items) {
-        if (!it.id) continue;
-        const qty = Math.max(1, Math.floor(it.quantity || 1));
-        const res = await client.query(
-          `UPDATE products 
-           SET stock_quantity = stock_quantity - $2,
-               stock_status = CASE WHEN stock_quantity - $2 <= 0 THEN 'Out of Stock' ELSE stock_status END,
-               updated_at = now()
-           WHERE id = $1 AND stock_quantity >= $2`,
-          [it.id, qty]
-        );
+    // Idempotency guard: If an order already exists for this gatewayOrderId, return it immediately
+    // Prevents duplicate order creation and duplicate stock deductions on retries or double submissions
+    if (orderData.gatewayOrderId) {
+      const existing = await getOrderByGatewayOrderIdFromDB(orderData.gatewayOrderId);
+      if (existing) {
+        return existing;
+      }
+    }
 
-        if (res.rowCount === 0) {
-          const check = await client.query(`SELECT stock_quantity, name FROM products WHERE id = $1`, [it.id]);
-          if (check.rowCount && check.rowCount > 0) {
-            throw new Error(`Insufficient warehouse stock for '${check.rows[0].name}'. Available: ${check.rows[0].stock_quantity}`);
+    const newOrder: DBOrder = {
+      ...orderData,
+      id: orderId,
+      status: defaultStatus,
+      grandTotalPaise,
+      createdAt: new Date().toISOString(),
+    };
+
+    if (pool) {
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+
+        // 0. Concurrency & Idempotency Lock: If gatewayOrderId is supplied, acquire transaction-scoped advisory lock
+        if (newOrder.gatewayOrderId) {
+          await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [newOrder.gatewayOrderId]);
+          
+          // Authoritative duplicate check inside locked transaction boundary
+          const existingOrderRes = await client.query(
+            `SELECT * FROM orders WHERE gateway_order_id = $1 LIMIT 1`,
+            [newOrder.gatewayOrderId]
+          );
+          if (existingOrderRes.rowCount && existingOrderRes.rowCount > 0) {
+            await client.query("COMMIT");
+            return existingOrderRes.rows[0] as unknown as DBOrder;
           }
         }
 
-        // Ledger audit trail
-        await client.query(
-          `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
-           VALUES ($1, $2, $3, 'ORDER_SALE', $4, $5, now())`,
-          [`LEDGER-${crypto.randomUUID()}`, it.id, -qty, orderId, `Stock deducted for Order ${orderId}`]
-        ).catch(() => {});
-      }
+        // 1. Atomic inventory check & decrement (Zero overselling)
+        for (const it of newOrder.items) {
+          if (!it.id) continue;
+          const qty = Math.max(1, Math.floor(it.quantity || 1));
+          const res = await client.query(
+            `UPDATE products 
+             SET stock_quantity = stock_quantity - $2,
+                 stock_status = CASE WHEN stock_quantity - $2 <= 0 THEN 'Out of Stock' ELSE stock_status END,
+                 updated_at = now()
+             WHERE id = $1 AND stock_quantity >= $2`,
+            [it.id, qty]
+          );
 
-      // 2. Atomic coupon usage increment if coupon applied
-      if (newOrder.couponCode) {
-        const coupRes = await client.query(
-          `UPDATE coupons 
-           SET used_count = used_count + 1 
-           WHERE UPPER(code) = UPPER($1) 
-             AND is_active = true 
-             AND (usage_limit IS NULL OR used_count < usage_limit)
-             AND (expires_at IS NULL OR expires_at > now())`,
-          [newOrder.couponCode]
-        );
-        if (coupRes.rowCount === 0) {
-          throw new Error(`Coupon '${newOrder.couponCode}' is invalid, expired, or fully redeemed.`);
+          if (res.rowCount === 0) {
+            const check = await client.query(`SELECT stock_quantity, name FROM products WHERE id = $1`, [it.id]);
+            if (check.rowCount && check.rowCount > 0) {
+              throw new Error(`Insufficient warehouse stock for '${check.rows[0].name}'. Available: ${check.rows[0].stock_quantity}`);
+            }
+          }
+
+          // Ledger audit trail
+          await client.query(
+            `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+             VALUES ($1, $2, $3, 'ORDER_SALE', $4, $5, now())`,
+            [`LEDGER-${crypto.randomUUID()}`, it.id, -qty, orderId, `Stock deducted for Order ${orderId}`]
+          ).catch(() => {});
         }
-      }
 
-      // 3. Insert order with ALL columns
-      await client.query(
-        `INSERT INTO orders (
-          id, user_id, customer_name, email, phone, address, items,
-          subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
-          grand_total, grand_total_paise, gateway_order_id, payment_method, status, created_at, updated_at
-        ) VALUES (
-          $1, $2, $3, $4, $5, $6, $7,
-          $8, $9, $10, $11, $12,
-          $13, $14, $15, $16, $17, now(), now()
-        )`,
-        [
-          orderId,
-          newOrder.userId || null,
-          newOrder.customerName,
-          newOrder.email,
-          newOrder.phone || null,
-          newOrder.address,
-          JSON.stringify(newOrder.items),
-          newOrder.subtotal,
-          newOrder.discountAmount || 0,
-          newOrder.couponCode || null,
-          newOrder.gstAmount,
-          newOrder.shippingFee,
-          newOrder.grandTotal,
-          grandTotalPaise,
-          newOrder.gatewayOrderId || null,
-          newOrder.paymentMethod || "RAZORPAY",
-          newOrder.status,
-        ]
-      );
+        // 2. Atomic coupon usage increment if coupon applied
+        if (newOrder.couponCode) {
+          const coupRes = await client.query(
+            `UPDATE coupons 
+             SET used_count = used_count + 1 
+             WHERE UPPER(code) = UPPER($1) 
+               AND is_active = true 
+               AND (usage_limit IS NULL OR used_count < usage_limit)
+               AND (expires_at IS NULL OR expires_at > now())`,
+            [newOrder.couponCode]
+          );
+          if (coupRes.rowCount === 0) {
+            throw new Error(`Coupon '${newOrder.couponCode}' is invalid, expired, or fully redeemed.`);
+          }
+        }
 
-      // 4. Insert into order_items relational table
-      for (const it of newOrder.items) {
+        // 3. Insert order with ALL columns
         await client.query(
-          `INSERT INTO order_items (
-            id, order_id, product_id, sku, product_name, unit_price, quantity, total_price, hsn_code
+          `INSERT INTO orders (
+            id, user_id, customer_name, email, phone, address, items,
+            subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
+            grand_total, grand_total_paise, gateway_order_id, payment_method, status, created_at, updated_at
           ) VALUES (
-            $1, $2, $3, $4, $5, $6, $7, $8, $9
+            $1, $2, $3, $4, $5, $6, $7,
+            $8, $9, $10, $11, $12,
+            $13, $14, $15, $16, $17, now(), now()
           )`,
           [
-            crypto.randomUUID(),
             orderId,
-            it.id || null,
-            it.sku || "SKU-GEN",
-            it.name,
-            it.price,
-            it.quantity,
-            it.price * it.quantity,
-            it.hsnCode || "85423100",
+            newOrder.userId || null,
+            newOrder.customerName,
+            newOrder.email,
+            newOrder.phone || null,
+            newOrder.address,
+            JSON.stringify(newOrder.items),
+            newOrder.subtotal,
+            newOrder.discountAmount || 0,
+            newOrder.couponCode || null,
+            newOrder.gstAmount,
+            newOrder.shippingFee,
+            newOrder.grandTotal,
+            grandTotalPaise,
+            newOrder.gatewayOrderId || null,
+            newOrder.paymentMethod || "RAZORPAY",
+            newOrder.status,
           ]
-        ).catch(() => {});
-      }
+        );
 
-      await client.query("COMMIT");
-    } catch (err) {
-      await client.query("ROLLBACK");
-      throw err;
-    } finally {
-      client.release();
+        // 4. Insert into order_items relational table
+        for (const it of newOrder.items) {
+          await client.query(
+            `INSERT INTO order_items (
+              id, order_id, product_id, sku, product_name, unit_price, quantity, total_price, hsn_code
+            ) VALUES (
+              $1, $2, $3, $4, $5, $6, $7, $8, $9
+            )`,
+            [
+              crypto.randomUUID(),
+              orderId,
+              it.id || null,
+              it.sku || "SKU-GEN",
+              it.name,
+              it.price,
+              it.quantity,
+              it.price * it.quantity,
+              it.hsnCode || "85423100",
+            ]
+          ).catch(() => {});
+        }
+
+        await client.query("COMMIT");
+      } catch (err: any) {
+        await client.query("ROLLBACK");
+        // If unique constraint violation on gateway_order_id, return existing order safely
+        if (err?.code === "23505" && newOrder.gatewayOrderId) {
+          const existingAfterConflict = await getOrderByGatewayOrderIdFromDB(newOrder.gatewayOrderId);
+          if (existingAfterConflict) return existingAfterConflict;
+        }
+        throw err;
+      } finally {
+        client.release();
+      }
+    } else if (process.env.NODE_ENV === "production") {
+      // FAIL-HARD: Never fall back to transient memory in production!
+      throw new Error("Database connection unavailable in production. Cannot place order.");
     }
-  } else if (process.env.NODE_ENV === "production") {
-    // FAIL-HARD: Never fall back to transient memory in production!
-    throw new Error("Database connection unavailable in production. Cannot place order.");
+
+    inMemoryOrders.unshift(newOrder);
+    return newOrder;
+  };
+
+  if (orderData.gatewayOrderId) {
+    const promise = doCreate();
+    inMemoryOrderCreationLocks.set(orderData.gatewayOrderId, promise);
+    try {
+      return await promise;
+    } finally {
+      inMemoryOrderCreationLocks.delete(orderData.gatewayOrderId);
+    }
   }
 
-  inMemoryOrders.unshift(newOrder);
-  return newOrder;
+  return doCreate();
 }
 
 /**
@@ -727,6 +824,245 @@ export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Pr
 
   const found = inMemoryOrders.find((o) => o.gatewayOrderId === gatewayOrderId);
   return found || null;
+}
+
+// =========================================================================
+// ORDER INTENTS & WEBHOOK IDEMPOTENCY SYSTEM (PHASE 2 REMEDIATION)
+// =========================================================================
+
+export interface DBOrderIntent {
+  gatewayOrderId: string;
+  userId?: string | null;
+  customerName?: string | null;
+  email?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  items: any[];
+  subtotal: number;
+  discountAmount?: number;
+  couponCode?: string | null;
+  gstAmount: number;
+  shippingFee: number;
+  grandTotal: number;
+  grandTotalPaise: number;
+  currency: string;
+  status: "CREATED" | "PAID" | "EXPIRED" | "CANCELLED";
+  gatewayPaymentId?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const inMemoryOrderIntents: Record<string, DBOrderIntent> = {};
+export const inMemoryWebhookEvents = new Set<string>();
+
+/**
+ * Persist an authoritative server-side order intent bound to a Gateway Order ID
+ */
+export async function createOrderIntentInDB(
+  intent: Omit<DBOrderIntent, "createdAt" | "updatedAt">
+): Promise<DBOrderIntent> {
+  const fullIntent: DBOrderIntent = {
+    ...intent,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+
+  inMemoryOrderIntents[intent.gatewayOrderId] = fullIntent;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query(
+        `INSERT INTO order_intents (
+          gateway_order_id, user_id, customer_name, email, phone, address, items,
+          subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
+          grand_total, grand_total_paise, currency, status, created_at, updated_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, $7,
+          $8, $9, $10, $11, $12,
+          $13, $14, $15, $16, now(), now()
+        )
+        ON CONFLICT (gateway_order_id) DO UPDATE SET
+          items = EXCLUDED.items,
+          grand_total = EXCLUDED.grand_total,
+          grand_total_paise = EXCLUDED.grand_total_paise,
+          updated_at = now()`,
+        [
+          intent.gatewayOrderId,
+          intent.userId || null,
+          intent.customerName || null,
+          intent.email || null,
+          intent.phone || null,
+          intent.address || null,
+          JSON.stringify(intent.items),
+          intent.subtotal,
+          intent.discountAmount || 0,
+          intent.couponCode || null,
+          intent.gstAmount,
+          intent.shippingFee,
+          intent.grandTotal,
+          intent.grandTotalPaise,
+          intent.currency || "INR",
+          intent.status || "CREATED",
+        ]
+      );
+    } catch (err) {
+      console.warn("Neon DB createOrderIntent pool note:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  return fullIntent;
+}
+
+/**
+ * Fetch an authoritative order intent by Gateway Order ID
+ */
+export async function getOrderIntentFromDB(gatewayOrderId: string): Promise<DBOrderIntent | null> {
+  if (!gatewayOrderId) return null;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `SELECT * FROM order_intents WHERE gateway_order_id = $1 LIMIT 1`,
+        [gatewayOrderId]
+      );
+      if (res.rowCount && res.rowCount > 0) {
+        const row = res.rows[0];
+        return {
+          gatewayOrderId: row.gateway_order_id,
+          userId: row.user_id,
+          customerName: row.customer_name,
+          email: row.email,
+          phone: row.phone,
+          address: row.address,
+          items: typeof row.items === "string" ? JSON.parse(row.items) : row.items,
+          subtotal: Number(row.subtotal),
+          discountAmount: Number(row.discount_amount),
+          couponCode: row.coupon_code,
+          gstAmount: Number(row.gst_amount),
+          shippingFee: Number(row.shipping_fee),
+          grandTotal: Number(row.grand_total),
+          grandTotalPaise: Number(row.grand_total_paise),
+          currency: row.currency || "INR",
+          status: row.status,
+          gatewayPaymentId: row.gateway_payment_id,
+          createdAt: row.created_at,
+          updatedAt: row.updated_at,
+        };
+      }
+    } catch (err) {
+      console.warn("Neon DB getOrderIntent pool note:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  return inMemoryOrderIntents[gatewayOrderId] || null;
+}
+
+/**
+ * Update the status of an order intent
+ */
+export async function updateOrderIntentStatusInDB(
+  gatewayOrderId: string,
+  status: DBOrderIntent["status"],
+  paymentId?: string
+): Promise<boolean> {
+  if (!gatewayOrderId) return false;
+
+  if (inMemoryOrderIntents[gatewayOrderId]) {
+    inMemoryOrderIntents[gatewayOrderId].status = status;
+    if (paymentId) inMemoryOrderIntents[gatewayOrderId].gatewayPaymentId = paymentId;
+  }
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query(
+        `UPDATE order_intents 
+         SET status = $1, 
+             gateway_payment_id = COALESCE($2, gateway_payment_id), 
+             updated_at = now()
+         WHERE gateway_order_id = $3`,
+        [status, paymentId || null, gatewayOrderId]
+      );
+      return true;
+    } catch (err) {
+      console.warn("Neon DB updateOrderIntentStatus pool note:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  return true;
+}
+
+/**
+ * Check if a Razorpay payment ID has already been redeemed in an order (Replay Protection)
+ */
+export async function isPaymentIdRedeemed(paymentId: string): Promise<boolean> {
+  if (!paymentId) return false;
+
+  const inMem = inMemoryOrders.some((o) => o.gatewayPaymentId === paymentId);
+  if (inMem) return true;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `SELECT 1 FROM orders WHERE gateway_payment_id = $1 LIMIT 1`,
+        [paymentId]
+      );
+      return (res.rowCount || 0) > 0;
+    } catch (err) {
+      console.warn("Neon DB isPaymentIdRedeemed note:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  return false;
+}
+
+/**
+ * Record a webhook event for strict at-most-once deduplication
+ * Returns true if new event, false if duplicate event already processed.
+ */
+export async function recordWebhookEventInDB(
+  eventId: string,
+  eventType: string,
+  gatewayOrderId?: string,
+  paymentId?: string
+): Promise<boolean> {
+  if (!eventId) return true;
+
+  if (inMemoryWebhookEvents.has(eventId)) {
+    return false; // Already processed!
+  }
+  inMemoryWebhookEvents.add(eventId);
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `INSERT INTO webhook_events (event_id, event_type, gateway_order_id, payment_id, processed_at)
+         VALUES ($1, $2, $3, $4, now())
+         ON CONFLICT (event_id) DO NOTHING`,
+        [eventId, eventType, gatewayOrderId || null, paymentId || null]
+      );
+      return (res.rowCount || 0) > 0;
+    } catch (err) {
+      console.warn("Neon DB recordWebhookEvent error:", err);
+      return false;
+    } finally {
+      client.release();
+    }
+  }
+
+  return true;
 }
 
 /**

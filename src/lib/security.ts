@@ -128,20 +128,5 @@ export async function verifyPassword(password: string, storedHash: string): Prom
   }
 }
 
-const BYPASS_SECRET = process.env.BYPASS_SECRET || "PARTSLY_DEV_BYPASS_TOKEN_SECRET_32_CHARS";
-
-export async function createSignedBypassToken(): Promise<string> {
-  const timestampHex = Date.now().toString(16);
-  const sig = crypto.createHmac("sha256", BYPASS_SECRET).update(timestampHex).digest("hex");
-  return `${timestampHex}.${sig}`;
-}
-
-export async function verifySignedBypassToken(token?: string | null): Promise<boolean> {
-  if (!token || typeof token !== "string" || !token.includes(".")) return false;
-  const [timestampHex, sig] = token.split(".");
-  if (!timestampHex || !sig || sig.length !== 64) return false;
-  const expected = crypto.createHmac("sha256", BYPASS_SECRET).update(timestampHex).digest("hex");
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expected);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
+// Re-export consolidated bypass signing functions
+export { createSignedBypassToken, verifySignedBypassToken } from "./bypass";

@@ -5,6 +5,8 @@ import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
+import { createOrderIntentInDB } from "@/lib/neon";
+import { getSessionUser } from "@/lib/auth";
 
 export async function POST(req: Request) {
   try {
@@ -111,6 +113,23 @@ export async function POST(req: Request) {
       }
 
       const rzpOrder = await rzpResponse.json();
+      const session = await getSessionUser(req);
+      const userId = session?.user?.id || null;
+
+      await createOrderIntentInDB({
+        gatewayOrderId: rzpOrder.id,
+        userId,
+        items: verifiedItems,
+        subtotal: pricing.subtotalRupees,
+        discountAmount: pricing.discountRupees,
+        couponCode: couponCode || null,
+        gstAmount: pricing.gstRupees,
+        shippingFee: pricing.shippingRupees,
+        grandTotal: pricing.grandTotalRupees,
+        grandTotalPaise: pricing.grandTotalPaise,
+        currency: "INR",
+        status: "CREATED",
+      });
 
       return NextResponse.json({
         success: true,
@@ -124,6 +143,23 @@ export async function POST(req: Request) {
 
     // 4. Pre-Launch / Test Mode Fallback
     const simulatedOrderId = `order_test_${Math.floor(100000 + Math.random() * 900000)}`;
+    const session = await getSessionUser(req);
+    const userId = session?.user?.id || null;
+
+    await createOrderIntentInDB({
+      gatewayOrderId: simulatedOrderId,
+      userId,
+      items: verifiedItems,
+      subtotal: pricing.subtotalRupees,
+      discountAmount: pricing.discountRupees,
+      couponCode: couponCode || null,
+      gstAmount: pricing.gstRupees,
+      shippingFee: pricing.shippingRupees,
+      grandTotal: pricing.grandTotalRupees,
+      grandTotalPaise: pricing.grandTotalPaise,
+      currency: "INR",
+      status: "CREATED",
+    });
 
     return NextResponse.json({
       success: true,

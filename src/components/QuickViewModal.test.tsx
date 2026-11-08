@@ -21,6 +21,8 @@ const mockProduct: ComponentItem = {
   image: "/products/esp32.jpg",
   description: "High-performance IoT microcontroller.",
   badge: "Featured Board",
+  techSpecs: { CPU: "Xtensa LX6", Wireless: "WiFi & BLE" },
+  whatsIncluded: ["1x ESP32 DevKit"],
 };
 
 const renderWithCart = (ui: React.ReactElement) => {

@@ -149,12 +149,10 @@ describe("API Security & Authorization Test Suite", () => {
     it("rejects order when client alters the signed PCB quote price", async () => {
       const quote = await generatePCBQuote({
         layers: 2,
-        dimensions: { width: 100, length: 100, unit: "mm" },
+        widthMm: 100,
+        heightMm: 100,
         quantity: 10,
-        thickness: 1.6,
-        color: "Green",
         surfaceFinish: "HASL",
-        copperWeight: "1oz",
       });
 
       // Attacker tampers with the subtotal to ₹1

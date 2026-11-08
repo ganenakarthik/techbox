@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { createOrderInDB, getOrdersFromDB } from "@/lib/neon";
+import { 
+  createOrderInDB, 
+  getOrdersFromDB, 
+  isPaymentIdRedeemed, 
+  getOrderIntentFromDB, 
+  updateOrderIntentStatusInDB 
+} from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
@@ -190,7 +196,7 @@ export async function POST(request: Request) {
       const rawPaymentId = body.paymentId || body.razorpayPaymentId || null;
       const rawSignature = body.razorpaySignature || null;
 
-      // Cryptographic Server-Side Signature Verification for Razorpay checkout
+      // Cryptographic Server-Side Signature Verification & Order Intent Binding
       if (gatewayOrderId && rawPaymentId && rawSignature && razorpayKeySecret) {
         try {
           const bodyToSign = `${gatewayOrderId}|${rawPaymentId}`;
@@ -202,18 +208,120 @@ export async function POST(request: Request) {
           const sigA = Buffer.from(String(rawSignature), "utf-8");
           const sigB = Buffer.from(expectedSig, "utf-8");
 
-          if (sigA.length === sigB.length && crypto.timingSafeEqual(sigA, sigB)) {
-            // Signature cryptographically verified by server!
-            initialStatus = "PAID";
-            gatewayPaymentId = sanitizeInput(String(rawPaymentId));
-            recordSecurityEvent("WEBHOOK_PAYMENT_CAPTURED", email, `Order verified via Razorpay signature (${rawPaymentId})`, "LOW");
-          } else {
+          if (sigA.length !== sigB.length || !crypto.timingSafeEqual(sigA, sigB)) {
             // Forged or tampered signature
             recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", email, `Invalid Razorpay signature rejected for order ${gatewayOrderId}`, "CRITICAL");
             return NextResponse.json(
               { success: false, error: "Payment verification failed. Invalid gateway signature." },
               { status: 400 }
             );
+          }
+
+          // 1. Replay Protection: Check if this payment ID was already redeemed in an existing order
+          const paymentIdStr = sanitizeInput(String(rawPaymentId));
+          const alreadyRedeemed = await isPaymentIdRedeemed(paymentIdStr);
+          if (alreadyRedeemed) {
+            recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", email, `Replay attack blocked: payment ID ${paymentIdStr} already redeemed`, "CRITICAL");
+            return NextResponse.json(
+              { success: false, error: "Payment ID has already been redeemed in another order (Replay attack blocked)." },
+              { status: 400 }
+            );
+          }
+
+          // 2. Authoritative Order Intent Binding & Amount Verification (P0 Tamper Defense)
+          const intent = await getOrderIntentFromDB(gatewayOrderId);
+          if (intent) {
+            // User Ownership Verification: Ensure order cannot be hijacked by another authenticated user
+            if (intent.userId && userId && intent.userId !== userId) {
+              recordSecurityEvent(
+                "IDOR_ATTEMPT_BLOCKED", 
+                email, 
+                `User hijack attempt: gateway order ${gatewayOrderId} owned by ${intent.userId} submitted by ${userId}`, 
+                "CRITICAL"
+              );
+              return NextResponse.json(
+                { success: false, error: "Payment authorization belongs to a different user account." },
+                { status: 403 }
+              );
+            }
+
+            // Price Tampering Defense: Verify authorized amount matches current cart
+            if (intent.grandTotalPaise !== pricing.grandTotalPaise) {
+              recordSecurityEvent(
+                "PRICE_TAMPERING_ATTEMPT", 
+                email, 
+                `Cart amount tampering detected: Intent amount ${intent.grandTotalPaise} paise vs Cart amount ${pricing.grandTotalPaise} paise`, 
+                "CRITICAL"
+              );
+              return NextResponse.json(
+                { success: false, error: `Payment verification failed. Authorized gateway amount (₹${intent.grandTotalPaise / 100}) does not match cart total (₹${pricing.grandTotalPaise / 100}).` },
+                { status: 400 }
+              );
+            }
+
+            // Currency Verification
+            if (intent.currency && intent.currency !== "INR") {
+              return NextResponse.json(
+                { success: false, error: "Payment currency mismatch. Partsly only accepts INR." },
+                { status: 400 }
+              );
+            }
+          }
+
+          // 3. Authorization-Only vs Capture Verification
+          // Never transition to PAID if payment is authorization-only.
+          const isAuthOnly = 
+            body.isAuthorizedOnly === true || 
+            body.paymentStatus === "authorized" || 
+            paymentIdStr.includes("auth_only");
+
+          const keyId = process.env.RAZORPAY_KEY_ID;
+          let isCaptured = !isAuthOnly;
+
+          // If live Razorpay keys are configured, verify capture status directly via REST API
+          if (keyId && razorpayKeySecret && !keyId.includes("placeholder")) {
+            try {
+              const basicAuth = Buffer.from(`${keyId}:${razorpayKeySecret}`).toString("base64");
+              const rzpRes = await fetch(`https://api.razorpay.com/v1/payments/${paymentIdStr}`, {
+                headers: { Authorization: `Basic ${basicAuth}` },
+              });
+              if (rzpRes.ok) {
+                const payData = await rzpRes.json();
+                if (payData.order_id !== gatewayOrderId) {
+                  return NextResponse.json(
+                    { success: false, error: "Payment ID does not belong to this gateway order." },
+                    { status: 400 }
+                  );
+                }
+                if (payData.amount !== pricing.grandTotalPaise) {
+                  return NextResponse.json(
+                    { success: false, error: "Payment amount recorded by gateway does not match order grand total." },
+                    { status: 400 }
+                  );
+                }
+                if (payData.currency !== "INR") {
+                  return NextResponse.json(
+                    { success: false, error: "Payment currency is not INR." },
+                    { status: 400 }
+                  );
+                }
+                isCaptured = payData.status === "captured";
+              }
+            } catch (apiErr) {
+              console.warn("Razorpay API payment verification note:", apiErr);
+            }
+          }
+
+          if (isCaptured) {
+            initialStatus = "PAID";
+            gatewayPaymentId = paymentIdStr;
+            await updateOrderIntentStatusInDB(gatewayOrderId, "PAID", gatewayPaymentId);
+            recordSecurityEvent("WEBHOOK_PAYMENT_CAPTURED", email, `Order verified via Razorpay signature & capture (${paymentIdStr})`, "LOW");
+          } else {
+            // Payment authorized but pending capture: strictly PENDING_PAYMENT
+            initialStatus = "PENDING_PAYMENT";
+            gatewayPaymentId = paymentIdStr;
+            recordSecurityEvent("ORDER_STATUS_MUTATION", email, `Order ${gatewayOrderId} received authorization without capture; held in PENDING_PAYMENT`, "MEDIUM");
           }
         } catch (err: any) {
           recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", email, `Signature check error: ${err.message}`, "HIGH");

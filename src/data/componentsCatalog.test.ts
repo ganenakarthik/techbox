@@ -44,6 +44,7 @@ describe("Components Catalog & Pricing Engine", () => {
       manufacturer: "TestCorp",
       sku: "TEST-01",
       price: 100,
+      originalPrice: 120,
       stock: "In Stock",
       inStockCount: 500,
       specs: "Test Specs",

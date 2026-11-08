@@ -1,6 +1,13 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { pool, sql, updateOrderStatusInDB, getOrderByGatewayOrderIdFromDB } from "@/lib/neon";
+import { 
+  pool, 
+  sql, 
+  updateOrderStatusInDB, 
+  getOrderByGatewayOrderIdFromDB,
+  recordWebhookEventInDB,
+  updateOrderIntentStatusInDB
+} from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
 
 export async function POST(req: Request) {
@@ -44,27 +51,43 @@ export async function POST(req: Request) {
 
     const event = JSON.parse(rawBody);
     const eventType = event.event;
+    const paymentEntity = event?.payload?.payment?.entity;
+    const paymentId: string = paymentEntity?.id || event?.payload?.refund?.entity?.payment_id || "";
+    const gatewayOrderId: string = paymentEntity?.order_id || "";
+    const eventId: string = 
+      event.id || 
+      req.headers.get("x-razorpay-event-id") || 
+      `evt_${eventType}_${gatewayOrderId || paymentId}_${event.created_at || Date.now()}`;
+
+    // 0. Strict Webhook Event Deduplication (At-Most-Once Delivery Guarantee)
+    const isNewEvent = await recordWebhookEventInDB(eventId, eventType, gatewayOrderId, paymentId);
+    if (!isNewEvent) {
+      return NextResponse.json({
+        success: true,
+        message: "Webhook event already processed (idempotent).",
+        eventId,
+      }, { status: 200 });
+    }
+
+    const PAID_OR_FULFILLED_STATES = ["PAID", "PROCESSING", "PACKING", "DISPATCHED", "DELIVERED"];
 
     // 1. PAYMENT CAPTURED / ORDER PAID (Strict amount matching, only on gateway_order_id)
     if (eventType === "payment.captured" || eventType === "order.paid") {
-      const paymentEntity = event?.payload?.payment?.entity;
       if (!paymentEntity) {
         return NextResponse.json({ success: false, message: "Missing payment entity in payload" }, { status: 400 });
       }
 
-      const paymentId: string = paymentEntity.id;
-      const gatewayOrderId: string = paymentEntity.order_id;
       const grandTotalPaise: number = paymentEntity.amount;
       const customerEmail: string = paymentEntity.email || "customer";
 
-      // Idempotency Check: If already marked PAID, return success immediately without error
+      // Idempotency & Fulfilment Protection: If order already paid or fulfilled, return 200 immediately
       const existingOrder = await getOrderByGatewayOrderIdFromDB(gatewayOrderId);
-      if (existingOrder && existingOrder.status === "PAID") {
+      if (existingOrder && PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
         return NextResponse.json({
           success: true,
-          message: "Webhook event already processed (idempotent).",
+          message: `Webhook event already processed (idempotent - Order is in ${existingOrder.status}).`,
           orderId: existingOrder.id,
-        });
+        }, { status: 200 });
       }
 
       let rowsUpdated = 0;
@@ -72,13 +95,14 @@ export async function POST(req: Request) {
       if (pool) {
         const client = await pool.connect();
         try {
+          // Allows transition from PENDING_PAYMENT or retried PAYMENT_FAILED / UTR_PENDING
           const res = await client.query(
             `UPDATE orders 
              SET status = 'PAID', 
                  gateway_payment_id = $1, 
                  updated_at = now()
              WHERE gateway_order_id = $2
-               AND status = 'PENDING_PAYMENT'
+               AND status IN ('PENDING_PAYMENT', 'PAYMENT_FAILED', 'UTR_PENDING')
                AND grand_total_paise = $3
              RETURNING id, grand_total_paise, status`,
             [paymentId, gatewayOrderId, grandTotalPaise]
@@ -94,13 +118,16 @@ export async function POST(req: Request) {
               "LOW"
             );
           } else {
-            // Alert on mismatch: wrong amount, unknown gateway order ID, or expired order
-            recordSecurityEvent(
-              "WEBHOOK_PAYMENT_MISMATCH",
-              customerEmail,
-              `Payment capture anomaly: Gateway order [${gatewayOrderId}] could not transition to PAID with amount [${grandTotalPaise} paise]. Possible expired order or amount mismatch.`,
-              "CRITICAL"
-            );
+            // Check if order is already fulfilled or if this was an amount mismatch
+            const chkOrder = await getOrderByGatewayOrderIdFromDB(gatewayOrderId);
+            if (!chkOrder || !PAID_OR_FULFILLED_STATES.includes(chkOrder.status)) {
+              recordSecurityEvent(
+                "WEBHOOK_PAYMENT_MISMATCH",
+                customerEmail,
+                `Payment capture anomaly: Gateway order [${gatewayOrderId}] could not transition to PAID with amount [${grandTotalPaise} paise]. Possible expired order or amount mismatch.`,
+                "CRITICAL"
+              );
+            }
           }
         } finally {
           client.release();
@@ -113,7 +140,7 @@ export async function POST(req: Request) {
                 gateway_payment_id = ${paymentId}, 
                 updated_at = now()
             WHERE gateway_order_id = ${gatewayOrderId}
-              AND status = 'PENDING_PAYMENT'
+              AND status IN ('PENDING_PAYMENT', 'PAYMENT_FAILED', 'UTR_PENDING')
               AND grand_total_paise = ${grandTotalPaise}
             RETURNING id, grand_total_paise, status
           `;
@@ -123,11 +150,14 @@ export async function POST(req: Request) {
         }
       }
 
+      // Authoritatively update Order Intent status
+      await updateOrderIntentStatusInDB(gatewayOrderId, "PAID", paymentId);
+
       // Memory fallback for tests / local dev
-      if (existingOrder) {
+      if (existingOrder && !PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
         existingOrder.status = "PAID";
         existingOrder.gatewayPaymentId = paymentId;
-      } else if (gatewayOrderId) {
+      } else if (gatewayOrderId && !existingOrder) {
         await updateOrderStatusInDB(gatewayOrderId, "PAID");
       }
     }
