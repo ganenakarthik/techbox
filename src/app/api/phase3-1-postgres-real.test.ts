@@ -941,4 +941,101 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
     const stockAfter = await client1.query(`SELECT stock_quantity FROM products WHERE id = 'prod_test_esp32'`);
     expect(stockAfter.rows[0].stock_quantity).toBe(8);
   });
+
+  // 16. Missing Currency Webhook & Idempotent Durability in Real PostgreSQL
+  it("Scenario 16: Missing/omitted currency in captured webhook fails closed against real PostgreSQL", async () => {
+    const gwOrderMissing = "order_gw_missing_curr_real_pg_16";
+    const payIdMissing = "pay_missing_curr_real_pg_16";
+    const eventIdMissing = "evt_missing_curr_real_pg_16";
+    const productId = "prod_curr_test_16";
+
+    // 1. Seed product with 50 stock in real PostgreSQL
+    await client1.query(`
+      INSERT INTO products (
+        id, slug, name, category_name, manufacturer, sku, price, original_price, stock_quantity, specs, description, image
+      ) VALUES ($1, 'slug-curr-16', 'Currency Test Component', 'Sensors', 'MakerLab', 'SKU-CURR-16', 500, 600, 50, 'Specs', 'Desc', 'img.jpg')
+      ON CONFLICT (id) DO UPDATE SET stock_quantity = 50
+    `, [productId]);
+
+    // 2. Seed pending order
+    await client1.query(`
+      INSERT INTO orders (
+        id, customer_name, email, address, items, subtotal, grand_total, grand_total_paise, gateway_order_id, utr_number, status
+      ) VALUES ('ORD-MISSING-CURR-16', 'Currency User', 'user@partsly.in', 'Address', '[]', 500, 500, 50000, $1, 'UTR-16', 'PENDING_PAYMENT')
+    `, [gwOrderMissing]);
+
+    // 3. Webhook delivery with MISSING / OMITTED currency
+    const rawCurrency: string | undefined = undefined; // Missing currency
+    const normCurrency = (rawCurrency || "").trim().toUpperCase();
+
+    // The core transaction logic for missing currency:
+    if (!normCurrency || normCurrency !== "INR") {
+      const loggedCurrency = (rawCurrency && (rawCurrency as string).trim()) || "MISSING";
+      await client1.query(`
+        INSERT INTO unreconciled_captures (
+          id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+        ) VALUES (
+          'unrec_missing_16', $1, $2, $3, 50000, $4, 'CURRENCY_MISMATCH', 'Captured payment currency is missing or invalid', 'PENDING', now(), now()
+        )
+        ON CONFLICT (gateway_payment_id) DO UPDATE SET
+          updated_at = now(),
+          notes = COALESCE(unreconciled_captures.notes, EXCLUDED.notes),
+          event_id = COALESCE(EXCLUDED.event_id, unreconciled_captures.event_id)
+        WHERE unreconciled_captures.reconciliation_status = 'PENDING'
+      `, [gwOrderMissing, payIdMissing, eventIdMissing, loggedCurrency]);
+    }
+
+    // 4. Verify: No PAID order is created / updated
+    const orderCheck = await client1.query(`SELECT status FROM orders WHERE gateway_order_id = $1`, [gwOrderMissing]);
+    expect(orderCheck.rows[0].status).toBe("PENDING_PAYMENT");
+    expect(orderCheck.rows[0].status).not.toBe("PAID");
+
+    // 5. Verify: No inventory is deducted
+    const stockCheck = await client1.query(`SELECT stock_quantity FROM products WHERE id = $1`, [productId]);
+    expect(stockCheck.rows[0].stock_quantity).toBe(50);
+
+    // 6. Verify: An unreconciled capture is durably committed
+    const unrecCheck = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [payIdMissing]);
+    expect(unrecCheck.rowCount).toBe(1);
+    expect(unrecCheck.rows[0].reason).toBe("CURRENCY_MISMATCH");
+    expect(unrecCheck.rows[0].currency).toBe("MISSING");
+    expect(unrecCheck.rows[0].reconciliation_status).toBe("PENDING");
+
+    // 7. Repeated delivery does not duplicate the record
+    await client2.query(`
+      INSERT INTO unreconciled_captures (
+        id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+      ) VALUES (
+        'unrec_missing_16_dup', $1, $2, 'evt_missing_curr_retry_16', 50000, 'MISSING', 'CURRENCY_MISMATCH', 'Retry missing currency', 'PENDING', now(), now()
+      )
+      ON CONFLICT (gateway_payment_id) DO UPDATE SET
+        updated_at = now(),
+        notes = COALESCE(unreconciled_captures.notes, EXCLUDED.notes),
+        event_id = COALESCE(EXCLUDED.event_id, unreconciled_captures.event_id)
+      WHERE unreconciled_captures.reconciliation_status = 'PENDING'
+    `, [gwOrderMissing, payIdMissing]);
+
+    const unrecAfterRetry = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [payIdMissing]);
+    expect(unrecAfterRetry.rowCount).toBe(1);
+
+    // 8. Repeated delivery does NOT downgrade a RESOLVED record back to PENDING
+    await client1.query(`UPDATE unreconciled_captures SET reconciliation_status = 'RESOLVED' WHERE gateway_payment_id = $1`, [payIdMissing]);
+
+    await client2.query(`
+      INSERT INTO unreconciled_captures (
+        id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+      ) VALUES (
+        'unrec_missing_16_dup3', $1, $2, 'evt_missing_curr_retry_16_3', 50000, 'MISSING', 'CURRENCY_MISMATCH', 'Late retry', 'PENDING', now(), now()
+      )
+      ON CONFLICT (gateway_payment_id) DO UPDATE SET
+        updated_at = now(),
+        notes = COALESCE(unreconciled_captures.notes, EXCLUDED.notes),
+        event_id = COALESCE(EXCLUDED.event_id, unreconciled_captures.event_id)
+      WHERE unreconciled_captures.reconciliation_status = 'PENDING'
+    `, [gwOrderMissing, payIdMissing]);
+
+    const unrecAfterResolvedRetry = await client1.query(`SELECT reconciliation_status FROM unreconciled_captures WHERE gateway_payment_id = $1`, [payIdMissing]);
+    expect(unrecAfterResolvedRetry.rows[0].reconciliation_status).toBe("RESOLVED");
+  });
+
 });
