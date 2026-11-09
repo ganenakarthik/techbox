@@ -315,6 +315,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
               id: paymentId,
               order_id: gatewayOrderId,
               amount: amountPaise,
+              currency: "INR",
               email: "idem@test.com",
             },
           },

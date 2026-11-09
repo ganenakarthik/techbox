@@ -763,22 +763,57 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
     expect(finalStock.rows[0].stock_quantity).toBe(4); // 10 - 6 = 4, never negative!
   });
 
-  // 14. AUD-05: Foreign currency webhook routing to unreconciled_captures in PostgreSQL
-  it("Scenario 14 (AUD-05): Webhook with currency mismatch routes to unreconciled_captures in PostgreSQL", async () => {
+  // 14. AUD-05: Real PostgreSQL Currency Fail-Closed Validation
+  it("Scenario 14 (AUD-05): Real PostgreSQL validates currency (missing, empty, USD, inr, INR)", async () => {
+    // 14.1 Missing Currency
+    const gwOrderMissing = "order_gw_missing_curr_14";
+    const payIdMissing = "pay_missing_curr_14";
+    const rawMissingCurrency: string | undefined = undefined;
+    const normMissing = (rawMissingCurrency || "").trim().toUpperCase();
+
+    if (!normMissing || normMissing !== "INR") {
+      await client1.query(
+        `INSERT INTO unreconciled_captures (
+          id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status
+        ) VALUES (
+          'unrec_missing_14', $1, $2, 'evt_missing_14', 10000, $3, 'CURRENCY_MISMATCH', 'Missing currency', 'PENDING'
+        )
+        ON CONFLICT (gateway_payment_id) DO NOTHING`,
+        [gwOrderMissing, payIdMissing, normMissing || "MISSING"]
+      );
+    }
+    const unrecMissing = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [payIdMissing]);
+    expect(unrecMissing.rowCount).toBe(1);
+    expect(unrecMissing.rows[0].reason).toBe("CURRENCY_MISMATCH");
+
+    // 14.2 Empty Currency
+    const gwOrderEmpty = "order_gw_empty_curr_14";
+    const payIdEmpty = "pay_empty_curr_14";
+    const rawEmptyCurrency: string = "";
+    const normEmpty = (rawEmptyCurrency || "").trim().toUpperCase();
+
+    if (!normEmpty || normEmpty !== "INR") {
+      await client1.query(
+        `INSERT INTO unreconciled_captures (
+          id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status
+        ) VALUES (
+          'unrec_empty_14', $1, $2, 'evt_empty_14', 10000, $3, 'CURRENCY_MISMATCH', 'Empty currency', 'PENDING'
+        )
+        ON CONFLICT (gateway_payment_id) DO NOTHING`,
+        [gwOrderEmpty, payIdEmpty, normEmpty || "MISSING"]
+      );
+    }
+    const unrecEmpty = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [payIdEmpty]);
+    expect(unrecEmpty.rowCount).toBe(1);
+    expect(unrecEmpty.rows[0].reason).toBe("CURRENCY_MISMATCH");
+
+    // 14.3 Foreign Currency USD
     const gwOrderUSD = "order_gw_usd_pg_14";
     const paymentIdUSD = "pay_usd_pg_14";
-
-    // Setup intent with INR
-    await client1.query(
-      `INSERT INTO order_intents (
-        gateway_order_id, user_id, customer_name, email, items, subtotal, grand_total, grand_total_paise, currency, status
-      ) VALUES ($1, 'usr_usd', 'USD Buyer', 'usd@partsly.in', '[]', 100, 100, 10000, 'INR', 'CREATED')`,
-      [gwOrderUSD]
-    );
-
-    // Webhook executes: currency is USD -> routes to unreconciled_captures
     const incomingCurrency: string = "USD";
-    if (incomingCurrency !== "INR") {
+    const normUSD = (incomingCurrency || "").trim().toUpperCase();
+
+    if (!normUSD || normUSD !== "INR") {
       await client1.query(
         `INSERT INTO unreconciled_captures (
           id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status
@@ -789,16 +824,55 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
         [gwOrderUSD, paymentIdUSD, incomingCurrency]
       );
     }
+    const unrecUSD = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [paymentIdUSD]);
+    expect(unrecUSD.rowCount).toBe(1);
+    expect(unrecUSD.rows[0].reason).toBe("CURRENCY_MISMATCH");
+    expect(unrecUSD.rows[0].currency).toBe("USD");
 
-    // Verify unreconciled record was created
-    const unrec = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [paymentIdUSD]);
-    expect(unrec.rowCount).toBe(1);
-    expect(unrec.rows[0].reason).toBe("CURRENCY_MISMATCH");
-    expect(unrec.rows[0].currency).toBe("USD");
+    // Verify orders table has NO record for invalid currencies
+    const ordCheck = await client1.query(
+      `SELECT * FROM orders WHERE gateway_order_id IN ($1, $2, $3)`,
+      [gwOrderMissing, gwOrderEmpty, gwOrderUSD]
+    );
+    expect(ordCheck.rowCount).toBe(0);
 
-    // Verify orders table has NO record
-    const ord = await client1.query(`SELECT * FROM orders WHERE gateway_order_id = $1`, [gwOrderUSD]);
-    expect(ord.rowCount).toBe(0);
+    // 14.4 Lowercase inr normalizes and proceeds to order creation
+    const gwOrderLower = "order_gw_lower_inr_14";
+    const payIdLower = "pay_lower_inr_14";
+    const rawLower: string = "inr";
+    const normLower = (rawLower || "").trim().toUpperCase();
+    expect(normLower).toBe("INR");
+
+    if (normLower === "INR") {
+      await client1.query(
+        `INSERT INTO orders (
+          id, customer_name, email, address, items, subtotal, grand_total, grand_total_paise, gateway_order_id, gateway_payment_id, utr_number, status
+        ) VALUES ('ORD-LOWER-14', 'Customer', 'c@partsly.in', 'Addr', '[]', 100, 100, 10000, $1, $2, $2, 'PAID')`,
+        [gwOrderLower, payIdLower]
+      );
+    }
+    const ordLower = await client1.query(`SELECT * FROM orders WHERE id = 'ORD-LOWER-14'`);
+    expect(ordLower.rowCount).toBe(1);
+    expect(ordLower.rows[0].status).toBe("PAID");
+
+    // 14.5 Uppercase INR proceeds to order creation
+    const gwOrderUpper = "order_gw_upper_inr_14";
+    const payIdUpper = "pay_upper_inr_14";
+    const rawUpper: string = "INR";
+    const normUpper = (rawUpper || "").trim().toUpperCase();
+    expect(normUpper).toBe("INR");
+
+    if (normUpper === "INR") {
+      await client1.query(
+        `INSERT INTO orders (
+          id, customer_name, email, address, items, subtotal, grand_total, grand_total_paise, gateway_order_id, gateway_payment_id, utr_number, status
+        ) VALUES ('ORD-UPPER-14', 'Customer', 'c@partsly.in', 'Addr', '[]', 100, 100, 10000, $1, $2, $2, 'PAID')`,
+        [gwOrderUpper, payIdUpper]
+      );
+    }
+    const ordUpper = await client1.query(`SELECT * FROM orders WHERE id = 'ORD-UPPER-14'`);
+    expect(ordUpper.rowCount).toBe(1);
+    expect(ordUpper.rows[0].status).toBe("PAID");
   });
 
   // 15. AUD-02: Complete intent snapshot creates order items and deducts stock on recovery

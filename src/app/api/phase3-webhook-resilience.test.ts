@@ -7,6 +7,7 @@ import {
   inMemoryOrderIntents, 
   inMemoryWebhookEvents,
   inMemoryWebhookEventsMap,
+  inMemoryUnreconciledCaptures,
   createOrderIntentInDB,
   getOrderByGatewayOrderIdFromDB
 } from "@/lib/neon";
@@ -25,6 +26,7 @@ describe("Phase 3 (P1): Webhook Crash & Retry Resilience State Machine", () => {
     Object.keys(inMemoryOrderIntents).forEach((k) => delete inMemoryOrderIntents[k]);
     inMemoryWebhookEvents.clear();
     inMemoryWebhookEventsMap.clear();
+    inMemoryUnreconciledCaptures.length = 0;
   });
 
   afterEach(() => {
@@ -387,5 +389,245 @@ describe("Phase 3 (P1): Webhook Crash & Retry Resilience State Machine", () => {
     const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
     expect(order?.status).toBe("PAID");
     expect(order?.gatewayPaymentId).toBe(payId);
+  });
+
+  // 7. Endpoint-Level Currency Fail-Closed Tests
+  describe("Endpoint-Level Webhook Currency Fail-Closed Verification", () => {
+    // 7.1 Missing Currency
+    it("Endpoint: Missing currency property rejects order PAID transition and routes to unreconciled_captures", async () => {
+      const gwOrder = "order_gw_curr_missing_01";
+      const payId = "pay_curr_missing_01";
+      const eventId = "evt_curr_missing_01";
+
+      await createOrderInDB({
+        customerName: "Test User",
+        email: "test@partsly.in",
+        address: "Bengaluru, India",
+        items: [{ id: testItem.id, name: testItem.name, quantity: 1, price: testItem.price }],
+        subtotal: testItem.price,
+        gstAmount: 0,
+        shippingFee: 0,
+        grandTotal: testItem.price,
+        grandTotalPaise: testItem.price * 100,
+        paymentMethod: "RAZORPAY",
+        gatewayOrderId: gwOrder,
+        status: "PENDING_PAYMENT",
+      });
+
+      const payload = {
+        id: eventId,
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: payId,
+              order_id: gwOrder,
+              amount: testItem.price * 100,
+              // currency is completely omitted
+              status: "captured",
+            },
+          },
+        },
+      };
+
+      const res = await handleWebhook(createSignedWebhookRequest(payload, eventId));
+      expect(res.status).toBe(200);
+
+      // Order MUST NOT be transitioned to PAID
+      const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
+      expect(order?.status).toBe("PENDING_PAYMENT");
+
+      // Capture MUST be recorded in unreconciled_captures
+      const unrec = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === payId);
+      expect(unrec).toBeDefined();
+      expect(unrec?.reason).toBe("CURRENCY_MISMATCH");
+    });
+
+    // 7.2 Empty Currency
+    it("Endpoint: Empty currency string rejects order PAID transition and routes to unreconciled_captures", async () => {
+      const gwOrder = "order_gw_curr_empty_02";
+      const payId = "pay_curr_empty_02";
+      const eventId = "evt_curr_empty_02";
+
+      await createOrderInDB({
+        customerName: "Test User",
+        email: "test@partsly.in",
+        address: "Bengaluru, India",
+        items: [{ id: testItem.id, name: testItem.name, quantity: 1, price: testItem.price }],
+        subtotal: testItem.price,
+        gstAmount: 0,
+        shippingFee: 0,
+        grandTotal: testItem.price,
+        grandTotalPaise: testItem.price * 100,
+        paymentMethod: "RAZORPAY",
+        gatewayOrderId: gwOrder,
+        status: "PENDING_PAYMENT",
+      });
+
+      const payload = {
+        id: eventId,
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: payId,
+              order_id: gwOrder,
+              amount: testItem.price * 100,
+              currency: "",
+              status: "captured",
+            },
+          },
+        },
+      };
+
+      const res = await handleWebhook(createSignedWebhookRequest(payload, eventId));
+      expect(res.status).toBe(200);
+
+      const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
+      expect(order?.status).toBe("PENDING_PAYMENT");
+
+      const unrec = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === payId);
+      expect(unrec).toBeDefined();
+      expect(unrec?.reason).toBe("CURRENCY_MISMATCH");
+    });
+
+    // 7.3 Foreign Currency USD
+    it("Endpoint: Foreign currency USD rejects order PAID transition and routes to unreconciled_captures", async () => {
+      const gwOrder = "order_gw_curr_usd_03";
+      const payId = "pay_curr_usd_03";
+      const eventId = "evt_curr_usd_03";
+
+      await createOrderInDB({
+        customerName: "Test User",
+        email: "test@partsly.in",
+        address: "Bengaluru, India",
+        items: [{ id: testItem.id, name: testItem.name, quantity: 1, price: testItem.price }],
+        subtotal: testItem.price,
+        gstAmount: 0,
+        shippingFee: 0,
+        grandTotal: testItem.price,
+        grandTotalPaise: testItem.price * 100,
+        paymentMethod: "RAZORPAY",
+        gatewayOrderId: gwOrder,
+        status: "PENDING_PAYMENT",
+      });
+
+      const payload = {
+        id: eventId,
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: payId,
+              order_id: gwOrder,
+              amount: testItem.price * 100,
+              currency: "USD",
+              status: "captured",
+            },
+          },
+        },
+      };
+
+      const res = await handleWebhook(createSignedWebhookRequest(payload, eventId));
+      expect(res.status).toBe(200);
+
+      const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
+      expect(order?.status).toBe("PENDING_PAYMENT");
+
+      const unrec = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === payId);
+      expect(unrec).toBeDefined();
+      expect(unrec?.reason).toBe("CURRENCY_MISMATCH");
+      expect(unrec?.currency).toBe("USD");
+    });
+
+    // 7.4 Lowercase Currency inr
+    it("Endpoint: Lowercase inr is normalized to INR and successfully transitions order to PAID", async () => {
+      const gwOrder = "order_gw_curr_inr_lower_04";
+      const payId = "pay_curr_inr_lower_04";
+      const eventId = "evt_curr_inr_lower_04";
+
+      await createOrderInDB({
+        customerName: "Test User",
+        email: "test@partsly.in",
+        address: "Bengaluru, India",
+        items: [{ id: testItem.id, name: testItem.name, quantity: 1, price: testItem.price }],
+        subtotal: testItem.price,
+        gstAmount: 0,
+        shippingFee: 0,
+        grandTotal: testItem.price,
+        grandTotalPaise: testItem.price * 100,
+        paymentMethod: "RAZORPAY",
+        gatewayOrderId: gwOrder,
+        status: "PENDING_PAYMENT",
+      });
+
+      const payload = {
+        id: eventId,
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: payId,
+              order_id: gwOrder,
+              amount: testItem.price * 100,
+              currency: "inr",
+              status: "captured",
+            },
+          },
+        },
+      };
+
+      const res = await handleWebhook(createSignedWebhookRequest(payload, eventId));
+      expect(res.status).toBe(200);
+
+      const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
+      expect(order?.status).toBe("PAID");
+      expect(order?.gatewayPaymentId).toBe(payId);
+    });
+
+    // 7.5 Valid Currency INR
+    it("Endpoint: Valid uppercase INR successfully transitions order to PAID", async () => {
+      const gwOrder = "order_gw_curr_inr_upper_05";
+      const payId = "pay_curr_inr_upper_05";
+      const eventId = "evt_curr_inr_upper_05";
+
+      await createOrderInDB({
+        customerName: "Test User",
+        email: "test@partsly.in",
+        address: "Bengaluru, India",
+        items: [{ id: testItem.id, name: testItem.name, quantity: 1, price: testItem.price }],
+        subtotal: testItem.price,
+        gstAmount: 0,
+        shippingFee: 0,
+        grandTotal: testItem.price,
+        grandTotalPaise: testItem.price * 100,
+        paymentMethod: "RAZORPAY",
+        gatewayOrderId: gwOrder,
+        status: "PENDING_PAYMENT",
+      });
+
+      const payload = {
+        id: eventId,
+        event: "payment.captured",
+        payload: {
+          payment: {
+            entity: {
+              id: payId,
+              order_id: gwOrder,
+              amount: testItem.price * 100,
+              currency: "INR",
+              status: "captured",
+            },
+          },
+        },
+      };
+
+      const res = await handleWebhook(createSignedWebhookRequest(payload, eventId));
+      expect(res.status).toBe(200);
+
+      const order = await getOrderByGatewayOrderIdFromDB(gwOrder);
+      expect(order?.status).toBe("PAID");
+      expect(order?.gatewayPaymentId).toBe(payId);
+    });
   });
 });

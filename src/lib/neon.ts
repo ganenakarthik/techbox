@@ -1376,10 +1376,11 @@ export async function executeWebhookOrderTransactionInDB(params: {
           };
         }
 
-        // Webhook Currency Validation (AUD-05: Must equal exact INR if currency provided)
+        // Webhook Currency Validation: Must be present and normalize to exact INR
         const normCurrency = (params.currency || "").trim().toUpperCase();
-        if (params.currency && normCurrency !== "INR") {
+        if (!normCurrency || normCurrency !== "INR") {
           const unrecId = `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+          const loggedCurrency = (params.currency && params.currency.trim()) || "MISSING";
           await client.query(
             `INSERT INTO unreconciled_captures (
               id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
@@ -1395,8 +1396,8 @@ export async function executeWebhookOrderTransactionInDB(params: {
               params.paymentId,
               params.eventId,
               params.grandTotalPaise || 0,
-              params.currency || "UNKNOWN",
-              `Captured payment currency [${params.currency}] is invalid or does not match required INR`,
+              loggedCurrency,
+              `Captured payment currency [${loggedCurrency}] is invalid or does not match required INR`,
             ]
           );
           await client.query(
@@ -1407,7 +1408,7 @@ export async function executeWebhookOrderTransactionInDB(params: {
           return {
             success: false,
             unreconciled: true,
-            message: `CURRENCY_MISMATCH: Captured payment currency [${params.currency}] is invalid or does not match required INR`,
+            message: `CURRENCY_MISMATCH: Captured payment currency [${loggedCurrency}] is invalid or does not match required INR`,
           };
         }
 
@@ -1858,17 +1859,18 @@ export async function executeWebhookOrderTransactionInDB(params: {
         };
       }
 
-      // Currency validation (AUD-05: Must equal exact INR if currency provided)
+      // Currency validation: Must be present and normalize to exact INR
       const normCurrency = (params.currency || "").trim().toUpperCase();
-      if (params.currency && normCurrency !== "INR") {
+      if (!normCurrency || normCurrency !== "INR") {
+        const loggedCurrency = (params.currency && params.currency.trim()) || "MISSING";
         const unrec = upsertInMemoryUnreconciledCapture({
           gatewayOrderId: params.gatewayOrderId,
           gatewayPaymentId: params.paymentId,
           eventId: params.eventId,
           amountPaise: params.grandTotalPaise || 0,
-          currency: params.currency,
+          currency: loggedCurrency,
           reason: "CURRENCY_MISMATCH",
-          notes: `Captured payment currency [${params.currency}] is invalid or does not match required INR`,
+          notes: `Captured payment currency [${loggedCurrency}] is invalid or does not match required INR`,
           reconciliationStatus: "PENDING",
         });
         inMemoryWebhookEventsMap.set(params.eventId, {
@@ -1879,7 +1881,7 @@ export async function executeWebhookOrderTransactionInDB(params: {
         return {
           success: false,
           unreconciled: true,
-          message: `CURRENCY_MISMATCH: Captured payment currency [${params.currency}] is invalid or does not match required INR`,
+          message: `CURRENCY_MISMATCH: Captured payment currency [${loggedCurrency}] is invalid or does not match required INR`,
         };
       }
 

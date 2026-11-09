@@ -60,6 +60,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderId,
       paymentId,
       grandTotalPaise: 10800,
+      currency: "INR",
     });
 
     expect(result.success).toBe(true);
@@ -103,6 +104,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderId,
       paymentId,
       grandTotalPaise: 9620,
+      currency: "INR",
     });
     expect(first.success).toBe(true);
     expect(first.recovered).toBe(true);
@@ -117,6 +119,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderId,
       paymentId,
       grandTotalPaise: 9620,
+      currency: "INR",
     });
 
     expect(second.success).toBe(true);
@@ -151,6 +154,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderExpiredStockOk,
       paymentId: "pay_exp_ok",
       grandTotalPaise: 22600,
+      currency: "INR",
     });
     expect(resA.success).toBe(true);
     expect(resA.recovered).toBe(true);
@@ -176,6 +180,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderExpiredOutOfStock,
       paymentId: "pay_exp_depleted",
       grandTotalPaise: 22600,
+      currency: "INR",
     });
     expect(resB.success).toBe(false);
     expect(resB.unreconciled).toBe(true);
@@ -197,6 +202,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: unknownGwOrder,
       paymentId,
       grandTotalPaise: 50000,
+      currency: "INR",
     });
 
     expect(result.success).toBe(false);
@@ -233,6 +239,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderOOS,
       paymentId,
       grandTotalPaise: 594900,
+      currency: "INR",
     });
 
     expect(result.success).toBe(false);
@@ -289,6 +296,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       gatewayOrderId: gwOrderAttacker,
       paymentId,
       grandTotalPaise: 16700,
+      currency: "INR",
     });
 
     expect(result.success).toBe(false);
