@@ -113,7 +113,7 @@ export const ProductFilterSchema = z.object({
   inStockOnly: z.coerce.boolean().optional(),
   sort: z.enum(["price_asc", "price_desc", "rating", "newest", "popular"]).optional().default("popular"),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(100).optional().default(40),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(300),
 });
 
 export type ProductFilterInput = z.infer<typeof ProductFilterSchema>;

@@ -41,7 +41,7 @@ export async function GET(request: Request) {
 
     const totalCount = products.length;
     const page = filter.page || 1;
-    const limit = filter.limit || 40;
+    const limit = filter.limit || 300;
     const startIndex = (page - 1) * limit;
     const paginatedProducts = products.slice(startIndex, startIndex + limit);
 

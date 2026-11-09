@@ -66,36 +66,42 @@ function CatalogContent() {
   // Sync with searchParams if URL changes
   useEffect(() => {
     const cat = searchParams.get("category");
-    if (cat && cat !== selectedCategory) {
-      setSelectedCategory(cat);
+    if (cat) {
+      const decodedCat = decodeURIComponent(cat).replace(/\+/g, " ").trim();
+      setSelectedCategory(decodedCat);
     }
-    const q = searchParams.get("q");
-    if (q !== null && q !== searchQuery) {
-      setSearchQuery(q);
+    const q = searchParams.get("q") ?? searchParams.get("query");
+    if (q !== null && q !== undefined) {
+      setSearchQuery(q.trim());
     }
   }, [searchParams]);
 
+  // Load latest live catalog once on mount (with bundled COMPONENTS_CATALOG as instant baseline)
   useEffect(() => {
-    const params = new URLSearchParams();
-    if (selectedCategory && selectedCategory !== "All Categories") {
-      params.set("category", selectedCategory);
-    }
-    if (searchQuery && searchQuery.trim()) {
-      params.set("query", searchQuery.trim());
-    }
-    const queryStr = params.toString() ? `?${params.toString()}` : "";
-
-    fetch(`/api/products${queryStr}`)
+    fetch("/api/products?limit=300")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && Array.isArray(data.products) && data.products.length > 0) {
           setProductsList(data.products);
-        } else {
-          setProductsList(COMPONENTS_CATALOG);
         }
       })
-      .catch(() => setProductsList(COMPONENTS_CATALOG));
-  }, [selectedCategory, searchQuery]);
+      .catch(() => {});
+  }, []);
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    try {
+      const url = new URL(window.location.href);
+      if (cat && cat !== "All Categories") {
+        url.searchParams.set("category", cat);
+      } else {
+        url.searchParams.delete("category");
+      }
+      window.history.replaceState({}, "", url.toString());
+    } catch {
+      // ignore
+    }
+  };
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
@@ -149,7 +155,7 @@ function CatalogContent() {
   );
 
   if (selectedBrands.length > 0) {
-    filtered = filtered.filter((p) => selectedBrands.includes(p.manufacturer));
+    filtered = filtered.filter((p) => p && p.manufacturer && selectedBrands.includes(p.manufacturer));
   }
 
   if (isWishlistOnly) {
@@ -227,7 +233,7 @@ function CatalogContent() {
                   searchQuery) && (
                   <button
                     onClick={() => {
-                      setSelectedCategory("All Categories");
+                      handleSelectCategory("All Categories");
                       setSearchQuery("");
                       setSelectedBrands([]);
                       setMinPrice(0);
@@ -249,11 +255,11 @@ function CatalogContent() {
                 </h4>
                 <div className="space-y-1 text-xs font-heading">
                   {CATEGORIES_LIST.map((cat) => {
-                    const isSelected = selectedCategory === cat;
+                    const isSelected = selectedCategory.toLowerCase().trim() === cat.toLowerCase().trim();
                     return (
                       <button
                         key={cat}
-                        onClick={() => setSelectedCategory(cat)}
+                        onClick={() => handleSelectCategory(cat)}
                         className={`w-full text-left py-2 px-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
                           isSelected
                             ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold shadow-[0_2px_12px_rgba(255,106,0,0.18)] border border-[#FF6A00]/30"
@@ -510,7 +516,7 @@ function CatalogContent() {
                 {selectedCategory !== "All Categories" && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[#FF6A00] text-xs font-heading font-bold border border-[#FF6A00]/25 shadow-2xs">
                     <span>{selectedCategory}</span>
-                    <button onClick={() => setSelectedCategory("All Categories")} className="hover:text-red-500 ml-0.5">&times;</button>
+                    <button onClick={() => handleSelectCategory("All Categories")} className="hover:text-red-500 ml-0.5">&times;</button>
                   </span>
                 )}
 
@@ -544,7 +550,7 @@ function CatalogContent() {
 
                 <button
                   onClick={() => {
-                    setSelectedCategory("All Categories");
+                    handleSelectCategory("All Categories");
                     setSearchQuery("");
                     setSelectedBrands([]);
                     setMinPrice(0);
@@ -573,7 +579,7 @@ function CatalogContent() {
                 sortBy,
               }}
               onApply={(newFilters) => {
-                setSelectedCategory(newFilters.category);
+                handleSelectCategory(newFilters.category);
                 setMinPrice(newFilters.minPrice);
                 setMaxPrice(newFilters.maxPrice);
                 setInStockOnly(newFilters.inStockOnly);
@@ -624,7 +630,7 @@ function CatalogContent() {
                 <div className="pt-2">
                   <button
                     onClick={() => {
-                      setSelectedCategory("All Categories");
+                      handleSelectCategory("All Categories");
                       setSearchQuery("");
                       setSelectedBrands([]);
                       setMinPrice(0);

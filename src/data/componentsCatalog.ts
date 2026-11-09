@@ -11512,9 +11512,14 @@ export function filterProducts(
       specs.includes(cleanQ) ||
       desc.includes(cleanQ);
 
-    const itemCat = (item.category || "").toLowerCase();
+    const itemCat = (item.category || (item as any).category_name || "").toLowerCase().trim();
+    const normCleanCat = cleanCat.replace(/\+/g, " ").replace(/%26/g, "&").trim();
     const matchesCategory =
-      cleanCat === "all categories" || cleanCat === "all" || itemCat === cleanCat;
+      normCleanCat === "all categories" ||
+      normCleanCat === "all" ||
+      normCleanCat === "" ||
+      itemCat === normCleanCat ||
+      (normCleanCat === "microcontrollers" && (itemCat === "development boards" || itemCat === "modules" || name.includes("atmega") || name.includes("rp2040") || name.includes("stm32") || name.includes("esp32")));
 
     const price = Number(item.price) || 0;
     const matchesPrice = price >= minPrice && price <= maxPrice;

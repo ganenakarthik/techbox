@@ -602,12 +602,63 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
 /**
  * Query products from DB or fallback catalog
  */
+
+export function mapDBRowToComponentItem(row: any): ComponentItem {
+  return {
+    id: String(row.id),
+    name: String(row.name || "Hardware Component"),
+    category: (row.category || row.category_name || "Development Boards") as ComponentItem["category"],
+    manufacturer: String(row.manufacturer || "Generic"),
+    sku: String(row.sku || row.id),
+    price: Number(row.price) || 0,
+    originalPrice: Number(row.original_price ?? row.originalPrice ?? row.price) || 0,
+    badge: row.badge ? String(row.badge) : undefined,
+    stock: String(row.stock_status || row.stock || "In Stock"),
+    inStockCount: Number(row.stock_quantity ?? row.inStockCount ?? 10),
+    specs: String(row.specs || ""),
+    rating: Number(row.rating) || 4.5,
+    reviewCount: Number(row.review_count ?? row.reviewCount ?? 0),
+    image: String(row.image || "/products/placeholder.jpg"),
+    datasheetUrl: row.datasheet_url || row.datasheetUrl || undefined,
+    techSpecs: typeof row.tech_specs === "object" && row.tech_specs ? row.tech_specs : (row.techSpecs || {}),
+    whatsIncluded: Array.isArray(row.whats_included) ? row.whats_included : (row.whatsIncluded || []),
+    compatibleWith: Array.isArray(row.compatible_with) ? row.compatible_with : (row.compatibleWith || []),
+    description: String(row.description || ""),
+  };
+}
+
 export async function getProductsFromDB(category?: string, query?: string): Promise<ComponentItem[]> {
   if (sql) {
     try {
-      const rows = await sql`SELECT * FROM products ORDER BY rating DESC`;
+      let rows;
+      const cleanCat = (category && category !== "All Categories" && category !== "all") ? category.trim() : null;
+      const cleanQ = (query && query.trim()) ? query.trim() : null;
+
+      if (cleanCat && cleanQ) {
+        rows = await sql`
+          SELECT * FROM products 
+          WHERE (LOWER(category_name) = LOWER(${cleanCat}) OR LOWER(category) = LOWER(${cleanCat}))
+            AND (name ILIKE ${'%' + cleanQ + '%'} OR specs ILIKE ${'%' + cleanQ + '%'} OR sku ILIKE ${'%' + cleanQ + '%'} OR manufacturer ILIKE ${'%' + cleanQ + '%'})
+          ORDER BY rating DESC
+        `;
+      } else if (cleanCat) {
+        rows = await sql`
+          SELECT * FROM products 
+          WHERE LOWER(category_name) = LOWER(${cleanCat}) OR LOWER(category) = LOWER(${cleanCat})
+          ORDER BY rating DESC
+        `;
+      } else if (cleanQ) {
+        rows = await sql`
+          SELECT * FROM products 
+          WHERE name ILIKE ${'%' + cleanQ + '%'} OR specs ILIKE ${'%' + cleanQ + '%'} OR sku ILIKE ${'%' + cleanQ + '%'} OR manufacturer ILIKE ${'%' + cleanQ + '%'}
+          ORDER BY rating DESC
+        `;
+      } else {
+        rows = await sql`SELECT * FROM products ORDER BY rating DESC`;
+      }
+
       if (rows && rows.length > 0) {
-        return rows as unknown as ComponentItem[];
+        return rows.map(mapDBRowToComponentItem);
       }
     } catch (err) {
       console.warn("Neon DB Query fallback to static catalog:", err);
@@ -615,16 +666,21 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
   }
 
   let items = COMPONENTS_CATALOG;
-  if (category && category !== "All Categories") {
-    items = items.filter((p) => p.category === category);
+  if (category && category !== "All Categories" && category !== "all") {
+    const targetCat = category.trim().toLowerCase();
+    items = items.filter((p) => {
+      const c = (p.category || (p as any).category_name || "").toLowerCase();
+      return c === targetCat || (targetCat === "microcontrollers" && (c === "development boards" || c === "modules"));
+    });
   }
   if (query) {
-    const q = query.toLowerCase();
+    const q = query.trim().toLowerCase();
     items = items.filter(
       (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.manufacturer.toLowerCase().includes(q) ||
-        p.sku.toLowerCase().includes(q)
+        (p.name || "").toLowerCase().includes(q) ||
+        (p.manufacturer || "").toLowerCase().includes(q) ||
+        (p.sku || "").toLowerCase().includes(q) ||
+        (p.specs || "").toLowerCase().includes(q)
     );
   }
   return items;
