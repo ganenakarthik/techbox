@@ -289,17 +289,28 @@ export async function ensureDatabaseSchema() {
     `.catch(() => {});
 
     // 5.2 Partial Unique Indexes on gateway_order_id and gateway_payment_id (Safe Concurrency)
-    await sql`
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_order_id 
-      ON orders (gateway_order_id) 
-      WHERE gateway_order_id IS NOT NULL;
-    `.catch(() => {});
+    // Critical migration error handling: Surface failures without exposing credentials.
+    try {
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_order_id 
+        ON orders (gateway_order_id) 
+        WHERE gateway_order_id IS NOT NULL;
+      `;
+    } catch (err: any) {
+      console.error("[CRITICAL DATABASE MIGRATION ERROR] Failed to create unique index uq_orders_gateway_order_id:", err?.message || err);
+      throw new Error(`Database migration failed: uq_orders_gateway_order_id index creation failed. Existing duplicate gateway_order_id records may be present. Run reconciliation before proceeding.`);
+    }
 
-    await sql`
-      CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_payment_id 
-      ON orders (gateway_payment_id) 
-      WHERE gateway_payment_id IS NOT NULL;
-    `.catch(() => {});
+    try {
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_gateway_payment_id 
+        ON orders (gateway_payment_id) 
+        WHERE gateway_payment_id IS NOT NULL;
+      `;
+    } catch (err: any) {
+      console.error("[CRITICAL DATABASE MIGRATION ERROR] Failed to create unique index uq_orders_gateway_payment_id:", err?.message || err);
+      throw new Error(`Database migration failed: uq_orders_gateway_payment_id index creation failed. Existing duplicate gateway_payment_id records may be present. Run reconciliation before proceeding.`);
+    }
 
     // 5.3 Order Intents Table (Authoritative Server-Side Intent & Price Binding with 30-Min Expiry)
     await sql`
@@ -356,6 +367,27 @@ export async function ensureDatabaseSchema() {
 
     await sql`
       CREATE INDEX IF NOT EXISTS idx_webhook_events_gateway_order ON webhook_events (gateway_order_id);
+    `.catch(() => {});
+
+    // 5.5 Unreconciled Captures Ledger (P1: Durable Audit Trail for Resilient Recovery)
+    await sql`
+      CREATE TABLE IF NOT EXISTS unreconciled_captures (
+        id VARCHAR(64) PRIMARY KEY,
+        gateway_order_id VARCHAR(128),
+        gateway_payment_id VARCHAR(128) NOT NULL,
+        event_id VARCHAR(128),
+        amount_paise BIGINT NOT NULL,
+        currency VARCHAR(16) NOT NULL DEFAULT 'INR',
+        reason VARCHAR(64) NOT NULL,
+        notes TEXT,
+        reconciliation_status VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_unreconciled_captures_payment_id ON unreconciled_captures (gateway_payment_id);
     `.catch(() => {});
 
     // 6. Discount Coupons Table
@@ -910,8 +942,23 @@ export interface DBWebhookEventRecord {
   processedAt?: string | null;
 }
 
+export interface DBUnreconciledCapture {
+  id: string;
+  gatewayOrderId?: string | null;
+  gatewayPaymentId: string;
+  eventId?: string | null;
+  amountPaise: number;
+  currency: string;
+  reason: string;
+  notes?: string | null;
+  reconciliationStatus: "PENDING" | "RESOLVED" | "REFUNDED";
+  createdAt: string;
+  updatedAt: string;
+}
+
 export const inMemoryOrderIntents: Record<string, DBOrderIntent> = {};
 export const inMemoryWebhookEventsMap = new Map<string, DBWebhookEventRecord>();
+export const inMemoryUnreconciledCaptures: DBUnreconciledCapture[] = [];
 
 // Proxy/wrapper for inMemoryWebhookEvents to preserve compatibility with Set operations
 class WebhookEventsSet extends Set<string> {
@@ -1179,6 +1226,8 @@ export async function executeWebhookOrderTransactionInDB(params: {
   orderId?: string;
   orderStatus?: string;
   message?: string;
+  recovered?: boolean;
+  unreconciled?: boolean;
 }> {
   const PAID_OR_FULFILLED_STATES = ["PAID", "PROCESSING", "PACKING", "DISPATCHED", "DELIVERED"];
 
@@ -1209,10 +1258,18 @@ export async function executeWebhookOrderTransactionInDB(params: {
         [params.eventId, params.eventType, params.gatewayOrderId || null, params.paymentId || null]
       );
 
+      // Advisory locks for concurrency protection
+      if (params.gatewayOrderId) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [params.gatewayOrderId]);
+      }
+      if (params.paymentId) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [params.paymentId]);
+      }
+
       // 2. State transition logic
       if (params.eventType === "payment.captured" || params.eventType === "order.paid") {
         const orderRes = await client.query(
-          `SELECT id, status, grand_total_paise FROM orders WHERE gateway_order_id = $1 FOR UPDATE`,
+          `SELECT id, status, grand_total_paise, gateway_payment_id FROM orders WHERE gateway_order_id = $1 FOR UPDATE`,
           [params.gatewayOrderId]
         );
 
@@ -1239,10 +1296,22 @@ export async function executeWebhookOrderTransactionInDB(params: {
             throw new Error(`Amount mismatch: expected ${order.grand_total_paise} paise, received ${params.grandTotalPaise} paise`);
           }
 
+          // Check duplicate payment ID if provided
+          if (params.paymentId) {
+            const payDupRes = await client.query(
+              `SELECT id FROM orders WHERE gateway_payment_id = $1 AND id != $2 LIMIT 1`,
+              [params.paymentId, order.id]
+            );
+            if (payDupRes.rowCount && payDupRes.rowCount > 0) {
+              await client.query("ROLLBACK");
+              throw new Error(`Duplicate payment ID: Payment ${params.paymentId} already redeemed by order ${payDupRes.rows[0].id}`);
+            }
+          }
+
           await client.query(
             `UPDATE orders 
              SET status = 'PAID', 
-                 gateway_payment_id = $1, 
+                 gateway_payment_id = COALESCE($1, gateway_payment_id), 
                  updated_at = now() 
              WHERE id = $2`,
             [params.paymentId || null, order.id]
@@ -1256,14 +1325,264 @@ export async function executeWebhookOrderTransactionInDB(params: {
              WHERE gateway_order_id = $2`,
             [params.paymentId || null, params.gatewayOrderId]
           );
-        }
 
-        await client.query(
-          `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
-          [params.eventId]
-        );
-        await client.query("COMMIT");
-        return { success: true, orderId: orderRes.rows?.[0]?.id, orderStatus: "PAID" };
+          await client.query(
+            `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+            [params.eventId]
+          );
+          await client.query("COMMIT");
+          return { success: true, orderId: order.id, orderStatus: "PAID" };
+        } else {
+          // NO ORDER RECORD EXISTS: Execute Captured Payment Recovery
+          // 1. Guard against duplicate payment ID
+          if (params.paymentId) {
+            const payDupRes = await client.query(
+              `SELECT id FROM orders WHERE gateway_payment_id = $1 LIMIT 1`,
+              [params.paymentId]
+            );
+            if (payDupRes.rowCount && payDupRes.rowCount > 0) {
+              const unrecId = `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+              await client.query(
+                `INSERT INTO unreconciled_captures (
+                  id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+                ) VALUES ($1, $2, $3, $4, $5, 'INR', 'DUPLICATE_PAYMENT_ID', $6, 'PENDING', now(), now())`,
+                [
+                  unrecId,
+                  params.gatewayOrderId || null,
+                  params.paymentId,
+                  params.eventId,
+                  params.grandTotalPaise || 0,
+                  `Duplicate payment ID: Payment already bound to order ${payDupRes.rows[0].id}`,
+                ]
+              );
+              await client.query(
+                `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+                [params.eventId]
+              );
+              await client.query("COMMIT");
+              return {
+                success: false,
+                unreconciled: true,
+                message: `Duplicate payment ID: captured payment recorded in unreconciled_captures (${unrecId})`,
+              };
+            }
+          }
+
+          // 2. Fetch order intent
+          const intentRes = await client.query(
+            `SELECT * FROM order_intents WHERE gateway_order_id = $1 FOR UPDATE`,
+            [params.gatewayOrderId]
+          );
+
+          if (!intentRes.rowCount || intentRes.rowCount === 0) {
+            const unrecId = `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+            await client.query(
+              `INSERT INTO unreconciled_captures (
+                id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+              ) VALUES ($1, $2, $3, $4, $5, 'INR', 'NO_INTENT', $6, 'PENDING', now(), now())`,
+              [
+                unrecId,
+                params.gatewayOrderId || null,
+                params.paymentId || "UNKNOWN_PAYMENT",
+                params.eventId,
+                params.grandTotalPaise || 0,
+                `No order intent found for gateway order ${params.gatewayOrderId}`,
+              ]
+            );
+            await client.query(
+              `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+              [params.eventId]
+            );
+            await client.query("COMMIT");
+            return {
+              success: false,
+              unreconciled: true,
+              message: `No order intent found: captured payment recorded in unreconciled_captures (${unrecId})`,
+            };
+          }
+
+          const intent = intentRes.rows[0];
+
+          // 3. Amount validation against intent
+          if (params.grandTotalPaise !== undefined && Number(intent.grand_total_paise) !== Number(params.grandTotalPaise)) {
+            const unrecId = `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+            await client.query(
+              `INSERT INTO unreconciled_captures (
+                id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+              ) VALUES ($1, $2, $3, $4, $5, 'INR', 'AMOUNT_MISMATCH', $6, 'PENDING', now(), now())`,
+              [
+                unrecId,
+                params.gatewayOrderId,
+                params.paymentId || "UNKNOWN_PAYMENT",
+                params.eventId,
+                params.grandTotalPaise,
+                `Amount mismatch: intent expects ${intent.grand_total_paise} paise, gateway captured ${params.grandTotalPaise} paise`,
+              ]
+            );
+            await client.query(
+              `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+              [params.eventId]
+            );
+            await client.query("COMMIT");
+            return {
+              success: false,
+              unreconciled: true,
+              message: `Amount mismatch: captured payment recorded in unreconciled_captures (${unrecId})`,
+            };
+          }
+
+          // 4. Check stock availability for all intent items
+          const items: any[] = typeof intent.items === "string" ? JSON.parse(intent.items) : (intent.items || []);
+          const isExpired = intent.expires_at ? new Date(intent.expires_at).getTime() < Date.now() : false;
+          let stockUnavailable = false;
+          let stockErrorReason = "";
+
+          for (const it of items) {
+            if (!it.id) continue;
+            const qty = Math.max(1, Math.floor(it.quantity || 1));
+            const check = await client.query(
+              `SELECT stock_quantity, name FROM products WHERE id = $1`,
+              [it.id]
+            );
+            if (check.rowCount && check.rowCount > 0) {
+              if (check.rows[0].stock_quantity < qty) {
+                stockUnavailable = true;
+                stockErrorReason = `Item '${check.rows[0].name}' has insufficient stock (${check.rows[0].stock_quantity} available, ${qty} requested)`;
+                break;
+              }
+            }
+          }
+
+          if (stockUnavailable) {
+            const reason = isExpired ? "EXPIRED_INTENT_OUT_OF_STOCK" : "INSUFFICIENT_STOCK";
+            const unrecId = `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+            await client.query(
+              `INSERT INTO unreconciled_captures (
+                id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status, created_at, updated_at
+              ) VALUES ($1, $2, $3, $4, $5, 'INR', $6, $7, 'PENDING', now(), now())`,
+              [
+                unrecId,
+                params.gatewayOrderId,
+                params.paymentId || "UNKNOWN_PAYMENT",
+                params.eventId,
+                params.grandTotalPaise || intent.grand_total_paise,
+                reason,
+                `${reason}: ${stockErrorReason}. Captured payment preserved for manual reconciliation or refund.`,
+              ]
+            );
+            await client.query(
+              `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+              [params.eventId]
+            );
+            await client.query("COMMIT");
+            return {
+              success: false,
+              unreconciled: true,
+              message: `${reason}: captured payment recorded in unreconciled_captures (${unrecId})`,
+            };
+          }
+
+          // 5. Stock is available: Deduct stock atomically and write ledger
+          const reconstructedOrderId = `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+
+          for (const it of items) {
+            if (!it.id) continue;
+            const qty = Math.max(1, Math.floor(it.quantity || 1));
+            await client.query(
+              `UPDATE products 
+               SET stock_quantity = stock_quantity - $2,
+                   stock_status = CASE WHEN stock_quantity - $2 <= 0 THEN 'Out of Stock' ELSE stock_status END,
+                   updated_at = now()
+               WHERE id = $1`,
+              [it.id, qty]
+            );
+            await client.query(
+              `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+               VALUES ($1, $2, $3, 'ORDER_SALE', $4, $5, now())`,
+              [`LEDGER-${crypto.randomUUID()}`, it.id, -qty, reconstructedOrderId, `Stock deducted during webhook recovery for Order ${reconstructedOrderId}`]
+            ).catch(() => {});
+          }
+
+          // 6. Atomically insert reconstructed order with status PAID
+          await client.query(
+            `INSERT INTO orders (
+              id, user_id, customer_name, email, phone, address, items,
+              subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
+              grand_total, grand_total_paise, gateway_order_id, gateway_payment_id,
+              utr_number, payment_method, status, created_at, updated_at
+            ) VALUES (
+              $1, $2, $3, $4, $5, $6, $7,
+              $8, $9, $10, $11, $12,
+              $13, $14, $15, $16,
+              $17, 'ONLINE_PREPAID', 'PAID', now(), now()
+            )`,
+            [
+              reconstructedOrderId,
+              intent.user_id || null,
+              intent.customer_name || "Customer",
+              intent.email || "checkout@partsly.in",
+              intent.phone || null,
+              intent.address || "Address pending fulfillment confirmation",
+              JSON.stringify(items),
+              intent.subtotal,
+              intent.discount_amount || 0,
+              intent.coupon_code || null,
+              intent.gst_amount || 0,
+              intent.shipping_fee || 0,
+              intent.grand_total,
+              intent.grand_total_paise,
+              params.gatewayOrderId,
+              params.paymentId || null,
+              params.paymentId || "RAZORPAY_RECOVERED",
+            ]
+          );
+
+          // 7. Insert relational order_items
+          for (const it of items) {
+            const itemQty = Math.max(1, Math.floor(it.quantity || 1));
+            const itemPrice = Number(it.priceRupees || it.unitPrice || it.price || 0);
+            await client.query(
+              `INSERT INTO order_items (
+                id, order_id, product_id, sku, product_name, unit_price, quantity, total_price, hsn_code, created_at
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())`,
+              [
+                `ITEM-${crypto.randomUUID()}`,
+                reconstructedOrderId,
+                it.id || null,
+                it.sku || it.id || "SKU-GEN",
+                it.name || it.title || "Electronic Component",
+                itemPrice,
+                itemQty,
+                itemPrice * itemQty,
+                it.hsnCode || "85423100",
+              ]
+            );
+          }
+
+          // 8. Update intent status
+          await client.query(
+            `UPDATE order_intents
+             SET status = 'PAID',
+                 gateway_payment_id = $1,
+                 updated_at = now()
+             WHERE gateway_order_id = $2`,
+            [params.paymentId || null, params.gatewayOrderId]
+          );
+
+          // 9. Finalize webhook event to PROCESSED
+          await client.query(
+            `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+            [params.eventId]
+          );
+          await client.query("COMMIT");
+          return {
+            success: true,
+            recovered: true,
+            orderId: reconstructedOrderId,
+            orderStatus: "PAID",
+            message: "Order successfully recovered and created from order intent.",
+          };
+        }
       } else if (params.eventType === "payment.failed") {
         const orderRes = await client.query(
           `SELECT id, status FROM orders WHERE gateway_order_id = $1 FOR UPDATE`,
@@ -1368,11 +1687,197 @@ export async function executeWebhookOrderTransactionInDB(params: {
         existingOrder.status = "PAID";
         if (params.paymentId) existingOrder.gatewayPaymentId = params.paymentId;
         existingOrder.updatedAt = new Date().toISOString();
-      }
 
-      if (inMemoryOrderIntents[params.gatewayOrderId]) {
-        inMemoryOrderIntents[params.gatewayOrderId].status = "PAID";
-        if (params.paymentId) inMemoryOrderIntents[params.gatewayOrderId].gatewayPaymentId = params.paymentId;
+        if (inMemoryOrderIntents[params.gatewayOrderId]) {
+          inMemoryOrderIntents[params.gatewayOrderId].status = "PAID";
+          if (params.paymentId) inMemoryOrderIntents[params.gatewayOrderId].gatewayPaymentId = params.paymentId;
+        }
+
+        inMemoryWebhookEventsMap.set(params.eventId, {
+          ...inMemoryWebhookEventsMap.get(params.eventId)!,
+          status: "PROCESSED",
+          processedAt: new Date().toISOString(),
+        });
+
+        return {
+          success: true,
+          orderId: existingOrder.id,
+          orderStatus: existingOrder.status,
+        };
+      } else {
+        // In-memory payment recovery
+        // 1. Duplicate payment ID check
+        if (params.paymentId) {
+          const payDup = inMemoryOrders.find((o) => o.gatewayPaymentId === params.paymentId);
+          if (payDup) {
+            const unrec: DBUnreconciledCapture = {
+              id: `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+              gatewayOrderId: params.gatewayOrderId,
+              gatewayPaymentId: params.paymentId,
+              eventId: params.eventId,
+              amountPaise: params.grandTotalPaise || 0,
+              currency: "INR",
+              reason: "DUPLICATE_PAYMENT_ID",
+              notes: `Duplicate payment ID: Payment already bound to order ${payDup.id}`,
+              reconciliationStatus: "PENDING",
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+            };
+            inMemoryUnreconciledCaptures.push(unrec);
+            inMemoryWebhookEventsMap.set(params.eventId, {
+              ...inMemoryWebhookEventsMap.get(params.eventId)!,
+              status: "PROCESSED",
+              processedAt: new Date().toISOString(),
+            });
+            return {
+              success: false,
+              unreconciled: true,
+              message: `Duplicate payment ID: captured payment recorded in unreconciled_captures (${unrec.id})`,
+            };
+          }
+        }
+
+        // 2. Fetch order intent
+        const intent = inMemoryOrderIntents[params.gatewayOrderId];
+        if (!intent) {
+          const unrec: DBUnreconciledCapture = {
+            id: `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+            gatewayOrderId: params.gatewayOrderId,
+            gatewayPaymentId: params.paymentId || "UNKNOWN_PAYMENT",
+            eventId: params.eventId,
+            amountPaise: params.grandTotalPaise || 0,
+            currency: "INR",
+            reason: "NO_INTENT",
+            notes: `No order intent found for gateway order ${params.gatewayOrderId}`,
+            reconciliationStatus: "PENDING",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          inMemoryUnreconciledCaptures.push(unrec);
+          inMemoryWebhookEventsMap.set(params.eventId, {
+            ...inMemoryWebhookEventsMap.get(params.eventId)!,
+            status: "PROCESSED",
+            processedAt: new Date().toISOString(),
+          });
+          return {
+            success: false,
+            unreconciled: true,
+            message: `No order intent found: captured payment recorded in unreconciled_captures (${unrec.id})`,
+          };
+        }
+
+        // 3. Amount mismatch check
+        if (params.grandTotalPaise !== undefined && intent.grandTotalPaise !== params.grandTotalPaise) {
+          const unrec: DBUnreconciledCapture = {
+            id: `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+            gatewayOrderId: params.gatewayOrderId,
+            gatewayPaymentId: params.paymentId || "UNKNOWN_PAYMENT",
+            eventId: params.eventId,
+            amountPaise: params.grandTotalPaise,
+            currency: "INR",
+            reason: "AMOUNT_MISMATCH",
+            notes: `Amount mismatch: intent expects ${intent.grandTotalPaise} paise, gateway captured ${params.grandTotalPaise} paise`,
+            reconciliationStatus: "PENDING",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          inMemoryUnreconciledCaptures.push(unrec);
+          inMemoryWebhookEventsMap.set(params.eventId, {
+            ...inMemoryWebhookEventsMap.get(params.eventId)!,
+            status: "PROCESSED",
+            processedAt: new Date().toISOString(),
+          });
+          return {
+            success: false,
+            unreconciled: true,
+            message: `Amount mismatch: captured payment recorded in unreconciled_captures (${unrec.id})`,
+          };
+        }
+
+        // 4. Stock availability check
+        const isExpired = intent.expiresAt ? new Date(intent.expiresAt).getTime() < Date.now() : false;
+        let stockUnavailable = false;
+        let stockErrorReason = "";
+
+        for (const it of intent.items) {
+          if ((it as any).outOfStock || (it as any).availableStock === 0) {
+            stockUnavailable = true;
+            stockErrorReason = `Item '${it.name || it.id}' is out of stock`;
+            break;
+          }
+        }
+
+        if (stockUnavailable) {
+          const reason = isExpired ? "EXPIRED_INTENT_OUT_OF_STOCK" : "INSUFFICIENT_STOCK";
+          const unrec: DBUnreconciledCapture = {
+            id: `UNREC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+            gatewayOrderId: params.gatewayOrderId,
+            gatewayPaymentId: params.paymentId || "UNKNOWN_PAYMENT",
+            eventId: params.eventId,
+            amountPaise: params.grandTotalPaise || intent.grandTotalPaise,
+            currency: "INR",
+            reason,
+            notes: `${reason}: ${stockErrorReason}. Captured payment preserved for manual reconciliation or refund.`,
+            reconciliationStatus: "PENDING",
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          };
+          inMemoryUnreconciledCaptures.push(unrec);
+          inMemoryWebhookEventsMap.set(params.eventId, {
+            ...inMemoryWebhookEventsMap.get(params.eventId)!,
+            status: "PROCESSED",
+            processedAt: new Date().toISOString(),
+          });
+          return {
+            success: false,
+            unreconciled: true,
+            message: `${reason}: captured payment recorded in unreconciled_captures (${unrec.id})`,
+          };
+        }
+
+        // 5. Reconstruct order
+        const reconstructedOrderId = `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
+        const reconstructedOrder: DBOrder = {
+          id: reconstructedOrderId,
+          userId: intent.userId || null,
+          customerName: intent.customerName || "Customer",
+          email: intent.email || "checkout@partsly.in",
+          phone: intent.phone || null,
+          address: intent.address || "Address pending fulfillment confirmation",
+          items: intent.items,
+          subtotal: intent.subtotal,
+          discountAmount: intent.discountAmount || 0,
+          couponCode: intent.couponCode || null,
+          gstAmount: intent.gstAmount,
+          shippingFee: intent.shippingFee,
+          grandTotal: intent.grandTotal,
+          grandTotalPaise: intent.grandTotalPaise,
+          gatewayOrderId: params.gatewayOrderId,
+          gatewayPaymentId: params.paymentId || null,
+          utrNumber: params.paymentId || "RAZORPAY_RECOVERED",
+          status: "PAID",
+          paymentMethod: "ONLINE_PREPAID",
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+
+        inMemoryOrders.unshift(reconstructedOrder);
+        intent.status = "PAID";
+        if (params.paymentId) intent.gatewayPaymentId = params.paymentId;
+
+        inMemoryWebhookEventsMap.set(params.eventId, {
+          ...inMemoryWebhookEventsMap.get(params.eventId)!,
+          status: "PROCESSED",
+          processedAt: new Date().toISOString(),
+        });
+
+        return {
+          success: true,
+          recovered: true,
+          orderId: reconstructedOrderId,
+          orderStatus: "PAID",
+          message: "Order successfully recovered and created from order intent.",
+        };
       }
     } else if (params.eventType === "payment.failed") {
       if (existingOrder && !PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
@@ -1406,6 +1911,34 @@ export async function executeWebhookOrderTransactionInDB(params: {
     inMemoryWebhookEvents.delete(params.eventId);
     throw err;
   }
+}
+
+/**
+ * Fetch all unreconciled captures for manual review or refund processing
+ */
+export async function getUnreconciledCapturesFromDB(): Promise<DBUnreconciledCapture[]> {
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(`SELECT * FROM unreconciled_captures ORDER BY created_at DESC`);
+      return res.rows.map((r) => ({
+        id: r.id,
+        gatewayOrderId: r.gateway_order_id,
+        gatewayPaymentId: r.gateway_payment_id,
+        eventId: r.event_id,
+        amountPaise: Number(r.amount_paise),
+        currency: r.currency,
+        reason: r.reason,
+        notes: r.notes,
+        reconciliationStatus: r.reconciliation_status,
+        createdAt: r.created_at?.toISOString ? r.created_at.toISOString() : String(r.created_at),
+        updatedAt: r.updated_at?.toISOString ? r.updated_at.toISOString() : String(r.updated_at),
+      }));
+    } finally {
+      client.release();
+    }
+  }
+  return [...inMemoryUnreconciledCaptures];
 }
 
 /**

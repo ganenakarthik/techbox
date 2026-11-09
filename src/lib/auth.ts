@@ -164,6 +164,40 @@ export async function requireAdmin(req: Request | NextRequest) {
 }
 
 /**
+ * Dedicated checkout token signing secret.
+ * STRICT ISOLATION: Never falls back to SESSION_SECRET.
+ * Supports zero-downtime secret rotation via CHECKOUT_SECRET_PREVIOUS.
+ *
+ * Rotation Procedure:
+ * 1. Generate new 32+ char secret: openssl rand -hex 32
+ * 2. Set CHECKOUT_SECRET_PREVIOUS = current CHECKOUT_SECRET
+ * 3. Set CHECKOUT_SECRET = new secret
+ * 4. Wait 30 minutes (maximum TTL of active order intents / checkout tokens)
+ * 5. Remove CHECKOUT_SECRET_PREVIOUS
+ */
+export function getCheckoutSecret(): string {
+  const secret = process.env.CHECKOUT_SECRET;
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
+    if (!secret || secret.length < 32) {
+      throw new Error("FATAL: CHECKOUT_SECRET environment variable is missing or shorter than 32 characters in production");
+    }
+  }
+  if (!secret) {
+    return "PARTSLY_DEV_CHECKOUT_SECRET_ISOLATED_32_CHARS_MINIMUM";
+  }
+  if (secret.length < 32) {
+    throw new Error("FATAL: CHECKOUT_SECRET must be at least 32 characters long");
+  }
+  return secret;
+}
+
+export function getPreviousCheckoutSecret(): string | null {
+  const secret = process.env.CHECKOUT_SECRET_PREVIOUS;
+  if (!secret || secret.length < 32) return null;
+  return secret;
+}
+
+/**
  * Generates an authoritative HMAC-signed checkout token binding the gateway order to user/guest & amount.
  */
 export function generateCheckoutToken(params: {
@@ -171,7 +205,7 @@ export function generateCheckoutToken(params: {
   userId?: string | null;
   amountPaise: number;
 }): string {
-  const secret = getSessionSecret();
+  const secret = getCheckoutSecret();
   const payload = `${params.gatewayOrderId}:${params.userId || "GUEST"}:${params.amountPaise}`;
   const hmac = crypto.createHmac("sha256", secret).update(payload).digest("hex");
   return `${payload}.${hmac}`;
@@ -179,6 +213,7 @@ export function generateCheckoutToken(params: {
 
 /**
  * Validates the checkout token against the expected gateway order, user/guest, and amount.
+ * Verifies with current CHECKOUT_SECRET and optionally CHECKOUT_SECRET_PREVIOUS during rotation.
  */
 export function verifyCheckoutToken(
   token: string | undefined | null,
@@ -189,12 +224,29 @@ export function verifyCheckoutToken(
   }
 ): boolean {
   if (!token || typeof token !== "string" || !token.includes(".")) return false;
-  const secret = getSessionSecret();
-  const expectedPayload = `${expected.gatewayOrderId}:${expected.userId || "GUEST"}:${expected.amountPaise}`;
-  const expectedHmac = crypto.createHmac("sha256", secret).update(expectedPayload).digest("hex");
-  const expectedToken = `${expectedPayload}.${expectedHmac}`;
 
-  const a = Buffer.from(token);
-  const b = Buffer.from(expectedToken);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  const secretsToCheck: string[] = [];
+  try {
+    secretsToCheck.push(getCheckoutSecret());
+    const prev = getPreviousCheckoutSecret();
+    if (prev) secretsToCheck.push(prev);
+  } catch {
+    // Secret missing or invalid in production: fail closed safely
+    return false;
+  }
+
+  const expectedPayload = `${expected.gatewayOrderId}:${expected.userId || "GUEST"}:${expected.amountPaise}`;
+
+  for (const secret of secretsToCheck) {
+    const expectedHmac = crypto.createHmac("sha256", secret).update(expectedPayload).digest("hex");
+    const expectedToken = `${expectedPayload}.${expectedHmac}`;
+
+    const a = Buffer.from(token);
+    const b = Buffer.from(expectedToken);
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) {
+      return true;
+    }
+  }
+
+  return false;
 }
