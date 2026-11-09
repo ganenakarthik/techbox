@@ -11462,7 +11462,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Enclosure IP-rated (Mechanical protection) rated for No electrical rating; check IP rating. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Enclosure IP-rated (Mechanical protection) designed for rugged mechanical and environmental protection. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
   }
 ];
 
@@ -11492,22 +11492,38 @@ export function filterProducts(
   minRating: number,
   sortBy: string
 ): ComponentItem[] {
-  let result = catalog.filter((item) => {
+  const cleanQ = (query || "").trim().toLowerCase();
+  const cleanCat = (category || "All Categories").trim().toLowerCase();
+
+  let result = (catalog || []).filter((item) => {
+    if (!item) return false;
+
+    const name = (item.name || "").toLowerCase();
+    const mfr = (item.manufacturer || "").toLowerCase();
+    const sku = (item.sku || "").toLowerCase();
+    const specs = (item.specs || "").toLowerCase();
+    const desc = (item.description || "").toLowerCase();
+
     const matchesQuery =
-      query === "" ||
-      item.name.toLowerCase().includes(query.toLowerCase()) ||
-      item.manufacturer.toLowerCase().includes(query.toLowerCase()) ||
-      item.sku.toLowerCase().includes(query.toLowerCase()) ||
-      item.specs.toLowerCase().includes(query.toLowerCase());
+      cleanQ === "" ||
+      name.includes(cleanQ) ||
+      mfr.includes(cleanQ) ||
+      sku.includes(cleanQ) ||
+      specs.includes(cleanQ) ||
+      desc.includes(cleanQ);
 
+    const itemCat = (item.category || "").toLowerCase();
     const matchesCategory =
-      category === "All Categories" || item.category === category;
+      cleanCat === "all categories" || cleanCat === "all" || itemCat === cleanCat;
 
-    const matchesPrice = item.price >= minPrice && item.price <= maxPrice;
+    const price = Number(item.price) || 0;
+    const matchesPrice = price >= minPrice && price <= maxPrice;
 
-    const matchesStock = !inStockOnly || item.inStockCount > 0;
+    const inStockCount = Number(item.inStockCount ?? (item.stock?.toLowerCase().includes("in stock") ? 10 : 0));
+    const matchesStock = !inStockOnly || inStockCount > 0;
 
-    const matchesRating = item.rating >= minRating;
+    const rating = Number(item.rating) || 0;
+    const matchesRating = rating >= minRating;
 
     return (
       matchesQuery &&
@@ -11518,14 +11534,14 @@ export function filterProducts(
     );
   });
 
-  if (sortBy === "price-asc") {
-    result.sort((a, b) => a.price - b.price);
-  } else if (sortBy === "price-desc") {
-    result.sort((a, b) => b.price - a.price);
+  if (sortBy === "price-asc" || sortBy === "price_asc") {
+    result.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
+  } else if (sortBy === "price-desc" || sortBy === "price_desc") {
+    result.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   } else if (sortBy === "rating") {
-    result.sort((a, b) => b.rating - a.rating);
+    result.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
   } else if (sortBy === "popular") {
-    result.sort((a, b) => b.reviewCount - a.reviewCount);
+    result.sort((a, b) => (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0));
   }
 
   return result;

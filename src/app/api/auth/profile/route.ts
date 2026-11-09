@@ -15,6 +15,7 @@ export async function GET(req: Request) {
       email: session.user.email,
       phone: session.user.phone,
       role: session.user.role,
+      avatar: (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
     },
   });
 }
@@ -28,11 +29,15 @@ export async function PATCH(req: Request) {
     const name = body.name ? sanitizeInput(String(body.name).trim()) : undefined;
     const phone = body.phone ? sanitizeInput(String(body.phone).trim().replace(/\D/g, "")) : undefined;
     const gstin = body.gstin ? sanitizeInput(String(body.gstin).trim().toUpperCase()) : undefined;
+    const avatar = body.avatar ? sanitizeInput(String(body.avatar).trim()) : undefined;
 
     const userId = session.user.id;
 
     if (sql) {
       try {
+        if (avatar) {
+          await sql`UPDATE users SET avatar = ${avatar}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
+        }
         if (name && phone) {
           await sql`UPDATE users SET name = ${name}, phone = ${phone}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
         } else if (name) {
@@ -49,6 +54,7 @@ export async function PATCH(req: Request) {
     if (inMem) {
       if (name) inMem.name = name;
       if (phone) inMem.phone = phone;
+      if (avatar) inMem.avatar = avatar;
     }
 
     return NextResponse.json({
@@ -60,6 +66,7 @@ export async function PATCH(req: Request) {
         email: session.user.email,
         phone: phone || session.user.phone,
         role: session.user.role,
+        avatar: avatar || inMem?.avatar || (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
         gstin,
       },
     });

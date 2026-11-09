@@ -17,10 +17,11 @@ import {
   Star,
 } from "lucide-react";
 
-import React, { use, useState, useRef, useEffect } from "react";
+import React, { use, useState, useRef, useEffect, useMemo } from "react";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import Link from "next/link";
-import { getProductById, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import Image from "next/image";
+import { getProductById, COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
 export default function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -160,11 +161,42 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
 
-  // Dynamic related products matching same category first
-  const relatedProducts = [
-    ...COMPONENTS_CATALOG.filter((p) => p.category === product.category && p.id !== product.id),
-    ...COMPONENTS_CATALOG.filter((p) => p.id !== product.id),
-  ].slice(0, 4);
+  // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
+  const relatedProducts = useMemo(() => {
+    const list: ComponentItem[] = [];
+    const seen = new Set<string>([product.id]);
+
+    // 1. Explicit compatible accessories
+    if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
+      for (const compId of product.compatibleWith) {
+        const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
+        if (item && !seen.has(item.id)) {
+          seen.add(item.id);
+          list.push(item);
+        }
+      }
+    }
+
+    // 2. Same category items
+    for (const item of COMPONENTS_CATALOG) {
+      if (list.length >= 4) break;
+      if (item.category === product.category && !seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+
+    // 3. Fallback popular essentials
+    for (const item of COMPONENTS_CATALOG) {
+      if (list.length >= 4) break;
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+
+    return list.slice(0, 4);
+  }, [product]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-20">
@@ -234,10 +266,14 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
               {/* Mode 1: 2D Photo Zoom */}
               {viewerMode === "photo" && (
-                <div className="w-full h-full flex items-center justify-center">
-                  <img
-                    src={thumbnails[selectedThumb]}
+                <div className="w-full h-full flex items-center justify-center p-4">
+                  <Image
+                    src={thumbnails[selectedThumb] || "/products/items/prt-001-arduino-uno-r3.jpg"}
                     alt={product.name}
+                    width={480}
+                    height={480}
+                    priority
+                    sizes="(max-width: 768px) 100vw, 480px"
                     className="max-h-[380px] max-w-full object-contain transition-transform duration-300 hover:scale-105"
                   />
                 </div>
@@ -667,10 +703,15 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                 href={`/product/${p.id}`}
                 className="group bg-white p-4 rounded-2xl border border-[#e7e9ed] shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
               >
-                <div className="h-28 w-full flex items-center justify-center p-2 mb-3 bg-[#f8f9fb] rounded-xl overflow-hidden">
-                  <img
-                    src={p.image}
+                <div className="h-28 w-full flex items-center justify-center p-2 mb-3 bg-[#f8f9fb] rounded-xl overflow-hidden relative">
+                  <Image
+                    src={p.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
                     alt={p.name}
+                    width={112}
+                    height={112}
+                    sizes="112px"
+                    loading="lazy"
+                    decoding="async"
                     className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
                   />
                 </div>

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { COMPONENTS_CATALOG, filterProducts, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
@@ -75,15 +76,26 @@ function CatalogContent() {
   }, [searchParams]);
 
   useEffect(() => {
-    fetch(`/api/products${selectedCategory !== "All Categories" ? `?category=${encodeURIComponent(selectedCategory)}` : ""}`)
+    const params = new URLSearchParams();
+    if (selectedCategory && selectedCategory !== "All Categories") {
+      params.set("category", selectedCategory);
+    }
+    if (searchQuery && searchQuery.trim()) {
+      params.set("query", searchQuery.trim());
+    }
+    const queryStr = params.toString() ? `?${params.toString()}` : "";
+
+    fetch(`/api/products${queryStr}`)
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.products) {
+        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
           setProductsList(data.products);
+        } else {
+          setProductsList(COMPONENTS_CATALOG);
         }
       })
       .catch(() => setProductsList(COMPONENTS_CATALOG));
-  }, [selectedCategory]);
+  }, [selectedCategory, searchQuery]);
 
   const toggleBrand = (brand: string) => {
     setSelectedBrands((prev) =>
@@ -684,12 +696,16 @@ function CatalogContent() {
                         </button>
 
                         {/* Clean Centered Image */}
-                        <Link href={`/product/${item.id}`} className="w-full h-full flex items-center justify-center">
-                          <img
-                            src={item.image}
+                        <Link href={`/product/${item.id}`} className="w-full h-full flex items-center justify-center p-2 relative">
+                          <Image
+                            src={item.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
                             alt={item.name}
-                            className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out"
+                            width={240}
+                            height={240}
+                            sizes="(max-width: 640px) 160px, (max-width: 1024px) 200px, 240px"
                             loading="lazy"
+                            decoding="async"
+                            className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out"
                           />
                         </Link>
 
@@ -814,11 +830,16 @@ function CatalogContent() {
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <Link
                           href={`/product/${item.id}`}
-                          className="w-24 h-24 sm:w-28 sm:h-28 rounded-[20px] bg-[#FAF8F5] group-hover:bg-[#FFF4EB] p-3 flex-shrink-0 flex items-center justify-center overflow-hidden border border-[#171717]/6 transition-colors"
+                          className="w-24 h-24 sm:w-28 sm:h-28 rounded-[20px] bg-[#FAF8F5] group-hover:bg-[#FFF4EB] p-3 flex-shrink-0 flex items-center justify-center overflow-hidden border border-[#171717]/6 transition-colors relative"
                         >
-                          <img
-                            src={item.image}
+                          <Image
+                            src={item.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
                             alt={item.name}
+                            width={112}
+                            height={112}
+                            sizes="112px"
+                            loading="lazy"
+                            decoding="async"
                             className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
                           />
                         </Link>

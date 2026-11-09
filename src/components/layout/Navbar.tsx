@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 import { useRex } from "@/context/RexContext";
 import { SearchModal } from "@/components/SearchModal";
@@ -205,12 +206,15 @@ export const Navbar: React.FC = () => {
             {user ? (
               <Link
                 href="/account"
-                className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2 sm:px-3 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 transition-all cursor-pointer shadow-2xs"
+                className="group flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-1.5 sm:px-2.5 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00]/50 transition-all cursor-pointer shadow-2xs"
                 title="Account Dashboard & Orders"
               >
-                <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white font-heading font-bold text-[10px] sm:text-xs flex items-center justify-center shadow-xs">
-                  {user.name?.[0]?.toUpperCase() || "M"}
-                </div>
+                <UserAvatar
+                  src={user.avatar}
+                  name={user.name}
+                  size="sm"
+                  ring={true}
+                />
                 <div className="hidden 2xl:flex flex-col text-left">
                   <span className="text-[10px] text-[#525252] leading-none">Hello,</span>
                   <span className="text-xs font-heading font-bold text-[#171717] truncate max-w-[80px]">

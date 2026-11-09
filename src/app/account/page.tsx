@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
+import { UserAvatar } from "@/components/ui/UserAvatar";
+import { USER_AVATARS, DEFAULT_AVATAR_SRC } from "@/data/avatars";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 import { CancelOrderModal } from "@/components/CancelOrderModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
@@ -17,10 +19,13 @@ import {
   PackageOpen,
   XCircle,
   ExternalLink,
+  Check,
+  Sparkles,
 } from "lucide-react";
 
 export default function AccountPage() {
-  const { user, isLoading, logout, openAuthModal } = useAuth();
+  const { user, isLoading, logout, openAuthModal, updateAvatar } = useAuth();
+  const [avatarSaveFeedback, setAvatarSaveFeedback] = useState("");
   const [activeTab, setActiveTab] = useState<"orders" | "profile" | "payments">("orders");
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
@@ -52,6 +57,19 @@ export default function AccountPage() {
       })
       .catch(() => {});
   }, [user]);
+
+  
+  const handleSelectAvatar = async (src: string) => {
+    try {
+      const ok = await updateAvatar(src);
+      if (ok) {
+        setAvatarSaveFeedback("Maker avatar updated successfully!");
+        setTimeout(() => setAvatarSaveFeedback(""), 3000);
+      }
+    } catch {
+      // ignore
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -146,9 +164,13 @@ export default function AccountPage() {
         {/* Header Profile Strip */}
         <div className="border-b border-[#171717]/8 pb-6 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center font-heading font-black text-xl shadow-xs">
-              {user?.name ? user.name.charAt(0).toUpperCase() : "M"}
-            </div>
+            <UserAvatar
+              src={user?.avatar}
+              name={user?.name}
+              size="lg"
+              priority={true}
+              ring={true}
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl sm:text-3xl font-heading font-black tracking-tight text-[#171717]">
@@ -394,10 +416,77 @@ export default function AccountPage() {
 
             {/* Profile Tab */}
             {activeTab === "profile" && (
-              <form onSubmit={handleSaveProfile} className="space-y-4 max-w-lg">
-                <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                  Maker Profile &amp; GSTIN Settings
-                </h3>
+              <form onSubmit={handleSaveProfile} className="space-y-6 max-w-2xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
+                    Maker Profile & Character Settings
+                  </h3>
+                  {avatarSaveFeedback && (
+                    <span className="text-[11px] font-heading font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1 animate-fade-in">
+                      <Sparkles className="w-3 h-3 text-emerald-600" />
+                      {avatarSaveFeedback}
+                    </span>
+                  )}
+                </div>
+
+                {/* Avatar Selection Grid */}
+                <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <span className="text-xs font-heading font-bold text-[#171717] block">
+                        Choose Maker Character Avatar
+                      </span>
+                      <p className="text-[11px] text-[#737373]">
+                        Select from 5 custom avatars. No generic letters—represented across your navbar and orders.
+                      </p>
+                    </div>
+                    <span className="text-[10px] font-heading font-extrabold px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] border border-[#FF6A00]/25">
+                      5 Avatars
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
+                    {USER_AVATARS.map((av) => {
+                      const isSelected = (user?.avatar || DEFAULT_AVATAR_SRC) === av.src;
+                      return (
+                        <button
+                          key={av.id}
+                          type="button"
+                          onClick={() => handleSelectAvatar(av.src)}
+                          className={`group relative rounded-2xl p-2.5 text-center transition-all cursor-pointer flex flex-col items-center border ${
+                            isSelected
+                              ? "border-[#FF6A00] bg-white ring-2 ring-[#FF6A00]/30 shadow-xs"
+                              : "border-[#171717]/10 hover:border-[#FF6A00]/40 bg-white/70 hover:bg-white"
+                          }`}
+                        >
+                          <div className="relative mb-2">
+                            <UserAvatar src={av.src} name={av.name} size="md" ring={isSelected} />
+                            {isSelected && (
+                              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs">
+                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              </div>
+                            )}
+                          </div>
+                          <span className="text-[11px] font-heading font-black text-[#171717] line-clamp-1">
+                            {av.name}
+                          </span>
+                          <span className="text-[9px] font-mono text-[#737373] line-clamp-1">
+                            {av.role}
+                          </span>
+                          <span
+                            className={`mt-1.5 text-[8px] font-heading font-extrabold px-1.5 py-0.5 rounded-full border ${
+                              isSelected
+                                ? "bg-[#FFF0E4] text-[#FF6A00] border-[#FF6A00]/30"
+                                : "bg-neutral-100 text-neutral-500 border-neutral-200"
+                            }`}
+                          >
+                            {av.badge}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
                 <div>
                   <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Full Name</label>

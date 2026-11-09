@@ -27,15 +27,25 @@ export function searchComponents(
   const rawTokens = cleanQuery.split(/\s+/).filter(Boolean);
   const normTokens = rawTokens.map(normalize).filter(Boolean);
 
-  const scored = items
+  const cleanCategory = (category || "all").trim().toLowerCase();
+
+  const scored = (items || [])
     .filter((item) => {
-      if (category && category !== "all" && item.category !== category) {
-        return false;
+      if (!item) return false;
+      if (
+        cleanCategory &&
+        cleanCategory !== "all" &&
+        cleanCategory !== "all categories"
+      ) {
+        const itemCat = (item.category || "").trim().toLowerCase();
+        if (itemCat !== cleanCategory) {
+          return false;
+        }
       }
       return true;
     })
     .map((item) => {
-      const name = item.name.toLowerCase();
+      const name = (item.name || "").toLowerCase();
       const sku = (item.sku || "").toLowerCase();
       const manufacturer = (item.manufacturer || "").toLowerCase();
       const cat = (item.category || "").toLowerCase();
@@ -82,7 +92,10 @@ export function searchComponents(
       if (desc.includes(cleanQuery) || normalize(desc).includes(normCleanQuery)) score += 5;
 
       // Stock status priority boost
-      if (item.inStockCount > 0 || (item.stock && item.stock.toLowerCase().includes("in stock"))) {
+      const inStock =
+        Number(item.inStockCount) > 0 ||
+        (item.stock && item.stock.toLowerCase().includes("in stock"));
+      if (inStock) {
         score += 5;
       }
 

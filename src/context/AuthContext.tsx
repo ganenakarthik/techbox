@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { DEFAULT_AVATAR_SRC } from "@/data/avatars";
 
 export interface UserSession {
   id: string;
@@ -8,6 +9,7 @@ export interface UserSession {
   email: string;
   phone?: string;
   role: "admin" | "customer";
+  avatar?: string;
 }
 
 interface AuthContextType {
@@ -22,6 +24,7 @@ interface AuthContextType {
   login: (identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
   signup: (name: string, identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
+  updateAvatar: (avatarUrl: string) => Promise<boolean>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -41,9 +44,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (res.ok) {
           const data = await res.json();
           if (data.success && data.user) {
-            setUser(data.user);
+            const userWithAvatar = {
+              ...data.user,
+              avatar: data.user.avatar || DEFAULT_AVATAR_SRC,
+            };
+            setUser(userWithAvatar);
             try {
-              localStorage.setItem("partsly_user_session", JSON.stringify(data.user));
+              localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
             } catch {
               // ignore
             }
@@ -89,9 +96,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
 
       if (data.success && data.user) {
-        setUser(data.user);
+        const userWithAvatar = {
+          ...data.user,
+          avatar: data.user.avatar || DEFAULT_AVATAR_SRC,
+        };
+        setUser(userWithAvatar);
         setToken(data.token);
-        localStorage.setItem("partsly_user_session", JSON.stringify(data.user));
+        localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
         localStorage.setItem("partsly_auth_token", data.token);
         closeAuthModal();
         return { success: true, message: data.message || "Logged in successfully" };
@@ -113,9 +124,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const data = await res.json();
 
       if (data.success && data.user) {
-        setUser(data.user);
+        const userWithAvatar = {
+          ...data.user,
+          avatar: data.user.avatar || DEFAULT_AVATAR_SRC,
+        };
+        setUser(userWithAvatar);
         setToken(data.token);
-        localStorage.setItem("partsly_user_session", JSON.stringify(data.user));
+        localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
         localStorage.setItem("partsly_auth_token", data.token);
         closeAuthModal();
         return { success: true, message: data.message || "Account created successfully" };
@@ -124,6 +139,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     } catch (err: any) {
       return { success: false, message: err.message || "Network error during sign up" };
+    }
+  };
+
+  const updateAvatar = async (avatarUrl: string): Promise<boolean> => {
+    try {
+      setUser((prev) => (prev ? { ...prev, avatar: avatarUrl } : null));
+      if (typeof window !== "undefined") {
+        const stored = localStorage.getItem("partsly_user_session");
+        if (stored) {
+          try {
+            const parsed = JSON.parse(stored);
+            parsed.avatar = avatarUrl;
+            localStorage.setItem("partsly_user_session", JSON.stringify(parsed));
+          } catch {
+            // ignore
+          }
+        }
+      }
+      const res = await fetch("/api/auth/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ avatar: avatarUrl }),
+      });
+      return res.ok;
+    } catch {
+      return false;
     }
   };
 
@@ -153,6 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login,
         signup,
         logout,
+        updateAvatar,
       }}
     >
       {children}

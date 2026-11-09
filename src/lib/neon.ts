@@ -15,6 +15,7 @@ export interface DBUser {
   phone?: string;
   role: "admin" | "customer";
   passwordHash: string;
+  avatar?: string;
   createdAt: string;
 }
 
@@ -97,6 +98,7 @@ export const inMemoryUsers: DBUser[] = [
     phone: "9999999999",
     role: "admin",
     passwordHash: ADMIN_INIT_HASH,
+    avatar: "/avatars/avatar-robot-rex.jpg",
     createdAt: new Date().toISOString(),
   },
   {
@@ -106,6 +108,7 @@ export const inMemoryUsers: DBUser[] = [
     phone: "9876543210",
     role: "customer",
     passwordHash: ADMIN_INIT_HASH,
+    avatar: "/avatars/avatar-maker-default.jpg",
     createdAt: new Date().toISOString(),
   }
 ];
@@ -172,6 +175,8 @@ export async function ensureDatabaseSchema() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;`.catch(() => {});
 
     // 2. Revocable Sessions Table
     await sql`
@@ -541,6 +546,7 @@ export async function getUserByEmailFromDB(identifier: string): Promise<DBUser |
           phone: u.phone,
           role: u.role,
           passwordHash: u.password_hash || u.passwordHash,
+          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
           createdAt: u.created_at || u.createdAt,
         };
       }
