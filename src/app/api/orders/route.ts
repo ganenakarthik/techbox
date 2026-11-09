@@ -263,7 +263,7 @@ export async function POST(request: Request) {
                 );
               }
             } else {
-              // Guest Intent Ownership Defense: Validate cryptographically signed checkoutToken
+              // Guest Intent Ownership Defense: Validate cryptographically signed checkoutToken AND stored SHA-256 hash
               const guestToken = body.checkoutToken || request.headers.get("x-checkout-token");
               const isGuestAuthorized = verifyCheckoutToken(guestToken, {
                 gatewayOrderId,
@@ -280,6 +280,41 @@ export async function POST(request: Request) {
                 );
                 return NextResponse.json(
                   { success: false, error: "Guest checkout authorization token is missing or invalid." },
+                  { status: 403 }
+                );
+              }
+
+              // Verify stored SHA-256 token hash binding (Defense-in-Depth)
+              if (!intent.checkoutTokenHash || typeof guestToken !== "string") {
+                recordSecurityEvent(
+                  "GUEST_CHECKOUT_HIJACK_ATTEMPT",
+                  email,
+                  `Missing stored checkout token hash or invalid token format for gateway order ${gatewayOrderId}`,
+                  "CRITICAL"
+                );
+                return NextResponse.json(
+                  { success: false, error: "Guest checkout authorization token verification failed." },
+                  { status: 403 }
+                );
+              }
+
+              const submittedHash = crypto.createHash("sha256").update(guestToken).digest("hex");
+              const submittedBuf = Buffer.from(submittedHash, "utf-8");
+              const storedBuf = Buffer.from(intent.checkoutTokenHash, "utf-8");
+
+              const isHashMatch =
+                submittedBuf.length === storedBuf.length &&
+                crypto.timingSafeEqual(submittedBuf, storedBuf);
+
+              if (!isHashMatch) {
+                recordSecurityEvent(
+                  "GUEST_CHECKOUT_HIJACK_ATTEMPT",
+                  email,
+                  `Checkout token hash mismatch for gateway order ${gatewayOrderId}`,
+                  "CRITICAL"
+                );
+                return NextResponse.json(
+                  { success: false, error: "Guest checkout authorization token verification failed." },
                   { status: 403 }
                 );
               }

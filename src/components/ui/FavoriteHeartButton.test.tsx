@@ -12,10 +12,16 @@ describe("FavoriteHeartButton", () => {
   });
 
   it("calls onToggle and initiates pop animation on click", () => {
-    const toggle = vi.fn();
-    render(<FavoriteHeartButton isSaved={false} onToggle={toggle} />);
-    const btn = screen.getByRole("button", { name: /Save to Wishlist/i });
-    fireEvent.click(btn);
-    expect(toggle).toHaveBeenCalledTimes(1);
+    vi.useFakeTimers();
+    try {
+      const toggle = vi.fn();
+      render(<FavoriteHeartButton isSaved={false} onToggle={toggle} />);
+      const btn = screen.getByRole("button", { name: /Save to Wishlist/i });
+      fireEvent.click(btn);
+      expect(toggle).toHaveBeenCalledTimes(1);
+      vi.advanceTimersByTime(500);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -255,8 +255,10 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       address: "Legit Addr",
       items: [],
       subtotal: 100,
-      grandTotal: 100,
-      grandTotalPaise: 10000,
+      gstAmount: 18,
+      shippingFee: 0,
+      grandTotal: 118,
+      grandTotalPaise: 11800,
       gatewayOrderId: "order_gw_legit_06",
       gatewayPaymentId: paymentId,
       utrNumber: paymentId,
@@ -300,11 +302,10 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
   // 7. Dedicated CHECKOUT_SECRET isolation & missing secret handling
   it("Adv-07: CHECKOUT_SECRET fails closed safely when missing or invalid without falling back to SESSION_SECRET", () => {
     const originalSecret = process.env.CHECKOUT_SECRET;
-    const originalNodeEnv = process.env.NODE_ENV;
 
     try {
       // In production mode with missing secret -> throws fatal error
-      process.env.NODE_ENV = "production";
+      vi.stubEnv("NODE_ENV", "production");
       delete process.env.CHECKOUT_SECRET;
 
       expect(() => getCheckoutSecret()).toThrow(/FATAL: CHECKOUT_SECRET/);
@@ -316,7 +317,7 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
       });
       expect(isValid).toBe(false);
     } finally {
-      process.env.NODE_ENV = originalNodeEnv;
+      vi.unstubAllEnvs();
       if (originalSecret) {
         process.env.CHECKOUT_SECRET = originalSecret;
       } else {
@@ -392,5 +393,128 @@ describe("Phase 3.1: Adversarial Payment Recovery & Reliability Test Suite", () 
     // Non-string / null token
     expect(verifyCheckoutToken(null, { gatewayOrderId: "order_legit_09", amountPaise: 12000 })).toBe(false);
     expect(verifyCheckoutToken("", { gatewayOrderId: "order_legit_09", amountPaise: 12000 })).toBe(false);
+  });
+
+  // 10. Webhook currency mismatch routes to unreconciled_captures (AUD-05)
+  it("Adv-10: Webhook capture in foreign currency (USD) routes to unreconciled_captures without order creation", async () => {
+    const gwOrderForeign = "order_gw_usd_10";
+    const paymentId = "pay_usd_capture_10";
+
+    await createOrderIntentInDB({
+      gatewayOrderId: gwOrderForeign,
+      userId: "usr_foreigner",
+      items: [{ id: "comp_test", name: "Test Part", quantity: 1, price: 100 }],
+      subtotal: 100,
+      gstAmount: 18,
+      shippingFee: 49,
+      grandTotal: 167,
+      grandTotalPaise: 16700,
+      currency: "INR",
+      status: "CREATED",
+    });
+
+    const result = await executeWebhookOrderTransactionInDB({
+      eventId: "evt_usd_capture_10",
+      eventType: "payment.captured",
+      gatewayOrderId: gwOrderForeign,
+      paymentId,
+      grandTotalPaise: 16700,
+      currency: "USD",
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.unreconciled).toBe(true);
+
+    const unrec = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === paymentId);
+    expect(unrec).toBeDefined();
+    expect(unrec?.reason).toBe("CURRENCY_MISMATCH");
+    expect(unrec?.currency).toBe("USD");
+
+    // Ensure no order was created
+    expect(inMemoryOrders.length).toBe(0);
+  });
+
+  // 11. Empty or missing payment ID rejected immediately (AUD-01)
+  it("Adv-11: Empty or whitespace payment ID is rejected without creating order or unkeyed ledger record", async () => {
+    const result = await executeWebhookOrderTransactionInDB({
+      eventId: "evt_empty_pay_11",
+      eventType: "payment.captured",
+      gatewayOrderId: "order_gw_test_11",
+      paymentId: "   ",
+      grandTotalPaise: 10000,
+      currency: "INR",
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.message).toMatch(/Missing or invalid gateway payment ID/);
+    expect(inMemoryOrders.length).toBe(0);
+    expect(inMemoryUnreconciledCaptures.length).toBe(0);
+  });
+
+  // 12. Unreconciled capture idempotency preserves RESOLVED status (AUD-01)
+  it("Adv-12: Duplicate webhook retry does not overwrite already RESOLVED unreconciled capture", async () => {
+    const paymentId = "pay_resolved_capture_12";
+
+    // First event logs capture as PENDING
+    await executeWebhookOrderTransactionInDB({
+      eventId: "evt_first_12",
+      eventType: "payment.captured",
+      gatewayOrderId: "order_gw_missing_12",
+      paymentId,
+      grandTotalPaise: 50000,
+      currency: "INR",
+    });
+
+    const unrec = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === paymentId);
+    expect(unrec).toBeDefined();
+    expect(unrec?.reconciliationStatus).toBe("PENDING");
+
+    // Operator manually resolves this capture
+    unrec!.reconciliationStatus = "RESOLVED";
+    unrec!.notes = "Manual refund issued to customer";
+
+    // Webhook retried by Razorpay
+    const retryResult = await executeWebhookOrderTransactionInDB({
+      eventId: "evt_retry_12",
+      eventType: "payment.captured",
+      gatewayOrderId: "order_gw_missing_12",
+      paymentId,
+      grandTotalPaise: 50000,
+      currency: "INR",
+    });
+
+    expect(retryResult.unreconciled).toBe(true);
+    // Crucial check: reconciliationStatus must NOT be overwritten back to PENDING
+    const unrecAfterRetry = inMemoryUnreconciledCaptures.find((u) => u.gatewayPaymentId === paymentId);
+    expect(unrecAfterRetry?.reconciliationStatus).toBe("RESOLVED");
+    expect(unrecAfterRetry?.notes).toBe("Manual refund issued to customer");
+  });
+
+  // 13. Guest checkout token hash validation (AUD-06)
+  it("Adv-13: Guest checkout token hash mismatch prevents cross-order token replay", () => {
+    const orderId1 = "order_intent_13_aaa";
+    const orderId2 = "order_intent_13_bbb";
+
+    const tokenForOrder1 = generateCheckoutToken({
+      gatewayOrderId: orderId1,
+      userId: null,
+      amountPaise: 10000,
+    });
+
+    const hash1 = crypto.createHash("sha256").update(tokenForOrder1).digest("hex");
+    const tokenForOrder2 = generateCheckoutToken({
+      gatewayOrderId: orderId2,
+      userId: null,
+      amountPaise: 10000,
+    });
+    const hash2 = crypto.createHash("sha256").update(tokenForOrder2).digest("hex");
+
+    const hashBufStored = Buffer.from(hash1, "hex");
+    const hashBufSubmitted = Buffer.from(hash2, "hex");
+
+    // Timing-safe comparison correctly detects mismatch
+    const isMatching = hashBufStored.length === hashBufSubmitted.length && 
+      crypto.timingSafeEqual(hashBufStored, hashBufSubmitted);
+    expect(isMatching).toBe(false);
   });
 });

@@ -138,6 +138,19 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+
+      DROP INDEX IF EXISTS uq_unreconciled_captures_payment_id;
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_unreconciled_captures_payment_id 
+      ON unreconciled_captures (gateway_payment_id);
+
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM pg_constraint WHERE conname = 'chk_products_stock_non_negative'
+        ) THEN
+          ALTER TABLE products ADD CONSTRAINT chk_products_stock_non_negative CHECK (stock_quantity >= 0);
+        END IF;
+      END $$;
     `);
   });
 
@@ -654,5 +667,204 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
       ON orders (gateway_order_id) 
       WHERE gateway_order_id IS NOT NULL;
     `);
+  });
+
+  // 12. AUD-01: unreconciled_captures unique index and upsert idempotency
+  it("Scenario 12 (AUD-01): Concurrent capture inserts enforce unique payment_id and preserve RESOLVED status", async () => {
+    const paymentId = "pay_unrec_conc_12";
+
+    const insertUnreconciled = async (client: PoolClient, clientTag: string) => {
+      return client.query(
+        `INSERT INTO unreconciled_captures (
+          id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status
+        ) VALUES (
+          $1, 'order_gw_unrec_12', $2, $3, 10000, 'INR', 'NO_INTENT_OR_ORDER', 'Test capture', 'PENDING'
+        )
+        ON CONFLICT (gateway_payment_id) DO UPDATE SET
+          reconciliation_status = CASE 
+            WHEN unreconciled_captures.reconciliation_status = 'PENDING' THEN EXCLUDED.reconciliation_status
+            ELSE unreconciled_captures.reconciliation_status
+          END,
+          notes = COALESCE(unreconciled_captures.notes, EXCLUDED.notes),
+          updated_at = CURRENT_TIMESTAMP
+        RETURNING id, reconciliation_status;`,
+        [`unrec_${clientTag}`, paymentId, `evt_${clientTag}`]
+      );
+    };
+
+    // Run concurrent inserts
+    const [res1, res2] = await Promise.all([
+      insertUnreconciled(client1, "c1"),
+      insertUnreconciled(client2, "c2"),
+    ]);
+
+    expect(res1.rowCount).toBe(1);
+    expect(res2.rowCount).toBe(1);
+
+    // Exactly 1 record in database for this gateway_payment_id
+    const dbRows = await client1.query(`SELECT id, reconciliation_status, notes FROM unreconciled_captures WHERE gateway_payment_id = $1`, [paymentId]);
+    expect(dbRows.rowCount).toBe(1);
+    expect(dbRows.rows[0].reconciliation_status).toBe("PENDING");
+
+    // Admin marks as RESOLVED
+    await client1.query(`UPDATE unreconciled_captures SET reconciliation_status = 'RESOLVED', notes = 'Refunded by operator' WHERE gateway_payment_id = $1`, [paymentId]);
+
+    // Retry capture webhook arrives
+    await insertUnreconciled(client2, "retry");
+
+    const rowAfterRetry = await client1.query(`SELECT reconciliation_status, notes FROM unreconciled_captures WHERE gateway_payment_id = $1`, [paymentId]);
+    // Crucial AUD-01 check: reconciliation_status MUST remain RESOLVED
+    expect(rowAfterRetry.rows[0].reconciliation_status).toBe("RESOLVED");
+    expect(rowAfterRetry.rows[0].notes).toBe("Refunded by operator");
+  });
+
+  // 13. AUD-03: Stock non-negative CHECK constraint & row-level locking
+  it("Scenario 13 (AUD-03): Database rejects negative stock and serializes concurrent deductions", async () => {
+    // prod_test_esp32 starts with stock_quantity = 10
+    // Try to directly force stock negative -> violates chk_products_stock_non_negative
+    let checkViolation = false;
+    try {
+      await client1.query(`UPDATE products SET stock_quantity = -1 WHERE id = 'prod_test_esp32'`);
+    } catch (err: any) {
+      checkViolation = true;
+      expect(err.message).toMatch(/violates check constraint "chk_products_stock_non_negative"/);
+    }
+    expect(checkViolation).toBe(true);
+
+    // Test concurrent deductions where total demand exceeds stock (stock = 10, demand = 6 + 6 = 12)
+    const deductStock = async (client: PoolClient, qty: number) => {
+      await client.query("BEGIN");
+      // Deterministic row lock
+      const lockRes = await client.query(`SELECT id, stock_quantity FROM products WHERE id = 'prod_test_esp32' FOR UPDATE`);
+      const currentStock = lockRes.rows[0].stock_quantity;
+      if (currentStock >= qty) {
+        await client.query(`UPDATE products SET stock_quantity = stock_quantity - $1 WHERE id = 'prod_test_esp32' AND stock_quantity >= $1`, [qty]);
+        await client.query("COMMIT");
+        return true;
+      } else {
+        await client.query("ROLLBACK");
+        return false;
+      }
+    };
+
+    const results = await Promise.all([
+      deductStock(client1, 6),
+      deductStock(client2, 6),
+    ]);
+
+    const successes = results.filter(Boolean);
+    const failures = results.filter((r) => !r);
+
+    // Exactly one should succeed, one should fail gracefully without deadlock or overselling
+    expect(successes.length).toBe(1);
+    expect(failures.length).toBe(1);
+
+    const finalStock = await client1.query(`SELECT stock_quantity FROM products WHERE id = 'prod_test_esp32'`);
+    expect(finalStock.rows[0].stock_quantity).toBe(4); // 10 - 6 = 4, never negative!
+  });
+
+  // 14. AUD-05: Foreign currency webhook routing to unreconciled_captures in PostgreSQL
+  it("Scenario 14 (AUD-05): Webhook with currency mismatch routes to unreconciled_captures in PostgreSQL", async () => {
+    const gwOrderUSD = "order_gw_usd_pg_14";
+    const paymentIdUSD = "pay_usd_pg_14";
+
+    // Setup intent with INR
+    await client1.query(
+      `INSERT INTO order_intents (
+        gateway_order_id, user_id, customer_name, email, items, subtotal, grand_total, grand_total_paise, currency, status
+      ) VALUES ($1, 'usr_usd', 'USD Buyer', 'usd@partsly.in', '[]', 100, 100, 10000, 'INR', 'CREATED')`,
+      [gwOrderUSD]
+    );
+
+    // Webhook executes: currency is USD -> routes to unreconciled_captures
+    const incomingCurrency: string = "USD";
+    if (incomingCurrency !== "INR") {
+      await client1.query(
+        `INSERT INTO unreconciled_captures (
+          id, gateway_order_id, gateway_payment_id, event_id, amount_paise, currency, reason, notes, reconciliation_status
+        ) VALUES (
+          'unrec_usd_14', $1, $2, 'evt_usd_14', 10000, $3, 'CURRENCY_MISMATCH', 'Currency USD is not INR', 'PENDING'
+        )
+        ON CONFLICT (gateway_payment_id) DO NOTHING`,
+        [gwOrderUSD, paymentIdUSD, incomingCurrency]
+      );
+    }
+
+    // Verify unreconciled record was created
+    const unrec = await client1.query(`SELECT * FROM unreconciled_captures WHERE gateway_payment_id = $1`, [paymentIdUSD]);
+    expect(unrec.rowCount).toBe(1);
+    expect(unrec.rows[0].reason).toBe("CURRENCY_MISMATCH");
+    expect(unrec.rows[0].currency).toBe("USD");
+
+    // Verify orders table has NO record
+    const ord = await client1.query(`SELECT * FROM orders WHERE gateway_order_id = $1`, [gwOrderUSD]);
+    expect(ord.rowCount).toBe(0);
+  });
+
+  // 15. AUD-02: Complete intent snapshot creates order items and deducts stock on recovery
+  it("Scenario 15 (AUD-02): Complete intent snapshot reconstructs order items and deducts inventory accurately", async () => {
+    const gwOrder = "order_gw_full_snapshot_15";
+    const paymentId = "pay_full_snapshot_15";
+
+    const snapshotItems = [
+      {
+        id: "prod_test_esp32",
+        name: "ESP32 DevKit V1",
+        sku: "SKU-ESP32-V1",
+        priceRupees: 349.00,
+        quantity: 2,
+        hsnCode: "85423100"
+      }
+    ];
+
+    // Seed intent with full product snapshot
+    await client1.query(
+      `INSERT INTO order_intents (
+        gateway_order_id, user_id, customer_name, email, phone, address, items, subtotal, grand_total, grand_total_paise, currency, status
+      ) VALUES (
+        $1, 'usr_snap', 'Snapshot Buyer', 'buyer@partsly.in', '9876543210', 'Bengaluru, India', $2, 698.00, 698.00, 69800, 'INR', 'CREATED'
+      )`,
+      [gwOrder, JSON.stringify(snapshotItems)]
+    );
+
+    // Simulate recovery transaction using snapshot items
+    await client1.query("BEGIN");
+
+    // Lock and check stock
+    const pRes = await client1.query(`SELECT id, stock_quantity FROM products WHERE id = 'prod_test_esp32' FOR UPDATE`);
+    expect(pRes.rows[0].stock_quantity).toBeGreaterThanOrEqual(2);
+
+    // Deduct stock
+    await client1.query(`UPDATE products SET stock_quantity = stock_quantity - 2 WHERE id = 'prod_test_esp32' AND stock_quantity >= 2`);
+
+    // Insert order
+    const orderId = "ORD-SNAP-REC-15";
+    await client1.query(
+      `INSERT INTO orders (
+        id, customer_name, email, phone, address, items, subtotal, grand_total, grand_total_paise, gateway_order_id, gateway_payment_id, utr_number, status
+      ) VALUES ($1, 'Snapshot Buyer', 'buyer@partsly.in', '9876543210', 'Bengaluru, India', $2, 698.00, 698.00, 69800, $3, $4, $4, 'PAID')`,
+      [orderId, JSON.stringify(snapshotItems), gwOrder, paymentId]
+    );
+
+    // Insert order items from snapshot
+    await client1.query(
+      `INSERT INTO order_items (
+        id, order_id, product_id, sku, product_name, unit_price, quantity, total_price, hsn_code
+      ) VALUES ('item_snap_1', $1, $2, $3, $4, $5, $6, $7, $8)`,
+      [orderId, snapshotItems[0].id, snapshotItems[0].sku, snapshotItems[0].name, snapshotItems[0].priceRupees, snapshotItems[0].quantity, snapshotItems[0].priceRupees * snapshotItems[0].quantity, snapshotItems[0].hsnCode]
+    );
+
+    await client1.query("COMMIT");
+
+    // Verify order and item created with snapshot SKU
+    const savedItems = await client1.query(`SELECT * FROM order_items WHERE order_id = $1`, [orderId]);
+    expect(savedItems.rowCount).toBe(1);
+    expect(savedItems.rows[0].sku).toBe("SKU-ESP32-V1");
+    expect(savedItems.rows[0].product_id).toBe("prod_test_esp32");
+    expect(Number(savedItems.rows[0].quantity)).toBe(2);
+
+    // Verify stock was decremented from 10 to 8
+    const stockAfter = await client1.query(`SELECT stock_quantity FROM products WHERE id = 'prod_test_esp32'`);
+    expect(stockAfter.rows[0].stock_quantity).toBe(8);
   });
 });

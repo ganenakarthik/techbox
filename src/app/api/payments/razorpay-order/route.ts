@@ -34,8 +34,16 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Authoritative Server-Side Price Verification (Prevent Client Price Tampering)
-    const verifiedItems: Array<{ priceRupees: number; quantity: number }> = [];
+    // 1. Authoritative Server-Side Price & Product Verification (Complete Immutable Snapshot)
+    const verifiedItems: Array<{
+      id: string;
+      name: string;
+      sku: string;
+      priceRupees: number;
+      quantity: number;
+      hsnCode: string;
+      type?: string;
+    }> = [];
 
     for (const item of rawItems) {
       const qty = Math.min(99, Math.max(1, Math.floor(Number(item.quantity) || 1)));
@@ -50,31 +58,67 @@ export async function POST(req: Request) {
           );
         }
         const verifiedQuotePrice = item.quote.subtotalRupees || Math.round(item.quote.subtotalPaise / 100);
-        verifiedItems.push({ priceRupees: verifiedQuotePrice, quantity: qty });
+        verifiedItems.push({
+          id: item.id || `quote_${item.quote.quoteId}`,
+          name: item.name || "Custom Fabrication Item",
+          sku: `SKU-QUOTE-${item.quote.quoteId || "CUSTOM"}`,
+          priceRupees: verifiedQuotePrice,
+          quantity: qty,
+          hsnCode: "85423100",
+          type: "CUSTOM_FABRICATION",
+        });
       } else if (item.type === "PCB" && item.params) {
         const price = calculatePCBQuotePrice(item.params);
-        verifiedItems.push({ priceRupees: price, quantity: qty });
+        verifiedItems.push({
+          id: item.id || `pcb_${Date.now()}`,
+          name: item.name || "Custom PCB Fabrication",
+          sku: "SKU-SVC-PCB",
+          priceRupees: price,
+          quantity: qty,
+          hsnCode: "85340000",
+          type: "PCB",
+        });
       } else if (item.type === "3D_PRINT" && item.params) {
         const price = calculatePrint3DQuotePrice(item.params);
-        verifiedItems.push({ priceRupees: price, quantity: qty });
+        verifiedItems.push({
+          id: item.id || `print3d_${Date.now()}`,
+          name: item.name || "Custom 3D Print Part",
+          sku: "SKU-SVC-3DPRINT",
+          priceRupees: price,
+          quantity: qty,
+          hsnCode: "84779000",
+          type: "3D_PRINT",
+        });
       } else {
         const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
-        if (catalogProduct) {
-          if (catalogProduct.inStockCount !== undefined && catalogProduct.inStockCount <= 0) {
-            return NextResponse.json(
-              { success: false, message: `Item '${catalogProduct.name}' is currently out of stock.` },
-              { status: 400 }
-            );
-          }
-          if (catalogProduct.inStockCount !== undefined && qty > catalogProduct.inStockCount) {
-            return NextResponse.json(
-              { success: false, message: `Requested quantity for '${catalogProduct.name}' exceeds available warehouse stock.` },
-              { status: 400 }
-            );
-          }
+        if (!catalogProduct) {
+          return NextResponse.json(
+            { success: false, message: `Product ID '${item.id}' is invalid or no longer exists in catalog.` },
+            { status: 400 }
+          );
         }
-        const unitPrice = catalogProduct ? catalogProduct.price : Number(item.price) || 0;
-        verifiedItems.push({ priceRupees: unitPrice, quantity: qty });
+        if (catalogProduct.inStockCount !== undefined && catalogProduct.inStockCount <= 0) {
+          return NextResponse.json(
+            { success: false, message: `Item '${catalogProduct.name}' is currently out of stock.` },
+            { status: 400 }
+          );
+        }
+        if (catalogProduct.inStockCount !== undefined && qty > catalogProduct.inStockCount) {
+          return NextResponse.json(
+            { success: false, message: `Requested quantity for '${catalogProduct.name}' exceeds available warehouse stock.` },
+            { status: 400 }
+          );
+        }
+
+        verifiedItems.push({
+          id: catalogProduct.id,
+          name: catalogProduct.name,
+          sku: catalogProduct.sku,
+          priceRupees: catalogProduct.price,
+          quantity: qty,
+          hsnCode: (catalogProduct as any).hsnCode || "85423100",
+          type: "STANDARD",
+        });
       }
     }
 

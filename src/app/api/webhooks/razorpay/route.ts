@@ -48,7 +48,8 @@ export async function POST(req: Request) {
     const eventType = event.event;
     const paymentEntity = event?.payload?.payment?.entity;
     const paymentId: string = paymentEntity?.id || event?.payload?.refund?.entity?.payment_id || "";
-    const gatewayOrderId: string = paymentEntity?.order_id || "";
+    const gatewayOrderId: string = paymentEntity?.order_id || event?.payload?.order?.entity?.id || "";
+    const currency: string = paymentEntity?.currency || event?.payload?.refund?.entity?.currency || "";
     const eventId: string = 
       event.id || 
       req.headers.get("x-razorpay-event-id") || 
@@ -60,6 +61,7 @@ export async function POST(req: Request) {
       eventType,
       gatewayOrderId,
       paymentId,
+      currency,
       grandTotalPaise: paymentEntity?.amount,
       errorDescription: paymentEntity?.error_description,
     });
