@@ -5,8 +5,8 @@ import { createSessionToken } from "@/lib/auth";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
   try {
-    const clientIp = getClientIp(req);
     const rateLimit = checkRateLimit({
       key: `signup:${clientIp}`,
       limit: 5,
@@ -14,7 +14,15 @@ export async function POST(req: Request) {
     });
 
     if (!rateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many signup attempts", "HIGH");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        ip: clientIp,
+        actorEmail: null,
+        details: "Too many signup attempts",
+        severity: "HIGH",
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(
         rateLimit.resetMs,
         "Too many accounts created from this network. Please wait a while before trying again."
@@ -71,12 +79,14 @@ export async function POST(req: Request) {
       passwordHash,
     });
 
-    recordSecurityEvent(
-      "AUTH_SIGNUP",
-      email,
-      `User signed up with role [customer]`,
-      "LOW"
-    );
+    await recordSecurityEvent({
+      eventType: "AUTH_SIGNUP",
+      actorEmail: email,
+      actorId: newUser.id,
+      ip: clientIp,
+      details: "User signed up with role [customer]",
+      severity: "LOW",
+    });
 
     // Cryptographically signed HMAC session token
     const token = await createSessionToken({
@@ -110,7 +120,13 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err: any) {
-    recordSecurityEvent("AUTH_LOGIN_FAILED", "unknown", `Signup exception: ${err.message}`, "HIGH");
+    await recordSecurityEvent({
+      eventType: "AUTH_LOGIN_FAILED",
+      actorEmail: null,
+      ip: clientIp,
+      details: `Signup exception: ${err.message}`,
+      severity: "HIGH",
+    });
     return NextResponse.json(
       { success: false, message: "Server error during registration." },
       { status: 500 }

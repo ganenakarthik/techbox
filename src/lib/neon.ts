@@ -113,6 +113,8 @@ export const inMemoryUsers: DBUser[] = [
   }
 ];
 
+export const inMemorySecurityLogs: SecurityLogRow[] = [];
+
 export const inMemoryOrders: DBOrder[] = [
   {
     id: "ORD-98241",
@@ -515,6 +517,8 @@ export async function ensureDatabaseSchema() {
         ('WELCOME200', 'FIXED', 200.00, 499.00, true)
       ON CONFLICT (code) DO NOTHING;
     `;
+
+
   } catch (err) {
     console.warn("Database schema initialization note:", err);
   }
@@ -2537,4 +2541,624 @@ export async function setDefaultUserAddressInDB(userId: string, addressId: strin
     }
   });
   return true;
+}
+
+
+// =========================================================================
+// PHASE 4.1B: DURABLE ADMIN USER & SECURITY AUDIT PERSISTENCE
+// =========================================================================
+
+export interface SafeUser {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string | null;
+  role: "admin" | "customer";
+  avatar?: string | null;
+  createdAt: string;
+}
+
+export interface GetUsersOptions {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: string;
+}
+
+export interface PaginatedUsersResult {
+  users: SafeUser[];
+  totalCount: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export interface SecurityEventInput {
+  eventType: string;
+  severity?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  actorEmail?: string | null;
+  actorId?: string | null;
+  targetUserId?: string | null;
+  ip?: string | null;
+  details: string;
+  metadata?: Record<string, any>;
+  correlationId?: string | null;
+}
+
+export interface SecurityLogRow {
+  id: string;
+  eventType: string;
+  severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  actorEmail: string | null;
+  actorId: string | null;
+  targetUserId: string | null;
+  ip: string;
+  correlationId: string | null;
+  details: string;
+  metadata: Record<string, any>;
+  createdAt: string;
+  email: string;
+  timestamp: string;
+  durable?: boolean;
+}
+
+export interface GetSecurityLogsOptions {
+  page?: number;
+  limit?: number;
+  eventType?: string;
+  severity?: string;
+  actorEmail?: string;
+  search?: string;
+}
+
+export interface PaginatedSecurityLogsResult {
+  logs: SecurityLogRow[];
+  totalCount: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+export function isSensitiveKey(key: string): boolean {
+  if (!key || typeof key !== "string") return false;
+
+  const normalized = key.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const exactSensitiveNames = new Set([
+    "password",
+    "passwordhash",
+    "passwordsalt",
+    "salt",
+    "token",
+    "session",
+    "sessionid",
+    "sessiontoken",
+    "secret",
+    "clientsecret",
+    "apikey",
+    "privatekey",
+    "webhooksignature",
+    "authorization",
+    "cookie",
+    "cvv",
+    "cvc",
+    "pin",
+    "pan",
+    "cardnumber",
+    "creditcard",
+    "accesstoken",
+    "refreshtoken",
+    "idtoken",
+    "authheader",
+    "bearertoken",
+  ]);
+
+  if (exactSensitiveNames.has(normalized)) return true;
+
+  const tokens = key
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/[^a-zA-Z0-9]/g, " ")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean);
+
+  const sensitiveTokens = new Set([
+    "password",
+    "passwd",
+    "salt",
+    "secret",
+    "token",
+    "session",
+    "cookie",
+    "cvv",
+    "cvc",
+    "pin",
+    "pan",
+    "authorization",
+    "signature",
+    "privatekey",
+  ]);
+
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (sensitiveTokens.has(t)) return true;
+    if (t === "key" && i > 0) {
+      const prev = tokens[i - 1];
+      if (["api", "private", "secret", "access", "auth", "license"].includes(prev)) return true;
+    }
+    if (t === "api" && i + 1 < tokens.length && tokens[i + 1] === "key") return true;
+    if (t === "card" && i + 1 < tokens.length && ["number", "num", "cvv", "exp"].includes(tokens[i + 1])) return true;
+  }
+
+  return false;
+}
+
+export function redactSensitiveData(data: any, depth = 0): any {
+  if (depth > 5) return "[DEPTH_EXCEEDED]";
+  if (!data || typeof data !== "object") return data;
+  if (Array.isArray(data)) return data.map((item) => redactSensitiveData(item, depth + 1));
+
+  const redacted: Record<string, any> = {};
+
+  for (const [k, v] of Object.entries(data)) {
+    if (isSensitiveKey(k)) {
+      redacted[k] = "[REDACTED]";
+    } else if (v && typeof v === "object") {
+      redacted[k] = redactSensitiveData(v, depth + 1);
+    } else {
+      redacted[k] = v;
+    }
+  }
+
+  return redacted;
+}
+
+export function isCriticalSecurityEvent(eventType: string): boolean {
+  return [
+    "WEBHOOK_SIGNATURE_FORGERY",
+    "PRICE_TAMPERING_ATTEMPT",
+    "IDOR_ATTEMPT_BLOCKED",
+    "ADMIN_ACCESS_ATTEMPT",
+    "GUEST_CHECKOUT_HIJACK_ATTEMPT",
+    "ORDER_STATUS_MUTATION",
+  ].includes(eventType);
+}
+
+/**
+ * Server-side bounded pagination and safe querying of registered users.
+ * Never exposes password_hash or password_salt.
+ */
+export async function getUsersFromDB(options: GetUsersOptions = {}): Promise<PaginatedUsersResult> {
+  const page = Math.max(1, Math.floor(Number(options.page) || 1));
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(options.limit) || 20)));
+  const offset = (page - 1) * limit;
+  const search = options.search ? options.search.trim() : "";
+  const role = options.role ? options.role.trim().toLowerCase() : "";
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const whereClauses: string[] = [];
+      const values: any[] = [];
+
+      if (search) {
+        values.push(`%${search.toLowerCase()}%`);
+        const pIdx = values.length;
+        whereClauses.push(`(LOWER(name) LIKE $${pIdx} OR LOWER(email) LIKE $${pIdx} OR phone LIKE $${pIdx})`);
+      }
+
+      if (role && (role === "admin" || role === "customer")) {
+        values.push(role);
+        whereClauses.push(`role = $${values.length}`);
+      }
+
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
+
+      const countRes = await client.query(`SELECT COUNT(*)::int as total FROM users ${whereSql}`, values);
+      const totalCount = countRes.rows[0]?.total || 0;
+
+      values.push(limit);
+      const limitIdx = values.length;
+      values.push(offset);
+      const offsetIdx = values.length;
+
+      const dataRes = await client.query(
+        `SELECT id, name, email, phone, role, avatar, created_at 
+         FROM users 
+         ${whereSql} 
+         ORDER BY created_at DESC, id DESC 
+         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+        values
+      );
+
+      const users: SafeUser[] = dataRes.rows.map((u: any) => ({
+        id: String(u.id),
+        name: String(u.name || ""),
+        email: String(u.email || ""),
+        phone: u.phone ? String(u.phone) : null,
+        role: (u.role === "admin" ? "admin" : "customer") as "admin" | "customer",
+        avatar: u.avatar ? String(u.avatar) : "/avatars/avatar-maker-default.jpg",
+        createdAt: u.created_at ? new Date(u.created_at).toISOString() : new Date().toISOString(),
+      }));
+
+      return {
+        users,
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit) || 1,
+      };
+    } catch (err) {
+      console.warn("Neon DB getUsersFromDB pool query fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const allRows = await sql`SELECT id, name, email, phone, role, avatar, created_at FROM users ORDER BY created_at DESC, id DESC`;
+      let filtered = (allRows || []).map((u: any) => ({
+        id: String(u.id),
+        name: String(u.name || ""),
+        email: String(u.email || ""),
+        phone: u.phone ? String(u.phone) : null,
+        role: (u.role === "admin" ? "admin" : "customer") as "admin" | "customer",
+        avatar: u.avatar ? String(u.avatar) : "/avatars/avatar-maker-default.jpg",
+        createdAt: u.created_at ? new Date(u.created_at).toISOString() : new Date().toISOString(),
+      }));
+
+      if (search) {
+        const s = search.toLowerCase();
+        filtered = filtered.filter(
+          (u) =>
+            u.name.toLowerCase().includes(s) ||
+            u.email.toLowerCase().includes(s) ||
+            (u.phone && u.phone.includes(s))
+        );
+      }
+      if (role) {
+        filtered = filtered.filter((u) => u.role === role);
+      }
+      const totalCount = filtered.length;
+      const users = filtered.slice(offset, offset + limit);
+      return {
+        users,
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit) || 1,
+      };
+    } catch (err) {
+      console.warn("Neon DB getUsersFromDB sql fallback:", err);
+    }
+  }
+
+  // Fallback to inMemoryUsers
+  let filtered: SafeUser[] = inMemoryUsers.map((u) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone || null,
+    role: u.role,
+    avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+    createdAt: u.createdAt,
+  }));
+
+  if (search) {
+    const s = search.toLowerCase();
+    filtered = filtered.filter(
+      (u) =>
+        u.name.toLowerCase().includes(s) ||
+        u.email.toLowerCase().includes(s) ||
+        (u.phone && u.phone.includes(s))
+    );
+  }
+  if (role) {
+    filtered = filtered.filter((u) => u.role === role);
+  }
+  const totalCount = filtered.length;
+  const users = filtered.slice(offset, offset + limit);
+
+  return {
+    users,
+    totalCount,
+    page,
+    limit,
+    totalPages: Math.ceil(totalCount / limit) || 1,
+  };
+}
+
+/**
+ * Query durable security audit logs from Neon PostgreSQL with bounded server-side pagination.
+ */
+export async function getSecurityLogsFromDB(
+  options: GetSecurityLogsOptions = {}
+): Promise<PaginatedSecurityLogsResult> {
+  const page = Math.max(1, Math.floor(Number(options.page) || 1));
+  const limit = Math.min(100, Math.max(1, Math.floor(Number(options.limit) || 50)));
+  const offset = (page - 1) * limit;
+  const eventType = options.eventType ? options.eventType.trim() : "";
+  const severity = options.severity ? options.severity.trim().toUpperCase() : "";
+  const actorEmail = options.actorEmail ? options.actorEmail.trim().toLowerCase() : "";
+  const search = options.search ? options.search.trim() : "";
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const whereClauses: string[] = [];
+      const values: any[] = [];
+
+      if (eventType) {
+        values.push(eventType);
+        whereClauses.push(`event_type = $${values.length}`);
+      }
+
+      if (severity && ["LOW", "MEDIUM", "HIGH", "CRITICAL"].includes(severity)) {
+        values.push(severity);
+        whereClauses.push(`severity = $${values.length}`);
+      }
+
+      if (actorEmail) {
+        values.push(actorEmail);
+        whereClauses.push(`LOWER(actor_email) = $${values.length}`);
+      }
+
+      if (search) {
+        values.push(`%${search.toLowerCase()}%`);
+        const pIdx = values.length;
+        whereClauses.push(
+          `(LOWER(details) LIKE $${pIdx} OR LOWER(actor_email) LIKE $${pIdx} OR event_type LIKE $${pIdx})`
+        );
+      }
+
+      const whereSql = whereClauses.length > 0 ? `WHERE ${whereClauses.join(" AND ")}` : "";
+
+      const countRes = await client.query(`SELECT COUNT(*)::int as total FROM security_logs ${whereSql}`, values);
+      const totalCount = countRes.rows[0]?.total || 0;
+
+      values.push(limit);
+      const limitIdx = values.length;
+      values.push(offset);
+      const offsetIdx = values.length;
+
+      const dataRes = await client.query(
+        `SELECT id, event_type, severity, actor_email, actor_id, target_user_id, ip_address, correlation_id, details, metadata, created_at 
+         FROM security_logs 
+         ${whereSql} 
+         ORDER BY created_at DESC 
+         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+        values
+      );
+
+      const logs: SecurityLogRow[] = dataRes.rows.map((r: any) => {
+        const createdAt = r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString();
+        let parsedMeta = {};
+        if (r.metadata) {
+          parsedMeta = typeof r.metadata === "string" ? JSON.parse(r.metadata) : r.metadata;
+        }
+        return {
+          id: String(r.id),
+          eventType: String(r.event_type),
+          severity: r.severity,
+          actorEmail: r.actor_email ? String(r.actor_email) : null,
+          actorId: r.actor_id ? String(r.actor_id) : null,
+          targetUserId: r.target_user_id ? String(r.target_user_id) : null,
+          ip: r.ip_address ? String(r.ip_address) : "127.0.0.1",
+          correlationId: r.correlation_id ? String(r.correlation_id) : null,
+          details: String(r.details || ""),
+          metadata: parsedMeta,
+          createdAt,
+          email: r.actor_email ? String(r.actor_email) : "SYSTEM",
+          timestamp: createdAt,
+        };
+      });
+
+      return {
+        logs,
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit) || 1,
+      };
+    } catch (err) {
+      console.warn("Neon DB getSecurityLogsFromDB pool query fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const allRows = await sql`
+        SELECT id, event_type, severity, actor_email, actor_id, target_user_id, ip_address, correlation_id, details, metadata, created_at 
+        FROM security_logs 
+        ORDER BY created_at DESC, id DESC
+      `;
+      let filtered = (allRows || []).map((r: any) => {
+        const createdAt = r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString();
+        let parsedMeta = {};
+        if (r.metadata) {
+          parsedMeta = typeof r.metadata === "string" ? JSON.parse(r.metadata) : r.metadata;
+        }
+        return {
+          id: String(r.id),
+          eventType: String(r.event_type),
+          severity: r.severity,
+          actorEmail: r.actor_email ? String(r.actor_email) : null,
+          actorId: r.actor_id ? String(r.actor_id) : null,
+          targetUserId: r.target_user_id ? String(r.target_user_id) : null,
+          ip: r.ip_address ? String(r.ip_address) : "127.0.0.1",
+          correlationId: r.correlation_id ? String(r.correlation_id) : null,
+          details: String(r.details || ""),
+          metadata: parsedMeta,
+          createdAt,
+          email: r.actor_email ? String(r.actor_email) : "SYSTEM",
+          timestamp: createdAt,
+        };
+      });
+
+      if (eventType) filtered = filtered.filter((l) => l.eventType === eventType);
+      if (severity) filtered = filtered.filter((l) => l.severity === severity);
+      if (actorEmail) filtered = filtered.filter((l) => l.actorEmail && l.actorEmail.toLowerCase() === actorEmail);
+      if (search) {
+        const s = search.toLowerCase();
+        filtered = filtered.filter(
+          (l) => l.details.toLowerCase().includes(s) || (l.actorEmail && l.actorEmail.toLowerCase().includes(s))
+        );
+      }
+      const totalCount = filtered.length;
+      const logs = filtered.slice(offset, offset + limit);
+      return {
+        logs,
+        totalCount,
+        page,
+        limit,
+        totalPages: Math.ceil(totalCount / limit) || 1,
+      };
+    } catch (err) {
+      console.warn("Neon DB getSecurityLogsFromDB sql fallback:", err);
+    }
+  }
+
+  // Fallback to in-memory ledger
+  let filtered = inMemorySecurityLogs.map((l: any) => ({
+    id: String(l.id),
+    eventType: String(l.eventType),
+    severity: l.severity || "LOW",
+    actorEmail: l.actorEmail || l.email || null,
+    actorId: l.actorId || null,
+    targetUserId: l.targetUserId || null,
+    ip: l.ip || "127.0.0.1",
+    correlationId: l.correlationId || null,
+    details: l.details || "",
+    metadata: l.metadata || {},
+    createdAt: l.createdAt || l.timestamp || new Date().toISOString(),
+    email: l.email || l.actorEmail || "SYSTEM",
+    timestamp: l.timestamp || l.createdAt || new Date().toISOString(),
+  }));
+
+  if (eventType) filtered = filtered.filter((l) => l.eventType === eventType);
+  if (severity) filtered = filtered.filter((l) => l.severity === severity);
+  if (actorEmail) filtered = filtered.filter((l) => l.actorEmail && l.actorEmail.toLowerCase() === actorEmail);
+  if (search) {
+    const s = search.toLowerCase();
+    filtered = filtered.filter(
+      (l) => l.details.toLowerCase().includes(s) || (l.actorEmail && l.actorEmail.toLowerCase().includes(s))
+    );
+  }
+  const totalCount = filtered.length;
+  const logs = filtered.slice(offset, offset + limit);
+
+  return {
+    logs,
+    totalCount,
+    page,
+    limit,
+    totalPages: Math.ceil(totalCount / limit) || 1,
+  };
+}
+
+/**
+ * Durably insert a security audit log into Neon PostgreSQL security_logs table.
+ */
+export async function insertSecurityLogToDB(event: SecurityEventInput): Promise<SecurityLogRow> {
+  const id = `SEC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+  const createdAt = new Date().toISOString();
+  const severity = event.severity || "LOW";
+  const actorEmail = event.actorEmail ? event.actorEmail.trim().toLowerCase() : null;
+  const details = event.details || "";
+  const ip = event.ip || "127.0.0.1";
+  const sanitizedMeta = redactSensitiveData(event.metadata || {});
+
+  const logRow: SecurityLogRow = {
+    id,
+    eventType: event.eventType,
+    severity,
+    actorEmail,
+    actorId: event.actorId || null,
+    targetUserId: event.targetUserId || null,
+    ip,
+    correlationId: event.correlationId || null,
+    details,
+    metadata: sanitizedMeta,
+    createdAt,
+    email: actorEmail || "SYSTEM",
+    timestamp: createdAt,
+    durable: false,
+  };
+
+  // Immediate in-memory buffer insertion
+  if (!inMemorySecurityLogs.some((l) => l.id === logRow.id)) {
+    inMemorySecurityLogs.unshift(logRow);
+    if (inMemorySecurityLogs.length > 500) inMemorySecurityLogs.pop();
+  }
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("SET statement_timeout = 5000").catch(() => {});
+      await client.query(
+        `INSERT INTO security_logs (
+          id, event_type, severity, actor_email, actor_id, target_user_id, ip_address, correlation_id, details, metadata, created_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+        [
+          id,
+          event.eventType,
+          severity,
+          actorEmail,
+          event.actorId || null,
+          event.targetUserId || null,
+          ip,
+          event.correlationId || null,
+          details,
+          JSON.stringify(sanitizedMeta),
+          createdAt,
+        ]
+      );
+      logRow.durable = true;
+    } catch (err: any) {
+      logRow.durable = false;
+      if (err?.code === "42P01") {
+        console.error(
+          "[CRITICAL DATABASE SCHEMA MISSING] PostgreSQL table 'security_logs' does not exist. " +
+          "Run migration 'src/lib/db/migrations/0002_create_security_logs.sql' to initialize the schema."
+        );
+      } else if (severity === "CRITICAL" || isCriticalSecurityEvent(event.eventType)) {
+        console.error("[CRITICAL SECURITY AUDIT WRITE FAILED]", {
+          eventType: event.eventType,
+          id,
+          error: err?.message || err,
+        });
+      } else {
+        console.warn("[SECURITY AUDIT TELEMETRY WRITE FAILED]", err?.message || err);
+      }
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      await sql`
+        INSERT INTO security_logs (
+          id, event_type, severity, actor_email, actor_id, target_user_id, ip_address, correlation_id, details, metadata, created_at
+        ) VALUES (
+          ${id}, ${event.eventType}, ${severity}, ${actorEmail}, ${event.actorId || null}, ${event.targetUserId || null}, ${ip}, ${event.correlationId || null}, ${details}, ${JSON.stringify(sanitizedMeta)}, ${createdAt}
+        )
+      `;
+      logRow.durable = true;
+    } catch (err: any) {
+      logRow.durable = false;
+      if (err?.code === "42P01") {
+        console.error(
+          "[CRITICAL DATABASE SCHEMA MISSING] PostgreSQL table 'security_logs' does not exist. " +
+          "Run migration 'src/lib/db/migrations/0002_create_security_logs.sql' to initialize the schema."
+        );
+      } else if (severity === "CRITICAL" || isCriticalSecurityEvent(event.eventType)) {
+        console.error("[CRITICAL SECURITY AUDIT WRITE FAILED]", {
+          eventType: event.eventType,
+          id,
+          error: err?.message || err,
+        });
+      } else {
+        console.warn("[SECURITY AUDIT TELEMETRY WRITE FAILED]", err?.message || err);
+      }
+    }
+  }
+
+  return logRow;
 }

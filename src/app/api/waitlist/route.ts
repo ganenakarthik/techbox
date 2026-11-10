@@ -16,7 +16,15 @@ export async function POST(req: Request) {
     });
 
     if (!rateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many waitlist submissions", "MEDIUM");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        ip: clientIp,
+        actorEmail: null,
+        details: "Too many waitlist submissions",
+        severity: "MEDIUM",
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(
         rateLimit.resetMs,
         "Too many waitlist requests from this network. Please wait a moment."
@@ -71,7 +79,14 @@ export async function POST(req: Request) {
     }
 
     memoryWaitlist.unshift(newEntry);
-    recordSecurityEvent("AUTH_SIGNUP", contact, `User subscribed to VIP Early Access Waitlist [${newEntry.id}]`, "LOW");
+    await recordSecurityEvent({
+      eventType: "AUTH_SIGNUP",
+      actorEmail: contact.includes("@") ? contact : null,
+      ip: clientIp,
+      details: `User subscribed to VIP Early Access Waitlist [${newEntry.id}]`,
+      severity: "LOW",
+      metadata: { contact, waitlistId: newEntry.id },
+    });
 
     return NextResponse.json({
       success: true,

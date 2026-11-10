@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderByIdFromDB } from "@/lib/neon";
 import { requireAuth } from "@/lib/auth";
+import { getClientIp } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
@@ -9,6 +10,7 @@ export async function GET(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
+  const clientIp = getClientIp(request);
   try {
     const params = await props.params;
     const orderId = sanitizeInput(params.id);
@@ -39,12 +41,16 @@ export async function GET(
       (order.userId && order.userId === session.user.id);
 
     if (!isOwner && !session.isAdmin) {
-      recordSecurityEvent(
-        "IDOR_ATTEMPT_BLOCKED",
-        session.user.email,
-        `Unauthorized invoice access attempt for order ${orderId}`,
-        "HIGH"
-      );
+      await recordSecurityEvent({
+        eventType: "IDOR_ATTEMPT_BLOCKED",
+        actorEmail: session.user.email,
+        actorId: session.user.id,
+        targetUserId: order.userId || null,
+        ip: clientIp,
+        details: `Unauthorized invoice access attempt for order ${orderId}`,
+        severity: "HIGH",
+        metadata: { orderId },
+      });
       return NextResponse.json(
         { success: false, message: "Unauthorized. You cannot view invoices for other customers." },
         { status: 403 }

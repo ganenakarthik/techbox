@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
 import { createSessionToken } from "@/lib/auth";
+import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
@@ -38,6 +39,7 @@ function isStateValid(state: string | null, storedCookieState: string | undefine
 }
 
 export async function GET(req: NextRequest) {
+  const clientIp = getClientIp(req);
   const { searchParams } = req.nextUrl;
   const code = searchParams.get("code");
   const state = searchParams.get("state");
@@ -129,9 +131,23 @@ export async function GET(req: NextRequest) {
         role: "customer",
         passwordHash: "GOOGLE_OAUTH_ACCOUNT",
       });
-      recordSecurityEvent("AUTH_SIGNUP", email, "User created via Google OAuth", "LOW");
+      await recordSecurityEvent({
+        eventType: "AUTH_SIGNUP",
+        actorEmail: email,
+        actorId: user.id,
+        details: "User created via Google OAuth",
+        severity: "LOW",
+        ip: clientIp,
+      });
     } else {
-      recordSecurityEvent("AUTH_LOGIN_SUCCESS", email, "User logged in via Google OAuth", "LOW");
+      await recordSecurityEvent({
+        eventType: "AUTH_LOGIN_SUCCESS",
+        actorEmail: email,
+        actorId: user.id,
+        details: "User logged in via Google OAuth",
+        severity: "LOW",
+        ip: clientIp,
+      });
     }
 
     // 4. Create 30-Day Session Token
@@ -155,7 +171,13 @@ export async function GET(req: NextRequest) {
 
     return response;
   } catch (err: any) {
-    recordSecurityEvent("AUTH_LOGIN_FAILED", "google_oauth", `OAuth error: ${err.message}`, "MEDIUM");
+    await recordSecurityEvent({
+      eventType: "AUTH_LOGIN_FAILED",
+      actorEmail: null,
+      details: `OAuth error: ${err.message}`,
+      severity: "MEDIUM",
+      ip: clientIp,
+    });
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("error", "google_auth_error");
     return NextResponse.redirect(loginUrl);

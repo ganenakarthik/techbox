@@ -14,59 +14,137 @@ const SCRYPT_R = 8;
 const SCRYPT_P = 1;
 const SCRYPT_MAXMEM = 64 * 1024 * 1024;
 
+export type SecurityEventType =
+  | "AUTH_LOGIN_SUCCESS"
+  | "AUTH_LOGIN_FAILED"
+  | "AUTH_SIGNUP"
+  | "ADMIN_ACCESS_ATTEMPT"
+  | "XSS_BLOCKED"
+  | "ORDER_STATUS_MUTATION"
+  | "RATE_LIMIT_EXCEEDED"
+  | "ORDER_CANCELLED"
+  | "IDOR_ATTEMPT_BLOCKED"
+  | "PRICE_TAMPERING_ATTEMPT"
+  | "PROMPT_INJECTION_BLOCKED"
+  | "WEBHOOK_SIGNATURE_FORGERY"
+  | "WEBHOOK_PAYMENT_CAPTURED"
+  | "WEBHOOK_PAYMENT_FAILED"
+  | "WEBHOOK_PAYMENT_MISMATCH"
+  | "ORDER_INTENT_EXPIRED"
+  | "GUEST_CHECKOUT_HIJACK_ATTEMPT"
+  | "GATEWAY_VERIFICATION_NON_200"
+  | "GATEWAY_VERIFICATION_NETWORK_ERROR";
+
+export interface SecurityEventInput {
+  eventType: SecurityEventType;
+  severity?: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  actorEmail?: string | null;
+  actorId?: string | null;
+  targetUserId?: string | null;
+  ip?: string | null;
+  details: string;
+  metadata?: Record<string, any>;
+  correlationId?: string | null;
+}
+
 export interface SecurityLog {
   id: string;
   timestamp: string;
-  eventType:
-    | "AUTH_LOGIN_SUCCESS"
-    | "AUTH_LOGIN_FAILED"
-    | "AUTH_SIGNUP"
-    | "ADMIN_ACCESS_ATTEMPT"
-    | "XSS_BLOCKED"
-    | "ORDER_STATUS_MUTATION"
-    | "RATE_LIMIT_EXCEEDED"
-    | "ORDER_CANCELLED"
-    | "IDOR_ATTEMPT_BLOCKED"
-    | "PRICE_TAMPERING_ATTEMPT"
-    | "PROMPT_INJECTION_BLOCKED"
-    | "WEBHOOK_SIGNATURE_FORGERY"
-    | "WEBHOOK_PAYMENT_CAPTURED"
-    | "WEBHOOK_PAYMENT_FAILED"
-    | "WEBHOOK_PAYMENT_MISMATCH"
-    | "ORDER_INTENT_EXPIRED"
-    | "GUEST_CHECKOUT_HIJACK_ATTEMPT"
-    | "GATEWAY_VERIFICATION_NON_200"
-    | "GATEWAY_VERIFICATION_NETWORK_ERROR";
+  eventType: SecurityEventType;
   email: string;
   details: string;
   ip: string;
   severity: "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
+  actorEmail?: string | null;
+  actorId?: string | null;
+  targetUserId?: string | null;
+  correlationId?: string | null;
+  metadata?: Record<string, any>;
+  createdAt?: string;
+  durable: boolean;
+}
+
+export function isCriticalSecurityEvent(eventType: string): boolean {
+  return [
+    "WEBHOOK_SIGNATURE_FORGERY",
+    "PRICE_TAMPERING_ATTEMPT",
+    "IDOR_ATTEMPT_BLOCKED",
+    "ADMIN_ACCESS_ATTEMPT",
+    "GUEST_CHECKOUT_HIJACK_ATTEMPT",
+    "ORDER_STATUS_MUTATION",
+  ].includes(eventType);
 }
 
 // In-memory security event ledger
 export const securityLogsLedger: SecurityLog[] = [];
 
 /**
- * Record a security or audit event
+ * Record a security or audit event asynchronously.
+ * Persists to PostgreSQL security_logs table with bounded timeout and updates in-memory ledger.
+ * Returns standard Promise<SecurityLog> with explicit durable flag.
  */
-export function recordSecurityEvent(
-  eventType: SecurityLog["eventType"],
-  email: string,
-  details: string,
-  severity: SecurityLog["severity"] = "LOW",
-  ip = "127.0.0.1"
-) {
+export async function recordSecurityEvent(input: SecurityEventInput): Promise<SecurityLog> {
+  const id = `SEC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+  const timestamp = new Date().toISOString();
+  const severity = input.severity || "LOW";
+  const email = (input.actorEmail || "").trim().toLowerCase();
+
   const log: SecurityLog = {
-    id: `SEC-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
-    timestamp: new Date().toISOString(),
-    eventType,
-    email: email.trim().toLowerCase(),
-    details,
-    ip,
+    id,
+    timestamp,
+    eventType: input.eventType,
+    email: email || "system",
+    details: input.details || "",
+    ip: input.ip || "127.0.0.1",
     severity,
+    actorEmail: input.actorEmail || null,
+    actorId: input.actorId || null,
+    targetUserId: input.targetUserId || null,
+    correlationId: input.correlationId || null,
+    metadata: input.metadata || {},
+    createdAt: timestamp,
+    durable: false, // will be marked true only if PostgreSQL write succeeds
   };
-  securityLogsLedger.unshift(log);
-  if (securityLogsLedger.length > 500) securityLogsLedger.pop();
+
+  // Immediate in-memory fallback ledger tracking
+  if (!securityLogsLedger.some((l) => l.id === log.id)) {
+    securityLogsLedger.unshift(log);
+    if (securityLogsLedger.length > 500) securityLogsLedger.pop();
+  }
+
+  try {
+    // Dynamic import to isolate from test mock harnesses
+    const neon = await import("./neon");
+    if (typeof neon.insertSecurityLogToDB === "function") {
+      // 5-second bounded database write timeout
+      const insertPromise = neon.insertSecurityLogToDB({
+        ...input,
+        actorEmail: email || null,
+      });
+
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("Security log database write timed out (5000ms)")), 5000)
+      );
+
+      const persisted = await Promise.race([insertPromise, timeoutPromise]);
+      if (persisted && persisted.id) {
+        log.id = persisted.id;
+        log.durable = Boolean(persisted.durable);
+      }
+    }
+  } catch (err: any) {
+    log.durable = false;
+    if (log.severity === "CRITICAL" || isCriticalSecurityEvent(log.eventType)) {
+      console.error("[CRITICAL SECURITY AUDIT WRITE FAILED]", {
+        eventType: log.eventType,
+        id: log.id,
+        error: err?.message || err,
+      });
+    } else {
+      console.warn("[SECURITY AUDIT TELEMETRY WRITE FAILED]", err?.message || err);
+    }
+  }
+
   return log;
 }
 

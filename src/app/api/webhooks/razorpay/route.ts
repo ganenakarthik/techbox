@@ -4,8 +4,10 @@ import {
   executeWebhookOrderTransactionInDB
 } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
+import { getClientIp } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
   try {
     const rawBody = await req.text();
     const signatureHeader = req.headers.get("x-razorpay-signature") || "";
@@ -21,7 +23,13 @@ export async function POST(req: Request) {
     const secretToUse = webhookSecret || "PARTSLY_DEV_TEST_WEBHOOK_SECRET_32_CHARS";
 
     if (!signatureHeader) {
-      recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", "webhook", "Missing Razorpay webhook signature header", "HIGH");
+      await recordSecurityEvent({
+        eventType: "WEBHOOK_SIGNATURE_FORGERY",
+        actorEmail: null,
+        ip: clientIp,
+        details: "Missing Razorpay webhook signature header",
+        severity: "HIGH",
+      });
       return NextResponse.json({ success: false, message: "Missing signature header" }, { status: 400 });
     }
 
@@ -40,7 +48,13 @@ export async function POST(req: Request) {
       crypto.timingSafeEqual(sigBuffer, expectedBuffer);
 
     if (!isValid) {
-      recordSecurityEvent("WEBHOOK_SIGNATURE_FORGERY", "webhook", "Forged Razorpay webhook signature rejected", "CRITICAL");
+      await recordSecurityEvent({
+        eventType: "WEBHOOK_SIGNATURE_FORGERY",
+        actorEmail: null,
+        ip: clientIp,
+        details: "Forged Razorpay webhook signature rejected",
+        severity: "CRITICAL",
+      });
       return NextResponse.json({ success: false, message: "Invalid webhook signature" }, { status: 400 });
     }
 
@@ -77,27 +91,36 @@ export async function POST(req: Request) {
 
     if (eventType === "payment.captured" || eventType === "order.paid") {
       const customerEmail: string = paymentEntity?.email || "customer";
-      recordSecurityEvent(
-        "WEBHOOK_PAYMENT_CAPTURED",
-        customerEmail,
-        `Order marked PAID via webhook (Razorpay PayID: ${paymentId}, GatewayOrderID: ${gatewayOrderId})`,
-        "LOW"
-      );
+      await recordSecurityEvent({
+        eventType: "WEBHOOK_PAYMENT_CAPTURED",
+        actorEmail: customerEmail.includes("@") ? customerEmail : null,
+        ip: clientIp,
+        details: `Order marked PAID via webhook (Razorpay PayID: ${paymentId}, GatewayOrderID: ${gatewayOrderId})`,
+        severity: "LOW",
+        correlationId: gatewayOrderId || paymentId,
+        metadata: { paymentId, gatewayOrderId, eventId },
+      });
     } else if (eventType === "payment.failed") {
       const customerEmail: string = paymentEntity?.email || "customer";
-      recordSecurityEvent(
-        "WEBHOOK_PAYMENT_FAILED",
-        customerEmail,
-        `Payment failed for Gateway Order [${gatewayOrderId}]: ${paymentEntity?.error_description || "Unknown failure"}`,
-        "MEDIUM"
-      );
+      await recordSecurityEvent({
+        eventType: "WEBHOOK_PAYMENT_FAILED",
+        actorEmail: customerEmail.includes("@") ? customerEmail : null,
+        ip: clientIp,
+        details: `Payment failed for Gateway Order [${gatewayOrderId}]: ${paymentEntity?.error_description || "Unknown failure"}`,
+        severity: "MEDIUM",
+        correlationId: gatewayOrderId || paymentId,
+        metadata: { paymentId, gatewayOrderId, eventId, errorDescription: paymentEntity?.error_description },
+      });
     } else if (eventType === "refund.processed") {
-      recordSecurityEvent(
-        "ORDER_STATUS_MUTATION",
-        "system",
-        `Refund processed for Payment [${paymentId}]`,
-        "LOW"
-      );
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: null,
+        ip: clientIp,
+        details: `Refund processed for Payment [${paymentId}]`,
+        severity: "LOW",
+        correlationId: paymentId,
+        metadata: { paymentId, eventId },
+      });
     }
 
     return NextResponse.json({ 
