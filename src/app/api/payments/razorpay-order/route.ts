@@ -19,7 +19,15 @@ export async function POST(req: Request) {
     });
 
     if (!rateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many payment order requests", "MEDIUM");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        ip: clientIp,
+        actorEmail: null,
+        details: "Too many payment order requests",
+        severity: "MEDIUM",
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(rateLimit.resetMs);
     }
 
@@ -51,7 +59,14 @@ export async function POST(req: Request) {
       if (item.quote) {
         const verification = await verifySignedQuote(item.quote);
         if (!verification.isValid) {
-          recordSecurityEvent("PRICE_TAMPERING_ATTEMPT", clientIp, `Invalid quote signature for ${item.name}`, "HIGH");
+          await recordSecurityEvent({
+            eventType: "PRICE_TAMPERING_ATTEMPT",
+            ip: clientIp,
+            actorEmail: null,
+            details: `Invalid quote signature for ${item.name}`,
+            severity: "HIGH",
+            metadata: { itemName: item.name },
+          });
           return NextResponse.json(
             { success: false, message: "Custom fabrication quote signature verification failed." },
             { status: 400 }

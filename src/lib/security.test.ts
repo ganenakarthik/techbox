@@ -53,20 +53,45 @@ describe("Web Security Engine & Authorization (Partsly)", () => {
   });
 
   describe("Security Event Auditing", () => {
-    it("should record security events with severity and timestamp", () => {
+    it("should record security events with severity and timestamp using typed structured input", async () => {
       const initialCount = securityLogsLedger.length;
-      const log = recordSecurityEvent(
-        "ADMIN_ACCESS_ATTEMPT",
-        "admin@partsly.in",
-        "Admin verified access",
-        "HIGH",
-        "192.168.1.1"
-      );
+      const log = await recordSecurityEvent({
+        eventType: "ADMIN_ACCESS_ATTEMPT",
+        actorEmail: "admin@partsly.in",
+        details: "Admin verified access",
+        severity: "HIGH",
+        ip: "192.168.1.1",
+      });
 
       expect(log.id).toMatch(/^SEC-\d+/);
       expect(log.eventType).toBe("ADMIN_ACCESS_ATTEMPT");
       expect(log.severity).toBe("HIGH");
       expect(log.ip).toBe("192.168.1.1");
+      expect(securityLogsLedger.length).toBe(initialCount + 1);
+    });
+
+    it("should record security events using typed structured input and await persistence", async () => {
+      const initialCount = securityLogsLedger.length;
+      const log = await recordSecurityEvent({
+        eventType: "AUTH_LOGIN_SUCCESS",
+        actorEmail: "engineer@partsly.in",
+        actorId: "USR-0042",
+        ip: "10.0.0.5",
+        details: "Maker logged in via verified credentials",
+        severity: "LOW",
+        correlationId: "CORR-999",
+        metadata: {
+          browser: "Chrome",
+          password: "mySecretPassword123", // should be redacted in DB
+        },
+      });
+
+      expect(log.id).toMatch(/^SEC-\d+/);
+      expect(log.eventType).toBe("AUTH_LOGIN_SUCCESS");
+      expect(log.email).toBe("engineer@partsly.in");
+      expect(log.actorEmail).toBe("engineer@partsly.in");
+      expect(log.actorId).toBe("USR-0042");
+      expect(log.correlationId).toBe("CORR-999");
       expect(securityLogsLedger.length).toBe(initialCount + 1);
     });
   });

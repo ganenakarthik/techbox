@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { pool, sql } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
+import { getClientIp } from "@/lib/rateLimit";
 
 /**
  * Cron / Automation Endpoint: Cancels PENDING_PAYMENT orders older than 15 minutes
@@ -13,7 +14,14 @@ export async function POST(req: Request) {
 
     // Verify CRON authorization if configured
     if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      recordSecurityEvent("ADMIN_ACCESS_ATTEMPT", "cron", "Unauthorized CRON request to expire-unpaid", "HIGH");
+      const clientIp = getClientIp(req);
+      await recordSecurityEvent({
+        eventType: "ADMIN_ACCESS_ATTEMPT",
+        actorEmail: null,
+        ip: clientIp,
+        details: "Unauthorized CRON request to expire-unpaid",
+        severity: "HIGH",
+      });
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

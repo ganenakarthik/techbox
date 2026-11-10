@@ -61,20 +61,26 @@ export default function AdminPage() {
     setIsLoading(true);
 
     try {
-      const [ordersRes, logsRes] = await Promise.all([
+      const [ordersRes, logsRes, usersRes] = await Promise.all([
         fetch("/api/admin/orders"),
         fetch("/api/admin/logs"),
+        fetch("/api/admin/users"),
       ]);
 
       const ordersData = await ordersRes.json();
       const logsData = await logsRes.json();
+      const usersData = await usersRes.json();
 
       if (ordersData.success && ordersData.orders) {
         setOrders(ordersData.orders);
       }
       if (logsData.success && logsData.logs) {
         setLogs(logsData.logs);
-        setUsersList(logsData.usersList || []);
+      }
+      if (usersData.success && usersData.users) {
+        setUsersList(usersData.users);
+      } else if (logsData.usersList) {
+        setUsersList(logsData.usersList);
       }
     } catch (err) {
       console.error("Failed to fetch admin data:", err);

@@ -53,12 +53,15 @@ export async function PATCH(req: Request) {
 
     // Enforce state transition rules (e.g. CANCELLED -> DISPATCHED is strictly blocked)
     if (currentStatus !== newStatus && !allowedTargets.includes(newStatus)) {
-      recordSecurityEvent(
-        "ORDER_STATUS_MUTATION",
-        session.user.email,
-        `Blocked illegal order state transition for [${orderId}]: ${currentStatus} -> ${newStatus}`,
-        "HIGH"
-      );
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: session.user.email,
+        actorId: session.user.id,
+        targetUserId: existingOrder.userId || null,
+        details: `Blocked illegal order state transition for [${orderId}]: ${currentStatus} -> ${newStatus}`,
+        severity: "HIGH",
+        metadata: { orderId, currentStatus, newStatus },
+      });
       return NextResponse.json(
         {
           success: false,
@@ -75,12 +78,15 @@ export async function PATCH(req: Request) {
 
     if (updated) {
       const trackingInfo = trackingNumber ? ` with AWB [${trackingNumber}] via [${courierPartner || 'Courier'}]` : "";
-      recordSecurityEvent(
-        "ORDER_STATUS_MUTATION",
-        session.user.email,
-        `Order [${orderId}] status transitioned from [${currentStatus}] to [${newStatus}]${trackingInfo}`,
-        "HIGH"
-      );
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: session.user.email,
+        actorId: session.user.id,
+        targetUserId: existingOrder.userId || null,
+        details: `Order [${orderId}] status transitioned from [${currentStatus}] to [${newStatus}]${trackingInfo}`,
+        severity: "HIGH",
+        metadata: { orderId, previousStatus: currentStatus, newStatus, trackingNumber, courierPartner },
+      });
       return NextResponse.json({
         success: true,
         message: `Order ${orderId} updated to ${newStatus}${trackingInfo}`,

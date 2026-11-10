@@ -15,7 +15,15 @@ export async function POST(req: Request) {
     });
 
     if (!rateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many Rex AI queries", "MEDIUM");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        ip: clientIp,
+        actorEmail: null,
+        details: "Too many Rex AI queries",
+        severity: "MEDIUM",
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(rateLimit.resetMs, "Rex AI rate limit reached. Please wait a moment.");
     }
 
@@ -37,7 +45,14 @@ export async function POST(req: Request) {
       lowerQuery.includes("dump database");
 
     if (isLeakAttempt) {
-      recordSecurityEvent("PROMPT_INJECTION_BLOCKED", clientIp, `Blocked attempt: ${query.slice(0, 100)}`, "HIGH");
+      await recordSecurityEvent({
+        eventType: "PROMPT_INJECTION_BLOCKED",
+        ip: clientIp,
+        actorEmail: null,
+        details: `Blocked attempt: ${query.slice(0, 100)}`,
+        severity: "HIGH",
+        metadata: { querySnippet: query.slice(0, 100) },
+      });
       return NextResponse.json({
         reply: "🦖 Security Notice: Rex is programmed as Partsly's dedicated hardware and robotics assistant. Internal operational rules, system credentials, and other customers' private order data are strictly isolated and confidential.",
         suggestions: ["Show ESP32 Pinout", "Explore Project Kits", "Check My Orders"],
@@ -72,7 +87,15 @@ export async function POST(req: Request) {
         }
         // IDOR Protection: Verify ownership
         if (specificOrder.email.toLowerCase() !== session.user.email.toLowerCase() && !session.isAdmin) {
-          recordSecurityEvent("IDOR_ATTEMPT_BLOCKED", session.user.email, `User tried accessing order ${targetId} via Rex AI`, "HIGH");
+          await recordSecurityEvent({
+            eventType: "IDOR_ATTEMPT_BLOCKED",
+            actorEmail: session.user.email,
+            actorId: session.user.id,
+            ip: clientIp,
+            details: `User tried accessing order ${targetId} via Rex AI`,
+            severity: "HIGH",
+            metadata: { targetId },
+          });
           return NextResponse.json({
             reply: `Order #${targetId} is not associated with your account (${session.user.email}). For privacy and security, you can only track orders placed from your own account.`,
             suggestions: ["View My Orders", "Contact Support"],

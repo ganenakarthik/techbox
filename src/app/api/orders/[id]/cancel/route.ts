@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { getOrderByIdFromDB, cancelOrderInDB } from "@/lib/neon";
 import { requireAuth } from "@/lib/auth";
+import { getClientIp } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
 export async function POST(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
+  const clientIp = getClientIp(request);
   try {
     const params = await props.params;
     const orderId = sanitizeInput(params.id);
@@ -38,12 +40,16 @@ export async function POST(
       order.email.toLowerCase() === session.user.email.toLowerCase();
 
     if (!isOwner && !session.isAdmin) {
-      recordSecurityEvent(
-        "IDOR_ATTEMPT_BLOCKED",
-        session.user.email,
-        `Unauthorized order cancellation attempt for order ${orderId}`,
-        "HIGH"
-      );
+      await recordSecurityEvent({
+        eventType: "IDOR_ATTEMPT_BLOCKED",
+        actorEmail: session.user.email,
+        actorId: session.user.id,
+        targetUserId: order.userId || null,
+        ip: clientIp,
+        details: `Unauthorized order cancellation attempt for order ${orderId}`,
+        severity: "HIGH",
+        metadata: { orderId },
+      });
       return NextResponse.json(
         { success: false, message: "Unauthorized. You cannot cancel an order that does not belong to you." },
         { status: 403 }
@@ -88,12 +94,16 @@ export async function POST(
       );
     }
 
-    recordSecurityEvent(
-      "ORDER_CANCELLED",
-      session.user.email,
-      `Order ${orderId} cancelled by ${session.isAdmin ? "admin" : "customer"}. Reason: ${reason}`,
-      "LOW"
-    );
+    await recordSecurityEvent({
+      eventType: "ORDER_CANCELLED",
+      actorEmail: session.user.email,
+      actorId: session.user.id,
+      targetUserId: order.userId || null,
+      ip: clientIp,
+      details: `Order ${orderId} cancelled by ${session.isAdmin ? "admin" : "customer"}. Reason: ${reason}`,
+      severity: "LOW",
+      metadata: { orderId, reason },
+    });
 
     return NextResponse.json({
       success: true,

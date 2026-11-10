@@ -60,12 +60,14 @@ export async function POST(req: Request) {
       }
     }
 
-    recordSecurityEvent(
-      "ADMIN_ACCESS_ATTEMPT",
-      session.user.email,
-      `Product added or updated: [${name}] (SKU: ${sku}, Price: ₹${price})`,
-      "LOW"
-    );
+    await recordSecurityEvent({
+      eventType: "ADMIN_ACCESS_ATTEMPT",
+      actorEmail: session.user.email,
+      actorId: session.user.id,
+      details: `Product added or updated: [${name}] (SKU: ${sku}, Price: ₹${price})`,
+      severity: "LOW",
+      metadata: { productId: id, name, sku, price, category },
+    });
 
     return NextResponse.json({
       success: true,

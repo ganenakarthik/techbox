@@ -5,8 +5,8 @@ import { createSessionToken } from "@/lib/auth";
 import { checkRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
+  const clientIp = getClientIp(req);
   try {
-    const clientIp = getClientIp(req);
     const rateLimit = checkRateLimit({
       key: `login:${clientIp}`,
       limit: 10,
@@ -14,7 +14,15 @@ export async function POST(req: Request) {
     });
 
     if (!rateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", clientIp, "Too many login attempts", "HIGH");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        ip: clientIp,
+        actorEmail: null,
+        details: "Too many login attempts",
+        severity: "HIGH",
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(
         rateLimit.resetMs,
         "Too many login attempts from this network. Please wait a few minutes before trying again."
@@ -42,7 +50,16 @@ export async function POST(req: Request) {
     });
 
     if (!accountRateLimit.success) {
-      recordSecurityEvent("RATE_LIMIT_EXCEEDED", identifier, "Too many login attempts on account", "HIGH");
+      await recordSecurityEvent({
+        eventType: "RATE_LIMIT_EXCEEDED",
+        actorEmail: identifier.includes("@") ? identifier : null,
+        ip: clientIp,
+        details: "Too many login attempts on account",
+        severity: "HIGH",
+        metadata: { identifier },
+      }).catch((err) => {
+        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
+      });
       return createRateLimitResponse(
         accountRateLimit.resetMs,
         "Too many failed login attempts on this account. Please wait 5 minutes before trying again."
@@ -53,7 +70,14 @@ export async function POST(req: Request) {
     const user = await getUserByEmailFromDB(identifier);
 
     if (!user) {
-      recordSecurityEvent("AUTH_LOGIN_FAILED", identifier, "User account not found", "MEDIUM");
+      await recordSecurityEvent({
+        eventType: "AUTH_LOGIN_FAILED",
+        actorEmail: identifier.includes("@") ? identifier : null,
+        ip: clientIp,
+        details: "User account not found",
+        severity: "MEDIUM",
+        metadata: { identifier },
+      });
       return NextResponse.json(
         { success: false, message: "No account found with this Email or Mobile Number. Please create an account." },
         { status: 401 }
@@ -63,7 +87,14 @@ export async function POST(req: Request) {
     const isValidPassword = await verifyPassword(rawPassword, user.passwordHash);
 
     if (!isValidPassword) {
-      recordSecurityEvent("AUTH_LOGIN_FAILED", user.email, "Invalid password attempt", "HIGH");
+      await recordSecurityEvent({
+        eventType: "AUTH_LOGIN_FAILED",
+        actorEmail: user.email,
+        actorId: user.id,
+        ip: clientIp,
+        details: "Invalid password attempt",
+        severity: "HIGH",
+      });
       return NextResponse.json(
         { success: false, message: "Incorrect password. Please try again." },
         { status: 401 }
@@ -73,12 +104,14 @@ export async function POST(req: Request) {
     // Strict Role evaluation: database record role ONLY (No identifier guessing!)
     const verifiedRole: "admin" | "customer" = user.role === "admin" ? "admin" : "customer";
 
-    recordSecurityEvent(
-      "AUTH_LOGIN_SUCCESS",
-      user.email,
-      `User authenticated with role [${verifiedRole}]`,
-      verifiedRole === "admin" ? "HIGH" : "LOW"
-    );
+    await recordSecurityEvent({
+      eventType: "AUTH_LOGIN_SUCCESS",
+      actorEmail: user.email,
+      actorId: user.id,
+      ip: clientIp,
+      details: `User authenticated with role [${verifiedRole}]`,
+      severity: verifiedRole === "admin" ? "HIGH" : "LOW",
+    });
 
     // Cryptographically signed HMAC session token
     const token = await createSessionToken({
@@ -114,7 +147,13 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err: any) {
-    recordSecurityEvent("AUTH_LOGIN_FAILED", "unknown", `Login exception: ${err.message}`, "HIGH");
+    await recordSecurityEvent({
+      eventType: "AUTH_LOGIN_FAILED",
+      actorEmail: null,
+      ip: clientIp,
+      details: `Login exception: ${err.message}`,
+      severity: "HIGH",
+    });
     return NextResponse.json(
       { success: false, message: "Server error during authentication." },
       { status: 500 }
