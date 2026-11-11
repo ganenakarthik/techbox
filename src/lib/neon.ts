@@ -1,12 +1,27 @@
 import crypto from "crypto";
-import { neon, Pool } from "@neondatabase/serverless";
+import { neon, Pool as NeonPool } from "@neondatabase/serverless";
+import { Pool as PgPool } from "pg";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 
 // Database Connection String from Environment
 const DATABASE_URL = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || "";
+const isNeonCloud = Boolean(DATABASE_URL && (DATABASE_URL.includes("neon.tech") || DATABASE_URL.includes(".neon.")));
 
-export const sql = DATABASE_URL ? neon(DATABASE_URL) : null;
-export const pool = DATABASE_URL ? new Pool({ connectionString: DATABASE_URL }) : null;
+export let sql = isNeonCloud ? neon(DATABASE_URL) : null;
+export let pool = DATABASE_URL
+  ? (isNeonCloud ? new NeonPool({ connectionString: DATABASE_URL }) : (new PgPool({ connectionString: DATABASE_URL }) as unknown as NeonPool))
+  : null;
+
+/**
+ * Controlled driver injection for isolated driver testing and verification.
+ */
+export function __setDatabaseDriversForTesting(drivers: { pool?: any; sql?: any }) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("SECURITY VIOLATION: __setDatabaseDriversForTesting cannot be called in production.");
+  }
+  if ("pool" in drivers) pool = drivers.pool;
+  if ("sql" in drivers) sql = drivers.sql;
+}
 
 export interface DBUser {
   id: string;
@@ -58,6 +73,242 @@ export interface DBOrder {
   cancellationReason?: string;
   createdAt: string;
   updatedAt?: string;
+}
+
+export const VALID_ORDER_STATUSES: ReadonlySet<DBOrder["status"]> = new Set<DBOrder["status"]>([
+  "PENDING_PAYMENT",
+  "PAID",
+  "COD_PENDING",
+  "PROCESSING",
+  "PACKING",
+  "DISPATCHED",
+  "DELIVERED",
+  "CANCELLED",
+  "REFUNDED",
+  "REJECTED",
+  "VERIFIED",
+  "UTR_PENDING",
+  "PAYMENT_FAILED",
+]);
+
+/**
+ * Maps a raw PostgreSQL snake_case database row or camelCase object to a strictly-typed DBOrder.
+ * Validates required numeric values (distinguishing legitimate 0 from missing/NaN),
+ * validates timestamps and JSON arrays, and preserves nullable fields.
+ */
+export function mapDBRowToOrder(raw: unknown): DBOrder {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    throw new Error("Invalid database order row: expected an object");
+  }
+
+  const r = raw as Record<string, unknown>;
+
+  // 1. Order ID (required string)
+  const id = r.id !== undefined && r.id !== null ? String(r.id).trim() : (r.order_id !== undefined && r.order_id !== null ? String(r.order_id).trim() : "");
+  if (!id) {
+    throw new Error("Missing or invalid 'id' in database order row");
+  }
+
+  // 2. User ID (nullable string)
+  let userId: string | null = null;
+  const rawUserId = r.user_id !== undefined ? r.user_id : r.userId;
+  if (rawUserId !== undefined && rawUserId !== null) {
+    const trimmed = String(rawUserId).trim();
+    userId = trimmed || null;
+  }
+
+  // 3. Customer Name (required string)
+  const rawCustomerName = r.customer_name !== undefined && r.customer_name !== null ? r.customer_name : r.customerName;
+  const customerName = rawCustomerName !== undefined && rawCustomerName !== null ? String(rawCustomerName).trim() : "";
+  if (!customerName) {
+    throw new Error(`Missing or invalid 'customerName' in database order row [${id}]`);
+  }
+
+  // 4. Email (required string)
+  const rawEmail = r.email;
+  const email = rawEmail !== undefined && rawEmail !== null ? String(rawEmail).trim() : "";
+  if (!email) {
+    throw new Error(`Missing or invalid 'email' in database order row [${id}]`);
+  }
+
+  // 5. Phone (nullable string)
+  let phone: string | null = null;
+  const rawPhone = r.phone;
+  if (rawPhone !== undefined && rawPhone !== null) {
+    const trimmed = String(rawPhone).trim();
+    phone = trimmed || null;
+  }
+
+  // 6. Address (required string)
+  const rawAddress = r.address;
+  if (rawAddress === undefined || rawAddress === null) {
+    throw new Error(`Missing required 'address' in database order row [${id}]`);
+  }
+  const address = String(rawAddress);
+
+  // 7. Items (required array of items)
+  let itemsRaw = r.items;
+  if (typeof itemsRaw === "string") {
+    try {
+      itemsRaw = JSON.parse(itemsRaw);
+    } catch {
+      throw new Error(`Malformed JSON in 'items' for database order row [${id}]`);
+    }
+  }
+  if (!Array.isArray(itemsRaw)) {
+    throw new Error(`Invalid 'items' in database order row [${id}]: expected an array`);
+  }
+  const items = itemsRaw.map((it, idx) => {
+    if (typeof it !== "object" || it === null || Array.isArray(it)) {
+      throw new Error(`Invalid order item at index ${idx} in order [${id}]: expected an object`);
+    }
+    const itemObj = it as Record<string, unknown>;
+    const itemId = String(itemObj.id ?? "").trim();
+    const itemName = String(itemObj.name ?? itemObj.product_name ?? "").trim();
+    if (!itemId || !itemName) {
+      throw new Error(`Order item at index ${idx} missing 'id' or 'name' in order [${id}]`);
+    }
+    const priceVal = itemObj.price ?? itemObj.unit_price;
+    if (priceVal === null || priceVal === undefined || priceVal === "") {
+      throw new Error(`Order item at index ${idx} missing 'price' in order [${id}]`);
+    }
+    const price = Number(priceVal);
+    if (!Number.isFinite(price) || price < 0) {
+      throw new Error(`Order item at index ${idx} has invalid price: ${String(priceVal)} in order [${id}]`);
+    }
+    const qtyVal = itemObj.quantity ?? itemObj.qty;
+    if (qtyVal === null || qtyVal === undefined || qtyVal === "") {
+      throw new Error(`Order item at index ${idx} missing 'quantity' in order [${id}]`);
+    }
+    const quantity = Number(qtyVal);
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      throw new Error(`Order item at index ${idx} has invalid quantity: ${String(qtyVal)} in order [${id}]`);
+    }
+    return {
+      id: itemId,
+      name: itemName,
+      price,
+      quantity,
+      ...(itemObj.sku ? { sku: String(itemObj.sku) } : {}),
+      ...(itemObj.hsnCode || itemObj.hsn_code ? { hsnCode: String(itemObj.hsnCode || itemObj.hsn_code) } : {}),
+    };
+  });
+
+  // 8. Required numerics (distinguish 0 from missing/null/NaN)
+  const parseNum = (fieldName: string, val: unknown): number => {
+    if (val === null || val === undefined || val === "") {
+      throw new Error(`Missing required numeric field '${fieldName}' in order [${id}]`);
+    }
+    const num = Number(val);
+    if (!Number.isFinite(num)) {
+      throw new Error(`Malformed numeric value for '${fieldName}' in order [${id}]: ${String(val)}`);
+    }
+    return num;
+  };
+
+  const subtotal = parseNum("subtotal", r.subtotal);
+  const gstAmount = parseNum("gstAmount", r.gst_amount !== undefined ? r.gst_amount : r.gstAmount);
+  const shippingFee = parseNum("shippingFee", r.shipping_fee !== undefined ? r.shipping_fee : r.shippingFee);
+  const grandTotal = parseNum("grandTotal", r.grand_total !== undefined ? r.grand_total : r.grandTotal);
+
+  // 9. Optional numerics
+  let discountAmount: number | undefined;
+  const rawDiscount = r.discount_amount !== undefined ? r.discount_amount : r.discountAmount;
+  if (rawDiscount !== null && rawDiscount !== undefined && rawDiscount !== "") {
+    const num = Number(rawDiscount);
+    if (!Number.isFinite(num)) {
+      throw new Error(`Malformed numeric value for 'discountAmount' in order [${id}]: ${String(rawDiscount)}`);
+    }
+    discountAmount = num;
+  } else {
+    discountAmount = 0;
+  }
+
+  let grandTotalPaise: number | undefined;
+  const rawPaise = r.grand_total_paise !== undefined ? r.grand_total_paise : r.grandTotalPaise;
+  if (rawPaise !== null && rawPaise !== undefined && rawPaise !== "") {
+    const num = Number(rawPaise);
+    if (!Number.isFinite(num)) {
+      throw new Error(`Malformed numeric value for 'grandTotalPaise' in order [${id}]: ${String(rawPaise)}`);
+    }
+    grandTotalPaise = num;
+  }
+
+  // 10. Status (strictly validated against allowed domain)
+  const statusStr = String(r.status ?? "").trim() as DBOrder["status"];
+  if (!VALID_ORDER_STATUSES.has(statusStr)) {
+    throw new Error(`Invalid or unknown order status '${String(r.status)}' in order [${id}]`);
+  }
+  const status = statusStr;
+
+  // 11. Timestamps (validated Date instances)
+  const parseDate = (fieldName: string, val: unknown): string => {
+    if (!val) {
+      throw new Error(`Missing required timestamp '${fieldName}' in order [${id}]`);
+    }
+    const d = val instanceof Date ? val : new Date(String(val));
+    if (isNaN(d.getTime())) {
+      throw new Error(`Malformed timestamp for '${fieldName}' in order [${id}]: ${String(val)}`);
+    }
+    return d.toISOString();
+  };
+
+  const createdAt = parseDate("createdAt", r.created_at !== undefined ? r.created_at : r.createdAt);
+  const rawUpdatedAt = r.updated_at !== undefined ? r.updated_at : r.updatedAt;
+  const updatedAt = rawUpdatedAt ? parseDate("updatedAt", rawUpdatedAt) : undefined;
+
+  // 12. Nullable and optional strings
+  const parseNullableString = (sn: unknown, cc: unknown): string | null => {
+    const val = sn !== undefined ? sn : cc;
+    if (val === null || val === undefined) return null;
+    const str = String(val).trim();
+    return str || null;
+  };
+
+  const parseOptionalString = (sn: unknown, cc: unknown): string | undefined => {
+    const val = sn !== undefined ? sn : cc;
+    if (val === null || val === undefined) return undefined;
+    const str = String(val).trim();
+    return str || undefined;
+  };
+
+  const couponCode = parseNullableString(r.coupon_code, r.couponCode);
+  const gatewayOrderId = parseNullableString(r.gateway_order_id, r.gatewayOrderId);
+  const gatewayPaymentId = parseNullableString(r.gateway_payment_id, r.gatewayPaymentId);
+  const paymentMethod = parseOptionalString(r.payment_method, r.paymentMethod);
+  const paymentId = parseOptionalString(r.payment_id, r.paymentId);
+  const utrNumber = parseOptionalString(r.utr_number, r.utrNumber);
+  const trackingNumber = parseOptionalString(r.tracking_number, r.trackingNumber);
+  const courierPartner = parseOptionalString(r.courier_partner, r.courierPartner);
+  const cancellationReason = parseOptionalString(r.cancellation_reason, r.cancellationReason);
+
+  return {
+    id,
+    userId,
+    customerName,
+    email,
+    phone,
+    address,
+    items,
+    subtotal,
+    discountAmount,
+    couponCode,
+    gstAmount,
+    shippingFee,
+    grandTotal,
+    grandTotalPaise,
+    paymentMethod,
+    paymentId,
+    gatewayOrderId,
+    gatewayPaymentId,
+    utrNumber,
+    status,
+    trackingNumber,
+    courierPartner,
+    cancellationReason,
+    createdAt,
+    updatedAt,
+  };
 }
 
 export interface DBRFQ {
@@ -306,7 +557,9 @@ export async function ensureDatabaseSchema() {
         ADD COLUMN IF NOT EXISTS user_id VARCHAR(64),
         ADD COLUMN IF NOT EXISTS grand_total_paise BIGINT,
         ADD COLUMN IF NOT EXISTS gateway_order_id VARCHAR(128),
-        ADD COLUMN IF NOT EXISTS gateway_payment_id VARCHAR(128);
+        ADD COLUMN IF NOT EXISTS gateway_payment_id VARCHAR(128),
+        ADD COLUMN IF NOT EXISTS tracking_number VARCHAR(64),
+        ADD COLUMN IF NOT EXISTS courier_partner VARCHAR(64);
     `.catch(() => {});
 
     // 5.1 Relational Order Items Table
@@ -946,7 +1199,7 @@ export async function getOrdersFromDB(userId?: string, userEmail?: string): Prom
            ORDER BY created_at DESC`,
           [userId, userEmail || null]
         );
-        return rows.rows as unknown as DBOrder[];
+        return rows.rows.map(mapDBRowToOrder);
       } else if (userEmail) {
         const rows = await client.query(
           `SELECT * FROM orders 
@@ -954,10 +1207,10 @@ export async function getOrdersFromDB(userId?: string, userEmail?: string): Prom
            ORDER BY created_at DESC`,
           [userEmail]
         );
-        return rows.rows as unknown as DBOrder[];
+        return rows.rows.map(mapDBRowToOrder);
       } else {
         const rows = await client.query(`SELECT * FROM orders ORDER BY created_at DESC LIMIT 100`);
-        return rows.rows as unknown as DBOrder[];
+        return rows.rows.map(mapDBRowToOrder);
       }
     } catch (err) {
       if (process.env.NODE_ENV === "production") throw err;
@@ -965,37 +1218,82 @@ export async function getOrdersFromDB(userId?: string, userEmail?: string): Prom
     } finally {
       client.release();
     }
+  } else if (sql) {
+    try {
+      if (userId) {
+        const rows = await (sql as any).query(
+          `SELECT * FROM orders 
+           WHERE user_id = $1 OR ($2::text IS NOT NULL AND LOWER(email) = LOWER($2))
+           ORDER BY created_at DESC`,
+          [userId, userEmail || null]
+        );
+        return (rows as unknown[]).map(mapDBRowToOrder);
+      } else if (userEmail) {
+        const rows = await (sql as any).query(
+          `SELECT * FROM orders 
+           WHERE LOWER(email) = LOWER($1)
+           ORDER BY created_at DESC`,
+          [userEmail]
+        );
+        return (rows as unknown[]).map(mapDBRowToOrder);
+      } else {
+        const rows = await (sql as any).query(
+          `SELECT * FROM orders ORDER BY created_at DESC LIMIT 100`
+        );
+        return (rows as unknown[]).map(mapDBRowToOrder);
+      }
+    } catch (err) {
+      if (process.env.NODE_ENV === "production") throw err;
+      console.warn("Neon DB Orders fetch sql fallback:", err);
+    }
   }
 
   if (userId) {
-    return inMemoryOrders.filter((o) => (o as any).userId === userId || (userEmail && o.email.toLowerCase() === userEmail.toLowerCase()));
+    return inMemoryOrders
+      .filter((o) => (o as any).userId === userId || (userEmail && o.email.toLowerCase() === userEmail.toLowerCase()))
+      .map(mapDBRowToOrder);
   }
   if (userEmail) {
     const target = userEmail.toLowerCase();
-    return inMemoryOrders.filter((o) => o.email.toLowerCase() === target);
+    return inMemoryOrders
+      .filter((o) => o.email.toLowerCase() === target)
+      .map(mapDBRowToOrder);
   }
-  return inMemoryOrders;
+  return inMemoryOrders.map(mapDBRowToOrder);
 }
 
 /**
  * Fetch a single order by ID
  */
 export async function getOrderByIdFromDB(orderId: string): Promise<DBOrder | null> {
-  if (sql) {
+  if (pool) {
+    const client = await pool.connect();
     try {
-      const rows = await sql`
-        SELECT * FROM orders 
-        WHERE id = ${orderId}
-        LIMIT 1
-      `;
-      if (rows && rows.length > 0) return rows[0] as unknown as DBOrder;
+      const res = await client.query(`SELECT * FROM orders WHERE id = $1 LIMIT 1`, [orderId]);
+      if (res.rowCount && res.rowCount > 0) {
+        return mapDBRowToOrder(res.rows[0]);
+      }
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getOrderById pool fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const rows = (await (sql as any).query(
+        `SELECT * FROM orders WHERE id = $1 LIMIT 1`,
+        [orderId]
+      )) as unknown[];
+      if (rows && rows.length > 0) return mapDBRowToOrder(rows[0]);
+      return null;
     } catch (err) {
       console.warn("Neon DB getOrderById fallback:", err);
     }
   }
 
   const found = inMemoryOrders.find((o) => o.id === orderId);
-  return found || null;
+  return found ? mapDBRowToOrder(found) : null;
 }
 
 /**
@@ -1010,7 +1308,8 @@ export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Pr
         `SELECT * FROM orders WHERE gateway_order_id = $1 LIMIT 1`,
         [gatewayOrderId]
       );
-      if (res.rowCount && res.rowCount > 0) return res.rows[0] as unknown as DBOrder;
+      if (res.rowCount && res.rowCount > 0) return mapDBRowToOrder(res.rows[0]);
+      return null;
     } catch (err) {
       console.warn("Neon DB getOrderByGatewayOrderId pool fallback:", err);
     } finally {
@@ -1018,17 +1317,19 @@ export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Pr
     }
   } else if (sql) {
     try {
-      const rows = await sql`
-        SELECT * FROM orders WHERE gateway_order_id = ${gatewayOrderId} LIMIT 1
-      `;
-      if (rows && rows.length > 0) return rows[0] as unknown as DBOrder;
+      const rows = (await (sql as any).query(
+        `SELECT * FROM orders WHERE gateway_order_id = $1 LIMIT 1`,
+        [gatewayOrderId]
+      )) as unknown[];
+      if (rows && rows.length > 0) return mapDBRowToOrder(rows[0]);
+      return null;
     } catch (err) {
       console.warn("Neon DB getOrderByGatewayOrderId sql fallback:", err);
     }
   }
 
   const found = inMemoryOrders.find((o) => o.gatewayOrderId === gatewayOrderId);
-  return found || null;
+  return found ? mapDBRowToOrder(found) : null;
 }
 
 // =========================================================================
@@ -2273,35 +2574,108 @@ export async function cancelOrderInDB(orderId: string, reason?: string): Promise
 
 /**
  * Update Order Status and optional Tracking/Fulfillment (Admin only)
+ * Persists updates directly to PostgreSQL with RETURNING id, status confirmation.
+ * Does not fall back to in-memory store when database connection is configured.
  */
 export async function updateOrderStatusInDB(
   orderId: string,
   status: DBOrder["status"],
-  fulfillment?: { trackingNumber?: string; courierPartner?: string }
+  fulfillment?: { trackingNumber?: string | null; courierPartner?: string | null }
 ): Promise<boolean> {
-  if (sql) {
+  if (!VALID_ORDER_STATUSES.has(status)) {
+    throw new Error(`Cannot update order: invalid order status '${status}'`);
+  }
+
+  // Build parameterized SET clause with hardcoded column identifiers
+  const setClauses: string[] = ["status = $1", "updated_at = now()"];
+  const params: (string | number | boolean | null)[] = [status];
+  let paramIndex = 2;
+
+  if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "trackingNumber") && fulfillment.trackingNumber !== undefined) {
+    const trimmed = fulfillment.trackingNumber !== null ? String(fulfillment.trackingNumber).trim() : null;
+    setClauses.push(`tracking_number = $${paramIndex}`);
+    params.push(trimmed === "" ? null : trimmed);
+    paramIndex++;
+  }
+
+  if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "courierPartner") && fulfillment.courierPartner !== undefined) {
+    const trimmed = fulfillment.courierPartner !== null ? String(fulfillment.courierPartner).trim() : null;
+    setClauses.push(`courier_partner = $${paramIndex}`);
+    params.push(trimmed === "" ? null : trimmed);
+    paramIndex++;
+  }
+
+  const queryText = `UPDATE orders SET ${setClauses.join(", ")} WHERE id = $${paramIndex} RETURNING id, status`;
+  params.push(orderId);
+
+  if (pool) {
+    let client;
     try {
-      if (fulfillment?.trackingNumber || fulfillment?.courierPartner) {
-        await sql`
-          UPDATE orders 
-          SET status = ${status},
-              tracking_number = COALESCE(${fulfillment.trackingNumber || null}, tracking_number),
-              courier_partner = COALESCE(${fulfillment.courierPartner || null}, courier_partner)
-          WHERE id = ${orderId}
-        `;
-      } else {
-        await sql`UPDATE orders SET status = ${status} WHERE id = ${orderId}`;
+      client = await pool.connect();
+    } catch (connErr) {
+      console.error("Neon DB Order update connection failed:", connErr);
+      throw connErr;
+    }
+    try {
+      const res = await client.query(queryText, params);
+      const isUpdated = ((res.rowCount ?? res.rows.length) > 0);
+      if (isUpdated) {
+        // Keep in-memory cache synchronized if present
+        const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
+        if (memoryOrder) {
+          memoryOrder.status = status;
+          if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "trackingNumber") && fulfillment.trackingNumber !== undefined) {
+            memoryOrder.trackingNumber = fulfillment.trackingNumber?.trim() || undefined;
+          }
+          if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "courierPartner") && fulfillment.courierPartner !== undefined) {
+            memoryOrder.courierPartner = fulfillment.courierPartner?.trim() || undefined;
+          }
+        }
+        return true;
       }
+      return false;
     } catch (err) {
-      console.warn("Neon DB Order update fallback:", err);
+      console.error("Neon DB Order status update failed:", err);
+      throw err;
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const rows = (typeof (sql as any).query === "function"
+        ? await (sql as any).query(queryText, params)
+        : await (sql as any)(queryText, params)) as unknown[];
+      const isUpdated = Array.isArray(rows) && rows.length > 0;
+      if (isUpdated) {
+        const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
+        if (memoryOrder) {
+          memoryOrder.status = status;
+          if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "trackingNumber") && fulfillment.trackingNumber !== undefined) {
+            memoryOrder.trackingNumber = fulfillment.trackingNumber?.trim() || undefined;
+          }
+          if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "courierPartner") && fulfillment.courierPartner !== undefined) {
+            memoryOrder.courierPartner = fulfillment.courierPartner?.trim() || undefined;
+          }
+        }
+        return true;
+      }
+      return false;
+    } catch (err) {
+      console.error("Neon DB Order status update via sql failed:", err);
+      throw err;
     }
   }
 
-  const order = inMemoryOrders.find((o) => o.id === orderId);
-  if (order) {
-    order.status = status;
-    if (fulfillment?.trackingNumber) order.trackingNumber = fulfillment.trackingNumber;
-    if (fulfillment?.courierPartner) order.courierPartner = fulfillment.courierPartner;
+  // Pure in-memory fallback (only when no database configured)
+  const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
+  if (memoryOrder) {
+    memoryOrder.status = status;
+    if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "trackingNumber") && fulfillment.trackingNumber !== undefined) {
+      memoryOrder.trackingNumber = fulfillment.trackingNumber?.trim() || undefined;
+    }
+    if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "courierPartner") && fulfillment.courierPartner !== undefined) {
+      memoryOrder.courierPartner = fulfillment.courierPartner?.trim() || undefined;
+    }
     return true;
   }
   return false;
