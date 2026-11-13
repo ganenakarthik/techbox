@@ -20,6 +20,7 @@ import {
   Search,
   Upload,
   RotateCcw,
+  Bot,
 } from "lucide-react";
 
 export interface BOMItem {
@@ -154,7 +155,7 @@ const HARDWARE_ALIASES: Record<string, string[]> = {
 };
 
 export const BOMSourcingTool: React.FC = () => {
-  const { addToCart } = useCart();
+  const { addToCart, clearCart, cart, setIsCartOpen } = useCart();
 
   // Helper function to match part numbers & descriptions against verified catalog
   const matchCatalogItem = (query: string, desc: string = ""): ComponentItem | undefined => {
@@ -269,6 +270,66 @@ export const BOMSourcingTool: React.FC = () => {
     if (qty >= 50) return Math.round(basePrice * 0.90); // 10% off
     if (qty >= 10) return Math.round(basePrice * 0.95); // 5% off
     return basePrice;
+  };
+
+  // 1-Click Complete Verified Agrirover Hardware BOM Loader
+  const handleLoadAgriroverBOM = () => {
+    const agriroverParts = [
+      { mpn: "4WD-CHASSIS-KIT", desc: "4WD rover chassis kit, aluminium/acrylic, 12V motors compatible", qty: 1, price: 1800 },
+      { mpn: "WHEEL-100MM-RUBBER", desc: "Rubber off-road wheel 100-130mm, 6mm shaft", qty: 4, price: 250 },
+      { mpn: "ENCLOSURE-IP65-200X150X90", desc: "IP65 ABS waterproof enclosure 200x150x90mm", qty: 1, price: 450 },
+      { mpn: "DC-GEAR-MOTOR-12V-ENC", desc: "12V geared DC motor with encoder, 100-200 RPM", qty: 4, price: 550 },
+      { mpn: "BTS7960", desc: "43A dual H-bridge motor driver", qty: 2, price: 380 },
+      { mpn: "LM2596", desc: "Buck converter 12V to 5V 3A", qty: 2, price: 90 },
+      { mpn: "ESP32-DEVKIT-V1", desc: "ESP32 DevKit V1 30-pin WiFi+BLE", qty: 1, price: 350 },
+      { mpn: "ESP32-CAM", desc: "ESP32-CAM with OV2640 and FTDI programmer", qty: 1, price: 650 },
+      { mpn: "18650-2600MAH", desc: "18650 Li-ion cell 3.7V 2600mAh", qty: 6, price: 150 },
+      { mpn: "BMS-3S-20A", desc: "3S 20A Li-ion BMS with balance", qty: 1, price: 180 },
+      { mpn: "SOLAR-12V-10W", desc: "12V 10W polycrystalline solar panel", qty: 1, price: 650 },
+      { mpn: "PWM-CHARGE-CTRL-10A", desc: "PWM solar charge controller 12V 10A", qty: 1, price: 350 },
+      { mpn: "FUSE-HOLDER-10A", desc: "Rocker switch + 10A blade fuse holder", qty: 1, price: 120 },
+      { mpn: "SOILMOISTURE-CAP-V1.2", desc: "Capacitive soil moisture sensor v1.2", qty: 2, price: 120 },
+      { mpn: "DHT22", desc: "DHT22 temperature and humidity sensor", qty: 1, price: 250 },
+      { mpn: "DS18B20-WATERPROOF", desc: "DS18B20 waterproof soil temperature probe", qty: 1, price: 130 },
+      { mpn: "NPK-RS485-3IN1", desc: "RS485 3-in-1 soil NPK sensor", qty: 1, price: 3200 },
+      { mpn: "MAX485", desc: "MAX485 RS485 to TTL module", qty: 1, price: 60 },
+      { mpn: "PH-PROBE-ANALOG", desc: "Analog soil pH probe with interface board", qty: 1, price: 1500 },
+      { mpn: "NEO-6M", desc: "NEO-6M GPS module with antenna", qty: 1, price: 450 },
+      { mpn: "MPU6050", desc: "MPU6050 6-axis IMU", qty: 1, price: 150 },
+      { mpn: "HC-SR04", desc: "HC-SR04 ultrasonic sensor", qty: 3, price: 150 },
+      { mpn: "MG996R", desc: "MG996R metal gear servo", qty: 2, price: 300 },
+      { mpn: "LINEAR-ACT-12V-100MM", desc: "12V linear actuator 100mm stroke", qty: 1, price: 1100 },
+      { mpn: "PUMP-12V-MINI", desc: "12V DC mini submersible water pump", qty: 1, price: 250 },
+      { mpn: "RELAY-2CH-5V", desc: "2-channel 5V opto-isolated relay module", qty: 1, price: 110 },
+      { mpn: "SPRAY-NOZZLE-1L", desc: "Spray nozzle with 1L tank and tubing", qty: 1, price: 250 },
+      { mpn: "SX1278-433", desc: "SX1278 LoRa 433MHz module", qty: 2, price: 550 },
+      { mpn: "SIM7600", desc: "SIM7600 4G module", qty: 1, price: 1300 },
+      { mpn: "SSD1306-0.96", desc: "0.96in I2C OLED SSD1306", qty: 1, price: 200 },
+      { mpn: "BUZZER-LED-KIT", desc: "Active buzzer, status LEDs, resistors", qty: 1, price: 80 },
+      { mpn: "WIRING-KIT", desc: "Jumpers, JST, XT60, 18/22 AWG wire, heat shrink", qty: 1, price: 600 },
+      { mpn: "PERFBOARD-7X9", desc: "Perfboard 7x9cm", qty: 1, price: 300 },
+      { mpn: "FASTENER-KIT-M3M4", desc: "M3/M4 bolts and standoffs", qty: 1, price: 400 },
+    ];
+
+    const items: BOMItem[] = agriroverParts.map((p, idx) => {
+      const matched = matchCatalogItem(p.mpn, p.desc);
+      const basePrice = matched ? matched.price : p.price;
+      const unitPrice = calculateVolumeDiscount(basePrice, p.qty);
+      return {
+        id: `bom-agrirover-${idx + 1}`,
+        partNumber: p.mpn,
+        description: p.desc,
+        quantity: p.qty,
+        unitPrice,
+        catalogMatch: matched,
+        stockStatus: matched && matched.inStockCount >= p.qty ? "IN_STOCK" : "SOURCING_REQUIRED",
+        leadTime: matched && matched.inStockCount >= p.qty ? "Same-Day Dispatch (Sub-24h)" : "Procured in 3–5 Business Days",
+      };
+    });
+
+    setBomList(items);
+    setUploadedFileName("Agrirover_Autonomous_Farm_Robot_BOM.csv");
+    setRfqName("Agrirover Autonomous Farm Robot Project");
   };
 
   // Detect duplicates
@@ -525,23 +586,32 @@ export const BOMSourcingTool: React.FC = () => {
   const unmatchedItems = bomList.filter((it) => !it.catalogMatch);
   const matchedTotalCost = matchedItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
 
-  // Add ONLY verified in-stock catalog items to cart
+  const cartItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
+
+  // Add ONLY verified in-stock catalog items to cart (wipes stale test items)
   const handleAddInStockToCart = () => {
     if (matchedItems.length === 0) return;
 
+    // Reset previous items so no old corrupted counts remain
+    clearCart();
+
     matchedItems.forEach((item) => {
       if (item.catalogMatch) {
-        addToCart({
-          id: item.catalogMatch.id,
-          name: item.catalogMatch.name,
-          price: item.unitPrice,
-          specs: `BOM Volume Tier &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
-          image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
-          quantity: item.quantity,
-        });
+        addToCart(
+          {
+            id: item.catalogMatch.id,
+            name: item.catalogMatch.name,
+            price: item.unitPrice,
+            specs: `BOM Volume Tier &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+            image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
+            quantity: item.quantity,
+          },
+          false // Don't trigger 34 drawer opens
+        );
       }
     });
 
+    setIsCartOpen(true);
     setAddedMatchedToast(true);
     setTimeout(() => setAddedMatchedToast(false), 3500);
   };
@@ -550,20 +620,27 @@ export const BOMSourcingTool: React.FC = () => {
   const handleAddEntireBOMToCart = () => {
     if (bomList.length === 0) return;
 
+    // Reset previous items so no old corrupted counts remain
+    clearCart();
+
     bomList.forEach((item) => {
       const fallbackImg = getBOMItemFallbackImage(item.partNumber, item.description);
-      addToCart({
-        id: item.catalogMatch ? item.catalogMatch.id : item.id,
-        name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
-        price: item.unitPrice,
-        specs: `BOM Procurement &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
-        image: item.catalogMatch?.image || fallbackImg,
-        quantity: item.quantity,
-        sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
-        type: item.catalogMatch ? undefined : "BOM_SOURCING",
-      } as any);
+      addToCart(
+        {
+          id: item.catalogMatch ? item.catalogMatch.id : item.id,
+          name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
+          price: item.unitPrice,
+          specs: `BOM Procurement &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+          image: item.catalogMatch?.image || fallbackImg,
+          quantity: item.quantity,
+          sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
+          type: item.catalogMatch ? undefined : "BOM_SOURCING",
+        } as any,
+        false // Don't trigger 34 drawer opens
+      );
     });
 
+    setIsCartOpen(true);
     setAddedAllToast(true);
     setTimeout(() => setAddedAllToast(false), 3500);
   };
@@ -646,6 +723,25 @@ export const BOMSourcingTool: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* Stale Cart Detected Banner */}
+        {cartItemCount > 0 && (
+          <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-2.5">
+              <ShoppingCart className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>
+                Your cart currently contains <strong>{cartItemCount} units</strong> from previous selections. Adding this BOM will cleanly replace it with verified build items.
+              </span>
+            </div>
+            <button
+              onClick={clearCart}
+              className="px-3 py-1 rounded-xl bg-white border border-amber-300 text-rose-600 hover:bg-rose-50 font-heading text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <Trash2 className="w-3 h-3" />
+              <span>Empty Cart Now</span>
+            </button>
+          </div>
+        )}
 
         {/* Upload Parsing Error Alert */}
         {parseError && (
@@ -772,22 +868,33 @@ export const BOMSourcingTool: React.FC = () => {
             <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
             <span className="text-[#171717] font-semibold">
               {uploadedFileName
-                ? `Active Custom BOM: ${uploadedFileName} (${bomList.length} line items loaded)`
+                ? `Active Custom BOM: ${uploadedFileName} (${bomList.length} line items loaded &bull; ${totalItemCount} total units)`
                 : `Interactive Sample BOM (${bomList.length} items loaded) • Upload custom CSV to quote your custom build.`}
             </span>
           </div>
-          {bomList.length > 0 && (
+          <div className="flex items-center gap-2">
+            {/* Quick-load Verified Agrirover Button */}
             <button
-              onClick={() => {
-                setBomList([]);
-                setUploadedFileName(null);
-              }}
-              className="text-[11px] font-bold text-[#737373] hover:text-rose-600 transition-colors flex items-center gap-1 cursor-pointer"
+              onClick={handleLoadAgriroverBOM}
+              className="px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-heading text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1.5 shadow-2xs active:scale-95"
             >
-              <Trash2 className="w-3.5 h-3.5" />
-              <span>Clear Table &amp; Start Fresh</span>
+              <Bot className="w-3.5 h-3.5 text-emerald-100" />
+              <span>Load Agrirover Project BOM (34 Parts)</span>
             </button>
-          )}
+
+            {bomList.length > 0 && (
+              <button
+                onClick={() => {
+                  setBomList([]);
+                  setUploadedFileName(null);
+                }}
+                className="text-[11px] font-bold text-[#737373] hover:text-rose-600 transition-colors flex items-center gap-1 cursor-pointer px-2 py-1"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Clear Table</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Live BOM Line Items Table */}

@@ -90,13 +90,25 @@ export const CartDrawerGlobal: React.FC = () => {
             </div>
           </div>
 
-          <button
-            onClick={() => setIsCartOpen(false)}
-            className="w-9 h-9 rounded-full bg-[#171717]/5 hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-[#737373] flex items-center justify-center transition-colors cursor-pointer"
-            title="Close Cart"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <div className="flex items-center gap-2">
+            {cart.length > 0 && (
+              <button
+                onClick={clearCart}
+                className="text-[11px] font-heading font-bold text-[#737373] hover:text-rose-600 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer flex items-center gap-1"
+                title="Empty Entire Cart"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>Empty Cart</span>
+              </button>
+            )}
+            <button
+              onClick={() => setIsCartOpen(false)}
+              className="w-9 h-9 rounded-full bg-[#171717]/5 hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-[#737373] flex items-center justify-center transition-colors cursor-pointer"
+              title="Close Cart"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* ===================================================================== */}
