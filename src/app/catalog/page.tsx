@@ -681,7 +681,7 @@ function CatalogContent() {
                             </span>
                           ) : (
                             <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
-                              New Launch
+                              In Stock
                             </span>
                           )}
                         </div>
@@ -863,7 +863,7 @@ function CatalogContent() {
                               </>
                             ) : (
                               <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.2 rounded-full border border-emerald-200/60">
-                                New Launch
+                                In Stock
                               </span>
                             )}
                           </div>

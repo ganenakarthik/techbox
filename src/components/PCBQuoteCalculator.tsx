@@ -168,7 +168,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Includes 100% Flying Probe Test &bull; 18% GST</span>
+              <span>Includes 100% Flying Probe Test &bull; Taxes Included</span>
             </div>
           </div>
         </div>

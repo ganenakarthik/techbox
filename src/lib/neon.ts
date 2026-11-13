@@ -70,6 +70,10 @@ export interface DBOrder {
     | "PAYMENT_FAILED";
   trackingNumber?: string;
   courierPartner?: string;
+  paymentStatus?: "PENDING" | "AUTHORIZED" | "CAPTURED" | "FAILED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+  fulfillmentStatus?: "UNFULFILLED" | "PROCESSING" | "PACKING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+  refundStatus?: "NONE" | "REQUESTED" | "PROCESSING" | "SUCCEEDED" | "FAILED";
+  inventoryStatus?: "RESERVED" | "COMMITTED" | "RESTOCKED" | "RELEASED";
   cancellationReason?: string;
   createdAt: string;
   updatedAt?: string;
@@ -282,6 +286,17 @@ export function mapDBRowToOrder(raw: unknown): DBOrder {
   const courierPartner = parseOptionalString(r.courier_partner, r.courierPartner);
   const cancellationReason = parseOptionalString(r.cancellation_reason, r.cancellationReason);
 
+  const paymentStatus = (parseOptionalString(r.payment_status, r.paymentStatus) || (
+    status === "PAID" ? "CAPTURED" : (status === "PAYMENT_FAILED" ? "FAILED" : "PENDING")
+  )) as DBOrder["paymentStatus"];
+  const fulfillmentStatus = (parseOptionalString(r.fulfillment_status, r.fulfillmentStatus) || (
+    status === "CANCELLED" ? "CANCELLED" : (status === "DELIVERED" ? "DELIVERED" : (status === "DISPATCHED" ? "SHIPPED" : "UNFULFILLED"))
+  )) as DBOrder["fulfillmentStatus"];
+  const refundStatus = (parseOptionalString(r.refund_status, r.refundStatus) || "NONE") as DBOrder["refundStatus"];
+  const inventoryStatus = (parseOptionalString(r.inventory_status, r.inventoryStatus) || (
+    status === "CANCELLED" ? "RESTOCKED" : (status === "PAYMENT_FAILED" ? "RELEASED" : "COMMITTED")
+  )) as DBOrder["inventoryStatus"];
+
   return {
     id,
     userId,
@@ -303,6 +318,10 @@ export function mapDBRowToOrder(raw: unknown): DBOrder {
     gatewayPaymentId,
     utrNumber,
     status,
+    paymentStatus,
+    fulfillmentStatus,
+    refundStatus,
+    inventoryStatus,
     trackingNumber,
     courierPartner,
     cancellationReason,
@@ -884,7 +903,7 @@ export function mapDBRowToComponentItem(row: any): ComponentItem {
     stock: String(row.stock_status || row.stock || "In Stock"),
     inStockCount: Number(row.stock_quantity ?? row.inStockCount ?? 10),
     specs: String(row.specs || ""),
-    rating: Number(row.rating) || 4.5,
+    rating: row.rating !== undefined && row.rating !== null ? Number(row.rating) : 0,
     reviewCount: Number(row.review_count ?? row.reviewCount ?? 0),
     image: String(row.image || "/products/placeholder.jpg"),
     datasheetUrl: row.datasheet_url || row.datasheetUrl || undefined,
@@ -2538,15 +2557,26 @@ export async function getUnreconciledCapturesFromDB(): Promise<DBUnreconciledCap
 export async function cancelOrderInDB(orderId: string, reason?: string): Promise<boolean> {
   if (sql) {
     try {
-      await sql`
+      // Atomic guard: Only update if not already CANCELLED
+      const res = await sql`
         UPDATE orders 
         SET status = 'CANCELLED',
-            cancellation_reason = ${reason || null}
-        WHERE id = ${orderId}
+            fulfillment_status = 'CANCELLED',
+            inventory_status = 'RESTOCKED',
+            refund_status = CASE WHEN payment_status = 'CAPTURED' THEN 'REQUESTED' ELSE refund_status END,
+            cancellation_reason = ${reason || null},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = ${orderId} AND status != 'CANCELLED'
+        RETURNING id, items
       `;
 
-      // Restock inventory in ledger
-      const ordRows = await sql`SELECT items FROM orders WHERE id = ${orderId} LIMIT 1`;
+      if (res.length === 0) {
+        // Order either doesn't exist or was already cancelled (prevent double-restock)
+        return false;
+      }
+
+      // Restock inventory in ledger ONLY once when transition succeeds
+      const ordRows = res;
       if (ordRows.length > 0 && ordRows[0].items) {
         const items = typeof ordRows[0].items === "string" ? JSON.parse(ordRows[0].items) : ordRows[0].items;
         if (Array.isArray(items)) {
@@ -2578,7 +2608,10 @@ export async function cancelOrderInDB(orderId: string, reason?: string): Promise
 
   const order = inMemoryOrders.find((o) => o.id === orderId);
   if (order) {
+    if (order.status === "CANCELLED") return false;
     order.status = "CANCELLED";
+    order.fulfillmentStatus = "CANCELLED";
+    order.inventoryStatus = "RESTOCKED";
     if (reason) order.cancellationReason = reason;
     return true;
   }

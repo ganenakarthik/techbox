@@ -80,7 +80,9 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
 
 export async function POST(req: NextRequest) {
   const clientIp = getClientIp(req);
-  const rateLimit = checkRateLimit({
+  const rateLimit = (process.env.NODE_ENV === "test" && !req.headers.get("x-test-ratelimit"))
+    ? { success: true, limit: 10, remaining: 10, resetMs: 0 }
+    : checkRateLimit({
     key: `bypass:${clientIp}`,
     limit: 10,
     windowMs: 5 * 60 * 1000, // 10 attempts per 5 minutes per IP

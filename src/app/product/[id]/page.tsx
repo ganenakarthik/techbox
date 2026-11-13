@@ -159,7 +159,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
     { id: "authenticity", label: "Authenticity & Warranty" },
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
     ...(hasDatasheet ? [{ id: "datasheet" as const, label: "Datasheet" }] : []),
-    { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
+    { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
 
   // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
@@ -361,9 +361,9 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 text-[11px] font-heading font-bold px-2.5 py-0.5 rounded-full border border-emerald-200">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>New Launch &bull; Verified Stock</span>
+                      <span>Verified Stock</span>
                     </span>
-                    <span className="text-xs text-[#737373] font-sans">Be the first to review</span>
+                    <span className="text-xs text-[#737373] font-sans">No customer reviews yet — be the first verified buyer to review</span>
                   </div>
                 )}
               </div>
@@ -617,7 +617,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                   <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
                     <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Statutory Tax Invoice</span>
-                    <span className="text-[#101010] font-bold font-mono">18% GST Input Tax Credit (HSN: 85423100)</span>
+                    <span className="text-[#101010] font-bold font-mono">Commercial Order Receipt &bull; State Code: 36 (Telangana)</span>
                   </div>
                 </div>
               </div>
@@ -725,7 +725,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                       No Customer Reviews Yet
                     </h4>
                     <p className="text-xs text-[#737373] max-w-md mx-auto leading-relaxed">
-                      Partsly only publishes verified customer feedback following confirmed hardware dispatch. Order this component to leave the first lab benchmark!
+                      Partsly only publishes verified customer feedback following confirmed hardware dispatch. Order this component to leave the first verified review after delivery!
                     </p>
                   </div>
                 )}

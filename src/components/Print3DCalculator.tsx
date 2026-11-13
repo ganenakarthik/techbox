@@ -192,7 +192,7 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>{selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull; 18% GST</span>
+              <span>{selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull; Taxes Included</span>
             </div>
           </div>
         </div>

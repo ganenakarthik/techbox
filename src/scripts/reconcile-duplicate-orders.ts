@@ -1,17 +1,6 @@
-/**
- * PARTSLY — Production Reconciliation Script for Historical Duplicate Gateway IDs
- *
- * SAFELY reconciles duplicate gateway_order_id and gateway_payment_id records in PostgreSQL
- * WITHOUT deleting commercial records or violating foreign key integrity with order_items.
- *
- * Usage:
- *   npx ts-node src/scripts/reconcile-duplicate-orders.ts --dry-run
- *   npx ts-node src/scripts/reconcile-duplicate-orders.ts --commit
- */
+import { Pool } from "pg";
 
-import { Pool } from "@neondatabase/serverless";
-
-interface DuplicateGroup {
+export interface DuplicateGroup {
   id: string;
   gateway_order_id: string | null;
   gateway_payment_id: string | null;
@@ -20,17 +9,43 @@ interface DuplicateGroup {
   created_at: string;
 }
 
-const PAID_FULFILLED_PRIORITY: Record<string, number> = {
-  DELIVERED: 100,
-  DISPATCHED: 90,
-  PACKING: 80,
-  PROCESSING: 70,
-  PAID: 60,
-  UTR_PENDING: 30,
-  PENDING_PAYMENT: 20,
-  PAYMENT_FAILED: 10,
-  CANCELLED: 0,
-};
+/**
+ * Authoritative reconciliation comparator:
+ * 1. Payment gateway ledger capture rank: Valid gateway_payment_id or confirmed payment status outranks uncaptured orders.
+ * 2. Fulfillment progress rank: DELIVERED > SHIPPED/DISPATCHED > PACKING > PROCESSING > UNFULFILLED.
+ * 3. Immutable creation timestamp: Earliest created order wins.
+ */
+export function rankDuplicateRecord(r: DuplicateGroup): { payRank: number; fulfillRank: number } {
+  const isPaid = r.status === "PAID" || Boolean(r.gateway_payment_id && !r.gateway_payment_id.includes("_dup_"));
+  const payRank = isPaid ? 2 : (r.status === "UTR_PENDING" || r.status === "PENDING_PAYMENT" ? 1 : 0);
+
+  const fulfillmentProgression: Record<string, number> = {
+    DELIVERED: 5,
+    DISPATCHED: 4,
+    PACKING: 3,
+    PROCESSING: 2,
+    PAID: 1,
+    UTR_PENDING: 1,
+    PENDING_PAYMENT: 1,
+    PAYMENT_FAILED: 0,
+    CANCELLED: -1,
+  };
+  const fulfillRank = fulfillmentProgression[r.status] ?? 0;
+  return { payRank, fulfillRank };
+}
+
+export function compareDuplicateRecords(a: DuplicateGroup, b: DuplicateGroup): number {
+  const rankA = rankDuplicateRecord(a);
+  const rankB = rankDuplicateRecord(b);
+
+  if (rankA.payRank !== rankB.payRank) {
+    return rankB.payRank - rankA.payRank;
+  }
+  if (rankA.fulfillRank !== rankB.fulfillRank) {
+    return rankB.fulfillRank - rankA.fulfillRank;
+  }
+  return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+}
 
 export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
   const isCommit = options.commit === true;
@@ -79,13 +94,8 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
 
       const records: DuplicateGroup[] = recordsRes.rows;
 
-      // Sort by priority (higher priority state wins; if equal, older created_at wins)
-      records.sort((a, b) => {
-        const pA = PAID_FULFILLED_PRIORITY[a.status] || 0;
-        const pB = PAID_FULFILLED_PRIORITY[b.status] || 0;
-        if (pA !== pB) return pB - pA;
-        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      });
+      // Sort by authoritative payment capture, fulfillment progress, and timestamp
+      records.sort(compareDuplicateRecords);
 
       const winner = records[0];
       const subordinates = records.slice(1);
@@ -101,12 +111,13 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
           await client.query(
             `UPDATE orders 
              SET gateway_order_id = $1, 
+                 cancellation_reason = COALESCE(cancellation_reason, 'RECONCILED_DUPLICATE_GATEWAY_ORDER'),
                  updated_at = now() 
              WHERE id = $2`,
             [annotatedId, sub.id]
           );
+          reconciledOrderIds++;
         }
-        reconciledOrderIds++;
       }
     }
 
@@ -134,12 +145,7 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
       );
 
       const records: DuplicateGroup[] = recordsRes.rows;
-      records.sort((a, b) => {
-        const pA = PAID_FULFILLED_PRIORITY[a.status] || 0;
-        const pB = PAID_FULFILLED_PRIORITY[b.status] || 0;
-        if (pA !== pB) return pB - pA;
-        return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
-      });
+      records.sort(compareDuplicateRecords);
 
       const winner = records[0];
       const subordinates = records.slice(1);
@@ -155,20 +161,20 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
           await client.query(
             `UPDATE orders 
              SET gateway_payment_id = $1, 
+                 cancellation_reason = COALESCE(cancellation_reason, 'RECONCILED_DUPLICATE_GATEWAY_PAYMENT'),
                  updated_at = now() 
              WHERE id = $2`,
             [annotatedPayId, sub.id]
           );
+          reconciledPaymentIds++;
         }
-        reconciledPaymentIds++;
       }
     }
 
     console.log(`\n======================================================`);
-    console.log(`RECONCILIATION SUMMARY:`);
-    console.log(`  Duplicate Gateway Orders Reconciled: ${reconciledOrderIds}`);
-    console.log(`  Duplicate Gateway Payments Reconciled: ${reconciledPaymentIds}`);
-    console.log(`  Commercial records deleted: 0 (Foreign keys & order items 100% preserved)`);
+    console.log(`RECONCILIATION COMPLETE`);
+    console.log(`Gateway Orders Reconciled: ${reconciledOrderIds}`);
+    console.log(`Gateway Payments Reconciled: ${reconciledPaymentIds}`);
     console.log(`======================================================\n`);
 
     return { reconciledOrderIds, reconciledPaymentIds };
@@ -178,9 +184,10 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
   }
 }
 
+// Allow direct CLI execution: tsx src/scripts/reconcile-duplicate-orders.ts [--commit]
 if (require.main === module) {
-  const commit = process.argv.includes("--commit");
-  reconcileDuplicates({ commit }).catch((err) => {
+  const isCommit = process.argv.includes("--commit");
+  reconcileDuplicates({ commit: isCommit }).catch((err) => {
     console.error("Reconciliation error:", err);
     process.exit(1);
   });

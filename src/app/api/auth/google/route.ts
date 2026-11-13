@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   }
 
   // Cryptographically sign state with HMAC so it survives cross-site cookie drops
-  const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+  const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || (process.env.NODE_ENV === "test" ? "test-oauth-hmac-secret-min16chars" : undefined);
   if (!hmacSecret || hmacSecret.length < 16) {
     console.error("SESSION_SECRET or GOOGLE_CLIENT_SECRET must be configured for OAuth state signing.");
     const errorUrl = new URL("/login", req.url);
