@@ -1,7 +1,10 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { 
-  executeWebhookOrderTransactionInDB
+  executeWebhookOrderTransactionInDB,
+  createOutboxEventInDB,
+  inMemoryRefunds,
+  updateRefundStatusInDB
 } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
 import { getClientIp } from "@/lib/rateLimit";
@@ -98,6 +101,15 @@ export async function POST(req: Request) {
         correlationId: gatewayOrderId || paymentId,
         metadata: { paymentId, gatewayOrderId, eventId },
       });
+
+      // Transactional Outbox: Enqueue verified payment receipt if an order exists
+      if (txResult.orderId) {
+        await createOutboxEventInDB({
+          eventType: "ORDER_PAID_RECEIPT",
+          idempotencyKey: `email_paid_${txResult.orderId}`,
+          payload: { orderId: txResult.orderId },
+        }).catch((err) => console.warn("Failed to enqueue payment receipt outbox event from webhook:", err));
+      }
     } else if (eventType === "payment.failed") {
       const customerEmail: string = paymentEntity?.email || "customer";
       await recordSecurityEvent({
@@ -110,6 +122,14 @@ export async function POST(req: Request) {
         metadata: { paymentId, gatewayOrderId, eventId, errorDescription: paymentEntity?.error_description },
       });
     } else if (eventType === "refund.processed") {
+      const refundEntity = event?.payload?.refund?.entity;
+      const refundGatewayId = refundEntity?.id;
+      if (paymentId) {
+        const memRef = inMemoryRefunds.find((r) => r.gatewayPaymentId === paymentId);
+        if (memRef) {
+          await updateRefundStatusInDB(memRef.id, "PROCESSED", refundGatewayId);
+        }
+      }
       await recordSecurityEvent({
         eventType: "ORDER_STATUS_MUTATION",
         actorEmail: null,
@@ -117,7 +137,25 @@ export async function POST(req: Request) {
         details: `Refund processed for Payment [${paymentId}]`,
         severity: "LOW",
         correlationId: paymentId,
-        metadata: { paymentId, eventId },
+        metadata: { paymentId, eventId, refundGatewayId },
+      });
+    } else if (eventType === "refund.failed") {
+      const refundEntity = event?.payload?.refund?.entity;
+      const errorDesc = refundEntity?.error_description || "Gateway refund processing failed";
+      if (paymentId) {
+        const memRef = inMemoryRefunds.find((r) => r.gatewayPaymentId === paymentId);
+        if (memRef) {
+          await updateRefundStatusInDB(memRef.id, "FAILED", refundEntity?.id, errorDesc);
+        }
+      }
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: null,
+        ip: clientIp,
+        details: `Refund failed for Payment [${paymentId}]: ${errorDesc}`,
+        severity: "HIGH",
+        correlationId: paymentId,
+        metadata: { paymentId, eventId, errorDesc },
       });
     }
 

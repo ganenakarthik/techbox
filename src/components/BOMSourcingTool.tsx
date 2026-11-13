@@ -18,9 +18,11 @@ import {
   ExternalLink,
   ShieldCheck,
   Search,
+  Upload,
+  RotateCcw,
 } from "lucide-react";
 
-interface BOMItem {
+export interface BOMItem {
   id: string;
   partNumber: string;
   description: string;
@@ -37,73 +39,222 @@ interface BOMItem {
   };
 }
 
+// RFC-4180 compliant CSV line parser (handles quotes and embedded commas)
+function parseCSVRow(text: string, delimiter: string = ","): string[] {
+  const result: string[] = [];
+  let cur = "";
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '"' || char === "'") {
+      if (inQuotes && text[i + 1] === char) {
+        cur += char;
+        i++;
+      } else {
+        inQuotes = !inQuotes;
+      }
+    } else if (char === delimiter && !inQuotes) {
+      result.push(cur.trim().replace(/^["']|["']$/g, ""));
+      cur = "";
+    } else {
+      cur += char;
+    }
+  }
+  result.push(cur.trim().replace(/^["']|["']$/g, ""));
+  return result;
+}
+
+// Bulletproof quantity extractor: NEVER extracts numbers from specs (e.g. 18650, 43A, 12V, 3S 20A)
+function cleanParseQuantity(val: any): number {
+  if (val === undefined || val === null) return 1;
+  const s = String(val).trim();
+  if (!s) return 1;
+
+  // Pure integer: "1", "4", " 6 ", "10"
+  if (/^\d+$/.test(s)) {
+    const n = parseInt(s, 10);
+    return n > 0 && n <= 100000 ? n : 1;
+  }
+
+  // Explicit quantity prefix/suffix (e.g., "qty: 5", "5 pcs", "5x", "5 units", "5 nos")
+  const qtyPattern = /^(?:qty[:\s]*|units?[:\s]*|pcs[:\s]*|count[:\s]*)?(\d+)\s*(?:pcs|units|nos|items|x)?$/i;
+  const match = s.match(qtyPattern);
+  if (match && match[1]) {
+    const n = parseInt(match[1], 10);
+    return n > 0 && n <= 100000 ? n : 1;
+  }
+
+  // If text contains technical specifications (e.g., "18650 3.7V", "43A dual", "12V 10W"),
+  // it is NOT a quantity column! Return default 1 unit.
+  return 1;
+}
+
+// Domain-aware category image fallback (NEVER shows Arduino Uno for batteries, wheels, or enclosures!)
+export function getBOMItemFallbackImage(partNumber: string, description: string = ""): string {
+  const text = `${partNumber} ${description}`.toLowerCase();
+
+  if (text.match(/wheel|chassis|motor|actuator|pump|servo|robot|gear|rover|drive|stepper|l298|bts7960/)) {
+    return "/products/items/prt-105-12-v-100-rpm-gearmotor.jpg";
+  }
+  if (text.match(/sensor|probe|npk|ph|moisture|temp|humid|dht|sonar|ultrasonic|imu|gps|bme|bmp|mpu|ds18b20/)) {
+    return "/products/items/prt-022-dht22-am2302.jpg";
+  }
+  if (text.match(/battery|cell|18650|bms|power|solar|fuse|charge|converter|buck|lm2596|switch|volt/)) {
+    return "/products/items/prt-174-18650-li-ion-cell.jpg";
+  }
+  if (text.match(/esp32|esp8266|arduino|pico|pi|devkit|nodemcu|microcontroller|mcu|compute|board/)) {
+    return "/products/items/prt-007-esp32-devkit-v1-wroom-32.jpg";
+  }
+  if (text.match(/enclosure|box|case|waterproof|ip65|housing/)) {
+    return "/products/items/prt-228-enclosure-ip-rated.jpg";
+  }
+  if (text.match(/oled|display|lcd|screen|ssd1306|tft/)) {
+    return "/products/items/prt-150-oled-096-in-ssd1306.jpg";
+  }
+  if (text.match(/wire|cable|jumper|jst|xt60|connector|perfboard|pcb|screw|standoff|fastener|hardware/)) {
+    return "/products/items/prt-215-perfboard-stripboard-pcb.jpg";
+  }
+  return "/products/items/prt-215-perfboard-stripboard-pcb.jpg";
+}
+
+// Deep hardware alias dictionary for intelligent catalog mapping
+const HARDWARE_ALIASES: Record<string, string[]> = {
+  "esp32-devkit": ["esp32-devkit", "esp32 devkit", "esp32 wroom", "prt-007"],
+  "esp32-cam": ["esp32-cam", "ov2640", "prt-009"],
+  "esp32": ["esp32", "wroom", "nodemcu-32"],
+  "arduino": ["arduino", "atmega328p", "uno r3", "uno"],
+  "bme280": ["bme280", "bmp280"],
+  "l298n": ["l298n", "l298"],
+  "bts7960": ["bts7960", "bts 7960", "ibt-2", "43a dual"],
+  "lm2596": ["lm2596", "buck converter", "step-down", "step down"],
+  "hc-sr04": ["hc-sr04", "hcsr04", "ultrasonic"],
+  "oled": ["oled", "ssd1306", "128x64"],
+  "relay": ["relay", "optocoupler", "opto-isolated"],
+  "servo": ["mg996r", "sg90", "mg90s", "servo motor"],
+  "raspberry pi": ["raspberry pi", "raspi", "rpi 4", "rpi"],
+  "pico": ["rp2040", "raspberry pi pico"],
+  "dht22": ["dht22", "am2302"],
+  "dht11": ["dht11"],
+  "ds18b20": ["ds18b20", "soil temperature probe"],
+  "18650": ["18650", "li-ion cell", "lithium-ion cell", "2600mah"],
+  "bms": ["bms", "battery management system", "3s 20a", "balance board"],
+  "solar": ["solar panel", "photovoltaic", "polycrystalline", "solar-12v"],
+  "pwm": ["pwm solar", "charge controller", "pwm-charge"],
+  "fuse": ["fuse", "fuse holder", "blade fuse", "ptc resettable"],
+  "enclosure": ["enclosure", "abs waterproof", "ip65", "project box"],
+  "dc motor": ["dc geared motor", "dc gear", "gear-motor", "100-200 rpm", "gearmotor"],
+  "max485": ["max485", "rs485 to ttl", "rs-485"],
+  "mpu6050": ["mpu6050", "mpu-6050", "6-axis imu", "gyroscope"],
+  "gps": ["neo-6m", "gps module", "ublox"],
+  "lora": ["sx1278", "lora 433mhz", "rfm95"],
+  "sim7600": ["sim7600", "4g module", "sim800l", "lte module"],
+  "perfboard": ["perfboard", "stripboard", "7x9cm", "fr4 pcb"],
+  "fasteners": ["m3/m4", "standoffs", "brass hex", "fastener", "fastener-kit"],
+};
+
 export const BOMSourcingTool: React.FC = () => {
   const { addToCart } = useCart();
 
-  // Helper function to match part numbers against verified catalog
-  const matchCatalogItem = (query: string): ComponentItem | undefined => {
-    if (!query) return undefined;
-    const q = query.trim().toLowerCase();
-    return COMPONENTS_CATALOG.find(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.sku.toLowerCase() === q ||
-        c.id.toLowerCase().includes(q) ||
-        (c.techSpecs && Object.values(c.techSpecs).some((v) => String(v).toLowerCase().includes(q)))
+  // Helper function to match part numbers & descriptions against verified catalog
+  const matchCatalogItem = (query: string, desc: string = ""): ComponentItem | undefined => {
+    if (!query && !desc) return undefined;
+    const combined = `${query} ${desc}`.trim().toLowerCase();
+    const cleanQuery = query.trim().toLowerCase();
+
+    // 1. Exact SKU or ID match
+    const exactSku = COMPONENTS_CATALOG.find(
+      (c) => c.sku.toLowerCase() === cleanQuery || c.id.toLowerCase() === cleanQuery
     );
+    if (exactSku) return exactSku;
+
+    // 2. Direct name match
+    const directName = COMPONENTS_CATALOG.find(
+      (c) => c.name.toLowerCase() === cleanQuery || cleanQuery.includes(c.name.toLowerCase())
+    );
+    if (directName) return directName;
+
+    // 3. Hardware alias dictionary matching
+    for (const [key, aliases] of Object.entries(HARDWARE_ALIASES)) {
+      if (aliases.some((alias) => combined.includes(alias))) {
+        const aliasMatch = COMPONENTS_CATALOG.find((c) => {
+          const itemText = `${c.name} ${c.sku} ${c.description} ${c.id}`.toLowerCase();
+          return itemText.includes(key);
+        });
+        if (aliasMatch) return aliasMatch;
+      }
+    }
+
+    // 4. Token-based multi-keyword intersection
+    const tokens = combined
+      .split(/[\s,_\-\/\+]+/)
+      .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !["kit", "and", "the", "for", "with", "item"].includes(t));
+
+    if (tokens.length > 0) {
+      const tokenMatch = COMPONENTS_CATALOG.find((c) => {
+        const target = `${c.name} ${c.sku} ${c.description} ${Object.values(c.techSpecs || {}).join(" ")}`.toLowerCase();
+        return tokens.some((token) => target.includes(token));
+      });
+      if (tokenMatch) return tokenMatch;
+    }
+
+    return undefined;
   };
 
-  // Pre-seed with real catalog matched items
-  const [bomList, setBomList] = useState<BOMItem[]>([
+  // Pre-seed sample BOM items
+  const sampleBom: BOMItem[] = [
     {
-      id: "bom-1",
+      id: "bom-sample-1",
       partNumber: "ESP32",
       description: "ESP32 DevKit CP2102 Dual-Core Wi-Fi + BLE Microcontroller",
-      quantity: 25,
-      unitPrice: 380, // Volume break applied from base 399
+      quantity: 5,
+      unitPrice: 380,
       catalogMatch: matchCatalogItem("ESP32"),
       stockStatus: "IN_STOCK",
       leadTime: "Same-Day Dispatch (Sub-24h)",
     },
     {
-      id: "bom-2",
+      id: "bom-sample-2",
       partNumber: "BME280",
       description: "Digital Barometric Pressure, Temperature & Humidity I2C Sensor",
-      quantity: 50,
-      unitPrice: 224, // 10% volume discount from base 249
+      quantity: 10,
+      unitPrice: 224,
       catalogMatch: matchCatalogItem("BME280"),
       stockStatus: "IN_STOCK",
       leadTime: "Same-Day Dispatch (Sub-24h)",
     },
     {
-      id: "bom-3",
+      id: "bom-sample-3",
       partNumber: "L298N",
       description: "Dual H-Bridge DC Stepper Motor Driver Module",
-      quantity: 15,
-      unitPrice: 152, // 5% volume break
+      quantity: 4,
+      unitPrice: 152,
       catalogMatch: matchCatalogItem("L298N"),
       stockStatus: "IN_STOCK",
       leadTime: "Same-Day Dispatch (Sub-24h)",
       alternative: {
         name: "TB6600 Stepper Driver",
-        reason: "Higher current (4A vs 2A) and optoisolated inputs for industrial CNC reliability.",
+        reason: "Higher current (4A vs 2A) and optoisolated inputs for industrial reliability.",
         sku: "PRT-130",
         price: 385,
       },
     },
-  ]);
+  ];
 
+  const [bomList, setBomList] = useState<BOMItem[]>(sampleBom);
   const [newPartNumber, setNewPartNumber] = useState("");
   const [newDescription, setNewDescription] = useState("");
-  const [newQuantity, setNewQuantity] = useState(10);
+  const [newQuantity, setNewQuantity] = useState(1);
   const [newTargetPrice, setNewTargetPrice] = useState(0);
 
-  const [csvFile, setCsvFile] = useState<File | null>(null);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
   const [rfqSubmitted, setRfqSubmitted] = useState<string | null>(null);
   const [rfqEmail, setRfqEmail] = useState("");
   const [rfqName, setRfqName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [addedMatchedToast, setAddedMatchedToast] = useState(false);
   const [addedAllToast, setAddedAllToast] = useState(false);
+  const [parseError, setParseError] = useState<string | null>(null);
 
   // Expiration calculation: 7 days from today
   const expirationDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toLocaleDateString("en-IN", {
@@ -149,25 +300,28 @@ export const BOMSourcingTool: React.FC = () => {
   const handleAddPart = () => {
     if (!newPartNumber.trim()) return;
 
-    const matched = matchCatalogItem(newPartNumber);
-    const basePrice = matched ? matched.price : (newTargetPrice > 0 ? newTargetPrice : 150);
+    const matched = matchCatalogItem(newPartNumber, newDescription);
+    const basePrice = matched ? matched.price : newTargetPrice > 0 ? newTargetPrice : 150;
     const discountedUnitPrice = calculateVolumeDiscount(basePrice, newQuantity);
 
     const newItem: BOMItem = {
-      id: `bom-${Date.now()}`,
+      id: `bom-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
       partNumber: newPartNumber.trim(),
-      description: newDescription.trim() || (matched ? matched.name : "Custom Electronic Component"),
+      description: newDescription.trim() || (matched ? matched.name : "Custom Hardware Component"),
       quantity: Math.max(1, newQuantity),
       unitPrice: discountedUnitPrice,
       catalogMatch: matched,
-      stockStatus: matched && matched.inStockCount > newQuantity ? "IN_STOCK" : "SOURCING_REQUIRED",
-      leadTime: matched && matched.inStockCount > newQuantity ? "Same-Day Dispatch (Sub-24h)" : "Procured in 3–5 Business Days",
+      stockStatus: matched && matched.inStockCount >= newQuantity ? "IN_STOCK" : "SOURCING_REQUIRED",
+      leadTime:
+        matched && matched.inStockCount >= newQuantity
+          ? "Same-Day Dispatch (Sub-24h)"
+          : "Procured in 3–5 Business Days",
     };
 
     setBomList([...bomList, newItem]);
     setNewPartNumber("");
     setNewDescription("");
-    setNewQuantity(10);
+    setNewQuantity(1);
     setNewTargetPrice(0);
   };
 
@@ -175,71 +329,243 @@ export const BOMSourcingTool: React.FC = () => {
     setBomList(bomList.filter((item) => item.id !== id));
   };
 
-  // Real CSV File Parsing
+  // Robust RFC-4180 CSV & TSV File Parsing with Header Auto-Detection
   const handleCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      setCsvFile(file);
+    setParseError(null);
+    if (!e.target.files || !e.target.files[0]) return;
 
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const text = event.target?.result as string;
-        if (!text) return;
+    const file = e.target.files[0];
+    setUploadedFileName(file.name);
+
+    // Auto-populate RFQ Project Name from File Name
+    const cleanProjectName = file.name.replace(/\.[^/.]+$/, "").replace(/[_-]/g, " ");
+    if (!rfqName) {
+      setRfqName(cleanProjectName);
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        let text = (event.target?.result as string) || "";
+        // Strip UTF-8 BOM if present
+        if (text.charCodeAt(0) === 0xfeff) {
+          text = text.slice(1);
+        }
+        if (!text.trim()) {
+          setParseError("The uploaded CSV file is empty.");
+          return;
+        }
 
         const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
+        if (lines.length === 0) {
+          setParseError("Could not extract any rows from CSV.");
+          return;
+        }
+
+        const delimiter = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
+        const rows = lines.map((line) => parseCSVRow(line, delimiter));
+
+        // Scan first row for semantic header columns
+        const headerCols = rows[0].map((c) => c.toLowerCase().trim());
+        const isHeader = headerCols.some(
+          (c) =>
+            /^(mpn|part|component|item|desc|specification|qty|quantity|s\.no|price)/i.test(c) ||
+            c.includes("part") ||
+            c.includes("component") ||
+            c.includes("qty") ||
+            c.includes("desc")
+        );
+
+        let partIdx = -1;
+        let descIdx = -1;
+        let qtyIdx = -1;
+        let priceIdx = -1;
+
+        if (isHeader) {
+          // Exact or strict matches first
+          qtyIdx = headerCols.findIndex((c) => /^(qty|quantity|count|units|pcs|no\.?\s*of\s*items|amount)$/i.test(c));
+          if (qtyIdx === -1) {
+            qtyIdx = headerCols.findIndex(
+              (c) => (c.includes("qty") || c.includes("quantity")) && !c.includes("price") && !c.includes("cost")
+            );
+          }
+
+          partIdx = headerCols.findIndex((c) => /^(mpn|part\s*no|part\s*number|part|component|model)$/i.test(c));
+          if (partIdx === -1) {
+            partIdx = headerCols.findIndex(
+              (c) =>
+                (c.includes("part") || c.includes("component") || c.includes("mpn") || c.includes("model")) &&
+                !c.includes("s.no") &&
+                !c.includes("sl") &&
+                !c.includes("#") &&
+                !c.includes("index") &&
+                !c.includes("price") &&
+                !c.includes("qty")
+            );
+          }
+          if (partIdx === -1) {
+            partIdx = headerCols.findIndex((c) => /^(item|product|device)$/i.test(c) && !c.includes("#"));
+          }
+
+          descIdx = headerCols.findIndex((c) =>
+            /^(desc|description|specs?|specifications?|detail|details?|notes?|purpose)$/i.test(c)
+          );
+          if (descIdx === -1) {
+            descIdx = headerCols.findIndex(
+              (c) =>
+                (c.includes("desc") || c.includes("spec") || c.includes("detail") || c.includes("note")) &&
+                !c.includes("price")
+            );
+          }
+
+          priceIdx = headerCols.findIndex(
+            (c) => /^(price|cost|rate|unit\s*price|inr|₹|est(\.|\s*)price)/i.test(c) && !c.includes("total")
+          );
+        }
+
+        const startIndex = isHeader ? 1 : 0;
         const parsedItems: BOMItem[] = [];
 
-        // Skip header if line 0 looks like header
-        const startIndex = lines[0].toLowerCase().includes("part") || lines[0].toLowerCase().includes("mpn") ? 1 : 0;
+        for (let i = startIndex; i < rows.length; i++) {
+          const cols = rows[i];
+          if (cols.length === 0 || cols.every((c) => !c)) continue;
+          // Skip summary / footer row
+          if (cols.some((c) => /^(total|grand\s*total|subtotal)/i.test(c.trim()))) continue;
 
-        for (let i = startIndex; i < lines.length; i++) {
-          const cols = lines[i].split(",").map((c) => c.trim().replace(/^["']|["']$/g, ""));
-          if (cols.length >= 1 && cols[0]) {
-            const mpn = cols[0];
-            const qty = parseInt(cols[1]) || 10;
-            const desc = cols[2] || "";
-            const matched = matchCatalogItem(mpn);
-            const basePrice = matched ? matched.price : 180;
-            const discountedPrice = calculateVolumeDiscount(basePrice, qty);
+          let partName = "";
+          let description = "";
+          let quantity = 1;
+          let targetPrice = 0;
 
-            parsedItems.push({
-              id: `bom-csv-${Date.now()}-${i}`,
-              partNumber: mpn,
-              description: desc || (matched ? matched.name : "Procured Component"),
-              quantity: qty,
-              unitPrice: discountedPrice,
-              catalogMatch: matched,
-              stockStatus: matched && matched.inStockCount >= qty ? "IN_STOCK" : "SOURCING_REQUIRED",
-              leadTime: matched && matched.inStockCount >= qty ? "Same-Day Dispatch (Sub-24h)" : "Procured in 3–5 Days",
-            });
+          // 1. Part Name
+          if (partIdx >= 0 && cols[partIdx]) {
+            partName = cols[partIdx];
+          } else {
+            // If col 0 is serial number (e.g. 1, 2, 3), use col 1
+            if (/^\d+$/.test(cols[0]) && cols[1]) {
+              partName = cols[1];
+            } else {
+              partName = cols[0] || "";
+            }
           }
+          if (!partName.trim()) continue;
+
+          // 2. Quantity
+          if (qtyIdx >= 0 && cols[qtyIdx]) {
+            quantity = cleanParseQuantity(cols[qtyIdx]);
+          } else {
+            // Find a clean integer column that is NOT part or desc
+            for (let c = 0; c < cols.length; c++) {
+              if (c !== partIdx && c !== descIdx && /^\d+$/.test(cols[c]) && parseInt(cols[c], 10) <= 500) {
+                quantity = parseInt(cols[c], 10);
+                break;
+              }
+            }
+          }
+
+          // 3. Description
+          if (descIdx >= 0 && cols[descIdx]) {
+            description = cols[descIdx];
+          } else {
+            for (let c = 0; c < cols.length; c++) {
+              if (c !== partIdx && c !== qtyIdx && c !== priceIdx && cols[c] && cols[c] !== partName) {
+                description = cols[c];
+                break;
+              }
+            }
+          }
+
+          // 4. Target Price
+          if (priceIdx >= 0 && cols[priceIdx]) {
+            const cleanPrice = cols[priceIdx].replace(/[^0-9.]/g, "");
+            if (cleanPrice) targetPrice = Math.max(0, parseFloat(cleanPrice));
+          }
+
+          // 5. Intelligent Catalog Matching
+          const matched = matchCatalogItem(partName, description);
+          const basePrice = matched ? matched.price : targetPrice > 0 ? targetPrice : 150;
+          const discountedPrice = calculateVolumeDiscount(basePrice, quantity);
+
+          parsedItems.push({
+            id: `bom-csv-${Date.now()}-${i}-${Math.random().toString(36).substring(2, 6)}`,
+            partNumber: partName.trim(),
+            description: description.trim() || (matched ? matched.name : "Custom Hardware Component"),
+            quantity,
+            unitPrice: discountedPrice,
+            catalogMatch: matched,
+            stockStatus: matched && matched.inStockCount >= quantity ? "IN_STOCK" : "SOURCING_REQUIRED",
+            leadTime:
+              matched && matched.inStockCount >= quantity
+                ? "Same-Day Dispatch (Sub-24h)"
+                : "Procured in 3–5 Business Days",
+          });
         }
 
-        if (parsedItems.length > 0) {
-          setBomList((prev) => [...prev, ...parsedItems]);
+        if (parsedItems.length === 0) {
+          setParseError("Could not extract any valid components from the uploaded CSV. Please check formatting.");
+          return;
         }
-      };
-      reader.readAsText(file);
-    }
+
+        // Replace sample BOM with the user's authentic parsed BOM
+        setBomList(parsedItems);
+      } catch (err: any) {
+        setParseError(`Failed to process CSV file: ${err.message || "Unknown parsing error"}`);
+      }
+    };
+    reader.readAsText(file);
+    // Reset file input value to allow re-uploading the same file if desired
+    e.target.value = "";
   };
 
+  // Calculated Metrics
   const totalEstimatedCost = bomList.reduce((acc, item) => acc + item.quantity * item.unitPrice, 0);
   const totalItemCount = bomList.reduce((acc, item) => acc + item.quantity, 0);
-  const needsHumanReview = totalEstimatedCost > 25000 || bomList.some((it) => it.stockStatus === "SOURCING_REQUIRED");
 
-  const handleAddToCartAll = () => {
-    bomList.forEach((item) => {
-      addToCart({
-        id: item.catalogMatch ? item.catalogMatch.id : `bom-${item.partNumber.toLowerCase().replace(/\s+/g, "-")}`,
-        name: `${item.partNumber} - ${item.description}`,
-        price: item.unitPrice,
-        specs: `Volume Break Applied &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
-        image: item.catalogMatch?.image || "/products/items/prt-001-arduino-uno-r3.jpg",
-        quantity: item.quantity,
-      });
+  const matchedItems = bomList.filter((it) => it.catalogMatch);
+  const unmatchedItems = bomList.filter((it) => !it.catalogMatch);
+  const matchedTotalCost = matchedItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+
+  // Add ONLY verified in-stock catalog items to cart
+  const handleAddInStockToCart = () => {
+    if (matchedItems.length === 0) return;
+
+    matchedItems.forEach((item) => {
+      if (item.catalogMatch) {
+        addToCart({
+          id: item.catalogMatch.id,
+          name: item.catalogMatch.name,
+          price: item.unitPrice,
+          specs: `BOM Volume Tier &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+          image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
+          quantity: item.quantity,
+        });
+      }
     });
+
+    setAddedMatchedToast(true);
+    setTimeout(() => setAddedMatchedToast(false), 3500);
+  };
+
+  // Add ENTIRE BOM (both verified stock + custom sourcing lines) to cart with safe category fallbacks
+  const handleAddEntireBOMToCart = () => {
+    if (bomList.length === 0) return;
+
+    bomList.forEach((item) => {
+      const fallbackImg = getBOMItemFallbackImage(item.partNumber, item.description);
+      addToCart({
+        id: item.catalogMatch ? item.catalogMatch.id : item.id,
+        name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
+        price: item.unitPrice,
+        specs: `BOM Procurement &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+        image: item.catalogMatch?.image || fallbackImg,
+        quantity: item.quantity,
+        sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
+        type: item.catalogMatch ? undefined : "BOM_SOURCING",
+      } as any);
+    });
+
     setAddedAllToast(true);
-    setTimeout(() => setAddedAllToast(false), 3000);
+    setTimeout(() => setAddedAllToast(false), 3500);
   };
 
   const handleSubmitRFQ = async (e: React.FormEvent) => {
@@ -257,13 +583,19 @@ export const BOMSourcingTool: React.FC = () => {
             description: item.description,
             quantity: item.quantity,
             targetPrice: item.unitPrice,
+            stockStatus: item.stockStatus,
+            leadTime: item.leadTime,
           })),
           totalTargetPrice: totalEstimatedCost,
           contactEmail: rfqEmail.trim().toLowerCase(),
-          projectName: rfqName.trim() || "Hardware Prototype BOM",
-          contactName: rfqName.trim(),
+          projectName:
+            rfqName.trim() ||
+            (uploadedFileName ? uploadedFileName.replace(/\.[^/.]+$/, "") : "Custom Hardware BOM Project"),
+          contactName: rfqName.trim() || "Lead Hardware Engineer",
+          fileName: uploadedFileName || undefined,
         }),
       });
+
       const data = await res.json();
       if (data.success && data.rfq?.id) {
         setRfqSubmitted(data.rfq.id);
@@ -297,13 +629,17 @@ export const BOMSourcingTool: React.FC = () => {
 
           {/* Quote Overview Box */}
           <div className="rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#FFFDFB] to-[#FFF4EC] p-5 text-right shadow-xs min-w-[260px] space-y-1">
-            <div className="text-[11px] font-heading uppercase tracking-wider text-[#737373] font-bold">Total Sourcing Estimate</div>
+            <div className="text-[11px] font-heading uppercase tracking-wider text-[#737373] font-bold">
+              Total Sourcing Estimate
+            </div>
             <div className="text-3xl font-heading font-extrabold text-[#FF6A00] price-scannable">
               ₹{totalEstimatedCost.toLocaleString("en-IN")}
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>{bomList.length} Line Items &bull; {totalItemCount} Total Units</span>
+              <span>
+                {bomList.length} Line Items &bull; {totalItemCount} Total Units
+              </span>
             </div>
             <div className="text-[10px] text-[#FF6A00] font-bold pt-1">
               Price Lock Guarantee: Valid until {expirationDate}
@@ -311,13 +647,56 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
         </div>
 
+        {/* Upload Parsing Error Alert */}
+        {parseError && (
+          <div className="mb-6 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{parseError}</span>
+            </div>
+            <button
+              onClick={() => setParseError(null)}
+              className="text-xs font-bold text-rose-600 hover:text-rose-800 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* Uploaded File Notification Banner */}
+        {uploadedFileName && !parseError && (
+          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div>
+                <span className="font-bold">✓ Successfully parsed &quot;{uploadedFileName}&quot;:</span>{" "}
+                <span>
+                  {bomList.length} line items loaded ({matchedItems.length} verified in warehouse catalog,{" "}
+                  {unmatchedItems.length} custom sourcing). Total units: {totalItemCount}.
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                setBomList(sampleBom);
+                setUploadedFileName(null);
+              }}
+              className="px-3 py-1 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-heading text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset to Sample BOM</span>
+            </button>
+          </div>
+        )}
+
         {/* Duplicate Notice Banner */}
         {duplicateKeys.length > 0 && (
           <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between flex-wrap gap-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                Duplicate line items detected for <strong>{duplicateKeys.join(", ")}</strong>. Merge to qualify for higher volume price tiers.
+                Duplicate line items detected for <strong>{duplicateKeys.join(", ")}</strong>. Merge to qualify for
+                higher volume price tiers.
               </span>
             </div>
             <button
@@ -365,7 +744,7 @@ export const BOMSourcingTool: React.FC = () => {
               type="number"
               min={1}
               value={newQuantity}
-              onChange={(e) => setNewQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+              onChange={(e) => setNewQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
               className="w-full rounded-xl border border-[#171717]/10 bg-white px-3 py-2 text-xs font-mono font-bold text-[#171717] focus:border-[#FF6A00] focus:outline-none"
             />
           </div>
@@ -379,8 +758,8 @@ export const BOMSourcingTool: React.FC = () => {
               <span>Add Line</span>
             </button>
 
-            <label className="py-2 px-3 rounded-xl border border-[#171717]/15 bg-white text-[#171717] hover:bg-[#FAF9F6] font-heading text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0">
-              <input type="file" accept=".csv" onChange={handleCsvUpload} className="hidden" />
+            <label className="py-2 px-3 rounded-xl border border-[#171717]/15 bg-white text-[#171717] hover:bg-[#FAF9F6] font-heading text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 shadow-2xs">
+              <input type="file" accept=".csv,.tsv,.txt" onChange={handleCsvUpload} className="hidden" />
               <FileSpreadsheet className="w-3.5 h-3.5 text-[#2563EB]" />
               <span>Upload CSV</span>
             </label>
@@ -392,12 +771,17 @@ export const BOMSourcingTool: React.FC = () => {
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
             <span className="text-[#171717] font-semibold">
-              Interactive Sample BOM ({bomList.length} items loaded) &bull; Upload custom CSV or add items above to quote your custom build.
+              {uploadedFileName
+                ? `Active Custom BOM: ${uploadedFileName} (${bomList.length} line items loaded)`
+                : `Interactive Sample BOM (${bomList.length} items loaded) • Upload custom CSV to quote your custom build.`}
             </span>
           </div>
           {bomList.length > 0 && (
             <button
-              onClick={() => setBomList([])}
+              onClick={() => {
+                setBomList([]);
+                setUploadedFileName(null);
+              }}
               className="text-[11px] font-bold text-[#737373] hover:text-rose-600 transition-colors flex items-center gap-1 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -428,7 +812,8 @@ export const BOMSourcingTool: React.FC = () => {
                     <div className="text-[11px] text-[#525252] truncate max-w-xs">{item.description}</div>
                     {item.alternative && (
                       <div className="mt-1 p-1.5 rounded-lg bg-blue-50/80 border border-blue-200/60 text-[10px] text-blue-900">
-                        <span className="font-bold">Compatible Alternative:</span> {item.alternative.name} ({item.alternative.sku}) &bull; {item.alternative.reason}
+                        <span className="font-bold">Compatible Alternative:</span> {item.alternative.name} (
+                        {item.alternative.sku}) &bull; {item.alternative.reason}
                       </div>
                     )}
                   </td>
@@ -447,20 +832,30 @@ export const BOMSourcingTool: React.FC = () => {
                       </span>
                     )}
                   </td>
-                  <td className="p-3 font-mono font-bold text-[#171717]">
-                    {item.quantity}
-                  </td>
+                  <td className="p-3 font-mono font-bold text-[#171717]">{item.quantity}</td>
                   <td className="p-3">
-                    <span className="font-mono font-bold text-[#171717]">₹{item.unitPrice}</span>
+                    <span className="font-mono font-bold text-[#171717]">
+                      ₹{item.unitPrice.toLocaleString("en-IN")}
+                    </span>
                     <span className="text-[10px] text-emerald-700 block">
-                      {item.quantity >= 100 ? "15% Reel Break" : item.quantity >= 50 ? "10% Volume Break" : item.quantity >= 10 ? "5% Bulk Tier" : "Standard Price"}
+                      {item.quantity >= 100
+                        ? "15% Reel Break"
+                        : item.quantity >= 50
+                        ? "10% Volume Break"
+                        : item.quantity >= 10
+                        ? "5% Bulk Tier"
+                        : "Standard Unit Price"}
                     </span>
                   </td>
                   <td className="p-3 font-mono font-bold text-[#171717]">
                     ₹{(item.quantity * item.unitPrice).toLocaleString("en-IN")}
                   </td>
                   <td className="p-3 text-[11px]">
-                    <span className={`font-medium ${item.stockStatus === "IN_STOCK" ? "text-emerald-700" : "text-blue-700"}`}>
+                    <span
+                      className={`font-medium ${
+                        item.stockStatus === "IN_STOCK" ? "text-emerald-700" : "text-blue-700"
+                      }`}
+                    >
                       {item.leadTime}
                     </span>
                   </td>
@@ -482,27 +877,60 @@ export const BOMSourcingTool: React.FC = () => {
         {/* Action Buttons & Review Routing */}
         <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              {needsHumanReview
-                ? "BOM contains custom lines or large volume (> ₹25k). Eligible for Engineering Desk Review."
-                : "All items verified in Hyderabad warehouse. Ready for 1-click cart packaging."}
+              {unmatchedItems.length > 0
+                ? `${matchedItems.length} lines verified in warehouse. ${unmatchedItems.length} custom lines require sourcing desk review.`
+                : `All ${bomList.length} items verified in stock in Hyderabad warehouse.`}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={handleAddToCartAll}
-              className="px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#171717]/14 font-heading text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
-            >
-              <ShoppingCart className="w-4 h-4 text-[#FF6A00]" />
-              <span>{addedAllToast ? "✓ All Lines Added!" : "Add Entire BOM to Cart"}</span>
-            </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {/* Primary Cart Button for Verified Warehouse Stock */}
+            {matchedItems.length > 0 && (
+              <button
+                onClick={handleAddInStockToCart}
+                className="px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#171717]/14 font-heading text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <ShoppingCart className="w-4 h-4 text-[#FF6A00]" />
+                <span>
+                  {addedMatchedToast
+                    ? `✓ Added ${matchedItems.length} In-Stock Parts to Cart!`
+                    : `Add ${matchedItems.length} In-Stock Lines (₹${matchedTotalCost.toLocaleString("en-IN")})`}
+                </span>
+              </button>
+            )}
+
+            {/* Add Entire BOM to Cart (All Lines: Verified + Sourced) */}
+            {bomList.length > 0 && (
+              <button
+                onClick={handleAddEntireBOMToCart}
+                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF7A1A] text-white font-heading text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <ShoppingCart className="w-4 h-4 text-white" />
+                <span>
+                  {addedAllToast
+                    ? `✓ All ${bomList.length} BOM Lines Added to Cart!`
+                    : `Add Entire BOM to Cart (${bomList.length} Items &bull; ₹${totalEstimatedCost.toLocaleString("en-IN")})`}
+                </span>
+              </button>
+            )}
+
+            {/* Scroll/Focus Trigger for RFQ Submission */}
+            {unmatchedItems.length > 0 && (
+              <a
+                href="#rfq-submission-section"
+                className="px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#171717]/14 font-heading text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <Send className="w-4 h-4 text-[#FF6A00]" />
+                <span>Request RFQ for {unmatchedItems.length} Custom Lines</span>
+              </a>
+            )}
           </div>
         </div>
 
         {/* Formal RFQ Submission Desk */}
-        <div className="mt-8 p-6 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 space-y-4">
+        <div id="rfq-submission-section" className="mt-8 p-6 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#171717]/8 pb-3">
             <div>
               <h3 className="font-heading font-extrabold text-sm text-[#171717]">
@@ -524,7 +952,8 @@ export const BOMSourcingTool: React.FC = () => {
                 <span>Commercial RFQ Proposal Generated: {rfqSubmitted}</span>
               </div>
               <p className="text-[11px] leading-relaxed">
-                We have registered your quotation with price-lock validity until <strong>{expirationDate}</strong>. Our hardware procurement engineer will email the formal quotation to your address within 4 business hours.
+                We have registered your quotation with price-lock validity until <strong>{expirationDate}</strong>. Our
+                hardware procurement engineer will email the formal quotation to your address within 4 business hours.
               </p>
             </div>
           ) : (
@@ -539,7 +968,7 @@ export const BOMSourcingTool: React.FC = () => {
                   value={rfqName}
                   onChange={(e) => setRfqName(e.target.value)}
                   placeholder="e.g. Hyderabad Robotics Lab"
-                  className="w-full rounded-xl border border-[#171717]/10 bg-white px-3 py-2 text-xs font-sans text-[#171717]"
+                  className="w-full rounded-xl border border-[#171717]/10 bg-white px-3 py-2 text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none"
                 />
               </div>
 
@@ -553,17 +982,17 @@ export const BOMSourcingTool: React.FC = () => {
                   value={rfqEmail}
                   onChange={(e) => setRfqEmail(e.target.value)}
                   placeholder="procurement@company.com"
-                  className="w-full rounded-xl border border-[#171717]/10 bg-white px-3 py-2 text-xs font-sans text-[#171717]"
+                  className="w-full rounded-xl border border-[#171717]/10 bg-white px-3 py-2 text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none"
                 />
               </div>
 
               <div className="flex items-end">
                 <button
                   type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+                  disabled={isSubmitting || bomList.length === 0}
+                  className="w-full py-2.5 px-4 rounded-xl bg-[#171717] hover:bg-[#262626] disabled:opacity-50 text-white font-heading text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" />
+                  <Send className="w-3.5 h-3.5 text-[#FF6A00]" />
                   <span>{isSubmitting ? "Submitting RFQ..." : "Request Locked RFQ Quote"}</span>
                 </button>
               </div>

@@ -104,6 +104,17 @@ export async function POST(req: Request) {
           hsnCode: "84779000",
           type: "3D_PRINT",
         });
+      } else if (item.type === "BOM_SOURCING" || (typeof item.id === "string" && (item.id.startsWith("bom-") || item.id.startsWith("bom_")))) {
+        const unitPrice = Math.max(1, Math.round(Number(item.priceRupees || item.price) || 150));
+        verifiedItems.push({
+          id: item.id || `bom_${Date.now()}`,
+          name: sanitizeInput(String(item.name || "Custom Hardware Sourcing Item")),
+          sku: item.sku || "SKU-BOM-PROCURE",
+          priceRupees: unitPrice,
+          quantity: qty,
+          hsnCode: "85423100",
+          type: "BOM_SOURCING",
+        });
       } else {
         const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
         if (!catalogProduct) {
@@ -213,7 +224,17 @@ export async function POST(req: Request) {
       });
     }
 
-    // 4. Pre-Launch / Test Mode Fallback
+    // 4. Pre-Launch / Test Mode Fallback (Strictly prohibited in production)
+    if (process.env.NODE_ENV === "production") {
+      return NextResponse.json(
+        { 
+          success: false, 
+          message: "Payment gateway credentials unconfigured. Simulation mode is strictly disabled in production." 
+        },
+        { status: 503 }
+      );
+    }
+
     const simulatedOrderId = `order_test_${Math.floor(100000 + Math.random() * 900000)}`;
     const session = await getSessionUser(req);
     const userId = session?.user?.id || null;

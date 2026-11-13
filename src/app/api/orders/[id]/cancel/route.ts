@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOrderByIdFromDB, cancelOrderInDB } from "@/lib/neon";
+import { getOrderByIdFromDB, cancelOrderInDB, createRefundInDB, createOutboxEventInDB } from "@/lib/neon";
 import { requireAuth } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
@@ -111,6 +111,33 @@ export async function POST(
         { success: false, message: "Failed to update order status in database." },
         { status: 500 }
       );
+    }
+
+    // 7. Dedicated Refund Lifecycle: If order was PAID, create refund record & enqueue outbox event
+    let refundRecord: any = null;
+    if (order.status === "PAID" && (order.gatewayPaymentId || order.utrNumber)) {
+      const paymentId = (order.gatewayPaymentId || order.utrNumber)!;
+      const amountPaise = order.grandTotalPaise || Math.round(Number(order.grandTotal) * 100);
+      const idempotencyKey = `refund_${order.id}_${paymentId}`;
+
+      refundRecord = await createRefundInDB({
+        orderId: order.id,
+        gatewayPaymentId: paymentId,
+        amountPaise,
+        reason,
+        idempotencyKey,
+      });
+
+      await createOutboxEventInDB({
+        eventType: "GATEWAY_REFUND",
+        idempotencyKey: `outbox_refund_${order.id}_${paymentId}`,
+        payload: {
+          refundId: refundRecord.id,
+          orderId: order.id,
+          gatewayPaymentId: paymentId,
+          amountPaise,
+        },
+      }).catch((err) => console.warn("Failed to enqueue gateway refund outbox event:", err));
     }
 
     await recordSecurityEvent({

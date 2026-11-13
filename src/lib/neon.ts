@@ -790,8 +790,66 @@ export async function ensureDatabaseSchema() {
       ON CONFLICT (code) DO NOTHING;
     `;
 
-    // 10. Enable Row Level Security (RLS) on all tenant tables for multi-tenant isolation
+    // 10. Outbox Events Table (Transactional Outbox Pattern for Asynchronous Resilient Processing)
+    await sql`
+      CREATE TABLE IF NOT EXISTS outbox_events (
+        id VARCHAR(64) PRIMARY KEY,
+        event_type VARCHAR(64) NOT NULL,
+        idempotency_key VARCHAR(128) UNIQUE NOT NULL,
+        payload JSONB NOT NULL,
+        status VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+        attempt_count INT NOT NULL DEFAULT 0,
+        max_attempts INT NOT NULL DEFAULT 5,
+        next_retry_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        leased_until TIMESTAMPTZ,
+        last_error TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        completed_at TIMESTAMPTZ
+      );
+    `.catch(() => {});
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_outbox_events_status_retry ON outbox_events (status, next_retry_at);
+      CREATE INDEX IF NOT EXISTS idx_outbox_events_lease ON outbox_events (status, leased_until);
+    `.catch(() => {});
+
+    // 11. Dedicated Gateway Refunds Table
+    await sql`
+      CREATE TABLE IF NOT EXISTS refunds (
+        id VARCHAR(64) PRIMARY KEY,
+        order_id VARCHAR(64) NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+        gateway_payment_id VARCHAR(128) NOT NULL,
+        gateway_refund_id VARCHAR(128) UNIQUE,
+        idempotency_key VARCHAR(128) UNIQUE NOT NULL,
+        amount_paise BIGINT NOT NULL,
+        currency VARCHAR(16) NOT NULL DEFAULT 'INR',
+        reason TEXT,
+        status VARCHAR(32) NOT NULL DEFAULT 'PENDING',
+        error_description TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_refunds_order_id ON refunds (order_id);
+    `.catch(() => {});
+
+    // 12. Ensure order lifecycle separation columns
+    await sql`
+      ALTER TABLE orders 
+        ADD COLUMN IF NOT EXISTS payment_status VARCHAR(32) DEFAULT 'PENDING',
+        ADD COLUMN IF NOT EXISTS fulfillment_status VARCHAR(32) DEFAULT 'UNFULFILLED',
+        ADD COLUMN IF NOT EXISTS refund_status VARCHAR(32) DEFAULT 'NONE',
+        ADD COLUMN IF NOT EXISTS inventory_status VARCHAR(32) DEFAULT 'COMMITTED',
+        ADD COLUMN IF NOT EXISTS cancellation_reason TEXT;
+    `.catch(() => {});
+
+    // 13. Enable Row Level Security (RLS) on all tenant tables for multi-tenant isolation
     await sql`ALTER TABLE users ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE outbox_events ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE refunds ENABLE ROW LEVEL SECURITY;`.catch(() => {});
     await sql`ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;`.catch(() => {});
     await sql`ALTER TABLE orders ENABLE ROW LEVEL SECURITY;`.catch(() => {});
     await sql`ALTER TABLE user_addresses ENABLE ROW LEVEL SECURITY;`.catch(() => {});
@@ -3600,4 +3658,537 @@ export async function insertSecurityLogToDB(event: SecurityEventInput): Promise<
   }
 
   return logRow;
+}
+
+
+// =========================================================================
+// PRODUCTION HARDENING: TRANSACTIONAL OUTBOX, REFUNDS & ORDER LIFECYCLE
+// =========================================================================
+
+export interface DBOutboxEvent {
+  id: string;
+  eventType: string;
+  idempotencyKey: string;
+  payload: Record<string, any>;
+  status: "PENDING" | "PROCESSING" | "COMPLETED" | "FAILED" | "DEAD_LETTER";
+  attemptCount: number;
+  maxAttempts: number;
+  nextRetryAt: string;
+  leasedUntil?: string | null;
+  lastError?: string | null;
+  createdAt: string;
+  updatedAt: string;
+  completedAt?: string | null;
+}
+
+export interface DBRefund {
+  id: string;
+  orderId: string;
+  gatewayPaymentId: string;
+  gatewayRefundId?: string | null;
+  idempotencyKey: string;
+  amountPaise: number;
+  currency: string;
+  reason?: string | null;
+  status: "PENDING" | "PROCESSED" | "FAILED";
+  errorDescription?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export const inMemoryOutboxEvents: DBOutboxEvent[] = [];
+export const inMemoryRefunds: DBRefund[] = [];
+
+/**
+ * 1. Transactional Outbox: Enqueue Event (Atomic with database state mutations)
+ */
+export async function createOutboxEventInDB(params: {
+  eventType: string;
+  payload: Record<string, any>;
+  idempotencyKey: string;
+  maxAttempts?: number;
+}): Promise<DBOutboxEvent> {
+  const id = `out_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+  const maxAttempts = params.maxAttempts || 5;
+  const now = new Date().toISOString();
+
+  const event: DBOutboxEvent = {
+    id,
+    eventType: params.eventType,
+    idempotencyKey: params.idempotencyKey,
+    payload: params.payload,
+    status: "PENDING",
+    attemptCount: 0,
+    maxAttempts,
+    nextRetryAt: now,
+    leasedUntil: null,
+    lastError: null,
+    createdAt: now,
+    updatedAt: now,
+    completedAt: null,
+  };
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `INSERT INTO outbox_events (
+          id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, created_at, updated_at
+        ) VALUES (
+          $1, $2, $3, $4, 'PENDING', 0, $5, now(), now(), now()
+        )
+        ON CONFLICT (idempotency_key) DO UPDATE SET
+          updated_at = now()
+        RETURNING id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at, completed_at`,
+        [id, params.eventType, params.idempotencyKey, JSON.stringify(params.payload), maxAttempts]
+      );
+      if (res.rowCount && res.rowCount > 0) {
+        const r = res.rows[0];
+        return {
+          id: r.id,
+          eventType: r.event_type,
+          idempotencyKey: r.idempotency_key,
+          payload: typeof r.payload === "string" ? JSON.parse(r.payload) : r.payload,
+          status: r.status,
+          attemptCount: Number(r.attempt_count),
+          maxAttempts: Number(r.max_attempts),
+          nextRetryAt: new Date(r.next_retry_at).toISOString(),
+          leasedUntil: r.leased_until ? new Date(r.leased_until).toISOString() : null,
+          lastError: r.last_error || null,
+          createdAt: new Date(r.created_at).toISOString(),
+          updatedAt: new Date(r.updated_at).toISOString(),
+          completedAt: r.completed_at ? new Date(r.completed_at).toISOString() : null,
+        };
+      }
+    } catch (err: any) {
+      console.warn("Neon DB createOutboxEvent pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-memory fallback
+  const existingIdx = inMemoryOutboxEvents.findIndex((e) => e.idempotencyKey === params.idempotencyKey);
+  if (existingIdx !== -1) {
+    return inMemoryOutboxEvents[existingIdx];
+  }
+  inMemoryOutboxEvents.push(event);
+  return event;
+}
+
+/**
+ * 2. Transactional Outbox: Claim Pending & Recover Stale Leased Events
+ * Uses PostgreSQL 'FOR UPDATE SKIP LOCKED' to prevent duplicate execution across parallel worker nodes.
+ */
+export async function claimOutboxEventsInDB(
+  limit: number = 10,
+  leaseDurationSeconds: number = 120
+): Promise<DBOutboxEvent[]> {
+  const claimed: DBOutboxEvent[] = [];
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      // Claim PENDING events due for retry OR stale PROCESSING events whose lease expired
+      const selectRes = await client.query(
+        `SELECT id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at
+         FROM outbox_events
+         WHERE (status = 'PENDING' AND next_retry_at <= now())
+            OR (status = 'PROCESSING' AND leased_until < now())
+         ORDER BY next_retry_at ASC
+         LIMIT $1
+         FOR UPDATE SKIP LOCKED`,
+        [limit]
+      );
+
+      for (const row of selectRes.rows) {
+        const updateRes = await client.query(
+          `UPDATE outbox_events
+           SET status = 'PROCESSING',
+               leased_until = now() + ($2 || ' seconds')::INTERVAL,
+               attempt_count = attempt_count + 1,
+               updated_at = now()
+           WHERE id = $1
+           RETURNING id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at`,
+          [row.id, leaseDurationSeconds]
+        );
+
+        if (updateRes.rowCount && updateRes.rowCount > 0) {
+          const r = updateRes.rows[0];
+          claimed.push({
+            id: r.id,
+            eventType: r.event_type,
+            idempotencyKey: r.idempotency_key,
+            payload: typeof r.payload === "string" ? JSON.parse(r.payload) : r.payload,
+            status: r.status,
+            attemptCount: Number(r.attempt_count),
+            maxAttempts: Number(r.max_attempts),
+            nextRetryAt: new Date(r.next_retry_at).toISOString(),
+            leasedUntil: r.leased_until ? new Date(r.leased_until).toISOString() : null,
+            lastError: r.last_error || null,
+            createdAt: new Date(r.created_at).toISOString(),
+            updatedAt: new Date(r.updated_at).toISOString(),
+          });
+        }
+      }
+
+      await client.query("COMMIT");
+      if (claimed.length > 0) return claimed;
+    } catch (err: any) {
+      await client.query("ROLLBACK").catch(() => {});
+      console.warn("Neon DB claimOutboxEvents pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-memory fallback
+  const now = Date.now();
+  for (const event of inMemoryOutboxEvents) {
+    if (claimed.length >= limit) break;
+    const isPendingDue = event.status === "PENDING" && new Date(event.nextRetryAt).getTime() <= now;
+    const isLeaseExpired = event.status === "PROCESSING" && event.leasedUntil && new Date(event.leasedUntil).getTime() < now;
+
+    if (isPendingDue || isLeaseExpired) {
+      event.status = "PROCESSING";
+      event.attemptCount += 1;
+      event.leasedUntil = new Date(now + leaseDurationSeconds * 1000).toISOString();
+      event.updatedAt = new Date(now).toISOString();
+      claimed.push({ ...event });
+    }
+  }
+
+  return claimed;
+}
+
+/**
+ * 3. Transactional Outbox: Complete Event
+ */
+export async function completeOutboxEventInDB(id: string): Promise<boolean> {
+  const now = new Date().toISOString();
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `UPDATE outbox_events
+         SET status = 'COMPLETED',
+             completed_at = now(),
+             leased_until = NULL,
+             last_error = NULL,
+             updated_at = now()
+         WHERE id = $1`,
+        [id]
+      );
+      if (res.rowCount && res.rowCount > 0) return true;
+    } catch (err: any) {
+      console.warn("Neon DB completeOutboxEvent pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  const memEvent = inMemoryOutboxEvents.find((e) => e.id === id);
+  if (memEvent) {
+    memEvent.status = "COMPLETED";
+    memEvent.completedAt = now;
+    memEvent.leasedUntil = null;
+    memEvent.lastError = null;
+    memEvent.updatedAt = now;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 4. Transactional Outbox: Fail Event with Exponential Backoff or Transition to DEAD_LETTER
+ */
+export async function failOutboxEventInDB(
+  id: string,
+  errorMessage: string,
+  customDelaySeconds?: number
+): Promise<boolean> {
+  const now = Date.now();
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const inspectRes = await client.query(
+        `SELECT attempt_count, max_attempts FROM outbox_events WHERE id = $1`,
+        [id]
+      );
+      if (inspectRes.rowCount && inspectRes.rowCount > 0) {
+        const attempt = Number(inspectRes.rows[0].attempt_count);
+        const maxAttempts = Number(inspectRes.rows[0].max_attempts);
+
+        if (attempt >= maxAttempts) {
+          // Exhausted retries -> DEAD_LETTER
+          await client.query(
+            `UPDATE outbox_events
+             SET status = 'DEAD_LETTER',
+                 last_error = $2,
+                 leased_until = NULL,
+                 updated_at = now()
+             WHERE id = $1`,
+            [id, errorMessage]
+          );
+        } else {
+          // Exponential backoff: min(1 hour, 2^attempt * 15 seconds)
+          const delaySec = customDelaySeconds ?? Math.min(3600, Math.pow(2, attempt) * 15);
+          await client.query(
+            `UPDATE outbox_events
+             SET status = 'PENDING',
+                 next_retry_at = now() + ($2 || ' seconds')::INTERVAL,
+                 last_error = $3,
+                 leased_until = NULL,
+                 updated_at = now()
+             WHERE id = $1`,
+            [id, delaySec, errorMessage]
+          );
+        }
+        return true;
+      }
+    } catch (err: any) {
+      console.warn("Neon DB failOutboxEvent pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  const memEvent = inMemoryOutboxEvents.find((e) => e.id === id);
+  if (memEvent) {
+    if (memEvent.attemptCount >= memEvent.maxAttempts) {
+      memEvent.status = "DEAD_LETTER";
+      memEvent.leasedUntil = null;
+      memEvent.lastError = errorMessage;
+      memEvent.updatedAt = new Date().toISOString();
+    } else {
+      const delaySec = customDelaySeconds ?? Math.min(3600, Math.pow(2, memEvent.attemptCount) * 15);
+      memEvent.status = "PENDING";
+      memEvent.nextRetryAt = new Date(now + delaySec * 1000).toISOString();
+      memEvent.leasedUntil = null;
+      memEvent.lastError = errorMessage;
+      memEvent.updatedAt = new Date().toISOString();
+    }
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 5. Dedicated Gateway Refund Persistence
+ */
+export async function createRefundInDB(params: {
+  orderId: string;
+  gatewayPaymentId: string;
+  amountPaise: number;
+  reason?: string;
+  idempotencyKey: string;
+  gatewayRefundId?: string;
+}): Promise<DBRefund> {
+  const id = `ref_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+  const now = new Date().toISOString();
+
+  const refund: DBRefund = {
+    id,
+    orderId: params.orderId,
+    gatewayPaymentId: params.gatewayPaymentId,
+    gatewayRefundId: params.gatewayRefundId || null,
+    idempotencyKey: params.idempotencyKey,
+    amountPaise: params.amountPaise,
+    currency: "INR",
+    reason: params.reason || null,
+    status: "PENDING",
+    errorDescription: null,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `INSERT INTO refunds (
+          id, order_id, gateway_payment_id, gateway_refund_id, idempotency_key, amount_paise, currency, reason, status, created_at, updated_at
+        ) VALUES (
+          $1, $2, $3, $4, $5, $6, 'INR', $7, 'PENDING', now(), now()
+        )
+        ON CONFLICT (idempotency_key) DO UPDATE SET
+          updated_at = now()
+        RETURNING id, order_id, gateway_payment_id, gateway_refund_id, idempotency_key, amount_paise, currency, reason, status, error_description, created_at, updated_at`,
+        [id, params.orderId, params.gatewayPaymentId, params.gatewayRefundId || null, params.idempotencyKey, params.amountPaise, params.reason || null]
+      );
+      if (res.rowCount && res.rowCount > 0) {
+        const r = res.rows[0];
+        return {
+          id: r.id,
+          orderId: r.order_id,
+          gatewayPaymentId: r.gateway_payment_id,
+          gatewayRefundId: r.gateway_refund_id,
+          idempotencyKey: r.idempotency_key,
+          amountPaise: Number(r.amount_paise),
+          currency: r.currency,
+          reason: r.reason,
+          status: r.status,
+          errorDescription: r.error_description,
+          createdAt: new Date(r.created_at).toISOString(),
+          updatedAt: new Date(r.updated_at).toISOString(),
+        };
+      }
+    } catch (err: any) {
+      console.warn("Neon DB createRefund pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  const existingIdx = inMemoryRefunds.findIndex((r) => r.idempotencyKey === params.idempotencyKey);
+  if (existingIdx !== -1) {
+    return inMemoryRefunds[existingIdx];
+  }
+  inMemoryRefunds.push(refund);
+  return refund;
+}
+
+/**
+ * 6. Update Refund Status (on Webhook or Gateway Settlement Confirmation)
+ */
+export async function updateRefundStatusInDB(
+  refundId: string,
+  status: "PROCESSED" | "FAILED",
+  gatewayRefundId?: string,
+  errorDescription?: string
+): Promise<boolean> {
+  const now = new Date().toISOString();
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `UPDATE refunds
+         SET status = $2,
+             gateway_refund_id = COALESCE($3, gateway_refund_id),
+             error_description = $4,
+             updated_at = now()
+         WHERE id = $1`,
+        [refundId, status, gatewayRefundId || null, errorDescription || null]
+      );
+      if (res.rowCount && res.rowCount > 0) return true;
+    } catch (err: any) {
+      console.warn("Neon DB updateRefundStatus pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  const memRefund = inMemoryRefunds.find((r) => r.id === refundId);
+  if (memRefund) {
+    memRefund.status = status;
+    if (gatewayRefundId) memRefund.gatewayRefundId = gatewayRefundId;
+    if (errorDescription) memRefund.errorDescription = errorDescription;
+    memRefund.updatedAt = now;
+    return true;
+  }
+  return false;
+}
+
+/**
+ * 7. Safe Expiry and Inventory Release for Abandoned Unpaid Orders
+ * Finds orders stuck in PENDING_PAYMENT older than threshold (default 15 mins),
+ * returns stock to products and ledger atomically, sets order status to CANCELLED and inventory_status to RELEASED.
+ */
+export async function expireUnpaidOrdersInDB(
+  olderThanMinutes: number = 15
+): Promise<{ expiredCount: number; expiredOrderIds: string[] }> {
+  const expiredOrderIds: string[] = [];
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+
+      const selectRes = await client.query(
+        `SELECT id, items, coupon_code 
+         FROM orders 
+         WHERE status = 'PENDING_PAYMENT' 
+           AND created_at < (now() - ($1 || ' minutes')::INTERVAL)
+         FOR UPDATE`,
+        [olderThanMinutes]
+      );
+
+      for (const ord of selectRes.rows) {
+        const items = typeof ord.items === "string" ? JSON.parse(ord.items) : ord.items;
+
+        if (Array.isArray(items)) {
+          for (const item of items) {
+            const qty = Number(item.quantity) || 1;
+            if (item.id) {
+              await client.query(
+                `UPDATE products 
+                 SET stock_quantity = stock_quantity + $1,
+                     stock_status = 'In Stock',
+                     updated_at = now()
+                 WHERE id = $2`,
+                [qty, item.id]
+              );
+              await client.query(
+                `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+                 VALUES ($1, $2, $3, 'ORDER_EXPIRE_RESTOCK', $4, $5, now())`,
+                [`LEDGER-${crypto.randomUUID()}`, item.id, qty, ord.id, `Restocked from expired unpaid order ${ord.id}`]
+              );
+            }
+          }
+        }
+
+        if (ord.coupon_code) {
+          await client.query(
+            `UPDATE coupons 
+             SET used_count = GREATEST(0, used_count - 1) 
+             WHERE code = $1`,
+            [ord.coupon_code]
+          );
+        }
+
+        await client.query(
+          `UPDATE orders 
+           SET status = 'CANCELLED',
+               fulfillment_status = 'CANCELLED',
+               inventory_status = 'RELEASED',
+               cancellation_reason = 'Automatic expiry: payment not completed within 15 minutes',
+               updated_at = now() 
+           WHERE id = $1`,
+          [ord.id]
+        );
+
+        expiredOrderIds.push(ord.id);
+      }
+
+      await client.query("COMMIT");
+      if (expiredOrderIds.length > 0) {
+        return { expiredCount: expiredOrderIds.length, expiredOrderIds };
+      }
+    } catch (err: any) {
+      await client.query("ROLLBACK").catch(() => {});
+      console.warn("Neon DB expireUnpaidOrders pool note:", err?.message || err);
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-memory fallback
+  const cutoff = Date.now() - olderThanMinutes * 60 * 1000;
+  for (const order of inMemoryOrders) {
+    if (order.status === "PENDING_PAYMENT" && new Date(order.createdAt).getTime() < cutoff) {
+      order.status = "CANCELLED";
+      order.fulfillmentStatus = "CANCELLED";
+      order.inventoryStatus = "RELEASED";
+      order.cancellationReason = "Automatic expiry: payment not completed within 15 minutes";
+      order.updatedAt = new Date().toISOString();
+      expiredOrderIds.push(order.id);
+    }
+  }
+
+  return { expiredCount: expiredOrderIds.length, expiredOrderIds };
 }

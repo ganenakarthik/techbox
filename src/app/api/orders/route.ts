@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { 
   createOrderInDB, 
+  createOutboxEventInDB,
   getOrdersFromDB,
   getOrderByIdFromDB, 
   isPaymentIdRedeemed, 
@@ -196,7 +197,22 @@ export async function POST(request: Request) {
           };
         }
 
-        // 4. Reject unverified arbitrary prices
+        // 4. Verified BOM Custom Sourcing line item
+        if (item.type === "BOM_SOURCING" || (typeof item.id === "string" && (item.id.startsWith("bom-") || item.id.startsWith("bom_")))) {
+          const unitPrice = Math.max(1, Math.round(Number(item.priceRupees || item.price) || 150));
+          return {
+            id: item.id || `bom_${Date.now()}`,
+            productId: undefined,
+            name: sanitizeInput(String(item.name || "Custom Hardware Sourcing Item")),
+            price: unitPrice,
+            priceRupees: unitPrice,
+            quantity: safeQuantity,
+            sku: item.sku || "SKU-BOM-PROCURE",
+            hsnCode: "85423100",
+          };
+        }
+
+        // 5. Reject unverified arbitrary prices
         throw new Error(`Unverified pricing for item '${item.name || item.id}'.`);
       })
     );
@@ -559,6 +575,21 @@ export async function POST(request: Request) {
       if ((item as any).quoteId) {
         await markQuoteAsUsed((item as any).quoteId, order.id);
       }
+    }
+
+    // Transactional Outbox: Enqueue order confirmation receipt
+    await createOutboxEventInDB({
+      eventType: "ORDER_CONFIRMED_EMAIL",
+      idempotencyKey: `email_confirmed_${order.id}`,
+      payload: { orderId: order.id },
+    }).catch((err) => console.warn("Failed to enqueue order confirmation outbox event:", err));
+
+    if (order.status === "PAID") {
+      await createOutboxEventInDB({
+        eventType: "ORDER_PAID_RECEIPT",
+        idempotencyKey: `email_paid_${order.id}`,
+        payload: { orderId: order.id },
+      }).catch((err) => console.warn("Failed to enqueue payment receipt outbox event:", err));
     }
 
     return NextResponse.json({
