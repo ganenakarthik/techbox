@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Copy, Check } from "lucide-react";
 
 interface CopyChipProps {
   textToCopy: string;
@@ -30,8 +31,8 @@ export const CopyChip: React.FC<CopyChipProps> = ({
     <button
       type="button"
       onClick={handleCopy}
-      title={title || `Click to copy "${textToCopy}"`}
-      className={`relative inline-flex items-center gap-1 font-mono font-extrabold cursor-pointer active:scale-95 transition-transform duration-150 select-none ${className}`}
+      title={title || "Click to copy"}
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-mono font-medium transition-colors cursor-pointer group relative ${className}`}
     >
       {/* Floating Micro-Pill Tooltip on Copy */}
       {copied && (
@@ -44,8 +45,8 @@ export const CopyChip: React.FC<CopyChipProps> = ({
       )}
 
       <span>{label || textToCopy}</span>
-      <span className="text-[10px] opacity-70 hover:opacity-100 transition-opacity">
-        {copied ? "✓" : "📋"}
+      <span className="text-[10px] opacity-70 hover:opacity-100 transition-opacity flex items-center">
+        {copied ? <Check className="w-3 h-3 text-[#FF6A00]" /> : <Copy className="w-3 h-3" />}
       </span>
     </button>
   );

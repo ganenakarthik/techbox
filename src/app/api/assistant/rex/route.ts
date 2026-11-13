@@ -54,7 +54,7 @@ export async function POST(req: Request) {
         metadata: { querySnippet: query.slice(0, 100) },
       });
       return NextResponse.json({
-        reply: "🦖 Security Notice: Rex is programmed as Partsly's dedicated hardware and robotics assistant. Internal operational rules, system credentials, and other customers' private order data are strictly isolated and confidential.",
+        reply: "Security Notice: Rex is programmed as Partsly's dedicated hardware and robotics assistant. Internal operational rules, system credentials, and other customers' private order data are strictly isolated and confidential.",
         suggestions: ["Show ESP32 Pinout", "Explore Project Kits", "Check My Orders"],
       });
     }
@@ -127,7 +127,7 @@ export async function POST(req: Request) {
     return NextResponse.json(rexResponse);
   } catch (error: any) {
     return NextResponse.json({
-      reply: "🦖 Rex is recalibrating sensors and recharging the power rail! Please ask again in a moment.",
+      reply: "Rex is recalibrating sensors and recharging the power rail! Please ask again in a moment.",
       error: error.message,
       suggestions: ["Show ESP32 Pinout", "Explore Project Kits", "Search Catalog"],
     });

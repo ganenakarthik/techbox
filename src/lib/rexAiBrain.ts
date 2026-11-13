@@ -189,7 +189,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
   // 0. Empty Query
   if (!query) {
     return {
-      reply: "All systems nominal, Captain! 🦖⚡ Rex reporting for hardware duty.\n\nI have our component catalog, board pinout telemetry, and circuit safety checks locked and loaded. What project are we engineering today, Captain?",
+      reply: "All systems nominal, Captain! Rex reporting for hardware duty.\n\nI have our component catalog, board pinout telemetry, and circuit safety checks locked and loaded. What project are we engineering today, Captain?",
       suggestions: [
         "Show ESP32 Pinout Diagram",
         "Build a Wi-Fi Weather Station",
@@ -205,7 +205,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
 
   if (isDirectGreeting && !query.includes("pin") && !query.includes("cart") && !query.includes("order") && !query.includes("code") && !query.includes("price")) {
     return {
-      reply: `All systems green, Captain! 🦖⚡ Rex here, on deck and ready for duty!\n\nWhether you need component pinouts, circuit diagnostics, 1-click project BOMs, or help navigating Partsly cart and delivery — I'm right here with you. What mission are we tackling on the breadboard today, Captain?`,
+      reply: `All systems green, Captain! Rex here, on deck and ready for duty!\n\nWhether you need component pinouts, circuit diagnostics, 1-click project BOMs, or help navigating Partsly cart and delivery — I'm right here with you. What mission are we tackling on the breadboard today, Captain?`,
       suggestions: [
         "Show ESP32 Pinout Diagram",
         "Obstacle-Avoiding Robot Kit",
@@ -226,7 +226,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("call me")
   ) {
     return {
-      reply: `Greetings, Captain! 🦖⚡\n\nI am Rex, your autonomous hardware engineering co-pilot here on the Partsly deck. You are the Captain of this workbench, and I make sure your circuits come together with zero magic smoke, zero jitter, and maximum efficiency.\n\n### What I Do For You, Captain:\n• Visual Pinout Telemetry: Live pin mappings for ESP32, Pico, Arduino, and STM32 with safety checks and bus filters.\n• Zero Magic Smoke Guarantee: Real-time logic-level checks (3.3V vs 5V), decoupling capacitor calculations, and bus pull-up sizing.\n• 1-Click Verified BOM Kits: Instant hardware cart packaging with matched components in our 100% authentic stock.\n• Clean Firmware Generation: Production-ready Arduino (.ino), ESP-IDF, and MicroPython sketches with library imports and pin macros.\n• Hardware Doctor: Instant diagnostics for brownouts, I2C bus conflicts, debounce jitter, and bootloader timeouts.\n\nGive the order, Captain — what are we building today?`,
+      reply: `Greetings, Captain!\n\nI am Rex, your autonomous hardware engineering co-pilot here on the Partsly deck. You are the Captain of this workbench, and I make sure your circuits come together with zero magic smoke, zero jitter, and maximum efficiency.\n\n### What I Do For You, Captain:\n• Visual Pinout Telemetry: Live pin mappings for ESP32, Pico, Arduino, and STM32 with safety checks and bus filters.\n• Zero Magic Smoke Guarantee: Real-time logic-level checks (3.3V vs 5V), decoupling capacitor calculations, and bus pull-up sizing.\n• 1-Click Verified BOM Kits: Instant hardware cart packaging with matched components in our 100% authentic stock.\n• Clean Firmware Generation: Production-ready Arduino (.ino), ESP-IDF, and MicroPython sketches with library imports and pin macros.\n• Hardware Doctor: Instant diagnostics for brownouts, I2C bus conflicts, debounce jitter, and bootloader timeouts.\n\nGive the order, Captain — what are we building today?`,
       suggestions: [
         "Show ESP32 Pinout Diagram",
         "Autonomous Robot Rover BOM",
@@ -246,7 +246,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     (query.includes("code") && (query.includes("discount") || query.includes("offer") || query.includes("save") || query.includes("apply")))
   ) {
     return {
-      reply: `Here is your Cart & Discount briefing, Captain! 🛒⚡\n\n### Partsly Cart Operations:\n• Active Coupon Code: Use code \`PARTSLY10\` at checkout for an instant 10% discount on your hardware components!\n• Quantity Controls: Adjust component quantities with our rolling odometer counters in the cart.\n• 1-Click Project Bundles: Add entire verified project kits with pre-discounted pack prices directly to your cart.\n• Free Delivery: Orders above ₹999 qualify for complimentary express delivery!\n\nWould you like me to recommend matched hardware kits or check your cart total, Captain?`,
+      reply: `Here is your Cart & Discount briefing, Captain!\n\n### Partsly Cart Operations:\n• Active Coupon Code: Use code \`PARTSLY10\` at checkout for an instant 10% discount on your hardware components!\n• Quantity Controls: Adjust component quantities with our rolling odometer counters in the cart.\n• 1-Click Project Bundles: Add entire verified project kits with pre-discounted pack prices directly to your cart.\n• Free Delivery: Orders above ₹999 qualify for complimentary express delivery!\n\nWould you like me to recommend matched hardware kits or check your cart total, Captain?`,
       suggestions: [
         "Add Smart Home Kit to Cart",
         "How fast is Campus Delivery?",
@@ -267,7 +267,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("transit")
   ) {
     return {
-      reply: `Delivery telemetry is online, Captain! 🚀📦 Partsly offers tracked Pan-India courier shipping:\n\n### Pan-India Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across all pin codes in India with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
+      reply: `Delivery telemetry is online, Captain! Partsly offers tracked Pan-India courier shipping:\n\n### Pan-India Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across all pin codes in India with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
       suggestions: [
         "Track My Order",
         "What payment methods work?",
@@ -290,7 +290,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("how to pay")
   ) {
     return {
-      reply: `Payment terminal overview, Captain! 💳⚡ Partsly supports fast, zero-surcharge checkout:\n\n• Razorpay Standard Gateway: UPI (Google Pay, PhonePe, Paytm, CRED), Debit/Credit cards (Visa, Mastercard, RuPay), and NetBanking.\n• Cash on Delivery (COD): Available across India on orders up to ₹1,500 with mobile OTP verification.\n• Zero Surcharge: No hidden fees or extra transaction surcharges.\n\nYour checkout is secure, Captain!`,
+      reply: `Payment terminal overview, Captain! Partsly supports fast, zero-surcharge checkout:\n\n• Razorpay Standard Gateway: UPI (Google Pay, PhonePe, Paytm, CRED), Debit/Credit cards (Visa, Mastercard, RuPay), and NetBanking.\n• Cash on Delivery (COD): Available across India on orders up to ₹1,500 with mobile OTP verification.\n• Zero Surcharge: No hidden fees or extra transaction surcharges.\n\nYour checkout is secure, Captain!`,
       suggestions: [
         "Use coupon PARTSLY10",
         "How do I get a GST invoice?",
@@ -313,7 +313,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("clone")
   ) {
     return {
-      reply: `Quality and warranty report, Captain! 🛡️⚡\n\n### 100% Genuine Silicon Guarantee:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments). No counterfeit clones!\n\n### 7-Day Hassle-Free Replacement:\n• If any component arrives Dead-On-Arrival (DOA) or damaged in transit, we will replace it immediately within 7 days — zero arguments.\n• Just reach out to \`support@partsly.in\` or message me with your Order ID, Captain!`,
+      reply: `Quality and warranty report, Captain!\n\n### 100% Genuine Silicon Guarantee:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments). No counterfeit clones!\n\n### 7-Day Hassle-Free Replacement:\n• If any component arrives Dead-On-Arrival (DOA) or damaged in transit, we will replace it immediately within 7 days — zero arguments.\n• Just reach out to \`support@partsly.in\` or message me with your Order ID, Captain!`,
       suggestions: [
         "Track Order Status",
         "Contact Human Support",
@@ -332,7 +332,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("bill")
   ) {
     return {
-      reply: `Tax & Invoicing briefing, Captain! 📄🏛️\n\n• Downloadable Tax Invoices: Every completed order generates an official GST-compliant tax invoice with HSN codes, company GSTIN, and line-item tax breakdown.\n• College Reimbursements: Perfect for student research grants, university lab reimbursements, and hardware startup input tax credits.\n• B2B Procurement: You can enter your college or company GSTIN during checkout under the GST Invoice tab!`,
+      reply: `Tax & Invoicing briefing, Captain!\n\n• Downloadable Tax Invoices: Every completed order generates an official GST-compliant tax invoice with HSN codes, company GSTIN, and line-item tax breakdown.\n• College Reimbursements: Perfect for student research grants, university lab reimbursements, and hardware startup input tax credits.\n• B2B Procurement: You can enter your college or company GSTIN during checkout under the GST Invoice tab!`,
       suggestions: [
         "Check Order Status",
         "Upload BOM for bulk quote",
@@ -344,7 +344,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
   // 3f. 3D Printing Service
   if (query.includes("3d print") || query.includes("3d printing") || query.includes("stl") || query.includes("filament") || query.includes("pla+") || query.includes("pla filament") || query.includes("petg") || query.includes("tough resin")) {
     return {
-      reply: `Partsly Rapid 3D Prototyping Desk, Captain! 🖨️⚙️\n\nWe manufacture custom mechanical enclosures, robot brackets, sensor housings, and drone arms:\n\n• Supported Materials: PLA+ (Rigid prototyping), PETG (Heat & chemical resistant), ABS, and Tough Resin (SLA precision).\n• Layer Height: 0.12mm high-detail to 0.28mm rapid mechanical drafts.\n• Turnaround: 24 to 48-hour print farm dispatch.\n\nHead over to the 3D Printing page or upload your .STL / .STEP CAD files for an automated instant quote, Captain!`,
+      reply: `Partsly Rapid 3D Prototyping Desk, Captain!\n\nWe manufacture custom mechanical enclosures, robot brackets, sensor housings, and drone arms:\n\n• Supported Materials: PLA+ (Rigid prototyping), PETG (Heat & chemical resistant), ABS, and Tough Resin (SLA precision).\n• Layer Height: 0.12mm high-detail to 0.28mm rapid mechanical drafts.\n• Turnaround: 24 to 48-hour print farm dispatch.\n\nHead over to the 3D Printing page or upload your .STL / .STEP CAD files for an automated instant quote, Captain!`,
       suggestions: ["Open 3D Print Calculator", "Upload STL file", "Explore Robot Rover Kit"],
     };
   }
@@ -363,7 +363,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
 
   if (isPinoutQuery && (query.includes("arduino") || query.includes("uno") || query.includes("atmega328"))) {
     return {
-      reply: `Right on it, Captain! ⚡ Pinout briefing for **Arduino Uno R3 (ATmega328P)**:\n\n• **CRITICAL LOGIC LEVEL WARNING**: The Arduino Uno operates at **5V TTL logic**. Connecting sensitive 3.3V sensors (e.g. BME280, ESP8266, SD card modules) directly to 5V I/O will burn out their input stages! Always use a bi-directional 4-channel logic level shifter.\n• **Hardware I2C Bus**: SDA is on Analog Pin **A4**, SCL is on Analog Pin **A5** (or dedicated SDA/SCL pins near the AREF header).\n• **Hardware SPI Bus**: MOSI (Pin 11), MISO (Pin 12), SCK (Pin 13), SS (Pin 10).\n• **Hardware UART0**: RX (Pin 0), TX (Pin 1) — tied to the onboard ATmega16U2 USB interface.`,
+      reply: `Right on it, Captain! Pinout briefing for **Arduino Uno R3 (ATmega328P)**:\n\n• **CRITICAL LOGIC LEVEL WARNING**: The Arduino Uno operates at **5V TTL logic**. Connecting sensitive 3.3V sensors (e.g. BME280, ESP8266, SD card modules) directly to 5V I/O will burn out their input stages! Always use a bi-directional 4-channel logic level shifter.\n• **Hardware I2C Bus**: SDA is on Analog Pin **A4**, SCL is on Analog Pin **A5** (or dedicated SDA/SCL pins near the AREF header).\n• **Hardware SPI Bus**: MOSI (Pin 11), MISO (Pin 12), SCK (Pin 13), SS (Pin 10).\n• **Hardware UART0**: RX (Pin 0), TX (Pin 1) — tied to the onboard ATmega16U2 USB interface.`,
       showPinout: false,
       boardName: "Arduino Uno R3 (5V Logic)",
       pinoutTable: [
@@ -379,7 +379,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
 
   if (isPinoutQuery && (query.includes("rp2040") || query.includes("pico") || query.includes("raspberry pi pico"))) {
     return {
-      reply: `Telemetry locked, Captain! ⚡ Pinout briefing for **Raspberry Pi Pico (RP2040)**:\n\n• **Logic Level**: 3.3V CMOS logic (NOT 5V tolerant).\n• **Default I2C0 Bus**: SDA on **GP4** (Pin 6), SCL on **GP5** (Pin 7).\n• **Default SPI0 Bus**: RX/MISO on **GP16** (Pin 21), TX/MOSI on **GP19** (Pin 25), SCK on **GP18** (Pin 24), CSn on **GP17** (Pin 22).\n• **Power Rails**: VSYS (Pin 39, 1.8V to 5.5V input), 3V3_EN (Pin 37), 3V3(OUT) (Pin 36, max 300mA for sensors).`,
+      reply: `Telemetry locked, Captain! Pinout briefing for **Raspberry Pi Pico (RP2040)**:\n\n• **Logic Level**: 3.3V CMOS logic (NOT 5V tolerant).\n• **Default I2C0 Bus**: SDA on **GP4** (Pin 6), SCL on **GP5** (Pin 7).\n• **Default SPI0 Bus**: RX/MISO on **GP16** (Pin 21), TX/MOSI on **GP19** (Pin 25), SCK on **GP18** (Pin 24), CSn on **GP17** (Pin 22).\n• **Power Rails**: VSYS (Pin 39, 1.8V to 5.5V input), 3V3_EN (Pin 37), 3V3(OUT) (Pin 36, max 300mA for sensors).`,
       showPinout: false,
       boardName: "Raspberry Pi Pico (RP2040 - 3.3V)",
       pinoutTable: [
@@ -394,7 +394,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
 
   if (isPinoutQuery && (query.includes("esp32") || query.includes("oled") || query.includes("bme280") || query.includes("sensor") || query.includes("diagram"))) {
     return {
-      reply: `Right on it, Captain! ⚡ I have engaged the ESP32-WROOM-32D Visual Pinout Explorer below.\n\nHere is your mission briefing for this bus configuration:\n• Logic Level Warning: Captain, the ESP32 operates at 3.3V logic level. Do not apply 5V directly to GPIOs, or we will fry the internal ESD protection diodes!\n• Default I2C Bus: SDA on GPIO 21, SCL on GPIO 22.\n• Parallel Wiring: You can wire both the 0.96" OLED (address \`0x3C\`) and BME280 (address \`0x76\`) on the exact same two pins in parallel because their 7-bit addresses are completely distinct.\n• Pull-up Resistors: If your breakout modules lack onboard pull-ups, install 4.7kΩ resistors between SDA to 3V3, and SCL to 3V3.\n• Flash Warning: Stay clear of GPIO 6 through 11, Captain — they are connected to internal SPI Flash memory!`,
+      reply: `Right on it, Captain! I have engaged the ESP32-WROOM-32D Visual Pinout Explorer below.\n\nHere is your mission briefing for this bus configuration:\n• Logic Level Warning: Captain, the ESP32 operates at 3.3V logic level. Do not apply 5V directly to GPIOs, or we will fry the internal ESD protection diodes!\n• Default I2C Bus: SDA on GPIO 21, SCL on GPIO 22.\n• Parallel Wiring: You can wire both the 0.96" OLED (address \`0x3C\`) and BME280 (address \`0x76\`) on the exact same two pins in parallel because their 7-bit addresses are completely distinct.\n• Pull-up Resistors: If your breakout modules lack onboard pull-ups, install 4.7kΩ resistors between SDA to 3V3, and SCL to 3V3.\n• Flash Warning: Stay clear of GPIO 6 through 11, Captain — they are connected to internal SPI Flash memory!`,
       showPinout: true,
       boardName: "ESP32-WROOM-32D (38-Pin DevKit)",
       pinoutTable: [
@@ -497,7 +497,7 @@ void loop() {
     }
 
     return {
-      reply: `Blueprint locked and loaded, Captain! 🛠️\n\n${customText}\n\n### Verified Bill of Materials (BOM):\n${selectedKit.components
+      reply: `Blueprint locked and loaded, Captain!\n\n${customText}\n\n### Verified Bill of Materials (BOM):\n${selectedKit.components
         .map((c) => `• ${c.qty}x ${c.name} — ₹${c.price}`)
         .join("\n")}\n\nTotal Bundle Price: ₹${selectedKit.price} (${selectedKit.savings} against individual parts).\n\nClick the 1-Click Kit card below, Captain, to add all matched parts directly into your Partsly cart!`,
       bomKit: selectedKit,
@@ -529,7 +529,7 @@ void loop() {
     query.includes("internal flash")
   ) {
     return {
-      reply: `CRITICAL HARDWARE HAZARD, Captain! ⚠️\n\nGPIO 6 through GPIO 11 on the ESP32 (ESP32-WROOM-32 / ESP32-WROVER modules) are permanently hardwired to the onboard high-speed SPI Flash memory IC that holds your program code and bootloader:\n• GPIO 6: Flash CLK (Clock)\n• GPIO 7: Flash SD0 / MISO\n• GPIO 8: Flash SD1 / MOSI\n• GPIO 9: Flash SD2 / HD\n• GPIO 10: Flash SD3 / WP\n• GPIO 11: Flash CMD (Command)\n\n### Why You Must Never Connect Them:\nConnecting any external sensor, LED, switch, or pull-up/down resistor to these pins disrupts instruction cache fetching from SPI Flash. This causes immediate CPU panic faults, cache corruption, and perpetual bootloops.\n\n### Safe Alternative Pins for Your Circuit:\n• Digital I/O & PWM: Use GPIO 4, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33.\n• Analog Inputs (ADC1): Use GPIO 32, 33, 34, 35, 36, 39 (safe even when Wi-Fi is active).\n• I2C Protocol: Use default GPIO 21 (SDA) and GPIO 22 (SCL).`,
+      reply: `CRITICAL HARDWARE HAZARD, Captain!\n\nGPIO 6 through GPIO 11 on the ESP32 (ESP32-WROOM-32 / ESP32-WROVER modules) are permanently hardwired to the onboard high-speed SPI Flash memory IC that holds your program code and bootloader:\n• GPIO 6: Flash CLK (Clock)\n• GPIO 7: Flash SD0 / MISO\n• GPIO 8: Flash SD1 / MOSI\n• GPIO 9: Flash SD2 / HD\n• GPIO 10: Flash SD3 / WP\n• GPIO 11: Flash CMD (Command)\n\n### Why You Must Never Connect Them:\nConnecting any external sensor, LED, switch, or pull-up/down resistor to these pins disrupts instruction cache fetching from SPI Flash. This causes immediate CPU panic faults, cache corruption, and perpetual bootloops.\n\n### Safe Alternative Pins for Your Circuit:\n• Digital I/O & PWM: Use GPIO 4, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33.\n• Analog Inputs (ADC1): Use GPIO 32, 33, 34, 35, 36, 39 (safe even when Wi-Fi is active).\n• I2C Protocol: Use default GPIO 21 (SDA) and GPIO 22 (SCL).`,
       showPinout: true,
       boardName: "ESP32-WROOM-32D (38-Pin DevKit)",
       suggestions: ["Show ESP32 Pinout", "Safe ESP32 GPIO Pins", "I2C Sensor Wiring Guide"],
@@ -552,28 +552,28 @@ void loop() {
   ) {
     if (query.includes("brownout") || query.includes("bootloop") || query.includes("reset")) {
       return {
-        reply: `Diagnostic alert, Captain! 🩺 The ESP32 Brownout Detector was triggered.\n\n### Root Cause Analysis:\nWhen the ESP32 initiates Wi-Fi radio transmission, it draws sudden current spikes up to 450mA for fractions of a millisecond. If powered through a long USB cable or unpowered USB port, the 3.3V rail sags below 2.43V, forcing the hardware brownout reset.\n\n### Your Action Plan, Captain:\n1. Decoupling Capacitor: Place a 100µF to 470µF electrolytic capacitor directly across the 3V3 and GND pins on the ESP32 to buffer power surges.\n2. Power Supply: Switch to a dedicated 5V 2A USB power adapter instead of computer USB ports.\n3. Firmware Soft-Start: Insert a delay(500); in setup() before calling WiFi.begin() to let voltage rails stabilize.`,
+        reply: `Diagnostic alert, Captain! The ESP32 Brownout Detector was triggered.\n\n### Root Cause Analysis:\nWhen the ESP32 initiates Wi-Fi radio transmission, it draws sudden current spikes up to 450mA for fractions of a millisecond. If powered through a long USB cable or unpowered USB port, the 3.3V rail sags below 2.43V, forcing the hardware brownout reset.\n\n### Your Action Plan, Captain:\n1. Decoupling Capacitor: Place a 100µF to 470µF electrolytic capacitor directly across the 3V3 and GND pins on the ESP32 to buffer power surges.\n2. Power Supply: Switch to a dedicated 5V 2A USB power adapter instead of computer USB ports.\n3. Firmware Soft-Start: Insert a delay(500); in setup() before calling WiFi.begin() to let voltage rails stabilize.`,
         suggestions: ["Find Electrolytic Capacitors in stock", "ESP32 Low Power Wi-Fi Code", "Show ESP32 Pinout"],
       };
     }
 
     if (query.includes("upload") || query.includes("timed out") || query.includes("packet header")) {
       return {
-        reply: `Diagnostic scan complete, Captain! 🩺 Here is the fix for "A fatal error occurred: Timed out waiting for packet header".\n\n### Root Cause Analysis:\nThe ESP32 USB-UART bridge cannot enter bootloader download mode automatically because the auto-reset circuit (EN and GPIO 0) lacked sufficient capacitance to toggle.\n\n### Your Solution, Captain:\n1. Manual Bootloader Hold: When your IDE prints "Connecting........", hold down the BOOT button on the ESP32 board for 2 seconds until uploading begins, then release.\n2. Permanent Hardware Fix: Solder a 10µF ceramic capacitor between the EN pin and GND for 100% reliable auto-flashing.\n3. Driver Verification: Ensure your computer has the CP210x or CH340 virtual COM port driver installed.`,
+        reply: `Diagnostic scan complete, Captain! Here is the fix for "A fatal error occurred: Timed out waiting for packet header".\n\n### Root Cause Analysis:\nThe ESP32 USB-UART bridge cannot enter bootloader download mode automatically because the auto-reset circuit (EN and GPIO 0) lacked sufficient capacitance to toggle.\n\n### Your Solution, Captain:\n1. Manual Bootloader Hold: When your IDE prints "Connecting........", hold down the BOOT button on the ESP32 board for 2 seconds until uploading begins, then release.\n2. Permanent Hardware Fix: Solder a 10µF ceramic capacitor between the EN pin and GND for 100% reliable auto-flashing.\n3. Driver Verification: Ensure your computer has the CP210x or CH340 virtual COM port driver installed.`,
         suggestions: ["Show ESP32 Pinout", "Recommend USB Cables in stock", "Check Arduino IDE Settings"],
       };
     }
 
     if (query.includes("debounce") || query.includes("rotary") || query.includes("jitter") || query.includes("button")) {
       return {
-        reply: `Signal analysis ready, Captain! 🩺 Switch contacts and rotary encoders physically bounce for 5ms to 20ms upon closing, triggering false interrupt cascades.\n\n### Your Countermeasures, Captain:\n1. Hardware RC Filter (Zero CPU load): Place a 10kΩ pull-up resistor and a 100nF ceramic capacitor across the signal pin to GND to smooth out the bounce.\n2. Software Debounce: Reject any edge transition occurring within 50ms of the previous edge:\n\`\`\`cpp\nstatic unsigned long lastEdge = 0;\nif (millis() - lastEdge > 50) {\n  // Valid contact confirmed, Captain!\n  lastEdge = millis();\n}\n\`\`\``,
+        reply: `Signal analysis ready, Captain! Switch contacts and rotary encoders physically bounce for 5ms to 20ms upon closing, triggering false interrupt cascades.\n\n### Your Countermeasures, Captain:\n1. Hardware RC Filter (Zero CPU load): Place a 10kΩ pull-up resistor and a 100nF ceramic capacitor across the signal pin to GND to smooth out the bounce.\n2. Software Debounce: Reject any edge transition occurring within 50ms of the previous edge:\n\`\`\`cpp\nstatic unsigned long lastEdge = 0;\nif (millis() - lastEdge > 50) {\n  // Valid contact confirmed, Captain!\n  lastEdge = millis();\n}\n\`\`\``,
         suggestions: ["Recommend Push Buttons & Encoders", "Arduino Interrupt Code Snippet", "Show ESP32 Pinout"],
       };
     }
 
     if (query.includes("logic level") || query.includes("5v to 3.3v") || query.includes("level shifter")) {
       return {
-        reply: `High priority safety warning, Captain! ⚠️ The ESP32 and RP2040 GPIO pins are NOT 5V tolerant. Feeding them 5V signals directly (e.g. from an HC-SR04 ECHO pin or 5V Arduino TX) will degrade or destroy the chip.\n\n### The 2 Safe Solutions, Captain:\n1. Bidirectional Logic Level Shifter: Connect HV to 5V, LV to 3.3V, and route signals through the channels.\n2. 2-Cent Resistor Divider: Connect a 1kΩ resistor (R1) between the 5V signal and the MCU GPIO, and a 2kΩ resistor (R2) between the MCU GPIO and GND. Output is safe 3.33V!`,
+        reply: `High priority safety warning, Captain! The ESP32 and RP2040 GPIO pins are NOT 5V tolerant. Feeding them 5V signals directly (e.g. from an HC-SR04 ECHO pin or 5V Arduino TX) will degrade or destroy the chip.\n\n### The 2 Safe Solutions, Captain:\n1. Bidirectional Logic Level Shifter: Connect HV to 5V, LV to 3.3V, and route signals through the channels.\n2. 2-Cent Resistor Divider: Connect a 1kΩ resistor (R1) between the 5V signal and the MCU GPIO, and a 2kΩ resistor (R2) between the MCU GPIO and GND. Output is safe 3.33V!`,
         suggestions: ["Find Logic Level Shifter Modules", "HC-SR04 ESP32 Wiring Diagram", "Show ESP32 Pinout"],
       };
     }
@@ -590,7 +590,7 @@ void loop() {
     query.includes("library")
   ) {
     return {
-      reply: `Firmware compiled and verified, Captain! 💻 Here is your production-grade Arduino sketch configured with non-blocking tasks and serial telemetry diagnostics. Click Copy Code to flash it directly:`,
+      reply: `Firmware compiled and verified, Captain! Here is your production-grade Arduino sketch configured with non-blocking tasks and serial telemetry diagnostics. Click Copy Code to flash it directly:`,
       codeSnippet: {
         filename: "rex_hardware_driver.ino",
         language: "cpp",
@@ -651,7 +651,7 @@ void loop() {
   // 8. PCB Fabrication & DRC Checks
   if (query.includes("pcb") || query.includes("gerber") || query.includes("fabrication") || query.includes("drc") || query.includes("solder mask")) {
     return {
-      reply: `Ready for industrial dispatch, Captain! 🏭 Partsly PCB Fabrication Desk fabricates and dispatches high-precision boards in 48–72 hours.\n\n### Fabrication Specifications:\n• Layer Count: 2-Layer (₹180 base) & 4-Layer (₹540 base)\n• Min Trace / Space: 5mil / 5mil (0.127mm)\n• Min Drill Size: 0.25mm finished hole diameter\n• Surface Finishes: Lead-Free HASL, Lead HASL, immersion gold (ENIG)\n• Solder Mask Colors: Matte Black, Industrial Green, High-Visibility Orange, Clean White, Gloss Blue\n\nUpload your Gerber archive or ask me to check your trace width current capacity, Captain!`,
+      reply: `Ready for industrial dispatch, Captain! Partsly PCB Fabrication Desk fabricates and dispatches high-precision boards in 48–72 hours.\n\n### Fabrication Specifications:\n• Layer Count: 2-Layer (₹180 base) & 4-Layer (₹540 base)\n• Min Trace / Space: 5mil / 5mil (0.127mm)\n• Min Drill Size: 0.25mm finished hole diameter\n• Surface Finishes: Lead-Free HASL, Lead HASL, immersion gold (ENIG)\n• Solder Mask Colors: Matte Black, Industrial Green, High-Visibility Orange, Clean White, Gloss Blue\n\nUpload your Gerber archive or ask me to check your trace width current capacity, Captain!`,
       suggestions: ["Calculate Trace Width Current (IPC-2152)", "Gerber Export Settings for KiCad", "Order 2-Layer Custom PCB"],
     };
   }
@@ -698,7 +698,7 @@ void loop() {
     }).join("\n\n");
 
     return {
-      reply: `Price Intelligence Report, Captain! 🏷️⚡\n\nHere is our live pricing comparison for ${matchedProducts[0].name.split("(")[0].trim()} on Partsly vs. the outside retail market:\n\n${comparisonLines}\n\nAll components are 100% authentic, ESD-shielded, and factory sealed. You can add them directly to your cart below, Captain!`,
+      reply: `Price Intelligence Report, Captain!\n\nHere is our live pricing comparison for ${matchedProducts[0].name.split("(")[0].trim()} on Partsly vs. the outside retail market:\n\n${comparisonLines}\n\nAll components are 100% authentic, ESD-shielded, and factory sealed. You can add them directly to your cart below, Captain!`,
       products: matchedProducts,
       suggestions: matchedProducts.map((p) => `Add ${p.name.replace(/\(.*?\)/g, "").trim()} to Cart`),
     };
@@ -711,7 +711,7 @@ void loop() {
       .join("\n");
 
     return {
-      reply: `Radar ping successful, Captain! 🔍 Found ${matchedProducts.length} authentic parts in our inventory matching your query:\n\n${listText}\n\nAll components are ESD-shielded, manufacturer-verified, and ready for express dispatch. Would you like me to add one directly to your cart or wire it up, Captain?`,
+      reply: `Radar ping successful, Captain! Found ${matchedProducts.length} authentic parts in our inventory matching your query:\n\n${listText}\n\nAll components are ESD-shielded, manufacturer-verified, and ready for express dispatch. Would you like me to add one directly to your cart or wire it up, Captain?`,
       products: matchedProducts,
       suggestions: matchedProducts.map((p) => `Show pinout for ${p.name.replace(/\(.*?\)/g, "").trim()}`),
     };
@@ -719,7 +719,7 @@ void loop() {
 
   // 10. General Intelligent Hardware Guidance Default
   return {
-    reply: `Rex tuned to your workbench frequency, Captain! 🦖⚡\n\nI can calculate resistor values, compare microcontrollers (ESP32 vs RP2040 Pico vs STM32), generate verified circuit pinouts, package 1-click project BOM kits, or help with Partsly orders & delivery.\n\nTry asking me, Captain:\n• "Show ESP32 Pinout diagram with I2C pins"\n• "What is the current price of Raspberry Pi on Partsly vs outside market?"\n• "What parts do I need for an obstacle avoiding robot?"\n• "How does Partsly Campus delivery work?"\n• "Why does my ESP32 brownout when connecting to Wi-Fi?"`,
+    reply: `Rex tuned to your workbench frequency, Captain!\n\nI can calculate resistor values, compare microcontrollers (ESP32 vs RP2040 Pico vs STM32), generate verified circuit pinouts, package 1-click project BOM kits, or help with Partsly orders & delivery.\n\nTry asking me, Captain:\n• "Show ESP32 Pinout diagram with I2C pins"\n• "What is the current price of Raspberry Pi on Partsly vs outside market?"\n• "What parts do I need for an obstacle avoiding robot?"\n• "How does Partsly Campus delivery work?"\n• "Why does my ESP32 brownout when connecting to Wi-Fi?"`,
     suggestions: [
       "Show ESP32 Pinout Diagram",
       "Current Raspberry Pi Market Prices",

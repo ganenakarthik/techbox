@@ -10,7 +10,7 @@ import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFil
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
-import { Eye, ShoppingCart, Check, SlidersHorizontal, LayoutGrid, List, PackageOpen } from "lucide-react";
+import { Eye, ShoppingCart, Check, SlidersHorizontal, LayoutGrid, List, PackageOpen, Zap } from "lucide-react";
 
 const CATEGORIES_LIST = [
   "All Categories",
@@ -751,7 +751,7 @@ function CatalogContent() {
                         <div className="mt-1 flex flex-wrap items-center gap-1">
                           {operatingVoltage && (
                             <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-[#FFF0E4] border border-[#FF6A00]/25 text-[9px] font-heading font-bold text-[#FF6A00]">
-                              ⚡ {operatingVoltage}
+                              <Zap className="w-2.5 h-2.5" /> {operatingVoltage}
                             </span>
                           )}
                           <span className="text-[10px] sm:text-[11px] text-[#525252] font-medium font-sans">

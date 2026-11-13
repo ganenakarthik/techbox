@@ -174,7 +174,7 @@ export default function AdminPage() {
     }
   };
 
-  // 🛡️ SECURITY GUARD ACCESS DENIED SCREEN
+  // SECURITY GUARD ACCESS DENIED SCREEN
   if (!isAdmin) {
     return (
       <div className="w-full bg-[#FFFFFF] min-h-[80vh] py-16 px-4 sm:px-6 flex items-center justify-center font-sans antialiased">
@@ -211,7 +211,7 @@ export default function AdminPage() {
     );
   }
 
-  // 👑 SOLE ADMIN DASHBOARD
+  // SOLE ADMIN DASHBOARD
   const filteredOrders = orders.filter((o) => {
     const matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
     if (!matchesStatus) return false;
@@ -821,7 +821,7 @@ export default function AdminPage() {
                       }}
                       className="text-[11px] font-heading font-bold text-[#FF6A00] hover:underline cursor-pointer"
                     >
-                      ⚡ Auto-Generate AWB
+                      Auto-Generate AWB
                     </button>
                   </div>
                   <input

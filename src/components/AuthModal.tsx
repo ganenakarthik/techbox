@@ -176,7 +176,6 @@ export function AuthModal() {
             <div className="relative flex items-center">
               {isPhoneNumber && (
                 <div className="absolute left-3 flex items-center gap-1.5 text-xs font-heading font-bold text-[#171717] pointer-events-none border-r border-[#171717]/15 pr-2">
-                  <span>🇮🇳</span>
                   <span>+91</span>
                 </div>
               )}

@@ -365,7 +365,7 @@ export default function MaintenancePage() {
           <div className="lg:col-span-6 xl:col-span-6 relative flex flex-col items-center justify-center order-first lg:order-last group select-none">
             {/* Cute Speech Bubble Greeting */}
             <div className="relative mb-2 sm:mb-3 z-20 bg-white/95 backdrop-blur-md border border-[#FF6A00]/20 rounded-full px-3.5 py-1.5 shadow-sm flex items-center gap-2 pointer-events-none transition-transform group-hover:scale-105">
-              <span className="text-base sm:text-lg inline-block animate-hand-wave origin-bottom-right">👋</span>
+              
               <span className="font-['Space_Grotesk'] text-[11px] sm:text-xs font-bold text-[#111827]">
                 Hi Maker! We&apos;re tuning the desk
               </span>

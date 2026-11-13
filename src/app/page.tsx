@@ -304,7 +304,7 @@ export default function HomePage() {
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {operatingVoltage && (
               <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/20 text-[9px] sm:text-[10px] font-heading font-bold text-[#B33E00]">
-                ⚡ {operatingVoltage}
+                <Zap className="w-2.5 h-2.5" /> {operatingVoltage}
               </span>
             )}
             <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040]">

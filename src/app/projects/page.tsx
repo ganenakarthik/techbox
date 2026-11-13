@@ -137,7 +137,7 @@ export default function ProjectsPage() {
     {
       id: "msg-2",
       sender: "rex",
-      text: "All systems nominal, Captain! 🦖⚡ Both devices operate over I2C. Because I2C supports multiple slaves on identical lines via unique addresses (OLED at 0x3C and BME280 at 0x76), you wire them in parallel on GPIO 21 (SDA) and GPIO 22 (SCL) with zero conflicts!",
+      text: "All systems nominal, Captain! Both devices operate over I2C. Because I2C supports multiple slaves on identical lines via unique addresses (OLED at 0x3C and BME280 at 0x76), you wire them in parallel on GPIO 21 (SDA) and GPIO 22 (SCL) with zero conflicts!",
       time: "10:42 AM",
       isInitial: true,
       showPinout: true,
@@ -255,7 +255,7 @@ void loop() {
       const errorMsg: ChatMessage = {
         id: `rex-err-${Date.now()}`,
         sender: "rex",
-        text: "⚡ Rex had a momentary voltage surge. Here is direct circuit telemetry: all parts are verified in stock and ready to wire!",
+        text: "Rex had a momentary voltage surge. Here is direct circuit telemetry: all parts are verified in stock and ready to wire!",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -903,7 +903,7 @@ void loop() {
           </div>
 
           <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-800 font-sans flex items-center gap-2 mt-1">
-            <span className="font-bold shrink-0">⚠️ Transparency Notice:</span>
+            <span className="font-bold shrink-0">Transparency Notice:</span>
             <span>The technical scenarios above are simulated engineering demonstrations highlighting Rex AI capabilities; they are not real customer endorsements.</span>
           </div>
         </div></div>

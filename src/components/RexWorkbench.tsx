@@ -57,7 +57,7 @@ export const RexWorkbench: React.FC = () => {
     {
       id: "intro-1",
       sender: "rex",
-      text: `All systems nominal, Captain! 🦖⚡ Rex reporting for hardware duty. Ask me for project component kits, GPIO pinouts, circuit diagnostics, or live order tracking!`,
+      text: `All systems nominal, Captain! Rex reporting for hardware duty. Ask me for project component kits, GPIO pinouts, circuit diagnostics, or live order tracking!`,
       suggestions: [
         "Wi-Fi Weather Station BOM",
         "ESP32 Pinout & I2C Pins",
