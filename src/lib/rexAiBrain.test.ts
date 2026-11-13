@@ -38,7 +38,7 @@ describe("Rex AI Brain - Offline Hardware AI Agent", () => {
 
   it("answers shipping and delivery doubts", () => {
     const res = queryRexAgent("how fast is courier delivery shipping?");
-    expect(res.reply).toContain("Pan-India Express");
+    expect(res.reply).toContain("Hyderabad Express");
     expect(res.reply).toContain("24 - 48 Hours");
     expect(res.reply).toContain("Captain");
   });

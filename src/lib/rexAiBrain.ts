@@ -267,7 +267,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("transit")
   ) {
     return {
-      reply: `Delivery telemetry is online, Captain! Partsly offers tracked Pan-India courier shipping:\n\n### Pan-India Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across all pin codes in India with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
+      reply: `Delivery telemetry is online, Captain! Partsly offers tracked Hyderabad courier shipping:\n\n### Hyderabad Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across Hyderabad with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
       suggestions: [
         "Track My Order",
         "What payment methods work?",

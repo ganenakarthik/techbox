@@ -31,10 +31,21 @@ import { useAuth } from "@/context/AuthContext";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 import { useRex } from "@/context/RexContext";
-import { SearchModal } from "@/components/SearchModal";
+import dynamic from "next/dynamic";
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
-import { AuthModal } from "@/components/AuthModal";
-import { MobileCategoryDrawer } from "@/components/layout/MobileCategoryDrawer";
+
+const SearchModal = dynamic(
+  () => import("@/components/SearchModal").then((mod) => mod.SearchModal),
+  { ssr: false }
+);
+const AuthModal = dynamic(
+  () => import("@/components/AuthModal").then((mod) => mod.AuthModal),
+  { ssr: false }
+);
+const MobileCategoryDrawer = dynamic(
+  () => import("@/components/layout/MobileCategoryDrawer").then((mod) => mod.MobileCategoryDrawer),
+  { ssr: false }
+);
 import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
 
 const TAB_ICONS: Record<string, React.ElementType> = {

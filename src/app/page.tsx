@@ -337,6 +337,7 @@ export default function HomePage() {
         <div className="pt-2.5 mt-2.5 border-t border-[#171717]/6">
           <button
             onClick={() => handleAddToCart(product)}
+            aria-label={`Add ${product.name} to cart`}
             className={`w-full h-9 sm:h-11 rounded-xl sm:rounded-2xl font-heading text-[11px] sm:text-xs font-extrabold transition-all duration-300 ease-out flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs active:scale-[0.98] ${
               isJustAdded
                 ? "bg-emerald-600 text-white shadow-emerald-500/25 animate-btn-success"
@@ -370,6 +371,7 @@ export default function HomePage() {
             <span className="font-heading text-xs sm:text-sm font-bold">{toastMessage}</span>
             <button
               onClick={() => setIsCartOpen(true)}
+              aria-label="Open cart drawer"
               className="ml-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-xs font-heading font-semibold transition-all shadow-xs active:scale-95 cursor-pointer"
             >
               Open Cart &rarr;
@@ -398,6 +400,7 @@ export default function HomePage() {
                     key={slide.titleLine1}
                     type="button"
                     onClick={() => setActiveSlide(idx)}
+                    aria-label={`View ${slide.titleLine1} showcase`}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                       activeSlide === idx
                         ? "bg-[#FF6A00] text-white shadow-xs"
@@ -480,6 +483,7 @@ export default function HomePage() {
                         const found = COMPONENTS_CATALOG.find((p) => p.id === currentSlide.productId);
                         if (found) handleAddToCart(found);
                       }}
+                      aria-label={`Buy ${currentSlide.titleLine1} now for ${currentSlide.price} rupees`}
                       className="flex-1 sm:flex-initial px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-xs hover:shadow active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <ShoppingCart className="w-4 h-4" />
