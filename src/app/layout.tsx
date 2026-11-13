@@ -67,6 +67,75 @@ export const metadata: Metadata = {
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
     ],
   },
+  other: {
+    "geo.region": "IN-TG",
+    "geo.placename": "Hyderabad",
+    "geo.position": "17.4483;78.3915",
+    "ICBM": "17.4483, 78.3915",
+  },
+};
+
+const businessProfileJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": ["LocalBusiness", "Store"],
+      "@id": "https://partsly.in/#business",
+      "name": "Partsly Technologies",
+      "alternateName": "Partsly",
+      "url": "https://partsly.in",
+      "logo": "https://partsly.in/brand/partsly-logo.png",
+      "image": "https://partsly.in/og-image.png",
+      "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, custom PCB fabrication, and 3D printing.",
+      "telephone": "+91-7032635858",
+      "email": "support@partsly.in",
+      "priceRange": "₹₹",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Madhapur",
+        "addressLocality": "Hyderabad",
+        "addressRegion": "Telangana",
+        "postalCode": "500081",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 17.4483,
+        "longitude": 78.3915
+      },
+      "openingHoursSpecification": [
+        {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+          "opens": "09:00",
+          "closes": "18:00"
+        }
+      ],
+      "areaServed": {
+        "@type": "Country",
+        "name": "India"
+      },
+      "sameAs": [
+        "https://www.linkedin.com/company/partsly",
+        "https://twitter.com/partsly_in"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://partsly.in/#website",
+      "url": "https://partsly.in",
+      "name": "Partsly",
+      "description": "Hardware Procurement & On-Demand Manufacturing Desk",
+      "publisher": {
+        "@id": "https://partsly.in/#business"
+      },
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://partsly.in/catalog?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    }
+  ]
 };
 
 export default function RootLayout({
@@ -76,6 +145,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${spaceGrotesk.variable}`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(businessProfileJsonLd),
+          }}
+        />
+      </head>
       <body className="bg-[#FFFFFF] text-[#171717] font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <ThemeProvider>
           <AuthProvider>
