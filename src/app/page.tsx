@@ -295,7 +295,7 @@ export default function HomePage() {
 
           {/* Product Name */}
           <Link href={`/product/${product.id}`} className="mt-1 block">
-            <h3 className="font-heading font-black text-xs sm:text-[15px] text-[#171717] group-hover:text-[#E65100] transition-colors leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
+            <h3 className="font-heading font-black text-xs sm:text-[15px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
               {product.name}
             </h3>
           </Link>
@@ -303,7 +303,7 @@ export default function HomePage() {
           {/* Hardware Specs Chips */}
           <div className="mt-1.5 flex flex-wrap items-center gap-1">
             {operatingVoltage && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/20 text-[9px] sm:text-[10px] font-heading font-bold text-[#B33E00]">
+              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/20 text-[9px] sm:text-[10px] font-heading font-bold text-[#C2410C]">
                 <Zap className="w-2.5 h-2.5" /> {operatingVoltage}
               </span>
             )}
@@ -315,7 +315,7 @@ export default function HomePage() {
           {/* Pricing Row */}
           <div className="mt-auto pt-2.5 sm:pt-3 flex items-baseline justify-between gap-1 flex-wrap">
             <div className="flex items-baseline gap-1">
-              <span className="font-heading text-base sm:text-2xl font-black text-[#B33E00] tracking-tight tabular-nums">
+              <span className="font-heading text-base sm:text-2xl font-black text-[#171717] tracking-tight tabular-nums">
                 ₹{product.price.toLocaleString("en-IN")}
               </span>
               {product.originalPrice && (
@@ -340,7 +340,7 @@ export default function HomePage() {
             className={`w-full h-9 sm:h-11 rounded-xl sm:rounded-2xl font-heading text-[11px] sm:text-xs font-extrabold transition-all duration-300 ease-out flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs active:scale-[0.98] ${
               isJustAdded
                 ? "bg-emerald-600 text-white shadow-emerald-500/25 animate-btn-success"
-                : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_6px_20px_rgba(255,106,0,0.35)] btn-electric-sweep"
+                : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_6px_20px_rgba(255,106,0,0.35)]"
             }`}
           >
             {isJustAdded ? (
@@ -370,7 +370,7 @@ export default function HomePage() {
             <span className="font-heading text-xs sm:text-sm font-bold">{toastMessage}</span>
             <button
               onClick={() => setIsCartOpen(true)}
-              className="ml-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-xs font-heading font-semibold transition-all shadow-xs active:scale-95 cursor-pointer btn-electric-sweep"
+              className="ml-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-xs font-heading font-semibold transition-all shadow-xs active:scale-95 cursor-pointer"
             >
               Open Cart &rarr;
             </button>
@@ -387,8 +387,8 @@ export default function HomePage() {
         return (
           <section className="relative w-full bg-white select-none overflow-hidden pt-5 pb-8 sm:pt-8 sm:pb-12 border-b border-[#171717]/6">
             {/* Ambient Lighting */}
-            <div className="pointer-events-none absolute right-[5%] lg:right-[10%] top-1/2 -translate-y-1/2 w-[540px] h-[540px] rounded-full bg-gradient-to-br from-[#FF6A00]/12 via-[#FFA24C]/06 to-transparent blur-[100px]" />
-            <div className="pointer-events-none absolute top-0 left-1/3 -translate-x-1/2 w-[420px] h-32 bg-gradient-to-b from-[#FF6A00]/05 to-transparent blur-3xl" />
+            
+            
 
             <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
               {/* Dynamic Slide Navigation Tabs (Product & Live Price) */}
@@ -400,14 +400,14 @@ export default function HomePage() {
                     onClick={() => setActiveSlide(idx)}
                     className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
                       activeSlide === idx
-                        ? "bg-[#B33E00] text-white shadow-xs"
-                        : "bg-[#FAF8F5] text-[#525252] hover:text-[#171717] border border-[#171717]/8 hover:border-[#FF6A00]/30"
+                        ? "bg-[#FF6A00] text-white shadow-xs"
+                        : "bg-[#F8F9FA] text-[#525252] hover:text-[#171717] border border-[#171717]/10 hover:border-[#FF6A00]/40"
                     }`}
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-75" />
                     <span>{slide.titleLine1}</span>
                     <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      activeSlide === idx ? "bg-black/20 text-white" : "bg-[#171717]/6 text-[#B33E00] font-bold"
+                      activeSlide === idx ? "bg-black/20 text-white" : "bg-[#171717]/6 text-[#171717] font-bold"
                     }`}>
                       ₹{slide.price.toLocaleString("en-IN")}
                     </span>
@@ -419,15 +419,15 @@ export default function HomePage() {
                 {/* Left Column (Content, Specs & Direct Shopping Action) */}
                 <div className="lg:col-span-7 space-y-3.5 text-left relative z-10 flex flex-col">
                   {/* Authenticity & Dispatch Assurance Tag */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#B33E00] text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider w-fit">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#E65100]" />
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider w-fit">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
                     <span>{currentSlide.tag} • Pan-India Tracked Dispatch</span>
                   </div>
 
                   {/* Punchy Product Heading */}
                   <h1 className="font-heading text-2xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.16]">
                     {currentSlide.titleLine1} {currentSlide.titleLine2}{" "}
-                    <span className="text-[#E65100]">{currentSlide.highlightText}</span>
+                    <span className="text-[#FF6A00]">{currentSlide.highlightText}</span>
                   </h1>
 
                   {/* MOBILE ONLY: Product Image immediately visible in initial viewport */}
@@ -457,7 +457,7 @@ export default function HomePage() {
 
                   {/* Clear Shopping Price & Stock Lockup */}
                   <div className="flex items-baseline gap-2.5 pt-1 flex-wrap">
-                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#B33E00] tracking-tight tabular-nums">
+                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#171717] tracking-tight tabular-nums">
                       ₹{currentSlide.price.toLocaleString("en-IN")}
                     </span>
                     <span className="text-xs sm:text-sm font-heading font-medium text-[#525252] line-through">
@@ -480,7 +480,7 @@ export default function HomePage() {
                         const found = COMPONENTS_CATALOG.find((p) => p.id === currentSlide.productId);
                         if (found) handleAddToCart(found);
                       }}
-                      className="flex-1 sm:flex-initial px-5 sm:px-7 py-3 sm:py-3.5 rounded-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_18px_rgba(255,106,0,0.32)] hover:shadow-[0_8px_28px_rgba(255,106,0,0.45)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer btn-electric-sweep"
+                      className="flex-1 sm:flex-initial px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-xs hover:shadow active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                     >
                       <ShoppingCart className="w-4 h-4" />
                       <span>Buy Now — ₹{currentSlide.price.toLocaleString("en-IN")}</span>
@@ -546,7 +546,7 @@ export default function HomePage() {
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-5">
             <div>
-              <div className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#B33E00]">
+              <div className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#C2410C]">
                 Manufacturing &amp; Sourcing Services
               </div>
               <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
@@ -781,7 +781,7 @@ export default function HomePage() {
                   <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
                     Trending Components & Deals
                   </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#B33E00] text-[10px] font-heading font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#C2410C] text-[10px] font-heading font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
                     <span>Active In-Stock Lots</span>
                   </span>
@@ -824,14 +824,14 @@ export default function HomePage() {
                   Flat 10% Off Hardware Orders with Code PARTSLY10
                 </h3>
                 <p className="text-xs sm:text-sm text-white/90 font-sans max-w-md leading-relaxed">
-                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#B33E00] font-black px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order). Includes free express shipping above ₹1,000.
+                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#C2410C] font-black px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order). Includes free express shipping above ₹1,000.
                 </p>
               </div>
 
               <div className="pt-6 relative z-10 flex items-center justify-between flex-wrap gap-3">
                 <Link
                   href="/catalog?category=Development+Boards"
-                  className="px-6 py-3 rounded-2xl bg-white text-[#B33E00] font-heading text-xs sm:text-sm font-black shadow-md hover:bg-[#FFF0E4] active:scale-95 transition-all flex items-center gap-2 group-hover:shadow-lg cursor-pointer btn-light-sweep"
+                  className="px-6 py-3 rounded-2xl bg-white text-[#C2410C] font-heading text-xs sm:text-sm font-black shadow-md hover:bg-[#FFF0E4] active:scale-95 transition-all flex items-center gap-2 group-hover:shadow-lg cursor-pointer"
                 >
                   <span>Shop Hardware</span>
                   <ArrowRight className="w-4 h-4" />
@@ -848,7 +848,7 @@ export default function HomePage() {
               <div className="pointer-events-none absolute top-0 right-0 w-60 h-60 rounded-full bg-[#FF6A00]/15 blur-3xl group-hover:bg-[#FF6A00]/25 transition-all duration-700" />
 
               <div className="space-y-3.5 relative z-10">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#B33E00]">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#C2410C]">
                   <span>✦ 48–72hr Rapid Fabrication</span>
                 </div>
                 <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#171717]">
@@ -862,7 +862,7 @@ export default function HomePage() {
               <div className="pt-6 relative z-10 flex items-center justify-between flex-wrap gap-3">
                 <Link
                   href="/pcb"
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 btn-electric-sweep btn-light-sweep cursor-pointer"
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                 >
                   <span>Instant Gerber Quote</span>
                   <Upload className="w-4 h-4" />
@@ -969,7 +969,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/pcb"
-                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer btn-electric-sweep btn-light-sweep"
+                  className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>PCB Calculator</span>
                   <ArrowRight className="w-4 h-4" />
@@ -997,7 +997,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/3d-printing"
-                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
+                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#C2410C] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>3D Slicing Desk</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1025,7 +1025,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/sourcing"
-                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
+                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#C2410C] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Upload BOM File</span>
                   <ArrowRight className="w-4 h-4" />
@@ -1053,7 +1053,7 @@ export default function HomePage() {
               <div className="pt-2">
                 <Link
                   href="/projects"
-                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
+                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#C2410C] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <span>Explore Starter Kits</span>
                   <ArrowRight className="w-4 h-4" />

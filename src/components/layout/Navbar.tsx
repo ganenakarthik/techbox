@@ -258,7 +258,7 @@ export const Navbar: React.FC = () => {
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label={`Shopping Cart with ${totalCartCount} items`}
-              className="btn-electric-sweep flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white px-3 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-[0_4px_20px_rgba(255,106,0,0.35)] hover:shadow-[0_6px_26px_rgba(255,106,0,0.45)] active:scale-95 cursor-pointer"
+              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-[#FF6A00] hover:bg-[#E65F00] text-white px-3.5 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4 text-white" />
               <span className="hidden sm:inline">Cart</span>
