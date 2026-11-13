@@ -20,6 +20,7 @@ import {
 import React, { use, useState, useRef, useEffect, useMemo } from "react";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import Image from "next/image";
 import { getProductById, COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
@@ -54,14 +55,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   }, []);
 
   if (!product) {
-    return (
-      <div className="max-w-[1360px] mx-auto px-4 py-24 text-center space-y-4">
-        <h2 className="text-xl font-['Space_Grotesk'] font-bold text-[#101010]">Product Not Found</h2>
-        <Link href="/catalog" className="text-xs text-[#ff6a00] font-bold underline">
-          &larr; Back to Hardware Catalog
-        </Link>
-      </div>
-    );
+    notFound();
   }
 
   const isWishlisted = wishlist.includes(product.id);
@@ -695,7 +689,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   </div>
                 </div>
                 <a
-                  href={product.datasheetUrl}
+                  href={product.datasheetUrl && !product.datasheetUrl.includes("docs.partsly.in") ? product.datasheetUrl : `https://www.google.com/search?q=${encodeURIComponent((product.manufacturer || "") + " " + product.name + " " + (product.sku || "") + " technical datasheet pdf")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer"

@@ -63,7 +63,7 @@ export async function reconcileDuplicates(options: { commit?: boolean } = {}) {
 
   const pool = new Pool({
     connectionString: databaseUrl,
-    ssl: { rejectUnauthorized: false },
+    ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: true } : { rejectUnauthorized: false },
   });
 
   const client = await pool.connect();
