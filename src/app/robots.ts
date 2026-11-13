@@ -14,7 +14,16 @@ export default function robots(): MetadataRoute.Robots {
         ],
       },
       {
-        userAgent: "GPTBot",
+        userAgent: [
+          "GPTBot",
+          "ClaudeBot",
+          "PerplexityBot",
+          "Google-Extended",
+          "Applebot-Extended",
+          "CCBot",
+          "Bytespider",
+          "cohere-ai",
+        ],
         allow: "/",
         disallow: ["/admin/*", "/api/*"],
       },

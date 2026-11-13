@@ -27,6 +27,92 @@ export async function generateMetadata({
   };
 }
 
-export default function ProductLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+export default async function ProductLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: Promise<{ id: string }>;
+}) {
+  const resolved = await params;
+  const product = getProductById(resolved.id);
+
+  const isInStock = product
+    ? product.inStockCount > 0 || product.stock.toLowerCase().includes("in stock")
+    : false;
+
+  const productJsonLd = product
+    ? {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Product",
+            "@id": `https://partsly.in/product/${product.id}#product`,
+            name: product.name,
+            image: product.image.startsWith("http")
+              ? product.image
+              : `https://partsly.in${product.image}`,
+            description: `${product.name} (${product.sku}) - ${product.specs}. Genuine components supplied by Partsly Technologies.`,
+            sku: product.sku,
+            mpn: product.sku,
+            brand: {
+              "@type": "Brand",
+              name: product.manufacturer || "Partsly",
+            },
+            offers: {
+              "@type": "Offer",
+              url: `https://partsly.in/product/${product.id}`,
+              priceCurrency: "INR",
+              price: product.price,
+              itemCondition: "https://schema.org/NewCondition",
+              availability: isInStock
+                ? "https://schema.org/InStock"
+                : "https://schema.org/OutOfStock",
+              seller: {
+                "@type": "Organization",
+                name: "Partsly Technologies",
+              },
+            },
+          },
+          {
+            "@type": "BreadcrumbList",
+            "@id": `https://partsly.in/product/${product.id}#breadcrumbs`,
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: "https://partsly.in",
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: product.category || "Catalog",
+                item: `https://partsly.in/catalog?category=${encodeURIComponent(
+                  product.category || "All Categories"
+                )}`,
+              },
+              {
+                "@type": "ListItem",
+                position: 3,
+                name: product.name,
+                item: `https://partsly.in/product/${product.id}`,
+              },
+            ],
+          },
+        ],
+      }
+    : null;
+
+  return (
+    <>
+      {productJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        />
+      )}
+      {children}
+    </>
+  );
 }

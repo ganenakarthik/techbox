@@ -1,0 +1,57 @@
+# Partsly
+
+> Partsly (operated by Partsly Technologies) is an engineering hardware procurement desk and rapid prototyping lab headquartered in Hyderabad, India. The desk supplies 100% verified, authentic microcontrollers, sensors, custom 2 to 4-layer PCB fabrication, precision 3D printing, and automated BOM sourcing for hardware engineers and builders.
+
+## Core Capabilities & Services
+
+### 1. Electronic Components Catalog
+- **Authenticity**: 100% genuine silicon direct from authorized manufacturers (Espressif, Raspberry Pi, Arduino, STMicroelectronics, Texas Instruments). No clones or counterfeit chips.
+- **Stock & Inventory**: Over 228 active SKUs stored in ESD-safe packaging at the central Hyderabad lab.
+- **SLA**: Orders placed before 4:00 PM IST qualify for same-day dispatch (Mon–Sat).
+- **Catalog URL**: https://partsly.in/catalog
+
+### 2. Turnkey Custom PCB Fabrication
+- **Layer Counts**: 2-Layer and 4-Layer FR-4 boards.
+- **Tolerances & Design Rules**: Minimum trace width and spacing 5mil / 5mil (0.127mm); minimum drill hole 0.25mm.
+- **Finishes**: Lead-Free HASL, Leaded HASL, and Electroless Nickel Immersion Gold (ENIG).
+- **Turnaround**: 48 to 72-hour rapid fabrication and dispatch with 100% flying-probe electrical test.
+- **Instant DRC Desk**: Automated client-side Gerber file inspection report before order placement.
+- **PCB URL**: https://partsly.in/pcb
+
+### 3. On-Demand 3D Printing Desk
+- **Technologies**: High-detail FDM and SLA resin 3D printing.
+- **Materials**: PLA+ (prototyping), PETG (functional enclosures), ABS (heat-resistant), Tough Resin (high-precision mechanical brackets).
+- **Resolution**: 0.1mm dimensional accuracy with 0.12mm to 0.28mm layer heights.
+- **Turnaround**: 24 to 48-hour print farm dispatch.
+- **Slicing URL**: https://partsly.in/3d-printing
+
+### 4. Bill of Materials (BOM) Excel Procurement Desk
+- **Functionality**: Upload standard engineering BOM spreadsheets (.xlsx, .csv).
+- **Matching Engine**: Automated MPN and package-level component matching with drop-in compatible second-source alternatives.
+- **Price Lock**: 7-day RFQ price-lock guarantee for university grants and hardware startups.
+- **Sourcing URL**: https://partsly.in/sourcing
+
+### 5. Hardware Build Studio
+- **Turnkey Assembly**: Configure complete embedded systems with firmware pre-flashing and customized 3D enclosures.
+- **Studio URL**: https://partsly.in/build
+
+## Logistics & Pan-India Dispatch
+- **Fulfillment Center**: Madhapur, Hyderabad, Telangana – 500081, India
+- **Dispatch Cutoff**: 4:00 PM IST (Mon–Sat)
+- **Courier Partners**: Blue Dart, Delhivery, DTDC, India Post Speed Post.
+- **Courier Transit Times**:
+  - Metro Tier (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad, Pune, Kolkata): 24–48 hours (1–2 business days).
+  - Pan-India Tier: 2–4 business days.
+- **Packaging**: Moisture-sealed anti-static ESD shielding on all ICs and boards.
+- **Shipping Rates**: Standard ₹49 across India; FREE shipping on orders above ₹1,000.
+- **Order Tracking**: https://partsly.in/orders
+
+## Payment & Invoicing
+- **Payment Methods**: Razorpay Gateway (UPI: Google Pay, PhonePe, Paytm, CRED; Debit & Credit Cards: Visa, Mastercard, RuPay; NetBanking). Cash on Delivery (COD) available up to ₹1,500 with mobile OTP verification.
+- **Tax Invoices**: GST-compliant tax invoices with HSN codes, SAC codes, and corporate GSTIN available for input tax credit (ITC) and university grant reimbursements.
+
+## Verified Contacts
+- **Support Email**: support@partsly.in
+- **Orders Email**: orders@partsly.in
+- **WhatsApp Support Desk**: +91 70326 35858 (Mon–Sat 9:00 AM – 6:00 PM IST)
+- **Official Website**: https://partsly.in
