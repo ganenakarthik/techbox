@@ -8,7 +8,7 @@ import {
 
 export const metadata = {
   title: "Shipping & Fulfillment Policy | Partsly Hardware Network",
-  description: "Clear service-level standards for component dispatch, custom PCB fabrication, 3D printing, and pan-India courier transit times.",
+  description: "Clear service-level standards for component dispatch, custom PCB fabrication, 3D printing, and Hyderabad local delivery transit times.",
 };
 
 export default function ShippingPage() {
@@ -65,11 +65,11 @@ export default function ShippingPage() {
                 </td>
                 <td className="p-3">
                   <div>Metro: 24–48h</div>
-                  <div>Pan-India: 2–4 days</div>
+                  <div>Hyderabad: 1–2 days</div>
                 </td>
                 <td className="p-3 font-bold text-[var(--text)]">
                   <div>Metro: 1–3 days</div>
-                  <div>Pan-India: 2–5 days</div>
+                  <div>Hyderabad: 1–3 days</div>
                 </td>
               </tr>
 
@@ -87,11 +87,11 @@ export default function ShippingPage() {
                 <td className="p-3">Immediate upon QC pass (within 48–72h)</td>
                 <td className="p-3">
                   <div>Metro: 24–48h</div>
-                  <div>Pan-India: 2–4 days</div>
+                  <div>Hyderabad: 1–2 days</div>
                 </td>
                 <td className="p-3 font-bold text-[var(--text)]">
                   <div>Metro: 3–5 days</div>
-                  <div>Pan-India: 4–7 days</div>
+                  <div>Hyderabad: 2–4 days</div>
                 </td>
               </tr>
 
@@ -109,11 +109,11 @@ export default function ShippingPage() {
                 <td className="p-3">Immediate upon dimensional QC (24–48h)</td>
                 <td className="p-3">
                   <div>Metro: 24–48h</div>
-                  <div>Pan-India: 2–4 days</div>
+                  <div>Hyderabad: 1–2 days</div>
                 </td>
                 <td className="p-3 font-bold text-[var(--text)]">
                   <div>Metro: 2–4 days</div>
-                  <div>Pan-India: 3–6 days</div>
+                  <div>Hyderabad: 2–3 days</div>
                 </td>
               </tr>
             </tbody>

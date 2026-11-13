@@ -304,7 +304,7 @@ export const CartDrawerGlobal: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between text-[#737373]">
-                <span className="font-sans">Pan-India Express Shipping</span>
+                <span className="font-sans">Hyderabad Express Shipping</span>
                 <span className="tabular-nums text-emerald-700 font-extrabold">
                   {shippingFee === 0 ? "FREE" : `₹${shippingFee.toLocaleString("en-IN")}`}
                 </span>

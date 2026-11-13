@@ -281,7 +281,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
                     In-Stock Only
                   </h4>
                   <p className="text-[10px] text-[#737373]">
-                    Ready for immediate pan-India express dispatch
+                    Ready for immediate Hyderabad express dispatch
                   </p>
                 </div>
               </div>

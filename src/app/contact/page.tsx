@@ -376,7 +376,7 @@ export default function ContactPage() {
                 <span>Realistic Logistics &amp; Pincode Reach</span>
               </div>
               <p className="leading-relaxed">
-                Our logistics network utilizes multiple tiers to ensure genuine Pan-India reach:
+                Our logistics network utilizes multiple tiers to ensure reliable Hyderabad reach:
               </p>
               <ul className="list-disc pl-5 space-y-1 text-[#737373] text-[11px]">
                 <li><strong>Private Express Carriers (Blue Dart, Delhivery, DTDC):</strong> Express door-to-door transit (24–48h) for metro hubs and major tier-1/tier-2 industrial clusters.</li>

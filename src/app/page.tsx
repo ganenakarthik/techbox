@@ -421,7 +421,7 @@ export default function HomePage() {
                   {/* Authenticity & Dispatch Assurance Tag */}
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider w-fit">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                    <span>{currentSlide.tag} • Pan-India Tracked Dispatch</span>
+                    <span>{currentSlide.tag} • Hyderabad Tracked Dispatch</span>
                   </div>
 
                   {/* Punchy Product Heading */}
@@ -1065,7 +1065,7 @@ export default function HomePage() {
       </section>
 
       {/* ========================================================================= */}
-      {/* 9. TRUST SECTION (CREDIBLE PAN-INDIA HARDWARE PROCUREMENT DESK)           */}
+      {/* 9. TRUST SECTION (CREDIBLE HYDERABAD HARDWARE PROCUREMENT DESK)           */}
       {/* ========================================================================= */}
       <section className="py-8 sm:py-12 bg-white">
         <div className="max-w-[1360px] mx-auto px-3 sm:px-6">
@@ -1076,7 +1076,7 @@ export default function HomePage() {
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
-                  Express Pan-India
+                  Express Hyderabad
                 </div>
                 <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">Sub-48hr dispatch</div>
               </div>

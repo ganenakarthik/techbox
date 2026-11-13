@@ -76,7 +76,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Arduino UNO R3 (ATmega328P) rated for 5 V board; 16 MHz. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Arduino UNO R3 (ATmega328P) rated for 5 V board; 16 MHz. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -127,7 +127,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Arduino UNO R4 Minima / WiFi (Renesas RA4M1; ESP32-S3 on WiFi) rated for 5 V board I/O; wireless module 3.3 V domain. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Arduino UNO R4 Minima / WiFi (Renesas RA4M1; ESP32-S3 on WiFi) rated for 5 V board I/O; wireless module 3.3 V domain. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -178,7 +178,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Arduino Mega 2560 (ATmega2560) rated for 5 V; 16 MHz. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Arduino Mega 2560 (ATmega2560) rated for 5 V; 16 MHz. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-004-arduino-nano-nano-every",
@@ -228,7 +228,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Arduino Nano / Nano Every (ATmega328P / ATmega4809) rated for 5 V typical board. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Arduino Nano / Nano Every (ATmega328P / ATmega4809) rated for 5 V typical board. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -279,7 +279,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Arduino Leonardo / Micro (ATmega32U4) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Arduino Leonardo / Micro (ATmega32U4) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-006-esp8266-nodemcu-wemos-d1-mini",
@@ -329,7 +329,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP8266 NodeMCU / Wemos D1 mini (ESP8266EX) rated for 3.3 V logic; board powered by USB/5 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine ESP8266 NodeMCU / Wemos D1 mini (ESP8266EX) rated for 3.3 V logic; board powered by USB/5 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -380,7 +380,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP32 DevKit V1 / WROOM-32 (ESP32) rated for 3.3 V logic; dev board commonly USB 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine ESP32 DevKit V1 / WROOM-32 (ESP32) rated for 3.3 V logic; dev board commonly USB 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -431,7 +431,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP32-S3 DevKitC (ESP32-S3) rated for 3.3 V logic; USB board input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine ESP32-S3 DevKitC (ESP32-S3) rated for 3.3 V logic; USB board input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -482,7 +482,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP32-CAM AI-Thinker (ESP32 + OV2640 camera) rated for 3.3 V logic; board often 5 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine ESP32-CAM AI-Thinker (ESP32 + OV2640 camera) rated for 3.3 V logic; board often 5 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -533,7 +533,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Raspberry Pi Pico / Pico W (RP2040) rated for 3.3 V GPIO; VSYS 1.8\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Raspberry Pi Pico / Pico W (RP2040) rated for 3.3 V GPIO; VSYS 1.8\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -584,7 +584,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Raspberry Pi Pico 2 / W (RP2350) rated for 3.3 V GPIO. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Raspberry Pi Pico 2 / W (RP2350) rated for 3.3 V GPIO. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-012-stm32-nucleo-blue-pill",
@@ -634,7 +634,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine STM32 Nucleo / Blue Pill (STM32F103 / STM32 families) rated for Usually 3.3 V logic; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine STM32 Nucleo / Blue Pill (STM32F103 / STM32 families) rated for Usually 3.3 V logic; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-013-teensy-40-41",
@@ -684,7 +684,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Teensy 4.0 / 4.1 (NXP i.MX RT1062) rated for 3.3 V I/O. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Teensy 4.0 / 4.1 (NXP i.MX RT1062) rated for 3.3 V I/O. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -735,7 +735,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PIC16F877A / PIC18F4550 (PIC MCU families) rated for Common 5 V designs; check exact part. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PIC16F877A / PIC18F4550 (PIC MCU families) rated for Common 5 V designs; check exact part. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-015-avr-atmega328p-attiny85",
@@ -785,7 +785,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AVR ATmega328P / ATtiny85 (AVR 8-bit MCU) rated for Depends on clock and part; often 1.8\u20135.5 V family range. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AVR ATmega328P / ATtiny85 (AVR 8-bit MCU) rated for Depends on clock and part; often 1.8\u20135.5 V family range. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-016-raspberry-pi-4-5",
@@ -835,7 +835,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Raspberry Pi 4 / 5 (Broadcom application processor) rated for 5 V USB-C supply; GPIO 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Raspberry Pi 4 / 5 (Broadcom application processor) rated for 5 V USB-C supply; GPIO 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -886,7 +886,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BeagleBone Black (AM335x) rated for 5 V input; 3.3 V I/O. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BeagleBone Black (AM335x) rated for 5 V input; 3.3 V I/O. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-018-jetson-nano-orin-nano",
@@ -936,7 +936,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Jetson Nano / Orin Nano (NVIDIA SoC) rated for Board-specific supply; GPIO 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Jetson Nano / Orin Nano (NVIDIA SoC) rated for Board-specific supply; GPIO 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -987,7 +987,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RP2040-Zero / XIAO RP2040 (RP2040) rated for 3.3 V GPIO. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RP2040-Zero / XIAO RP2040 (RP2040) rated for 3.3 V GPIO. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-020-xiao-esp32-c3-c6-s3",
@@ -1037,7 +1037,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine XIAO ESP32-C3 / C6 / S3 (Espressif ESP32 variants) rated for 3.3 V GPIO; board input varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine XIAO ESP32-C3 / C6 / S3 (Espressif ESP32 variants) rated for 3.3 V GPIO; board input varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-021-dht11",
@@ -1087,7 +1087,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DHT11 (Temperature + humidity) rated for 3.3\u20135 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine DHT11 (Temperature + humidity) rated for 3.3\u20135 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -1138,7 +1138,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DHT22 / AM2302 (Temperature + humidity) rated for 3.3\u20135 V typical. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DHT22 / AM2302 (Temperature + humidity) rated for 3.3\u20135 V typical. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-023-aht10-aht20-aht21",
@@ -1188,7 +1188,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AHT10 / AHT20 / AHT21 (Temperature + humidity) rated for 2.0\u20135.5 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AHT10 / AHT20 / AHT21 (Temperature + humidity) rated for 2.0\u20135.5 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-024-sht30-sht31-sht35",
@@ -1238,7 +1238,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SHT30 / SHT31 / SHT35 (Temperature + humidity) rated for 2.4\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SHT30 / SHT31 / SHT35 (Temperature + humidity) rated for 2.4\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-025-bme280",
@@ -1288,7 +1288,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BME280 (Temperature + humidity + pressure) rated for 1.71\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine BME280 (Temperature + humidity + pressure) rated for 1.71\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -1339,7 +1339,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BMP280 / BMP388 (Barometric pressure) rated for 1.2/1.7\u20133.6 V depending model. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BMP280 / BMP388 (Barometric pressure) rated for 1.2/1.7\u20133.6 V depending model. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-027-bmp180",
@@ -1389,7 +1389,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BMP180 (Barometric pressure + temperature) rated for 1.8\u20133.6 V IC; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BMP180 (Barometric pressure + temperature) rated for 1.8\u20133.6 V IC; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-028-ds18b20",
@@ -1439,7 +1439,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DS18B20 (Digital temperature) rated for 3.0\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine DS18B20 (Digital temperature) rated for 3.0\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -1490,7 +1490,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LM35 (Analog temperature) rated for 4\u201330 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LM35 (Analog temperature) rated for 4\u201330 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-030-tmp36",
@@ -1540,7 +1540,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TMP36 (Analog temperature) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TMP36 (Analog temperature) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-031-mcp9808",
@@ -1590,7 +1590,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MCP9808 (Digital temperature) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MCP9808 (Digital temperature) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-032-max6675-k-type-probe",
@@ -1640,7 +1640,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MAX6675 + K-type probe (Thermocouple interface) rated for 3.0\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MAX6675 + K-type probe (Thermocouple interface) rated for 3.0\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-033-mlx90614",
@@ -1690,7 +1690,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MLX90614 (Non-contact IR temperature) rated for 3.3\u20135 V breakout variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MLX90614 (Non-contact IR temperature) rated for 3.3\u20135 V breakout variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-034-bh1750",
@@ -1740,7 +1740,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BH1750 (Ambient light lux) rated for 2.4\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BH1750 (Ambient light lux) rated for 2.4\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-035-tsl2561-tsl2591",
@@ -1790,7 +1790,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TSL2561 / TSL2591 (Ambient light) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TSL2561 / TSL2591 (Ambient light) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-036-veml7700",
@@ -1840,7 +1840,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine VEML7700 (Ambient light) rated for 2.5\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine VEML7700 (Ambient light) rated for 2.5\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-037-ldr-gl5528",
@@ -1890,7 +1890,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LDR GL5528 (Photoresistor) rated for Passive; divider supply commonly 3.3/5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LDR GL5528 (Photoresistor) rated for Passive; divider supply commonly 3.3/5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-038-hc-sr04",
@@ -1940,7 +1940,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine HC-SR04 (Ultrasonic distance) rated for 5 V module; echo is 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine HC-SR04 (Ultrasonic distance) rated for 5 V module; echo is 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -1991,7 +1991,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine JSN-SR04T (Water-resistant ultrasonic) rated for Often 5 V; variant-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine JSN-SR04T (Water-resistant ultrasonic) rated for Often 5 V; variant-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-040-us-100",
@@ -2041,7 +2041,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine US-100 (Ultrasonic distance) rated for 3\u20135 V variants; check mode. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine US-100 (Ultrasonic distance) rated for 3\u20135 V variants; check mode. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-041-vl53l0x",
@@ -2091,7 +2091,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine VL53L0X (Time-of-flight laser distance) rated for 2.6\u20133.5 V IC; breakout may accept 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine VL53L0X (Time-of-flight laser distance) rated for 2.6\u20133.5 V IC; breakout may accept 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -2142,7 +2142,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine VL53L1X / VL53L4CD (Time-of-flight distance) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine VL53L1X / VL53L4CD (Time-of-flight distance) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-043-sharp-gp2y0a21yk0f",
@@ -2192,7 +2192,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Sharp GP2Y0A21YK0F (IR analog distance) rated for 4.5\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Sharp GP2Y0A21YK0F (IR analog distance) rated for 4.5\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-044-pir-hc-sr501",
@@ -2242,7 +2242,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PIR HC-SR501 (Passive IR motion) rated for 5\u201320 V module commonly. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PIR HC-SR501 (Passive IR motion) rated for 5\u201320 V module commonly. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-045-am312-mini-pir",
@@ -2292,7 +2292,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AM312 mini PIR (Passive IR motion) rated for 2.7\u201312 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AM312 mini PIR (Passive IR motion) rated for 2.7\u201312 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-046-rcwl-0516",
@@ -2342,7 +2342,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RCWL-0516 (Microwave motion) rated for 4\u201328 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RCWL-0516 (Microwave motion) rated for 4\u201328 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-047-mpu-6050",
@@ -2392,7 +2392,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MPU-6050 (6-axis accelerometer + gyro) rated for 2.375\u20133.46 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine MPU-6050 (6-axis accelerometer + gyro) rated for 2.375\u20133.46 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -2443,7 +2443,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MPU-9250 (9-axis IMU) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MPU-9250 (9-axis IMU) rated for Low-voltage IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-049-icm-20948",
@@ -2493,7 +2493,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ICM-20948 (9-axis IMU) rated for 1.71\u20131.95 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ICM-20948 (9-axis IMU) rated for 1.71\u20131.95 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-050-adxl345",
@@ -2543,7 +2543,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ADXL345 (3-axis accelerometer) rated for 2.0\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ADXL345 (3-axis accelerometer) rated for 2.0\u20133.6 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-051-lis3dh-lis2dw12",
@@ -2593,7 +2593,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LIS3DH / LIS2DW12 (3-axis accelerometer) rated for 1.7\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LIS3DH / LIS2DW12 (3-axis accelerometer) rated for 1.7\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-052-qmc5883l-hmc5883l",
@@ -2643,7 +2643,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine QMC5883L / HMC5883L (Magnetometer/compass) rated for 3.3 V module common. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine QMC5883L / HMC5883L (Magnetometer/compass) rated for 3.3 V module common. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-053-neo-6m-neo-m8n",
@@ -2693,7 +2693,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NEO-6M / NEO-M8N (GNSS/GPS receiver) rated for Module supply varies; UART logic often 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine NEO-6M / NEO-M8N (GNSS/GPS receiver) rated for Module supply varies; UART logic often 3.3 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-054-as5600",
@@ -2743,7 +2743,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AS5600 (Magnetic rotary angle) rated for 3.3\u20135 V breakout variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AS5600 (Magnetic rotary angle) rated for 3.3\u20135 V breakout variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-055-ky-040",
@@ -2793,7 +2793,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine KY-040 (Rotary encoder module) rated for 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine KY-040 (Rotary encoder module) rated for 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-056-tcrt5000",
@@ -2843,7 +2843,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TCRT5000 (IR reflectance sensor) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TCRT5000 (IR reflectance sensor) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-057-qre1113",
@@ -2893,7 +2893,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine QRE1113 (Reflective optical sensor) rated for LED current and circuit set externally. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine QRE1113 (Reflective optical sensor) rated for LED current and circuit set externally. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-058-mq-2",
@@ -2943,7 +2943,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-2 (Smoke/LPG/flammable gas) rated for 5 V heater; high current. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-2 (Smoke/LPG/flammable gas) rated for 5 V heater; high current. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-059-mq-3",
@@ -2993,7 +2993,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-3 (Alcohol vapour) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-3 (Alcohol vapour) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-060-mq-4",
@@ -3043,7 +3043,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-4 (Methane / natural gas) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-4 (Methane / natural gas) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-061-mq-5-mq-6",
@@ -3093,7 +3093,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-5 / MQ-6 (LPG / natural gas) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-5 / MQ-6 (LPG / natural gas) rated for 5 V heater. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-062-mq-7",
@@ -3143,7 +3143,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-7 (Carbon monoxide) rated for 5 V heater with heater cycling. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-7 (Carbon monoxide) rated for 5 V heater with heater cycling. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-063-mq-9",
@@ -3193,7 +3193,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MQ-9 (CO / combustible gas) rated for 5 V heater with heater cycling. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MQ-9 (CO / combustible gas) rated for 5 V heater with heater cycling. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-064-mics-5524",
@@ -3243,7 +3243,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MiCS-5524 (CO/VOC sensing) rated for Low-voltage sensor; breakout dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MiCS-5524 (CO/VOC sensing) rated for Low-voltage sensor; breakout dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-065-scd30-scd40-scd41",
@@ -3293,7 +3293,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SCD30 / SCD40 / SCD41 (NDIR CO2) rated for 3.3 V interface; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine SCD30 / SCD40 / SCD41 (NDIR CO2) rated for 3.3 V interface; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -3344,7 +3344,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MH-Z19B (NDIR CO2) rated for 5 V supply; UART/PWM. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MH-Z19B (NDIR CO2) rated for 5 V supply; UART/PWM. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-067-pms5003-pms7003",
@@ -3394,7 +3394,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PMS5003 / PMS7003 (Particulate matter PM1/2.5/10) rated for 5 V supply; UART logic check. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PMS5003 / PMS7003 (Particulate matter PM1/2.5/10) rated for 5 V supply; UART logic check. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-068-sds011",
@@ -3444,7 +3444,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SDS011 (Particulate matter) rated for 5 V supply; UART. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SDS011 (Particulate matter) rated for 5 V supply; UART. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-069-flame-sensor-module",
@@ -3494,7 +3494,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Flame sensor module (IR flame indication) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Flame sensor module (IR flame indication) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-070-ky-038-max9814",
@@ -3544,7 +3544,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine KY-038 / MAX9814 (Sound / microphone) rated for 3.3\u20135 V module; IC dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine KY-038 / MAX9814 (Sound / microphone) rated for 3.3\u20135 V module; IC dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-071-max4466-microphone-amp",
@@ -3594,7 +3594,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MAX4466 microphone amp (Electret microphone amplifier) rated for 2.4\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MAX4466 microphone amp (Electret microphone amplifier) rated for 2.4\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-072-ttp223",
@@ -3644,7 +3644,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TTP223 (Capacitive touch) rated for 2\u20135.5 V IC/module dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine TTP223 (Capacitive touch) rated for 2\u20135.5 V IC/module dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -3695,7 +3695,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MPR121 (12-channel capacitive touch) rated for 1.71\u20133.6 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MPR121 (12-channel capacitive touch) rated for 1.71\u20133.6 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-074-fc-51-ir-obstacle",
@@ -3745,7 +3745,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine FC-51 IR obstacle (IR proximity switch) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine FC-51 IR obstacle (IR proximity switch) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-075-acs712",
@@ -3795,7 +3795,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ACS712 (Hall current sensor) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ACS712 (Hall current sensor) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-076-ina219",
@@ -3845,7 +3845,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine INA219 (Voltage/current monitor) rated for 3.0\u20135.5 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine INA219 (Voltage/current monitor) rated for 3.0\u20135.5 V IC; breakout varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-077-ina226",
@@ -3895,7 +3895,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine INA226 (Precision current/power monitor) rated for 2.7\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine INA226 (Precision current/power monitor) rated for 2.7\u20135.5 V IC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-078-zmpt101b",
@@ -3945,7 +3945,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ZMPT101B (AC voltage sensor module) rated for Module supply varies; isolated measurement design. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ZMPT101B (AC voltage sensor module) rated for Module supply varies; isolated measurement design. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-079-voltage-divider-module",
@@ -3995,7 +3995,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Voltage divider module (DC voltage measurement) rated for Board-dependent; often up to 25 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Voltage divider module (DC voltage measurement) rated for Board-dependent; often up to 25 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-080-sw-420",
@@ -4045,7 +4045,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SW-420 (Vibration switch) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SW-420 (Vibration switch) rated for 3.3\u20135 V module. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-081-reed-switch-hall-a3144",
@@ -4095,7 +4095,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Reed switch / Hall A3144 (Magnetic proximity) rated for 3.3\u201324 V circuits depending board. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Reed switch / Hall A3144 (Magnetic proximity) rated for 3.3\u201324 V circuits depending board. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-082-sg90-micro-servo",
@@ -4145,7 +4145,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SG90 micro servo (Position servo) rated for 4.8\u20136 V; ~1.8 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine SG90 micro servo (Position servo) rated for 4.8\u20136 V; ~1.8 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -4196,7 +4196,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MG90S metal-gear servo (Position servo) rated for 4.8\u20136 V; ~2 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MG90S metal-gear servo (Position servo) rated for 4.8\u20136 V; ~2 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-084-mg996r",
@@ -4246,7 +4246,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MG996R (High-torque servo) rated for 4.8\u20137.2 V; ~9\u201311 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MG996R (High-torque servo) rated for 4.8\u20137.2 V; ~9\u201311 kg\u00b7cm class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-085-ds3218-20-kg-servo",
@@ -4296,7 +4296,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DS3218 / 20 kg servo (Digital metal-gear servo) rated for 6\u20137.4 V variants; torque model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DS3218 / 20 kg servo (Digital metal-gear servo) rated for 6\u20137.4 V variants; torque model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-086-ds3235-35-kg-servo",
@@ -4346,7 +4346,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DS3235 / 35 kg servo (Digital high-torque servo) rated for 6\u20137.4 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine DS3235 / 35 kg servo (Digital high-torque servo) rated for 6\u20137.4 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -4397,7 +4397,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Linear servo actuator (Linear motion) rated for 12/24 V or servo input variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Linear servo actuator (Linear motion) rated for 12/24 V or servo input variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-088-12-v-push-pull-solenoid",
@@ -4447,7 +4447,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 12 V push-pull solenoid (Electromagnetic actuator) rated for 12 V nominal; current varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 12 V push-pull solenoid (Electromagnetic actuator) rated for 12 V nominal; current varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-089-24-v-solenoid-valve",
@@ -4497,7 +4497,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 24 V solenoid valve (Fluid control) rated for 12/24 V DC or AC variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 24 V solenoid valve (Fluid control) rated for 12/24 V DC or AC variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-090-relay-srd-05vdc-sl-c",
@@ -4547,7 +4547,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Relay SRD-05VDC-SL-C (Electromechanical relay) rated for 5 V coil; contact rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Relay SRD-05VDC-SL-C (Electromechanical relay) rated for 5 V coil; contact rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-091-relay-srd-12vdc-sl-c",
@@ -4597,7 +4597,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Relay SRD-12VDC-SL-C (Electromechanical relay) rated for 12 V coil. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Relay SRD-12VDC-SL-C (Electromechanical relay) rated for 12 V coil. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-092-ssr-10da-25da",
@@ -4647,7 +4647,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SSR-10DA / 25DA (Solid-state relay) rated for 3\u201332 V DC control; AC load class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SSR-10DA / 25DA (Solid-state relay) rated for 3\u201332 V DC control; AC load class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-093-latching-relay",
@@ -4697,7 +4697,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Latching relay (Bistable relay) rated for Coil pulse rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Latching relay (Bistable relay) rated for Coil pulse rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-094-stepper-linear-actuator",
@@ -4747,7 +4747,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Stepper linear actuator (Stepper-driven linear motion) rated for Motor/driver-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Stepper linear actuator (Stepper-driven linear motion) rated for Motor/driver-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-095-pneumatic-cylinder",
@@ -4797,7 +4797,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Pneumatic cylinder (Air actuator) rated for Pressure-rated; not an electrical voltage device. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Pneumatic cylinder (Air actuator) rated for Pressure-rated; not an electrical voltage device. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-096-electric-linear-actuator",
@@ -4847,7 +4847,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Electric linear actuator (Screw-driven linear motion) rated for 12/24 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Electric linear actuator (Screw-driven linear motion) rated for 12/24 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-097-tt-yellow-plastic-gear-motor",
@@ -4897,7 +4897,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TT yellow plastic gear motor (Brushed DC geared) rated for 3\u20136 V | ~100\u2013300 RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine TT yellow plastic gear motor (Brushed DC geared) rated for 3\u20136 V | ~100\u2013300 RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -4948,7 +4948,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine N20 micro metal gearmotor (Brushed DC geared) rated for 3\u201312 V variants | ~30\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine N20 micro metal gearmotor (Brushed DC geared) rated for 3\u201312 V variants | ~30\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-099-25ga-370-25mm-gearmotor",
@@ -4998,7 +4998,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 25GA-370 / 25mm gearmotor (Brushed DC geared) rated for 6/12/24 V variants | ~30\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 25GA-370 / 25mm gearmotor (Brushed DC geared) rated for 6/12/24 V variants | ~30\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-100-37gb-520-37mm-gearmotor",
@@ -5048,7 +5048,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 37GB-520 / 37mm gearmotor (Brushed DC geared) rated for 6/12/24 V variants | ~10\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 37GB-520 / 37mm gearmotor (Brushed DC geared) rated for 6/12/24 V variants | ~10\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-101-jga25-370",
@@ -5098,7 +5098,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine JGA25-370 (Brushed DC geared) rated for 6/12/24 V | ~10\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine JGA25-370 (Brushed DC geared) rated for 6/12/24 V | ~10\u20131000 RPM options. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-102-rs-550-rs-555",
@@ -5148,7 +5148,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RS-550 / RS-555 (Brushed DC motor) rated for 6\u201324 V variants | ~5,000\u201320,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RS-550 / RS-555 (Brushed DC motor) rated for 6\u201324 V variants | ~5,000\u201320,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-103-775-dc-motor",
@@ -5198,7 +5198,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 775 DC motor (Brushed DC motor) rated for 12\u201324 V common | ~5,000\u201320,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 775 DC motor (Brushed DC motor) rated for 12\u201324 V common | ~5,000\u201320,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-104-130-hobby-motor",
@@ -5248,7 +5248,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 130 hobby motor (Brushed DC motor) rated for 1.5\u20136 V | ~5,000\u201315,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 130 hobby motor (Brushed DC motor) rated for 1.5\u20136 V | ~5,000\u201315,000 RPM unloaded. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-105-12-v-300-rpm-metal-gearmotor",
@@ -5298,7 +5298,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 12 V 300 RPM metal gearmotor (Brushed DC geared) rated for 12 V | ~300 RPM nominal class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 12 V 300 RPM metal gearmotor (Brushed DC geared) rated for 12 V | ~300 RPM nominal class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-106-12-v-100-rpm-gearmotor",
@@ -5348,7 +5348,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 12 V 100 RPM gearmotor (Brushed DC geared) rated for 12 V | ~100 RPM nominal class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 12 V 100 RPM gearmotor (Brushed DC geared) rated for 12 V | ~100 RPM nominal class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-107-sg90-mg996r",
@@ -5398,7 +5398,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SG90 / MG996R (RC servo motor) rated for 4.8\u20137.2 V | Position-controlled; not continuous RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SG90 / MG996R (RC servo motor) rated for 4.8\u20137.2 V | Position-controlled; not continuous RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-108-28byj-48-uln2003",
@@ -5448,7 +5448,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 28BYJ-48 + ULN2003 (Unipolar stepper) rated for 5 V common; 12 V version exists | ~5\u201315 RPM at output shaft. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 28BYJ-48 + ULN2003 (Unipolar stepper) rated for 5 V common; 12 V version exists | ~5\u201315 RPM at output shaft. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-109-nema-17-42bygh",
@@ -5498,7 +5498,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NEMA 17 42BYGH (Bipolar stepper) rated for Rated by winding; often 12\u201348 V driver supply | Speed depends on driver/load. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine NEMA 17 42BYGH (Bipolar stepper) rated for Rated by winding; often 12\u201348 V driver supply | Speed depends on driver/load. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -5549,7 +5549,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NEMA 23 stepper (Bipolar stepper) rated for Driver supply commonly 24\u201348 V | Speed depends on torque/load. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine NEMA 23 stepper (Bipolar stepper) rated for Driver supply commonly 24\u201348 V | Speed depends on torque/load. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-111-nema-34-stepper",
@@ -5599,7 +5599,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NEMA 34 stepper (Bipolar stepper) rated for Driver supply commonly 36\u201380 V | Speed depends on driver/load. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine NEMA 34 stepper (Bipolar stepper) rated for Driver supply commonly 36\u201380 V | Speed depends on driver/load. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-112-bldc-outrunner-2205-2212",
@@ -5649,7 +5649,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BLDC outrunner 2205 / 2212 (Brushless DC) rated for 2S\u20134S LiPo common (model-specific) | KV rating e.g. 920/1000/2300 KV. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BLDC outrunner 2205 / 2212 (Brushless DC) rated for 2S\u20134S LiPo common (model-specific) | KV rating e.g. 920/1000/2300 KV. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-113-bldc-inrunner-3650",
@@ -5699,7 +5699,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BLDC inrunner 3650 (Brushless DC) rated for 2S\u20134S variants | KV e.g. 3000\u20136000 KV. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BLDC inrunner 3650 (Brushless DC) rated for 2S\u20134S variants | KV e.g. 3000\u20136000 KV. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-114-bldc-hub-motor",
@@ -5749,7 +5749,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BLDC hub motor (Brushless hub) rated for 24/36/48 V common | Wheel RPM depends on wheel size/gearing. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine BLDC hub motor (Brushless hub) rated for 24/36/48 V common | Wheel RPM depends on wheel size/gearing. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -5800,7 +5800,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AC induction motor (Single/three-phase AC) rated for 110/230/400 V systems | ~700/900/1400/2800 RPM synchronous families. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AC induction motor (Single/three-phase AC) rated for 110/230/400 V systems | ~700/900/1400/2800 RPM synchronous families. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-116-universal-motor",
@@ -5850,7 +5850,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Universal motor (Brushed AC/DC) rated for Mains-rated variants | High speed, often thousands RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Universal motor (Brushed AC/DC) rated for Mains-rated variants | High speed, often thousands RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-117-shaded-pole-fan-motor",
@@ -5900,7 +5900,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Shaded-pole fan motor (AC induction variant) rated for 110/230 V AC variants | Application-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Shaded-pole fan motor (AC induction variant) rated for 110/230 V AC variants | Application-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-118-stepper-pancake-motor",
@@ -5950,7 +5950,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Stepper pancake motor (Stepper) rated for Winding-rated; driver supply varies | Position-controlled. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Stepper pancake motor (Stepper) rated for Winding-rated; driver supply varies | Position-controlled. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-119-vibration-coin-motor",
@@ -6000,7 +6000,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Vibration coin motor (ERM vibration) rated for 3 V common; 1.5\u20135 V variants | Eccentric vibration, not useful shaft RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Vibration coin motor (ERM vibration) rated for 3 V common; 1.5\u20135 V variants | Eccentric vibration, not useful shaft RPM. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-120-coreless-dc-motor",
@@ -6050,7 +6050,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Coreless DC motor (Brushed DC) rated for 3\u201312 V variants | High RPM; model-dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Coreless DC motor (Brushed DC) rated for 3\u201312 V variants | High RPM; model-dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-121-l298n-dual-h-bridge-module",
@@ -6100,7 +6100,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine L298N dual H-bridge module (Brushed DC / stepper driver) rated for Logic 5 V; motor supply commonly 5\u201335 V (thermal limits). Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine L298N dual H-bridge module (Brushed DC / stepper driver) rated for Logic 5 V; motor supply commonly 5\u201335 V (thermal limits). Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -6151,7 +6151,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TB6612FNG (Dual H-bridge) rated for VM ~2.5\u201313.5 V; logic 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TB6612FNG (Dual H-bridge) rated for VM ~2.5\u201313.5 V; logic 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-123-drv8833",
@@ -6201,7 +6201,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DRV8833 (Dual H-bridge) rated for 2.7\u201310.8 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DRV8833 (Dual H-bridge) rated for 2.7\u201310.8 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-124-drv8871-drv8876",
@@ -6251,7 +6251,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DRV8871 / DRV8876 (Single H-bridge) rated for Model-specific; commonly 6\u201337 V family. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DRV8871 / DRV8876 (Single H-bridge) rated for Model-specific; commonly 6\u201337 V family. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-125-bts7960-ibt-2",
@@ -6301,7 +6301,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BTS7960 IBT-2 (High-current H-bridge module) rated for Motor supply often 6\u201327 V module class. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BTS7960 IBT-2 (High-current H-bridge module) rated for Motor supply often 6\u201327 V module class. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-126-vnh2sp30",
@@ -6351,7 +6351,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine VNH2SP30 (Automotive H-bridge) rated for 5.5\u201316 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine VNH2SP30 (Automotive H-bridge) rated for 5.5\u201316 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-127-a4988",
@@ -6401,7 +6401,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine A4988 (Stepper driver) rated for 8\u201335 V motor supply; logic 3\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine A4988 (Stepper driver) rated for 8\u201335 V motor supply; logic 3\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-128-drv8825",
@@ -6451,7 +6451,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DRV8825 (Stepper driver) rated for 8.2\u201345 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DRV8825 (Stepper driver) rated for 8.2\u201345 V motor supply. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-129-tmc2208-tmc2209",
@@ -6501,7 +6501,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TMC2208 / TMC2209 (Quiet stepper driver) rated for 5.5\u201329 V typical. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TMC2208 / TMC2209 (Quiet stepper driver) rated for 5.5\u201329 V typical. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-130-tb6600",
@@ -6551,7 +6551,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TB6600 (Stepper driver module) rated for Often 9\u201342 V module input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TB6600 (Stepper driver module) rated for Often 9\u201342 V module input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-131-dm542-dm556",
@@ -6601,7 +6601,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine DM542 / DM556 (Digital stepper driver) rated for Model-specific, often 20\u201350 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine DM542 / DM556 (Digital stepper driver) rated for Model-specific, often 20\u201350 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-132-blheli-20a30a-esc",
@@ -6651,7 +6651,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BLHeli 20A/30A ESC (Brushless ESC) rated for Battery cell count and current rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BLHeli 20A/30A ESC (Brushless ESC) rated for Battery cell count and current rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-133-vesc-6-compatible",
@@ -6701,7 +6701,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine VESC 6 / compatible (FOC BLDC controller) rated for Voltage/current depends on hardware. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine VESC 6 / compatible (FOC BLDC controller) rated for Voltage/current depends on hardware. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "High Performance"
   },
   {
@@ -6752,7 +6752,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PCA9685 (16-channel PWM controller) rated for 2.3\u20135.5 V IC; servo power separate. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PCA9685 (16-channel PWM controller) rated for 2.3\u20135.5 V IC; servo power separate. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-135-5-mm-through-hole-led",
@@ -6802,7 +6802,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 5 mm through-hole LED (Indicator LED) rated for Forward voltage: red ~1.8\u20132.2 V; green/yellow ~2.0\u20132.4 V; blue/white ~2.8\u20133.4 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 5 mm through-hole LED (Indicator LED) rated for Forward voltage: red ~1.8\u20132.2 V; green/yellow ~2.0\u20132.4 V; blue/white ~2.8\u20133.4 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-136-3-mm-led",
@@ -6852,7 +6852,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 3 mm LED (Indicator LED) rated for Similar color-dependent Vf; typically 2\u201320 mA. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 3 mm LED (Indicator LED) rated for Similar color-dependent Vf; typically 2\u201320 mA. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-137-smd-0603-0805-1206-led",
@@ -6902,7 +6902,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SMD 0603 / 0805 / 1206 LED (Chip LED) rated for Color-dependent Vf. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SMD 0603 / 0805 / 1206 LED (Chip LED) rated for Color-dependent Vf. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-138-ws2812b-neopixel",
@@ -6952,7 +6952,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine WS2812B / NeoPixel (Addressable RGB LED) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine WS2812B / NeoPixel (Addressable RGB LED) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -7003,7 +7003,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SK6812 RGBW (Addressable RGBW LED) rated for 5 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SK6812 RGBW (Addressable RGBW LED) rated for 5 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-140-apa102-dotstar",
@@ -7053,7 +7053,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine APA102 / DotStar (Addressable RGB LED) rated for 5 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine APA102 / DotStar (Addressable RGB LED) rated for 5 V common. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-141-12-v-led-strip",
@@ -7103,7 +7103,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 12 V LED strip (Constant-voltage strip) rated for 12 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 12 V LED strip (Constant-voltage strip) rated for 12 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-142-24-v-led-strip",
@@ -7153,7 +7153,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 24 V LED strip (Constant-voltage strip) rated for 24 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 24 V LED strip (Constant-voltage strip) rated for 24 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-143-cob-led-module",
@@ -7203,7 +7203,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine COB LED module (High-density LED) rated for Common 3 V, 6 V, 12 V, 24 V or high-power strings. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine COB LED module (High-density LED) rated for Common 3 V, 6 V, 12 V, 24 V or high-power strings. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-144-high-power-1-w-3-w-led",
@@ -7253,7 +7253,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine High-power 1 W / 3 W LED (Power LED) rated for Typical Vf about 2\u20133.5 V depending color; current controlled. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine High-power 1 W / 3 W LED (Power LED) rated for Typical Vf about 2\u20133.5 V depending color; current controlled. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-145-rgb-led-4-pin",
@@ -7303,7 +7303,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RGB LED 4-pin (Common-anode/cathode RGB) rated for Three LED channels; Vf varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RGB LED 4-pin (Common-anode/cathode RGB) rated for Three LED channels; Vf varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-146-ir-led-850940-nm",
@@ -7353,7 +7353,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine IR LED 850/940 nm (Infrared emitter) rated for Vf varies; current-limited. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine IR LED 850/940 nm (Infrared emitter) rated for Vf varies; current-limited. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-147-uv-led-365395-nm",
@@ -7403,7 +7403,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine UV LED 365/395 nm (Ultraviolet emitter) rated for Vf/current model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine UV LED 365/395 nm (Ultraviolet emitter) rated for Vf/current model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-148-laser-diode-module",
@@ -7453,7 +7453,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Laser diode module (Laser emitter) rated for 3/5 V modules; diode current driver required. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Laser diode module (Laser emitter) rated for 3/5 V modules; diode current driver required. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-149-lcd-16x2-20x4",
@@ -7503,7 +7503,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LCD 16x2 / 20x4 (Character display) rated for 5 V common; 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine LCD 16x2 / 20x4 (Character display) rated for 5 V common; 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -7554,7 +7554,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine OLED 0.96 in SSD1306 (Monochrome display) rated for 3.3 V IC; breakout may accept 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine OLED 0.96 in SSD1306 (Monochrome display) rated for 3.3 V IC; breakout may accept 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -7605,7 +7605,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TFT ST7735 / ILI9341 (Color display) rated for 3.3 V logic; board input varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TFT ST7735 / ILI9341 (Color display) rated for 3.3 V logic; board input varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-152-max7219-8x8-matrix",
@@ -7655,7 +7655,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MAX7219 8x8 matrix (LED matrix driver) rated for 4\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MAX7219 8x8 matrix (LED matrix driver) rated for 4\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-153-tm1637-4-digit-display",
@@ -7705,7 +7705,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TM1637 4-digit display (7-segment display driver) rated for 3.3\u20135 V modules. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TM1637 4-digit display (7-segment display driver) rated for 3.3\u20135 V modules. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-154-p10-led-panel",
@@ -7755,7 +7755,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine P10 LED panel (Outdoor/indoor matrix) rated for 5 V DC panel supply; high current. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine P10 LED panel (Outdoor/indoor matrix) rated for 5 V DC panel supply; high current. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-155-hc-05-hc-06",
@@ -7805,7 +7805,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine HC-05 / HC-06 (Bluetooth Classic serial) rated for 3.3 V module logic; breakout may accept 5 V VCC. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine HC-05 / HC-06 (Bluetooth Classic serial) rated for 3.3 V module logic; breakout may accept 5 V VCC. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-156-hm-10",
@@ -7855,7 +7855,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine HM-10 (BLE serial module) rated for 3.3 V logic; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine HM-10 (BLE serial module) rated for 3.3 V logic; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-157-esp-01-esp-12e",
@@ -7905,7 +7905,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP-01 / ESP-12E (Wi-Fi module) rated for 3.3 V only logic/supply at module. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ESP-01 / ESP-12E (Wi-Fi module) rated for 3.3 V only logic/supply at module. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-158-esp32-built-in-wi-fibluetooth",
@@ -7955,7 +7955,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ESP32 built-in Wi-Fi/Bluetooth (Wi-Fi + BLE) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine ESP32 built-in Wi-Fi/Bluetooth (Wi-Fi + BLE) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -8006,7 +8006,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine nRF24L01+ (2.4 GHz transceiver) rated for 1.9\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine nRF24L01+ (2.4 GHz transceiver) rated for 1.9\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-160-433-mhz-rf-txrx",
@@ -8056,7 +8056,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 433 MHz RF TX/RX (Simple RF link) rated for 3\u20135 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 433 MHz RF TX/RX (Simple RF link) rated for 3\u20135 V module variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-161-cc1101",
@@ -8106,7 +8106,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine CC1101 (Sub-GHz transceiver) rated for 1.8\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine CC1101 (Sub-GHz transceiver) rated for 1.8\u20133.6 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-162-lora-sx1276-rfm95",
@@ -8156,7 +8156,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LoRa SX1276 / RFM95 (Long-range radio) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LoRa SX1276 / RFM95 (Long-range radio) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-163-sx1262-lora-module",
@@ -8206,7 +8206,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SX1262 LoRa module (Long-range radio) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SX1262 LoRa module (Long-range radio) rated for 3.3 V logic. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-164-sim800l",
@@ -8256,7 +8256,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SIM800L (2G GSM/GPRS) rated for ~3.4\u20134.4 V supply; high burst current. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SIM800L (2G GSM/GPRS) rated for ~3.4\u20134.4 V supply; high burst current. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-165-sim7600-a7670",
@@ -8306,7 +8306,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine SIM7600 / A7670 (4G LTE modem) rated for Board and modem supply varies; UART logic check. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine SIM7600 / A7670 (4G LTE modem) rated for Board and modem supply varies; UART logic check. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-166-neo-6m-gps",
@@ -8356,7 +8356,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NEO-6M GPS (GNSS receiver) rated for Board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine NEO-6M GPS (GNSS receiver) rated for Board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-167-rc-24-ghz-transmitterreceiver",
@@ -8406,7 +8406,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RC 2.4 GHz transmitter/receiver (Radio control) rated for Receiver supply often 4.8\u20136 V; RF link 2.4 GHz. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RC 2.4 GHz transmitter/receiver (Radio control) rated for Receiver supply often 4.8\u20136 V; RF link 2.4 GHz. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-168-ir-remote-vs1838b-receiver",
@@ -8456,7 +8456,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine IR remote + VS1838B receiver (Infrared remote) rated for Receiver commonly 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine IR remote + VS1838B receiver (Infrared remote) rated for Receiver commonly 3.3\u20135 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-169-rfid-rc522",
@@ -8506,7 +8506,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RFID RC522 (13.56 MHz RFID) rated for 3.3 V only logic/supply. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RFID RC522 (13.56 MHz RFID) rated for 3.3 V only logic/supply. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-170-pn532-nfc",
@@ -8556,7 +8556,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PN532 NFC (NFC/RFID) rated for 3.3 V logic; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PN532 NFC (NFC/RFID) rated for 3.3 V logic; board varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-171-w5500-ethernet",
@@ -8606,7 +8606,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine W5500 Ethernet (Ethernet controller) rated for 3.3 V IC; module varies. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine W5500 Ethernet (Ethernet controller) rated for 3.3 V IC; module varies. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-172-can-transceiver-mcp2551-sn65hvd230",
@@ -8656,7 +8656,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine CAN transceiver MCP2551 / SN65HVD230 (CAN bus physical layer) rated for 5 V / 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine CAN transceiver MCP2551 / SN65HVD230 (CAN bus physical layer) rated for 5 V / 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-173-rs-485-max485-max3485",
@@ -8706,7 +8706,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RS-485 MAX485 / MAX3485 (Differential serial) rated for 5 V / 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RS-485 MAX485 / MAX3485 (Differential serial) rated for 5 V / 3.3 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-174-18650-li-ion-cell",
@@ -8756,7 +8756,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 18650 Li-ion cell (Rechargeable cell) rated for 3.6/3.7 V nominal; 4.2 V full. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine 18650 Li-ion cell (Rechargeable cell) rated for 3.6/3.7 V nominal; 4.2 V full. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -8807,7 +8807,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LiPo 1S / 2S / 3S / 4S (Lithium polymer pack) rated for 3.7 / 7.4 / 11.1 / 14.8 V nominal. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LiPo 1S / 2S / 3S / 4S (Lithium polymer pack) rated for 3.7 / 7.4 / 11.1 / 14.8 V nominal. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-176-lifepo4-cellpack",
@@ -8857,7 +8857,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LiFePO4 cell/pack (Lithium iron phosphate) rated for 3.2 V nominal per cell. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LiFePO4 cell/pack (Lithium iron phosphate) rated for 3.2 V nominal per cell. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-177-lead-acid-sla",
@@ -8907,7 +8907,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Lead-acid SLA (Lead-acid battery) rated for 6 V or 12 V nominal. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Lead-acid SLA (Lead-acid battery) rated for 6 V or 12 V nominal. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-178-tp4056-charger-module",
@@ -8957,7 +8957,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TP4056 charger module (1-cell Li-ion charger) rated for 5 V input; 4.2 V charge termination. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine TP4056 charger module (1-cell Li-ion charger) rated for 5 V input; 4.2 V charge termination. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -9008,7 +9008,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BMS 1S/2S/3S/4S (Battery management) rated for Match cell count, chemistry and current. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BMS 1S/2S/3S/4S (Battery management) rated for Match cell count, chemistry and current. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-180-lm7805-7812",
@@ -9058,7 +9058,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LM7805 / 7812 (Linear regulator) rated for Input higher than output; fixed 5/12 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LM7805 / 7812 (Linear regulator) rated for Input higher than output; fixed 5/12 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-181-ams1117-33",
@@ -9108,7 +9108,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine AMS1117-3.3 (LDO regulator) rated for Input/output and thermal limits board-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine AMS1117-3.3 (LDO regulator) rated for Input/output and thermal limits board-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-182-lm2596-buck-module",
@@ -9158,7 +9158,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LM2596 buck module (Step-down converter) rated for Common modules accept ~4\u201335 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine LM2596 buck module (Step-down converter) rated for Common modules accept ~4\u201335 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Bestseller"
   },
   {
@@ -9209,7 +9209,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MP1584 buck module (Step-down converter) rated for Module input often ~4.5\u201328 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MP1584 buck module (Step-down converter) rated for Module input often ~4.5\u201328 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-184-mt3608-boost-module",
@@ -9259,7 +9259,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MT3608 boost module (Step-up converter) rated for Low-voltage input; module often ~2\u201324 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MT3608 boost module (Step-up converter) rated for Low-voltage input; module often ~2\u201324 V input. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-185-xl6009-boostbuck-boost-module",
@@ -9309,7 +9309,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine XL6009 boost/buck-boost module (DC-DC converter) rated for Module dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine XL6009 boost/buck-boost module (DC-DC converter) rated for Module dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-186-mean-well-lrs-series",
@@ -9359,7 +9359,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Mean Well LRS series (AC-DC power supply) rated for Common 5/12/24/48 V DC outputs. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Mean Well LRS series (AC-DC power supply) rated for Common 5/12/24/48 V DC outputs. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-187-usb-c-pd-trigger-board",
@@ -9409,7 +9409,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine USB-C PD trigger board (USB power negotiation) rated for Negotiates 5/9/12/15/20 V per source. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine USB-C PD trigger board (USB power negotiation) rated for Negotiates 5/9/12/15/20 V per source. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-188-solar-panel-61224-v-nominal",
@@ -9459,7 +9459,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Solar panel 6/12/24 V nominal (PV module) rated for Vmp and Voc are panel-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Solar panel 6/12/24 V nominal (PV module) rated for Vmp and Voc are panel-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-189-mpptpwm-solar-charge-controller",
@@ -9509,7 +9509,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MPPT/PWM solar charge controller (Battery charge controller) rated for Must match panel and battery chemistry. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MPPT/PWM solar charge controller (Battery charge controller) rated for Must match panel and battery chemistry. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-190-resistors",
@@ -9559,7 +9559,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Resistors (Fixed/variable) rated for Common values 1 W\u201310 MW; power 1/8 W to multi-W. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Resistors (Fixed/variable) rated for Common values 1 W\u201310 MW; power 1/8 W to multi-W. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -9610,7 +9610,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Potentiometer 10k/100k (Variable resistor) rated for Resistance and power rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Potentiometer 10k/100k (Variable resistor) rated for Resistance and power rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-192-capacitors-ceramicelectrolyticfilm",
@@ -9660,7 +9660,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Capacitors ceramic/electrolytic/film (Passive storage) rated for Voltage rating must exceed circuit maximum. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Capacitors ceramic/electrolytic/film (Passive storage) rated for Voltage rating must exceed circuit maximum. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-193-diodes-1n4148-1n4007",
@@ -9710,7 +9710,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Diodes 1N4148 / 1N4007 (Signal/rectifier diode) rated for Reverse voltage/current part-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Diodes 1N4148 / 1N4007 (Signal/rectifier diode) rated for Reverse voltage/current part-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-194-schottky-ss14-1n5819",
@@ -9760,7 +9760,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Schottky SS14 / 1N5819 (Schottky diode) rated for Current and reverse rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Schottky SS14 / 1N5819 (Schottky diode) rated for Current and reverse rating model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-195-mosfet-irlz44n-ao3400",
@@ -9810,7 +9810,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MOSFET IRLZ44N / AO3400 (N-channel power MOSFET) rated for Gate drive and current depend on device. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MOSFET IRLZ44N / AO3400 (N-channel power MOSFET) rated for Gate drive and current depend on device. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-196-mosfet-irfz44n",
@@ -9860,7 +9860,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MOSFET IRFZ44N (N-channel MOSFET) rated for Not logic-level at 3.3 V; check RDS(on) gate voltage. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MOSFET IRFZ44N (N-channel MOSFET) rated for Not logic-level at 3.3 V; check RDS(on) gate voltage. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-197-bjt-bc547-bc557",
@@ -9910,7 +9910,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine BJT BC547 / BC557 (NPN/PNP transistor) rated for Voltage/current limits datasheet-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine BJT BC547 / BC557 (NPN/PNP transistor) rated for Voltage/current limits datasheet-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-198-2n2222-pn2222",
@@ -9960,7 +9960,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 2N2222 / PN2222 (NPN transistor) rated for Part-specific limits. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 2N2222 / PN2222 (NPN transistor) rated for Part-specific limits. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-199-tip120-tip122",
@@ -10010,7 +10010,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TIP120 / TIP122 (Darlington transistor) rated for High saturation voltage; heatsinking as needed. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TIP120 / TIP122 (Darlington transistor) rated for High saturation voltage; heatsinking as needed. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-200-uln2003a-uln2803a",
@@ -10060,7 +10060,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ULN2003A / ULN2803A (Darlington driver array) rated for Logic input; output voltage/current limits. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ULN2003A / ULN2803A (Darlington driver array) rated for Logic input; output voltage/current limits. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-201-ne555-tlc555",
@@ -10110,7 +10110,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine NE555 / TLC555 (Timer IC) rated for Bipolar 555 commonly 4.5\u201316 V; CMOS variants wider. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine NE555 / TLC555 (Timer IC) rated for Bipolar 555 commonly 4.5\u201316 V; CMOS variants wider. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-202-lm358-lm324",
@@ -10160,7 +10160,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LM358 / LM324 (Op-amp) rated for Single-supply ranges model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LM358 / LM324 (Op-amp) rated for Single-supply ranges model-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-203-lm393",
@@ -10210,7 +10210,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine LM393 (Dual comparator) rated for Supply typically 2\u201336 V family. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine LM393 (Dual comparator) rated for Supply typically 2\u201336 V family. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-204-pc817",
@@ -10260,7 +10260,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PC817 (Optocoupler) rated for LED input current-limited; output ratings specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PC817 (Optocoupler) rated for LED input current-limited; output ratings specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-205-4n35",
@@ -10310,7 +10310,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 4N35 (Optocoupler) rated for Part-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 4N35 (Optocoupler) rated for Part-specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-206-ads1115",
@@ -10360,7 +10360,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine ADS1115 (16-bit ADC) rated for 2.0\u20135.5 V supply; input limits matter. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine ADS1115 (16-bit ADC) rated for 2.0\u20135.5 V supply; input limits matter. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-207-mcp3008",
@@ -10410,7 +10410,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MCP3008 (10-bit SPI ADC) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MCP3008 (10-bit SPI ADC) rated for 2.7\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-208-74hc595",
@@ -10460,7 +10460,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine 74HC595 (8-bit shift register) rated for 2\u20136 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine 74HC595 (8-bit shift register) rated for 2\u20136 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-209-cd4017",
@@ -10510,7 +10510,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine CD4017 (Decade counter) rated for 3\u201318 V family range. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine CD4017 (Decade counter) rated for 3\u201318 V family range. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-210-pcf8574",
@@ -10560,7 +10560,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine PCF8574 (I/O expander) rated for 2.5\u20136 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine PCF8574 (I/O expander) rated for 2.5\u20136 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-211-max485",
@@ -10610,7 +10610,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MAX485 (RS-485 transceiver) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MAX485 (RS-485 transceiver) rated for 5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-212-fuse-resettable-ptc",
@@ -10660,7 +10660,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Fuse / resettable PTC (Overcurrent protection) rated for Select current, voltage and interrupt rating. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Fuse / resettable PTC (Overcurrent protection) rated for Select current, voltage and interrupt rating. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-213-tvs-diode",
@@ -10710,7 +10710,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine TVS diode (Transient suppression) rated for Standoff voltage selected for circuit. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine TVS diode (Transient suppression) rated for Standoff voltage selected for circuit. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-214-breadboard-400830-point",
@@ -10760,7 +10760,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Breadboard 400/830 point (Solderless prototyping) rated for Low-voltage, low-current prototyping only. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Breadboard 400/830 point (Solderless prototyping) rated for Low-voltage, low-current prototyping only. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -10811,7 +10811,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Perfboard / stripboard / PCB (Prototyping board) rated for Track/current design dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Perfboard / stripboard / PCB (Prototyping board) rated for Track/current design dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-216-jumper-wires-dupont",
@@ -10861,7 +10861,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Jumper wires Dupont (Male/female jumper) rated for Current rating depends on wire/gauge. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee.",
+    "description": "Genuine Jumper wires Dupont (Male/female jumper) rated for Current rating depends on wire/gauge. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee.",
     "badge": "Essential"
   },
   {
@@ -10912,7 +10912,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Screw terminal blocks (Wire termination) rated for Pitch and current rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Screw terminal blocks (Wire termination) rated for Pitch and current rating specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-218-jst-xh-ph-connectors",
@@ -10962,7 +10962,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine JST-XH / PH connectors (Wire-to-board) rated for Current and pitch specific. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine JST-XH / PH connectors (Wire-to-board) rated for Current and pitch specific. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-219-xt30-xt60-connectors",
@@ -11012,7 +11012,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine XT30 / XT60 connectors (High-current DC) rated for Current rating by genuine connector and wire. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine XT30 / XT60 connectors (High-current DC) rated for Current rating by genuine connector and wire. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-220-usb-uart-cp2102-ch340-ft232",
@@ -11062,7 +11062,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine USB-UART CP2102 / CH340 / FT232 (USB serial bridge) rated for 3.3/5 V logic options; verify jumper. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine USB-UART CP2102 / CH340 / FT232 (USB serial bridge) rated for 3.3/5 V logic options; verify jumper. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-221-logic-level-shifter-bss138",
@@ -11112,7 +11112,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Logic level shifter BSS138 (Bidirectional I2C shifter) rated for Low-voltage logic; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Logic level shifter BSS138 (Bidirectional I2C shifter) rated for Low-voltage logic; board dependent. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-222-microsd-module",
@@ -11162,7 +11162,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine MicroSD module (Storage interface) rated for 3.3 V card; level-shifted boards vary. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine MicroSD module (Storage interface) rated for 3.3 V card; level-shifted boards vary. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-223-camera-ov2640-ov5640",
@@ -11212,7 +11212,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Camera OV2640 / OV5640 (Image sensor) rated for Module-specific; often 3.3 V domain. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Camera OV2640 / OV5640 (Image sensor) rated for Module-specific; often 3.3 V domain. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-224-rtc-ds3231",
@@ -11262,7 +11262,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine RTC DS3231 (Real-time clock) rated for 2.3\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine RTC DS3231 (Real-time clock) rated for 2.3\u20135.5 V. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-225-buzzer-activepassive",
@@ -11312,7 +11312,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Buzzer active/passive (Sounder) rated for 3.3/5/12 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Buzzer active/passive (Sounder) rated for 3.3/5/12 V variants. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-226-cooling-fan-51224-v",
@@ -11362,7 +11362,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Cooling fan 5/12/24 V (Brushless DC fan) rated for Rated voltage printed on fan. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Cooling fan 5/12/24 V (Brushless DC fan) rated for Rated voltage printed on fan. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-227-heatsink-thermal-pad",
@@ -11412,7 +11412,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Heatsink / thermal pad (Thermal management) rated for No voltage; size and thermal resistance matter. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Heatsink / thermal pad (Thermal management) rated for No voltage; size and thermal resistance matter. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   },
   {
     "id": "prt-228-enclosure-ip-rated",
@@ -11462,7 +11462,7 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       "Anti-Static Sealed Moisture-Barrier Protective Packaging",
       "Partsly Quality Inspection QC Pass Stamp"
     ],
-    "description": "Genuine Enclosure IP-rated (Mechanical protection) designed for rugged mechanical and environmental protection. Procured for Indian makers, engineering labs, and R&D prototyping. Ships pan-India with same-day dispatch and 100% silicon authenticity guarantee."
+    "description": "Genuine Enclosure IP-rated (Mechanical protection) designed for rugged mechanical and environmental protection. Procured for Indian makers, engineering labs, and R&D prototyping. Dispatches locally across Hyderabad with same-day dispatch and 100% silicon authenticity guarantee."
   }
 ];
 

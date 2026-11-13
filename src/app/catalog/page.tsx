@@ -180,7 +180,7 @@ function CatalogContent() {
           </div>
           <div>
             <span className="text-xs font-heading font-bold text-[#171717] block">{toastMessage}</span>
-            <span className="text-[10px] text-[#525252]">Ready for instant pan-India dispatch</span>
+            <span className="text-[10px] text-[#525252]">Ready for instant Hyderabad dispatch</span>
           </div>
           <button
             onClick={() => setIsCartOpen(true)}
@@ -204,7 +204,7 @@ function CatalogContent() {
           </div>
           <div className="hidden sm:flex items-center gap-2 text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex-shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Express Pan-India Dispatch</span>
+            <span>Express Hyderabad Dispatch</span>
           </div>
         </div>
       </div>

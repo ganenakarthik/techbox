@@ -35,15 +35,15 @@
 - **Turnkey Assembly**: Configure complete embedded systems with firmware pre-flashing and customized 3D enclosures.
 - **Studio URL**: https://partsly.in/build
 
-## Logistics & Pan-India Dispatch
+## Logistics & Hyderabad Dispatch
 - **Fulfillment Center**: Madhapur, Hyderabad, Telangana – 500081, India
 - **Dispatch Cutoff**: 4:00 PM IST (Mon–Sat)
 - **Courier Partners**: Blue Dart, Delhivery, DTDC, India Post Speed Post.
 - **Courier Transit Times**:
   - Metro Tier (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad, Pune, Kolkata): 24–48 hours (1–2 business days).
-  - Pan-India Tier: 2–4 business days.
+  - Hyderabad Tier: 2–4 business days.
 - **Packaging**: Moisture-sealed anti-static ESD shielding on all ICs and boards.
-- **Shipping Rates**: Standard ₹49 across India; FREE shipping on orders above ₹1,000.
+- **Shipping Rates**: Standard ₹49 across Hyderabad; FREE shipping on orders above ₹1,000.
 - **Order Tracking**: https://partsly.in/orders
 
 ## Payment & Invoicing

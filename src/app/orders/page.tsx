@@ -320,7 +320,7 @@ function OrdersContent() {
                   3
                 </div>
                 <div>
-                  <div className="font-bold text-[#171717]">Express Pan-India</div>
+                  <div className="font-bold text-[#171717]">Express Hyderabad</div>
                   <div className="text-[10px] text-[#737373]">Air Courier Dispatched</div>
                 </div>
               </div>
@@ -421,7 +421,7 @@ function OrdersContent() {
                   3
                 </div>
                 <div>
-                  <div className="font-bold text-[#171717]">Express Pan-India</div>
+                  <div className="font-bold text-[#171717]">Express Hyderabad</div>
                   <div className="text-[10px] text-[#737373]">Air Courier Dispatched</div>
                 </div>
               </div>
@@ -727,7 +727,7 @@ function OrdersContent() {
                           <span className="font-semibold text-neutral-800">₹{(order.gstAmount || Math.round((order.subtotal || 0) * 0.18)).toLocaleString("en-IN")}</span>
                         </div>
                         <div className="flex justify-between text-[11px]">
-                          <span className="text-neutral-500">Pan-India Courier Shipping:</span>
+                          <span className="text-neutral-500">Hyderabad Courier Shipping:</span>
                           <span className="font-semibold text-emerald-700">{order.shippingFee === 0 ? "FREE" : `₹${order.shippingFee}`}</span>
                         </div>
                         <div className="flex justify-between text-xs pt-1 border-t border-neutral-200 font-extrabold text-[#171717]">

@@ -405,7 +405,7 @@ export default function CartPage() {
             <div className="flex justify-between items-center text-[#525252]">
               <span className="font-heading font-medium">Estimated Delivery:</span>
               <strong className="text-[#171717] font-heading font-bold">
-                {isPaid || isCod ? "2–4 Business Days (Pan-India Tracked Express)" : "Scheduled upon payment verification"}
+                {isPaid || isCod ? "2–4 Business Days (Hyderabad Tracked Express)" : "Scheduled upon payment verification"}
               </strong>
             </div>
             <div className="flex justify-between items-center text-[#525252]">
@@ -668,7 +668,7 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-heading font-bold">
                     <Truck className="w-4 h-4 text-emerald-600" />
-                    <span>Pan-India Doorstep Delivery</span>
+                    <span>Hyderabad Doorstep Delivery</span>
                   </div>
                 </div>
 

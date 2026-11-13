@@ -71,7 +71,7 @@ export default function PCBPage() {
                 <span>Lead Time SLA Transparency</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                Fabrication requires <strong>48–72 hours</strong> (imaging, etching, lamination, and flying probe test). Once QA approves the board, dispatch occurs immediately; courier transit (24–48h Metro / 2–4 days Pan-India) applies subsequently.
+                Fabrication requires <strong>48–72 hours</strong> (imaging, etching, lamination, and flying probe test). Once QA approves the board, dispatch occurs immediately; courier transit (24–48h Hyderabad local) applies subsequently.
               </p>
             </div>
           </div>
