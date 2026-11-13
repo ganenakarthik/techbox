@@ -139,7 +139,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
             {
               id: "prt-001-arduino-uno-r3",
               name: "Arduino UNO R3",
-              price: 477,
+              price: 549,
               quantity: 1,
             },
           ],
@@ -174,7 +174,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
             {
               id: "prt-001-arduino-uno-r3",
               name: "Arduino UNO R3",
-              price: 477,
+              price: 549,
               quantity: 1,
             },
           ],
@@ -202,7 +202,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
             json: async () => ({
               id: paymentId,
               order_id: gatewayOrderId,
-              amount: 52600, // ₹477 + ₹49 standard shipping
+              amount: 59800, // ₹549 + ₹49 standard shipping
               currency: "INR",
               status: "captured",
             }),
@@ -237,7 +237,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
               {
                 id: "prt-001-arduino-uno-r3",
                 name: "Arduino UNO R3",
-                price: 477,
+                price: 549,
                 quantity: 1,
               },
             ],
@@ -295,7 +295,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
         customerName: "Idempotency Test User",
         email: "idem@test.com",
         address: "Electronics Lab, Hyderabad",
-        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 477, quantity: 1 }],
+        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 549, quantity: 1 }],
         subtotal: 477,
         gstAmount: 86,
         shippingFee: 49,
@@ -370,7 +370,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
         customerName: "Duplicate Test Customer",
         email: "dup@test.com",
         address: "Bangalore Lab",
-        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 477, quantity: 1 }],
+        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 549, quantity: 1 }],
         subtotal: 477,
         gstAmount: 86,
         shippingFee: 49,
@@ -383,7 +383,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
         customerName: "Duplicate Test Customer",
         email: "dup@test.com",
         address: "Bangalore Lab",
-        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 477, quantity: 1 }],
+        items: [{ id: "prt-001-arduino-uno-r3", name: "Arduino Uno", price: 549, quantity: 1 }],
         subtotal: 477,
         gstAmount: 86,
         shippingFee: 49,
@@ -413,7 +413,7 @@ describe("Phase 1 Remediation: Security & Payment Integrity Test Suite", () => {
             {
               id: "prt-001-arduino-uno-r3",
               name: "Arduino UNO R3",
-              price: 477,
+              price: 549,
               quantity: 1,
             },
           ],

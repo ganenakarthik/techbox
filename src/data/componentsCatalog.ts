@@ -34,10 +34,10 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
     "category": "Development Boards",
     "manufacturer": "Arduino",
     "sku": "PRT-001",
-    "price": 477,
-    "originalPrice": 644,
+    "price": 549,
+    "originalPrice": 799,
     "stock": "In Stock",
-    "inStockCount": 161,
+    "inStockCount": 310,
     "specs": "ATmega328P \u00b7 5 V board; 16 MHz",
     "rating": 0,
     "reviewCount": 0,
@@ -47,17 +47,17 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       {
         "minQty": 1,
         "maxQty": 9,
-        "pricePerUnit": 477
+        "pricePerUnit": 549
       },
       {
         "minQty": 10,
         "maxQty": 49,
-        "pricePerUnit": 448.0
+        "pricePerUnit": 499.0
       },
       {
         "minQty": 50,
         "maxQty": null,
-        "pricePerUnit": 420.0
+        "pricePerUnit": 449.0
       }
     ],
     "techSpecs": {
@@ -334,14 +334,14 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
   },
   {
     "id": "prt-007-esp32-devkit-v1-wroom-32",
-    "name": "ESP32 DevKit V1 / WROOM-32",
+    "name": "ESP32 DevKit V1 / WROOM-32D",
     "category": "Development Boards",
     "manufacturer": "Espressif Systems",
     "sku": "PRT-007",
-    "price": 434,
-    "originalPrice": 586,
+    "price": 349,
+    "originalPrice": 499,
     "stock": "In Stock",
-    "inStockCount": 227,
+    "inStockCount": 480,
     "specs": "ESP32 \u00b7 3.3 V logic; dev board commonly USB 5 V",
     "rating": 0,
     "reviewCount": 0,
@@ -351,17 +351,17 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       {
         "minQty": 1,
         "maxQty": 9,
-        "pricePerUnit": 434
+        "pricePerUnit": 349
       },
       {
         "minQty": 10,
         "maxQty": 49,
-        "pricePerUnit": 408.0
+        "pricePerUnit": 319.0
       },
       {
         "minQty": 50,
         "maxQty": null,
-        "pricePerUnit": 382.0
+        "pricePerUnit": 289.0
       }
     ],
     "techSpecs": {
@@ -789,14 +789,14 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
   },
   {
     "id": "prt-016-raspberry-pi-4-5",
-    "name": "Raspberry Pi 4 / 5",
+    "name": "Raspberry Pi 4 Model B (4GB RAM)",
     "category": "Development Boards",
     "manufacturer": "Raspberry Pi",
     "sku": "PRT-016",
-    "price": 8850,
-    "originalPrice": 11948,
+    "price": 5499,
+    "originalPrice": 6499,
     "stock": "In Stock",
-    "inStockCount": 189,
+    "inStockCount": 142,
     "specs": "Broadcom application processor \u00b7 5 V USB-C supply; GPIO 3.3 V",
     "rating": 0,
     "reviewCount": 0,
@@ -806,17 +806,17 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
       {
         "minQty": 1,
         "maxQty": 9,
-        "pricePerUnit": 8850
+        "pricePerUnit": 5499
       },
       {
         "minQty": 10,
         "maxQty": 49,
-        "pricePerUnit": 8319.0
+        "pricePerUnit": 5199.0
       },
       {
         "minQty": 50,
         "maxQty": null,
-        "pricePerUnit": 7788.0
+        "pricePerUnit": 4899.0
       }
     ],
     "techSpecs": {

@@ -38,11 +38,11 @@ describe("Server-Side Razorpay Order Creation Engine (/api/payments/razorpay-ord
     expect(data.success).toBe(true);
     expect(data.orderId).toBeDefined();
 
-    // The server must reject ₹1 and authoritatively use genuine catalog price ₹434
-    expect(data.pricing.subtotalRupees).toBe(434);
-    // Subtotal = 43400 paise (GST-inclusive), Shipping = ₹49 (4900 paise)
-    // Grand total = 43400 + 4900 = 48300 paise (no double GST charging)
-    expect(data.amount).toBe(48300);
+    // The server must reject ₹1 and authoritatively use genuine catalog price ₹349
+    expect(data.pricing.subtotalRupees).toBe(349);
+    // Subtotal = 34900 paise (GST-inclusive), Shipping = ₹49 (4900 paise)
+    // Grand total = 34900 + 4900 = 39800 paise (no double GST charging)
+    expect(data.amount).toBe(39800);
     expect(data.currency).toBe("INR");
   });
 });
