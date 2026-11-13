@@ -25,7 +25,7 @@ export default function TermsPage() {
         <section className="space-y-2">
           <h2 className="text-base font-bold text-[var(--text)]">1. Platform Operations</h2>
           <p className="text-[var(--muted)]">
-            By accessing partsly.in or placing an order, you agree to these Terms. Partsly provides factory-direct electronic components, rapid 1-6 layer custom PCB fabrication, high-precision FDM/SLA 3D printing, and engineering project prototyping.
+            By accessing partsly.in or placing an order, you agree to these Terms. Partsly Technologies (trading as &quot;Partsly&quot;) operates this platform to provide factory-direct electronic components, rapid 1-6 layer custom PCB fabrication, high-precision FDM/SLA 3D printing, and engineering project prototyping across India.
           </p>
         </section>
 
@@ -45,17 +45,25 @@ export default function TermsPage() {
           </ul>
         </section>
 
-        <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">4. Payments & Invoicing</h2>
+        <section className="space-y-3">
+          <h2 className="text-base font-bold text-[var(--text)]">4. Statutory Taxation &amp; GST Invoicing</h2>
           <p className="text-[var(--muted)]">
-            All transactions are processed in Indian Rupees (INR) with integrated 18% GST. Payment is accepted via UPI (with verifiable 12-digit UTR transaction reference) and online payment gateways. Official GST tax invoices with HSN codes are generated for all orders.
+            All prices and quotations are denominated in Indian Rupees (INR) and comply with statutory Goods and Services Tax (GST) regulations under the following harmonized classifications:
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-[var(--muted)] text-xs">
+            <li><strong className="text-[var(--text)]">HSN 85423100:</strong> Electronic integrated circuits, microcontrollers (ESP32, RP2040, STM32), and logic processor boards.</li>
+            <li><strong className="text-[var(--text)]">HSN 85340000:</strong> Bare Printed Circuit Boards (PCBs) and copper-clad laminates.</li>
+            <li><strong className="text-[var(--text)]">SAC 998898:</strong> Additive manufacturing, 3D printing fabrication, and prototyping job-work services.</li>
+          </ul>
+          <p className="text-[var(--muted)] text-xs">
+            Official GST tax invoices featuring statutory CGST/SGST (for intra-state Telangana consignments) or IGST (for inter-state dispatches) are generated and made available on the customer order tracking portal immediately upon payment settlement. B2B buyers may input their company GSTIN during checkout to claim statutory Input Tax Credit (ITC).
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="text-base font-bold text-[var(--text)]">5. Limitation of Liability</h2>
           <p className="text-[var(--muted)]">
-            Partsly components and prototyping services are designed for commercial R&amp;D, academic research, and hardware innovation. Partsly is not liable for indirect damages arising from circuit miswiring, incorrect supply voltages, or reverse polarity connection by the user.
+            Partsly Technologies components and prototyping services are designed for commercial R&amp;D, academic research, and hardware innovation. Partsly Technologies is not liable for indirect damages arising from circuit miswiring, incorrect supply voltages, or reverse polarity connection by the user.
           </p>
         </section>
 

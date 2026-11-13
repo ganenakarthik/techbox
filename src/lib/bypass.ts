@@ -1,10 +1,10 @@
 function getBypassSecret(): string {
   const secret = process.env.MAINTENANCE_SIGNING_SECRET || process.env.MAINTENANCE_PASSKEY;
   if (!secret) {
-    if (process.env.NODE_ENV === "production") {
-      throw new Error("MAINTENANCE_SIGNING_SECRET or MAINTENANCE_PASSKEY must be configured for bypass tokens in production.");
+    if (process.env.NODE_ENV !== "test") {
+      throw new Error("MAINTENANCE_SIGNING_SECRET or MAINTENANCE_PASSKEY must be configured for bypass tokens.");
     }
-    return "PARTSLY_DEV_FALLBACK_BYPASS_SECRET_32_CHARS_MIN";
+    return "PARTSLY_TEST_MOCK_SIGNING_SECRET_32_CHARS_MIN";
   }
   return secret;
 }

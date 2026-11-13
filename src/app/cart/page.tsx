@@ -453,7 +453,7 @@ export default function CartPage() {
               Your Hardware Cart is Empty
             </h2>
             <p className="text-xs sm:text-sm text-[#737373] max-w-sm mx-auto font-sans mt-2 leading-relaxed">
-              Explore authentic microcontrollers, tested sensors, precision robotics parts, and custom 48hr PCB fabrication ready for express dispatch.
+              Explore authentic microcontrollers, tested sensors, precision robotics parts, and custom 48–72hr PCB fabrication ready for express dispatch.
             </p>
           </div>
 
@@ -1027,6 +1027,11 @@ export default function CartPage() {
                     <span>GST Invoiced</span>
                   </div>
                 </div>
+
+                {/* Contracting Seller Statutory Disclosure */}
+                <div className="pt-2.5 pb-1 border-t border-[#171717]/6 text-center text-[11px] text-[#525252] font-sans">
+                  <span>Contracting Seller: <strong className="text-[#171717] font-semibold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India</span>
+                </div>
               </div>
             </form>
           </div>
@@ -1227,6 +1232,9 @@ export default function CartPage() {
                   <span className="tabular-nums text-2xl font-black text-[#FF6A00] price-scannable">
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
+                </div>
+                <div className="pt-2 text-center text-[10px] text-[#737373] font-sans">
+                  Fulfillment &amp; Invoicing by <strong className="text-[#171717] font-semibold">Partsly Technologies</strong>
                 </div>
               </div>
             </div>

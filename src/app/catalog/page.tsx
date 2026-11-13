@@ -81,7 +81,7 @@ function CatalogContent() {
     fetch("/api/products?limit=300")
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && Array.isArray(data.products) && data.products.length > 0) {
+        if (data.success && Array.isArray(data.products) && data.products.length >= COMPONENTS_CATALOG.length) {
           setProductsList(data.products);
         }
       })

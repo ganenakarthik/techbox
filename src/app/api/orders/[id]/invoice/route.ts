@@ -22,29 +22,50 @@ export async function GET(
       );
     }
 
-    // 1. Session Authentication Check
-    const { session, errorResponse } = await requireAuth(request);
-    if (errorResponse) return errorResponse;
+    const { searchParams } = new URL(request.url);
+    const guestEmail = searchParams.get("email");
 
-    // 2. Fetch Order from DB
+    // 1. Fetch Order from DB
     const order = await getOrderByIdFromDB(orderId);
     if (!order) {
+      // If neither guest match nor order exists, enforce auth first if not guest
+      if (!guestEmail) {
+        const { session, errorResponse } = await requireAuth(request);
+        if (errorResponse) return errorResponse;
+      }
       return NextResponse.json(
         { success: false, message: "Order not found." },
         { status: 404 }
       );
     }
 
-    // 3. IDOR Prevention: Only order owner or admin can access invoice
-    const isOwner =
-      (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
-      (order.userId && order.userId === session.user.id);
+    // 2. Authorization: Guest Billing Email OR Active User Session
+    let isAuthorized = false;
+    let actorEmail: string | null = null;
+    let actorId: string | null = null;
 
-    if (!isOwner && !session.isAdmin) {
+    if (guestEmail && order.email && order.email.toLowerCase() === sanitizeInput(guestEmail.trim().toLowerCase())) {
+      isAuthorized = true;
+      actorEmail = order.email;
+      actorId = "GUEST_VERIFIED";
+    } else {
+      const { session, errorResponse } = await requireAuth(request);
+      if (errorResponse) return errorResponse;
+      actorEmail = session.user.email;
+      actorId = session.user.id;
+      const isOwner =
+        (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
+        (order.userId && order.userId === session.user.id);
+      if (isOwner || session.isAdmin) {
+        isAuthorized = true;
+      }
+    }
+
+    if (!isAuthorized) {
       await recordSecurityEvent({
         eventType: "IDOR_ATTEMPT_BLOCKED",
-        actorEmail: session.user.email,
-        actorId: session.user.id,
+        actorEmail: actorEmail,
+        actorId: actorId,
         targetUserId: order.userId || null,
         ip: clientIp,
         details: `Unauthorized invoice access attempt for order ${orderId}`,
@@ -128,9 +149,10 @@ export async function GET(
     <div class="header">
       <div>
         <div class="brand">partsly<span>.in</span> <span class="badge">ORIGINAL TAX INVOICE</span></div>
-        <p style="margin: 6px 0 2px 0; font-size: 12px; font-weight: 700;">PARTSLY TECHNOLOGIES PRIVATE LIMITED</p>
-        <p style="margin: 0; font-size: 11px; color: #6b7280;">Madhapur, Hyderabad, Telangana - 500081, India</p>
-        <p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State Code:</strong> 36 (Telangana) • <strong>GSTIN:</strong> 36AABCP1234F1Z5</p>
+        <p style="margin: 6px 0 2px 0; font-size: 12px; font-weight: 700;">PARTSLY TECHNOLOGIES</p>
+        <p style="margin: 0; font-size: 11px; color: #4b5563;"><strong>Contracting Seller:</strong> Partsly Technologies</p>
+        <p style="margin: 1px 0; font-size: 11px; color: #6b7280;">Madhapur, Hyderabad, Telangana - 500081, India</p>
+        ${process.env.COMPANY_GSTIN ? `<p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State Code:</strong> 36 (Telangana) • <strong>GSTIN:</strong> ${process.env.COMPANY_GSTIN}</p>` : `<p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State:</strong> Telangana (State Code: 36)</p>`}
       </div>
       <div style="text-align: right; font-size: 12px;">
         <div><strong>Invoice No:</strong> <span style="font-family: monospace;">${invoiceNo}</span></div>
@@ -217,11 +239,12 @@ export async function GET(
         utrNumber: order.utrNumber,
         status: order.status,
         company: {
-          name: "PARTSLY TECHNOLOGIES PRIVATE LIMITED",
+          name: "PARTSLY TECHNOLOGIES",
+          contractingSeller: "Partsly Technologies",
           location: "Hyderabad, Telangana, India",
           stateCode: "36",
           stateName: "Telangana",
-          gstin: "36AABCP1234F1Z5",
+          ...(process.env.COMPANY_GSTIN ? { gstin: process.env.COMPANY_GSTIN } : {}),
         },
         items: order.items,
       },

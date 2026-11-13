@@ -46,11 +46,22 @@ export default function PrivacyPage() {
           </p>
         </section>
 
-        <section className="space-y-2">
+        <section className="space-y-3">
           <h2 className="text-base font-bold text-[var(--text)]">4. Intellectual Property & Customer Design Privacy</h2>
           <p className="text-[var(--muted)]">
-            Any Gerber circuit board layout, CAD model, 3D STL file, or firmware uploaded to Partsly remains 100% your exclusive intellectual property. We do not inspect, reuse, or share client design files with unauthorized third parties.
+            Any Gerber circuit board layout, CAD model, 3D STL file, or firmware uploaded to Partsly remains 100% your exclusive intellectual property. We do not sell, publicize, or reuse client design files.
           </p>
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-2 text-xs">
+            <h3 className="font-bold text-[var(--text)]">Fabrication &amp; CAD Data Governance Framework:</h3>
+            <ul className="list-disc pl-5 space-y-1.5 text-[var(--muted)]">
+              <li><strong className="text-[var(--text)]">Storage Infrastructure &amp; Encryption:</strong> Uploaded CAD archives are stored in isolated encrypted cloud buckets utilizing AES-256 server-side encryption at rest and TLS 1.3 in transit, with SHA-256 checksums to verify payload integrity.</li>
+              <li><strong className="text-[var(--text)]">Access Controls &amp; NDAs:</strong> Access is strictly restricted to certified CAM/DFM engineers under binding non-disclosure agreements (NDAs) solely for pre-flight design rule checking (DRC) and machine tooling generation.</li>
+              <li><strong className="text-[var(--text)]">Manufacturing Partner Transmission:</strong> When dispatched to our domestic IPC Class 2 fabrication partners in Hyderabad/Bengaluru, files are transmitted exclusively over encrypted private links under bilateral NDAs.</li>
+              <li><strong className="text-[var(--text)]">Retention &amp; Auto-Purge:</strong> Manufacturing geometry archives are retained for exactly 30 calendar days following parcel delivery to service potential warranty re-spins and tolerance claims, after which CAD files are permanently purged from active storage.</li>
+              <li><strong className="text-[var(--text)]">Right to Immediate Deletion:</strong> Customers may request immediate, permanent deletion of their design assets at any time prior to the 30-day window by emailing <span className="font-mono text-[var(--accent)] font-bold">support@partsly.in</span> with their Order ID.</li>
+              <li><strong className="text-[var(--text)]">Automated Security Scanning:</strong> All incoming archives undergo automated MIME type verification, zip-bomb decompression protection, and heuristic malware analysis prior to ingestion into our engineering queue.</li>
+            </ul>
+          </div>
         </section>
 
         <section className="space-y-2">
@@ -61,7 +72,7 @@ export default function PrivacyPage() {
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
             <p className="font-bold text-[var(--text)]">Grievance Officer: Ganen Karthik</p>
             <p className="text-[var(--muted)]">Email: <span className="font-mono text-[var(--accent)]">grievance@partsly.in</span> / <span className="font-mono text-[var(--accent)]">support@partsly.in</span></p>
-            <p className="text-[var(--muted)]">Location: Hyderabad, Telangana, India</p>
+            <p className="text-[var(--muted)]">Operating Entity: Partsly Technologies &bull; Hyderabad, Telangana, India</p>
           </div>
         </section>
 

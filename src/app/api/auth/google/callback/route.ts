@@ -23,7 +23,8 @@ function isStateValid(state: string | null, storedCookieState: string | undefine
       const timestamp = parseInt(timestampStr, 10);
       // Valid for 15 minutes
       if (!isNaN(timestamp) && Date.now() - timestamp < 15 * 60 * 1000) {
-        const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "partsly-oauth-secret";
+        const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+        if (!hmacSecret || hmacSecret.length < 16) return false;
         const payload = `${nonce}_${timestampStr}`;
         const expectedSig = crypto.createHmac("sha256", hmacSecret).update(payload).digest("hex");
         const sigBuf = Buffer.from(sig);
@@ -47,14 +48,12 @@ export async function GET(req: NextRequest) {
   const errorDescription = searchParams.get("error_description");
 
   const storedState = req.cookies.get("partsly_google_state")?.value;
-  const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-  const isLocal = host.includes("localhost") || host.includes("127.0.0.1");
-  const isPartsly = host.includes("partsly.in");
+  const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
+  const cleanHost = rawHost.split(":")[0].toLowerCase();
+  const isLocalHost = cleanHost === "localhost" || cleanHost === "127.0.0.1";
 
-  const appUrl = isPartsly
-    ? "https://partsly.in"
-    : isLocal
-    ? `http://${host}`
+  const appUrl = isLocalHost
+    ? `http://${rawHost}`
     : (process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in");
 
   if (error) {

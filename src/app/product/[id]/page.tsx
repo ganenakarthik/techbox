@@ -29,7 +29,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const product = getProductById(resolvedParams.id);
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
-  const [activeTab, setActiveTab] = useState<"overview" | "specs" | "pinout" | "datasheet" | "reviews">("overview");
+  const [activeTab, setActiveTab] = useState<"overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews">("overview");
   const [viewerMode, setViewerMode] = useState<"photo" | "pinout">("photo");
   const [selectedThumb, setSelectedThumb] = useState(0);
   const [qty, setQty] = useState(1);
@@ -153,9 +153,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
   const hasPinout = product.category === "Development Boards" || product.category === "Microcontrollers";
   const hasDatasheet = Boolean(product.datasheetUrl);
 
-  const availableTabs: { id: "overview" | "specs" | "pinout" | "datasheet" | "reviews"; label: string }[] = [
+  const availableTabs: { id: "overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews"; label: string }[] = [
     { id: "overview", label: "Overview" },
     { id: "specs", label: "Specifications" },
+    { id: "authenticity", label: "Authenticity & Warranty" },
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
     ...(hasDatasheet ? [{ id: "datasheet" as const, label: "Datasheet" }] : []),
     { id: "reviews", label: product.reviewCount ? `Reviews (${product.reviewCount})` : "Reviews" },
@@ -385,7 +386,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
             {/* Short Tech Description */}
             <p className="text-xs text-[#5e5e64] leading-relaxed font-['Inter']">
-              The ESP32 Dev Board is a powerful, low-cost microcontroller with built-in Wi-Fi and Bluetooth. Perfect for IoT, robotics, wearables and more.
+              {product.description || product.specs || "Authentic electronic component procured for Indian makers, engineering labs, and R&D prototyping."}
             </p>
 
             {/* Reference Feature Badges */}
@@ -573,8 +574,50 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
                   <div className="text-xs space-y-0.5">
                     <p className="font-['Space_Grotesk'] font-bold text-[#101010]">Partsly Genuine Hardware Assurance</p>
                     <p className="text-[#5e5e64]">
-                      Sourced directly from authorized manufacturers and verified lab reels. Shipped from our fulfillment hub in Hyderabad (36 TG) with full GST tax invoice.
+                      Procured through verified authorized distribution channels and inspected inventory reels. Shipped from our fulfillment hub in Hyderabad (36 TG) with full GST tax invoice.
                     </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "authenticity" && (
+              <div className="max-w-2xl bg-white rounded-2xl border border-[#e7e9ed] overflow-hidden text-xs">
+                <div className="p-4 bg-[#FFF8F2] border-b border-[#e7e9ed] flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#ff6a00]" />
+                  <div>
+                    <h4 className="font-['Space_Grotesk'] font-bold text-[#101010]">
+                      Authenticity, Origin &amp; Warranty Standards
+                    </h4>
+                    <p className="text-[11px] text-[#5e5e64]">
+                      Every component sold on Partsly adheres to verified semiconductor procurement protocols.
+                    </p>
+                  </div>
+                </div>
+                <div className="divide-y divide-[#e7e9ed]">
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Original Manufacturer</span>
+                    <span className="text-[#101010] font-bold font-mono">{product.manufacturer}</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Supply Channel</span>
+                    <span className="text-[#101010] font-bold">Authorized Franchised Distributors &amp; Factory Reels</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Hardware Classification</span>
+                    <span className="text-[#101010] font-bold">Genuine Silicon IC on Verified Production DevKit</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Incoming Testing Protocol</span>
+                    <span className="text-[#101010] font-bold">40x Optical Laser Marking Check &amp; Pin Continuity Audit</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Warranty Provider</span>
+                    <span className="text-[#101010] font-bold text-[#ff6a00]">7-Day Dead-On-Arrival (DOA) Replacement by Partsly</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Statutory Tax Invoice</span>
+                    <span className="text-[#101010] font-bold font-mono">18% GST Input Tax Credit (HSN: 85423100)</span>
                   </div>
                 </div>
               </div>

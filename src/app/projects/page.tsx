@@ -445,6 +445,17 @@ void loop() {
                         </span>
                       </div>
                       
+                      {/* AI Status & Safety Badge */}
+                      {msg.isInitial ? (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-blue-500/10 border border-blue-400/30 text-blue-300 text-[10px] font-heading font-bold w-fit">
+                          <span>Interactive Demonstration Example</span>
+                        </div>
+                      ) : (
+                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-300 text-[10px] font-heading font-bold w-fit">
+                          <span>AI Architecture Suggestion &bull; Always verify pinouts with official manufacturer datasheet</span>
+                        </div>
+                      )}
+
                       {/* Message Prose */}
                       <RexFormattedMessage content={msg.text} variant="dark" />
 
@@ -676,11 +687,11 @@ void loop() {
                   <h2 className="font-['Space_Grotesk'] text-2xl font-bold text-[#161c27]">Project Builder</h2>
                 </div>
                 <span className="px-3 py-1 bg-[#e9edfe] text-[#161c27] text-xs font-['Space_Grotesk'] font-bold rounded-full">
-                  42 Verified Kits
+                  {PROJECT_RECIPES.length} Bench-Tested Blueprints
                 </span>
               </div>
               <p className="text-xs text-[#5e5e64] leading-relaxed">
-                Select a verified recipe. Every project includes circuit schematics, plug-and-play wiring instructions, and 1-click cart packaging.
+                Select a bench-tested hardware recipe. Every blueprint is validated on the test bench for logic voltage levels, pin safety, and firmware library support, with 1-click bundled cart packaging.
               </p>
 
               {/* Search & Filter Badges */}
@@ -697,7 +708,7 @@ void loop() {
                 </div>
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
                   {[
-                    { id: "all", label: "All (42)" },
+                    { id: "all", label: `All (${PROJECT_RECIPES.length})` },
                     { id: "esp32", label: "ESP32" },
                     { id: "nodemcu", label: "NodeMCU" },
                     { id: "robotics", label: "Robotics" },
@@ -817,79 +828,85 @@ void loop() {
           </div>
         </div>
 
-        {/* Community Built with Rex AI Showcase */}
+        {/* Illustrative Engineering Use-Cases & Problem Solvers */}
         <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-[#dee2f2]/60 flex flex-col gap-4 mt-2">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dee2f2]/60 pb-3">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-[#ff6a00]" />
-              <h2 className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">Community Built with Rex AI</h2>
+              <h2 className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">
+                Illustrative Engineering Use-Cases &amp; Problem Solvers
+              </h2>
             </div>
-            <Link href="/catalog" className="text-xs font-['Space_Grotesk'] font-bold text-[#a14000] hover:underline flex items-center gap-1">
-              Explore Maker Showcase
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
+            <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#B33E00] bg-[#FFF0E4] px-2.5 py-1 rounded-full border border-[#FF6A00]/20 w-fit">
+              Demonstration Scenarios &bull; Not Verified Customer Endorsements
+            </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-2">
-            <div className="p-4 bg-[#f1f3ff] rounded-xl flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#e3e8f8] flex items-center justify-center font-bold text-[#161c27]">
-                  AR
+          <p className="text-xs text-[#5e5e64] leading-relaxed">
+            The scenarios below illustrate how Rex AI and Partsly&apos;s hardware blueprints assist engineers and makers in resolving real-world hardware integration bottlenecks:
+          </p>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-1">
+            <div className="p-4 bg-[#f8f9fb] rounded-xl flex flex-col justify-between gap-3 border border-[#dee2f2]/60">
+              <div className="space-y-1.5">
+                <div className="inline-block text-[10px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                  Scenario 01 &bull; Bus Collision
                 </div>
-                <div>
-                  <div className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">Ananya R.</div>
-                  <div className="text-[11px] text-[#5e5e64]">IIT Madras Robotics Club</div>
-                </div>
+                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                  SPI Chip-Select (CS) Pin Arbitration
+                </h4>
+                <p className="text-xs text-[#5a4136] leading-relaxed">
+                  Resolving SPI bus collisions when cascading multiple MCP2515 CAN transceivers and SD card modules on an ESP32 by isolating CS pins to distinct GPIOs and calculating required MISO pull-up resistances.
+                </p>
               </div>
-              <p className="text-xs text-[#5a4136] italic leading-relaxed">
-                &ldquo;Rex solved my SPI bus conflict with multiple MCP2515 CAN controllers in 30 seconds. The autogenerated pin mapping saved our formula student telemetry system.&rdquo;
-              </p>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Project: Formula Student Telemetry</span>
+                <span>Simulated Blueprint: Formula Telemetry CAN</span>
               </div>
             </div>
 
-            <div className="p-4 bg-[#f1f3ff] rounded-xl flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#e3e8f8] flex items-center justify-center font-bold text-[#161c27]">
-                  VK
+            <div className="p-4 bg-[#f8f9fb] rounded-xl flex flex-col justify-between gap-3 border border-[#dee2f2]/60">
+              <div className="space-y-1.5">
+                <div className="inline-block text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                  Scenario 02 &bull; Power Optimization
                 </div>
-                <div>
-                  <div className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">Vikram K.</div>
-                  <div className="text-[11px] text-[#5e5e64]">IoT Architect @ SolarGrid</div>
-                </div>
+                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                  FreeRTOS Deep-Sleep Transition
+                </h4>
+                <p className="text-xs text-[#5a4136] leading-relaxed">
+                  Refactoring polling sensor loops into FreeRTOS timer-driven task interrupts with ULP (Ultra-Low-Power) coprocessor wakeups, reducing idle current draw for solar remote nodes from 65mA to sub-15&micro;A.
+                </p>
               </div>
-              <p className="text-xs text-[#5a4136] italic leading-relaxed">
-                &ldquo;We converted our firmware from polling to FreeRTOS timer tasks using Rex&apos;s refactoring engine. Power consumption fell by 64% in sleep states.&rdquo;
-              </p>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Project: Solar Inverter Node</span>
+                <span>Simulated Blueprint: Solar Inverter Sensor</span>
               </div>
             </div>
 
-            <div className="p-4 bg-[#f1f3ff] rounded-xl flex flex-col justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#e3e8f8] flex items-center justify-center font-bold text-[#161c27]">
-                  DP
+            <div className="p-4 bg-[#f8f9fb] rounded-xl flex flex-col justify-between gap-3 border border-[#dee2f2]/60">
+              <div className="space-y-1.5">
+                <div className="inline-block text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                  Scenario 03 &bull; Voltage Safety
                 </div>
-                <div>
-                  <div className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">Devendra P.</div>
-                  <div className="text-[11px] text-[#5e5e64]">Maker Lab Bangalore</div>
-                </div>
+                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                  5V-to-3.3V Logic Level Translation
+                </h4>
+                <p className="text-xs text-[#5a4136] leading-relaxed">
+                  Safely interfacing 5V legacy Arduino shields with 3.3V modern microcontrollers (ESP32 / RP2040) using bidirectional MOSFET level shifters to prevent overvoltage gate breakdown on 3.3V silicon inputs.
+                </p>
               </div>
-              <p className="text-xs text-[#5a4136] italic leading-relaxed">
-                &ldquo;The 1-click cart assembly for kits is seamless. My students can order exactly the matched components without buying mismatched logic-level parts.&rdquo;
-              </p>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Project: Drone Flight Deck</span>
+                <span>Simulated Blueprint: Dual-Voltage Bridge</span>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+
+          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-800 font-sans flex items-center gap-2 mt-1">
+            <span className="font-bold shrink-0">⚠️ Transparency Notice:</span>
+            <span>The technical scenarios above are simulated engineering demonstrations highlighting Rex AI capabilities; they are not real customer endorsements.</span>
+          </div>
+        </div></div>
     </div>
   );
 }

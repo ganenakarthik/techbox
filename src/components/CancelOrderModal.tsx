@@ -43,7 +43,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
       const res = await fetch(`/api/orders/${order.id}/cancel`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason: fullReason }),
+        body: JSON.stringify({ reason: fullReason, email: order.email }),
       });
 
       const data = await res.json();

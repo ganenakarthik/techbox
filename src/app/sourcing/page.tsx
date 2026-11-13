@@ -16,7 +16,7 @@ export default function SourcingPage() {
             BOM Sourcing &amp; Volume RFQ Desk
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#525252] max-w-2xl font-sans leading-relaxed">
-            Submit Bill of Materials (BOM) spreadsheets for factory-direct component sourcing, reel packaging, volume discount tiers, and guaranteed lot traceability.
+            Submit Bill of Materials (BOM) spreadsheets for verified component sourcing, reel packaging, volume discount tiers, and guaranteed lot traceability.
           </p>
         </div>
 

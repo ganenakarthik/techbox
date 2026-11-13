@@ -313,7 +313,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("clone")
   ) {
     return {
-      reply: `Quality and warranty report, Captain! 🛡️⚡\n\n### 100% Genuine Silicon Guarantee:\n• Every microcontroller, sensor, and IC is sourced directly from certified manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments). No counterfeit clones!\n\n### 7-Day Hassle-Free Replacement:\n• If any component arrives Dead-On-Arrival (DOA) or damaged in transit, we will replace it immediately within 7 days — zero arguments.\n• Just reach out to \`support@partsly.in\` or message me with your Order ID, Captain!`,
+      reply: `Quality and warranty report, Captain! 🛡️⚡\n\n### 100% Genuine Silicon Guarantee:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments). No counterfeit clones!\n\n### 7-Day Hassle-Free Replacement:\n• If any component arrives Dead-On-Arrival (DOA) or damaged in transit, we will replace it immediately within 7 days — zero arguments.\n• Just reach out to \`support@partsly.in\` or message me with your Order ID, Captain!`,
       suggestions: [
         "Track Order Status",
         "Contact Human Support",
@@ -349,7 +349,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     };
   }
 
-  // 4. Pinout & GPIO & Hardware Specs Queries
+  // 4. Pinout & GPIO & Hardware Specs Queries (Board-Variant Specific)
   const isPinoutQuery =
     query.includes("pin") ||
     query.includes("pinout") ||
@@ -360,6 +360,37 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("spi bus") ||
     query.includes("hookup") ||
     query.includes("wire ");
+
+  if (isPinoutQuery && (query.includes("arduino") || query.includes("uno") || query.includes("atmega328"))) {
+    return {
+      reply: `Right on it, Captain! ⚡ Pinout briefing for **Arduino Uno R3 (ATmega328P)**:\n\n• **CRITICAL LOGIC LEVEL WARNING**: The Arduino Uno operates at **5V TTL logic**. Connecting sensitive 3.3V sensors (e.g. BME280, ESP8266, SD card modules) directly to 5V I/O will burn out their input stages! Always use a bi-directional 4-channel logic level shifter.\n• **Hardware I2C Bus**: SDA is on Analog Pin **A4**, SCL is on Analog Pin **A5** (or dedicated SDA/SCL pins near the AREF header).\n• **Hardware SPI Bus**: MOSI (Pin 11), MISO (Pin 12), SCK (Pin 13), SS (Pin 10).\n• **Hardware UART0**: RX (Pin 0), TX (Pin 1) — tied to the onboard ATmega16U2 USB interface.`,
+      showPinout: false,
+      boardName: "Arduino Uno R3 (5V Logic)",
+      pinoutTable: [
+        { pin: "5V", target: "5V Sensor VCC", note: "Regulated 5V Rail from USB/DC Barrel", type: "power" },
+        { pin: "3.3V", target: "3.3V Sensor VIN", note: "Onboard 3.3V LP2985 LDO (Max 150mA)", type: "power" },
+        { pin: "GND", target: "Module Ground", note: "Common 0V Ground", type: "gnd" },
+        { pin: "A4", target: "I2C SDA", note: "ATmega328P PC4 (Two-Wire Serial Data)", type: "i2c" },
+        { pin: "A5", target: "I2C SCL", note: "ATmega328P PC5 (Two-Wire Serial Clock)", type: "i2c" },
+      ],
+      suggestions: ["Logic Level Shifter in Stock", "ESP32 Pinout Comparison", "Arduino I2C Scanner Code"],
+    };
+  }
+
+  if (isPinoutQuery && (query.includes("rp2040") || query.includes("pico") || query.includes("raspberry pi pico"))) {
+    return {
+      reply: `Telemetry locked, Captain! ⚡ Pinout briefing for **Raspberry Pi Pico (RP2040)**:\n\n• **Logic Level**: 3.3V CMOS logic (NOT 5V tolerant).\n• **Default I2C0 Bus**: SDA on **GP4** (Pin 6), SCL on **GP5** (Pin 7).\n• **Default SPI0 Bus**: RX/MISO on **GP16** (Pin 21), TX/MOSI on **GP19** (Pin 25), SCK on **GP18** (Pin 24), CSn on **GP17** (Pin 22).\n• **Power Rails**: VSYS (Pin 39, 1.8V to 5.5V input), 3V3_EN (Pin 37), 3V3(OUT) (Pin 36, max 300mA for sensors).`,
+      showPinout: false,
+      boardName: "Raspberry Pi Pico (RP2040 - 3.3V)",
+      pinoutTable: [
+        { pin: "Pin 36 (3V3)", target: "Sensor VCC", note: "Regulated 3.3V Output", type: "power" },
+        { pin: "Pin 38 (GND)", target: "Sensor GND", note: "System Ground", type: "gnd" },
+        { pin: "GP4 (Pin 6)", target: "I2C0 SDA", note: "Default I2C Data", type: "i2c" },
+        { pin: "GP5 (Pin 7)", target: "I2C0 SCL", note: "Default I2C Clock", type: "i2c" },
+      ],
+      suggestions: ["RP2040 in stock", "Pico MicroPython I2C Code", "Compare Pico with ESP32"],
+    };
+  }
 
   if (isPinoutQuery && (query.includes("esp32") || query.includes("oled") || query.includes("bme280") || query.includes("sensor") || query.includes("diagram"))) {
     return {
@@ -480,7 +511,31 @@ void loop() {
   }
 
   // 6. Circuit Diagnostics, Bugs & Troubleshooting
-  // (Brownout, upload timeout, I2C scan, logic level, debounce, servo jitter)
+  // (Flash pin hazards, brownout, upload timeout, I2C scan, logic level, debounce, servo jitter)
+  if (
+    query.includes("gpio 6") ||
+    query.includes("gpio 7") ||
+    query.includes("gpio 8") ||
+    query.includes("gpio 9") ||
+    query.includes("gpio 10") ||
+    query.includes("gpio 11") ||
+    query.includes("gpio6") ||
+    query.includes("gpio7") ||
+    query.includes("gpio8") ||
+    query.includes("gpio9") ||
+    query.includes("gpio10") ||
+    query.includes("gpio11") ||
+    query.includes("flash pin") ||
+    query.includes("internal flash")
+  ) {
+    return {
+      reply: `CRITICAL HARDWARE HAZARD, Captain! ⚠️\n\nGPIO 6 through GPIO 11 on the ESP32 (ESP32-WROOM-32 / ESP32-WROVER modules) are permanently hardwired to the onboard high-speed SPI Flash memory IC that holds your program code and bootloader:\n• GPIO 6: Flash CLK (Clock)\n• GPIO 7: Flash SD0 / MISO\n• GPIO 8: Flash SD1 / MOSI\n• GPIO 9: Flash SD2 / HD\n• GPIO 10: Flash SD3 / WP\n• GPIO 11: Flash CMD (Command)\n\n### Why You Must Never Connect Them:\nConnecting any external sensor, LED, switch, or pull-up/down resistor to these pins disrupts instruction cache fetching from SPI Flash. This causes immediate CPU panic faults, cache corruption, and perpetual bootloops.\n\n### Safe Alternative Pins for Your Circuit:\n• Digital I/O & PWM: Use GPIO 4, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33.\n• Analog Inputs (ADC1): Use GPIO 32, 33, 34, 35, 36, 39 (safe even when Wi-Fi is active).\n• I2C Protocol: Use default GPIO 21 (SDA) and GPIO 22 (SCL).`,
+      showPinout: true,
+      boardName: "ESP32-WROOM-32D (38-Pin DevKit)",
+      suggestions: ["Show ESP32 Pinout", "Safe ESP32 GPIO Pins", "I2C Sensor Wiring Guide"],
+    };
+  }
+
   if (
     query.includes("brownout") ||
     query.includes("bootloop") ||
@@ -596,7 +651,7 @@ void loop() {
   // 8. PCB Fabrication & DRC Checks
   if (query.includes("pcb") || query.includes("gerber") || query.includes("fabrication") || query.includes("drc") || query.includes("solder mask")) {
     return {
-      reply: `Ready for industrial dispatch, Captain! 🏭 Partsly PCB Fabrication Desk delivers high-precision boards in 48 hours.\n\n### Fabrication Specifications:\n• Layer Count: 2-Layer (₹180 base) & 4-Layer (₹540 base)\n• Min Trace / Space: 5mil / 5mil (0.127mm)\n• Min Drill Size: 0.25mm finished hole diameter\n• Surface Finishes: Lead-Free HASL, Lead HASL, immersion gold (ENIG)\n• Solder Mask Colors: Matte Black, Industrial Green, High-Visibility Orange, Clean White, Gloss Blue\n\nUpload your Gerber archive or ask me to check your trace width current capacity, Captain!`,
+      reply: `Ready for industrial dispatch, Captain! 🏭 Partsly PCB Fabrication Desk fabricates and dispatches high-precision boards in 48–72 hours.\n\n### Fabrication Specifications:\n• Layer Count: 2-Layer (₹180 base) & 4-Layer (₹540 base)\n• Min Trace / Space: 5mil / 5mil (0.127mm)\n• Min Drill Size: 0.25mm finished hole diameter\n• Surface Finishes: Lead-Free HASL, Lead HASL, immersion gold (ENIG)\n• Solder Mask Colors: Matte Black, Industrial Green, High-Visibility Orange, Clean White, Gloss Blue\n\nUpload your Gerber archive or ask me to check your trace width current capacity, Captain!`,
       suggestions: ["Calculate Trace Width Current (IPC-2152)", "Gerber Export Settings for KiCad", "Order 2-Layer Custom PCB"],
     };
   }
@@ -656,7 +711,7 @@ void loop() {
       .join("\n");
 
     return {
-      reply: `Radar ping successful, Captain! 🔍 Found ${matchedProducts.length} authentic parts in our inventory matching your query:\n\n${listText}\n\nAll components are ESD-shielded, manufacturer certified, and ready for express dispatch. Would you like me to add one directly to your cart or wire it up, Captain?`,
+      reply: `Radar ping successful, Captain! 🔍 Found ${matchedProducts.length} authentic parts in our inventory matching your query:\n\n${listText}\n\nAll components are ESD-shielded, manufacturer-verified, and ready for express dispatch. Would you like me to add one directly to your cart or wire it up, Captain?`,
       products: matchedProducts,
       suggestions: matchedProducts.map((p) => `Show pinout for ${p.name.replace(/\(.*?\)/g, "").trim()}`),
     };

@@ -71,10 +71,10 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
                   ORDER RECEIPT
                 </span>
               </div>
-              <p className="font-semibold text-neutral-700 mt-1">PARTSLY</p>
-              <p className="text-neutral-500 text-[11px]">Hyderabad, Telangana, India</p>
+              <p className="font-semibold text-neutral-800 mt-1">PARTSLY TECHNOLOGIES</p>
+              <p className="text-neutral-500 text-[11px]">Contracting Seller: Partsly Technologies &bull; Hyderabad, Telangana, India</p>
               <p className="text-neutral-600 text-[11px] font-mono mt-0.5">
-                <strong>Commercial Order Receipt</strong> • <strong>State Code:</strong> 36 (TG)
+                <strong>Commercial Order Receipt</strong> • <strong>State Code:</strong> 36 (Telangana)
               </p>
             </div>
 
@@ -116,7 +116,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
               <p className="font-bold text-neutral-500 uppercase text-[10px] tracking-wider mb-1">
                 Dispatch / Fulfillment Desk:
               </p>
-              <p className="font-bold text-neutral-900 text-sm">Partsly Central Hub</p>
+              <p className="font-bold text-neutral-900 text-sm">Partsly Technologies Desk</p>
               <p className="text-neutral-600 text-[11px]">Same-Day Verified Express Dispatch</p>
               <p className="text-emerald-600 font-bold text-[11px]">
                 Status: {order.status} (Verified)
@@ -227,7 +227,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
               <p className="text-[10px] font-bold text-neutral-600 uppercase">
                 Authorized Signatory
               </p>
-              <p className="text-[9px] text-neutral-400">Partsly</p>
+              <p className="text-[9px] text-neutral-400">Partsly Technologies</p>
             </div>
           </div>
         </div>

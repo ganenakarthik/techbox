@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { pool, sql } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
@@ -6,22 +7,45 @@ import { getClientIp } from "@/lib/rateLimit";
 /**
  * Cron / Automation Endpoint: Cancels PENDING_PAYMENT orders older than 15 minutes
  * and restores inventory stock atomically.
+ * STRICT SECURITY: Fails closed if CRON_SECRET is not configured or if token does not match.
  */
 export async function POST(req: Request) {
   try {
     const authHeader = req.headers.get("authorization") || "";
     const cronSecret = process.env.CRON_SECRET;
+    const clientIp = getClientIp(req);
 
-    // Verify CRON authorization if configured
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      const clientIp = getClientIp(req);
+    // Fail closed if CRON_SECRET is unconfigured or insecurely short
+    if (!cronSecret || cronSecret.length < 16) {
+      await recordSecurityEvent({
+        eventType: "ADMIN_ACCESS_ATTEMPT",
+        actorEmail: null,
+        ip: clientIp,
+        details: "Blocked expire-unpaid CRON invocation: CRON_SECRET unconfigured",
+        severity: "HIGH",
+      }).catch(() => {});
+      return NextResponse.json(
+        { error: "Endpoint disabled due to unconfigured CRON_SECRET in server environment." },
+        { status: 503 }
+      );
+    }
+
+    const expectedAuth = `Bearer ${cronSecret}`;
+    const authBuf = Buffer.from(authHeader, "utf-8");
+    const expectedBuf = Buffer.from(expectedAuth, "utf-8");
+
+    const isAuthorized =
+      authBuf.length === expectedBuf.length &&
+      crypto.timingSafeEqual(authBuf, expectedBuf);
+
+    if (!isAuthorized) {
       await recordSecurityEvent({
         eventType: "ADMIN_ACCESS_ATTEMPT",
         actorEmail: null,
         ip: clientIp,
         details: "Unauthorized CRON request to expire-unpaid",
         severity: "HIGH",
-      });
+      }).catch(() => {});
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -51,34 +75,30 @@ export async function POST(req: Request) {
               if (item.id) {
                 await client.query(
                   `UPDATE products 
-                   SET stock_quantity = stock_quantity + $1, updated_at = now()
+                   SET stock_quantity = stock_quantity + $1,
+                       stock_status = 'In Stock'
                    WHERE id = $2`,
                   [qty, item.id]
                 );
-
-                await client.query(
-                  `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
-                   VALUES ($1, $2, $3, 'ORDER_CANCELLED', $4, 'Restored stock from expired unpaid order', now())`,
-                  [`LEDGER-${crypto.randomUUID()}`, item.id, qty, ord.id]
-                ).catch(() => {});
               }
             }
           }
 
-          // 3. Roll back coupon usage if applicable
+          // 3. Restore coupon usage if applied
           if (ord.coupon_code) {
             await client.query(
               `UPDATE coupons 
-               SET used_count = GREATEST(0, used_count - 1)
-               WHERE UPPER(code) = UPPER($1)`,
+               SET used_count = GREATEST(0, used_count - 1) 
+               WHERE code = $1`,
               [ord.coupon_code]
-            ).catch(() => {});
+            );
           }
 
-          // 4. Set order status to CANCELLED
+          // 4. Update status to CANCELLED
           await client.query(
             `UPDATE orders 
-             SET status = 'CANCELLED', updated_at = now()
+             SET status = 'CANCELLED', 
+                 updated_at = now() 
              WHERE id = $1`,
             [ord.id]
           );
@@ -97,11 +117,11 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      expiredCount: expiredOrders.length,
-      expiredOrders,
+      message: `Expired ${expiredOrders.length} unpaid orders.`,
+      cancelledOrderIds: expiredOrders,
     });
-  } catch (err: any) {
-    console.error("Expire Unpaid Orders Error:", err);
-    return NextResponse.json({ error: err?.message || "Failed to expire unpaid orders" }, { status: 500 });
+  } catch (error: any) {
+    console.error("Expire unpaid orders cron error:", error);
+    return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }

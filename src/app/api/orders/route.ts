@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { 
   createOrderInDB, 
-  getOrdersFromDB, 
+  getOrdersFromDB,
+  getOrderByIdFromDB, 
   isPaymentIdRedeemed, 
   getOrderIntentFromDB, 
   updateOrderIntentStatusInDB 
@@ -16,6 +17,24 @@ import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufa
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const orderId = searchParams.get("orderId");
+  const email = searchParams.get("email");
+
+  // GUEST LOOKUP PATH: Allows tracking with Order ID and matching billing email
+  if (orderId && email) {
+    const cleanId = sanitizeInput(orderId.trim());
+    const cleanEmail = sanitizeInput(email.trim().toLowerCase());
+    const order = await getOrderByIdFromDB(cleanId);
+    if (!order || !order.email || order.email.toLowerCase() !== cleanEmail) {
+      return NextResponse.json(
+        { success: false, message: "No order found matching this Order ID and billing email combination." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json({ success: true, order });
+  }
+
   // SECURITY FIX: Requires active session token
   const { session, errorResponse } = await requireAuth(request);
   if (errorResponse) return errorResponse;

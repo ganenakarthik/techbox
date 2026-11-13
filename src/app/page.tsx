@@ -490,7 +490,7 @@ export default function HomePage() {
                       href="/catalog"
                       className="px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
-                      <span>Explore 5,000+ Parts</span>
+                      <span>Explore All 228 Components</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -570,7 +570,7 @@ export default function HomePage() {
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-heading font-extrabold border border-emerald-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>48hr Turnaround</span>
+                  <span>48–72hr Fabrication</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                   Custom PCB Manufacturing
@@ -596,7 +596,7 @@ export default function HomePage() {
                 </div>
                 <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[10px] font-heading font-extrabold border border-blue-200">
                   <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                  <span>24hr Rapid Prototyping</span>
+                  <span>24–48hr Print Farm Fab</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                   On-Demand 3D Printing
@@ -654,11 +654,11 @@ export default function HomePage() {
                   Component Procurement
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Direct authorized supply chain for active ICs, sensors, MCUs, factory cut-tapes, and reels with full traceability.
+                  Genuine components procured through verified distributor networks for active ICs, sensors, MCUs, cut-tapes, and reels with batch traceability.
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Browse 5,000+ Parts</span>
+                <span>Browse All 228 Components</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -849,13 +849,13 @@ export default function HomePage() {
 
               <div className="space-y-3.5 relative z-10">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#B33E00]">
-                  <span>✦ 48-Hour Rapid Fabrication</span>
+                  <span>✦ 48–72hr Rapid Fabrication</span>
                 </div>
                 <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#171717]">
                   Custom PCB Prototyping from ₹180
                 </h3>
                 <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md leading-relaxed">
-                  Upload your Gerber files for instant DRC verification, 2/4-layer options, ENIG / HASL finish, and express 48hr delivery to university campuses.
+                  Upload your Gerber files for instant DRC verification, 2/4-layer options, ENIG / HASL finish, and 48–72hr fabrication dispatch across India.
                 </p>
               </div>
 
@@ -959,11 +959,11 @@ export default function HomePage() {
                   Custom PCB Fab
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed">
-                  Precision 1 to 6-layer FR-4 circuit boards with flying-probe electrical testing and 48hr delivery.
+                  Precision 1 to 6-layer FR-4 circuit boards with flying-probe electrical testing and 48–72hr fabrication dispatch.
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">ENIG &amp; HASL</span>
-                  <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">48hr Dispatch</span>
+                  <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">48–72hr Fab Dispatch</span>
                 </div>
               </div>
               <div className="pt-2">
@@ -990,7 +990,7 @@ export default function HomePage() {
                   Rapid additive manufacturing in PLA, PETG, ABS, and Tough Resin. Upload .STL or .STEP for instant slicing.
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
-                  <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">0.1mm Tolerance</span>
+                  <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">±0.1mm SLA / ±0.3mm FDM</span>
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Resin &amp; FDM</span>
                 </div>
               </div>
@@ -1015,7 +1015,7 @@ export default function HomePage() {
                   BOM Excel RFQ
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed">
-                  Upload project Bill of Materials spreadsheets for factory-direct component volume quotes and GST invoices.
+                  Upload project Bill of Materials spreadsheets for verified component volume quotes and GST invoices.
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Volume Tiers</span>
@@ -1043,7 +1043,7 @@ export default function HomePage() {
                   Project Recipes
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed">
-                  42 Verified hardware starter recipes with Rex AI wiring schematics and 1-click cart bundling.
+                  Curated hardware starter recipes with Rex AI wiring schematics and 1-click cart bundling.
                 </p>
                 <div className="flex flex-wrap gap-1 text-[10px] font-heading font-bold text-[#404040]">
                   <span className="px-2 py-0.5 rounded bg-[#F8F9FA] border border-[#171717]/8">Rex AI Assist</span>
@@ -1055,7 +1055,7 @@ export default function HomePage() {
                   href="/projects"
                   className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FF6A00] text-[#B33E00] hover:text-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-xs font-heading font-extrabold transition-all shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer btn-light-sweep"
                 >
-                  <span>Explore 42 Kits</span>
+                  <span>Explore Starter Kits</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>

@@ -6,8 +6,8 @@ export default function Loading() {
     <div className="min-h-[70vh] flex items-center justify-center p-6 bg-[#FAF7F2]/50">
       <HardwareLoader
         size="lg"
-        label="Connecting to Partsly Network..."
-        sublabel="Synthesizing components & circuits"
+        label="Loading Hardware Inventory..."
+        sublabel="Querying verified components & specifications"
       />
     </div>
   );

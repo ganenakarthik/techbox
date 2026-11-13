@@ -120,7 +120,8 @@ describe("GET /api/orders/[id]/invoice", () => {
     expect(contentType).toContain("text/html");
     const htmlText = await res.text();
     expect(htmlText).toContain("INV-2026-98241");
-    expect(htmlText).toContain("PARTSLY TECHNOLOGIES PRIVATE LIMITED");
+    expect(htmlText).toContain("PARTSLY TECHNOLOGIES");
+    expect(htmlText).toContain("Contracting Seller:</strong> Partsly Technologies");
     expect(htmlText).toContain("Telangana");
   });
 });

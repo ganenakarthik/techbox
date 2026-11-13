@@ -110,7 +110,7 @@ const LAB_SERVICES: LabItem[] = [
   {
     name: "PCB Fabrication Desk",
     href: "/pcb",
-    desc: "Instant DRC check, 48hr delivery",
+    desc: "Instant DRC check, 48–72hr fab",
     badge: "Live",
     icon: Layers,
   },

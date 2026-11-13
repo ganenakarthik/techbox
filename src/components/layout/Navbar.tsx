@@ -59,12 +59,15 @@ const HARDWARE_TABS = [
   { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", queryCat: "Arduino" },
   { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", queryCat: "ESP32" },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
-  { label: "Sensors", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
-  { label: "Motors & Robotics", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "Sensors & IoT", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
+  { label: "Robotics & Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "Drones & UAVs", href: "/catalog?search=motor", icon: "rocket_launch" },
+  { label: "Industrial & Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
+  { label: "Build Studio", href: "/build", icon: "precision_manufacturing" },
   { label: "Custom PCB", href: "/pcb", icon: "layers" },
   { label: "3D Printing", href: "/3d-printing", icon: "box" },
-];
+  { label: "BOM Sourcing", href: "/sourcing", icon: "assignment" }];
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -354,7 +357,9 @@ export const Navbar: React.FC = () => {
                           { label: "Motors & Robotics", href: "/catalog?category=Motors", desc: "Steppers, Servos, NEMA", icon: "precision_manufacturing" },
                           { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
                           { label: "Power & Batteries", href: "/catalog?category=Power", desc: "BMS, Boost, Regulators", icon: "bolt" },
-                          { label: "Connectors & Lab Tools", href: "/catalog", desc: "Headers, Cables, Soldering", icon: "build" },
+                          { label: "Drones & Motion Hardware", href: "/catalog?category=Motors", desc: "ESC, BLDC, Steppers & Servos", icon: "rocket_launch" },
+                          { label: "Industrial Automation & Power", href: "/catalog?category=Power", desc: "Relays, BMS, Modbus & Regulators", icon: "bolt" },
+                          { label: "Connectors & Lab Tools", href: "/catalog?category=Tools+%26+Accessories", desc: "Headers, Jumpers, Breadboards", icon: "build" },
                         ].map((cat) => {
                           const IconComp = TAB_ICONS[cat.icon] || Cpu;
                           return (
@@ -389,8 +394,9 @@ export const Navbar: React.FC = () => {
                       </div>
                       <div className="space-y-0.5">
                         {[
-                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Instant DRC & 48hr delivery", icon: "layers", badge: "Live" },
-                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "Live STL quote & 24hr build", icon: "view_in_ar", badge: "24h" },
+                          { label: "Partsly Build Studio", href: "/build", desc: "Turnkey project builder & BOM", icon: "precision_manufacturing", badge: "Studio" },
+                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Instant DRC & 48–72hr fab", icon: "layers", badge: "Live" },
+                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "Live STL quote & 24–48hr build", icon: "view_in_ar", badge: "Rapid" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
                           { label: "Rex AI Copilot", href: "/projects", desc: "Pinouts & parts assistant", icon: "auto_awesome", badge: "AI" },
                         ].map((lab) => {
@@ -471,6 +477,18 @@ export const Navbar: React.FC = () => {
 
             {/* 3. Right: On-Demand Fabrication Desks Dock (Visible on widescreen displays) */}
             <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+              <Link
+                href="/build"
+                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
+                  pathname === "/build"
+                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
+                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#B33E00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
+                }`}
+              >
+                <Cpu className="w-3.5 h-3.5 leading-none shrink-0" />
+                <span>Build Studio</span>
+              </Link>
+
               <Link
                 href="/pcb"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${

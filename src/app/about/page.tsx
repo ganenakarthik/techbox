@@ -5,7 +5,7 @@ import { Cpu, ShieldCheck, Truck, Layers, Zap, HeartHandshake, CheckCircle2 } fr
 export const metadata = {
   title: "About Us | Partsly — India's Premier Hardware Procurement Desk",
   description:
-    "Learn about Partsly's mission to empower engineers, makers, and deep-tech hardware startups across India with factory-direct authentic silicon, custom PCB fabrication, and on-demand 3D prototyping.",
+    "Learn about Partsly's mission to empower engineers, makers, and deep-tech hardware startups across India with genuine authentic silicon procured through verified distribution channels, custom PCB fabrication, and on-demand 3D prototyping.",
 };
 
 export default function AboutPage() {
@@ -32,7 +32,7 @@ export default function AboutPage() {
         <p className="font-['Inter'] text-sm sm:text-lg text-[#6B7280] max-w-2xl mx-auto leading-relaxed">
           We built Partsly to eliminate counterfeit components, inflated import costs, and slow prototyping cycles. 
           From engineering college labs to deep-tech hardware unicorns, we ensure every maker has immediate access 
-          to factory-certified parts.
+          to genuine, factory-tested parts.
         </p>
 
         <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
@@ -56,27 +56,31 @@ export default function AboutPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 border border-neutral-200/80 shadow-xs backdrop-blur-xs text-center">
           <div className="space-y-1">
             <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#FF6A00]">
-              100%
+              228
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Authentic Genuine ICs</p>
+            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">In-Stock Physical SKUs</p>
+            <p className="text-[10px] text-[#9CA3AF]">Ready for 4 PM Dispatch</p>
           </div>
           <div className="space-y-1">
             <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#111827]">
-              24-48h
+              5,000+
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Fast-Track Dispatch</p>
+            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Extended Sourcing Network</p>
+            <p className="text-[10px] text-[#9CA3AF]">Franchised Distributor Lines</p>
           </div>
           <div className="space-y-1">
             <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#FF6A00]">
               19,000+
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Pin Codes Covered</p>
+            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Serviceable Pincodes</p>
+            <p className="text-[10px] text-[#9CA3AF]">Blue Dart &amp; Delhivery Air</p>
           </div>
           <div className="space-y-1">
             <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#111827]">
-              18% GST
+              4-Step
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Input Tax Credit Invoices</p>
+            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Incoming QC Protocol</p>
+            <p className="text-[10px] text-[#9CA3AF]">Electrical &amp; Optical Lot Tests</p>
           </div>
         </div>
       </section>
@@ -151,6 +155,56 @@ export default function AboutPage() {
         </div>
       </section>
 
+      {/* 3.5 OPERATIONAL EVIDENCE & TESTING STANDARDS */}
+      <section className="max-w-[1240px] mx-auto px-4 sm:px-8 py-8 space-y-6">
+        <div className="bg-[#FAF8F5] rounded-3xl p-6 sm:p-10 border border-[#171717]/8 space-y-6">
+          <div className="space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] text-xs font-heading font-extrabold uppercase tracking-wider">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span>Operational Evidence &amp; Verification Methodology</span>
+            </div>
+            <h2 className="font-['Space_Grotesk'] text-xl sm:text-3xl font-extrabold text-[#111827]">
+              How Partsly Substantiates Every Operational Claim
+            </h2>
+            <p className="text-xs sm:text-sm text-[#6B7280] max-w-3xl leading-relaxed">
+              We replace marketing ambiguity with transparent engineering processes. Below is how we verify components, execute fabrication, and reach customer labs across India.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
+              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-[#FF6A00]" />
+                <span>Authorized Procurement</span>
+              </h3>
+              <p className="text-xs text-[#6B7280] leading-relaxed">
+                Active silicon, MCUs, and power regulators are procured directly through franchised global distributor lines (Mouser, DigiKey, Element14) and factory-direct representative accounts with verified manufacturer lot codes.
+              </p>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
+              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
+                <Zap className="w-4 h-4 text-[#FF6A00]" />
+                <span>4-Step Incoming QC</span>
+              </h3>
+              <p className="text-xs text-[#6B7280] leading-relaxed">
+                Every batch undergoes optical marking inspection, power-rail diode drop continuity check, sample firmware flashing (ESP-IDF/Arduino bootloader verification), and immediate vacuum packaging in ESD shielding bags.
+              </p>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
+              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
+                <Truck className="w-4 h-4 text-[#FF6A00]" />
+                <span>19,000+ PIN Coverage</span>
+              </h3>
+              <p className="text-xs text-[#6B7280] leading-relaxed">
+                National logistics reach is backed by contractual enterprise courier partnerships with Blue Dart Aviation, Delhivery Air/Surface, DTDC, and India Post Speed Post, providing live milestone AWB tracking.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* 4. REX MASCOT FEATURE STORY */}
       <section className="max-w-[1100px] mx-auto px-4 sm:px-8 py-16">
         <div className="bg-gradient-to-br from-[#111827] to-[#1F2937] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
@@ -199,20 +253,18 @@ export default function AboutPage() {
         <div className="max-w-xl mx-auto space-y-2">
           <HeartHandshake className="w-8 h-8 text-[#FF6A00] mx-auto" />
           <h3 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold text-[#111827]">
-            Official Business Registration Notice
+            Operating Legal Identity
           </h3>
           <p className="font-['Inter'] text-xs text-[#6B7280] leading-relaxed">
-            Partsly is operated by engineering practitioners. Official private limited incorporation and permanent corporate 
-            GSTIN filing completion are scheduled for <strong>January 2027</strong>. Our early access VIP waitlist is currently 
-            open on our home desk.
+            Partsly is operated by <strong>Partsly Technologies</strong>, an engineering procurement and rapid prototyping desk based in Hyderabad, Telangana, India. All components and custom prototypes are dispatched directly from our verified inventory and prototyping lab.
           </p>
         </div>
         <div className="pt-2">
           <Link
-            href="/maintenance"
+            href="/contact"
             className="text-xs font-['Space_Grotesk'] font-bold text-[#FF6A00] hover:underline"
           >
-            Join the January 2027 Early Access Desk &rarr;
+            Contact Engineering &amp; Logistics Desk &rarr;
           </Link>
         </div>
       </section>

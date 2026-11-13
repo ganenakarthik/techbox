@@ -145,7 +145,7 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
-                  <span className="text-[10px] bg-[#FFF0E4] text-[#B33E00] px-1.5 py-0.2 rounded font-bold">48hr</span>
+                  <span className="text-[10px] bg-[#FFF0E4] text-[#B33E00] px-1.5 py-0.2 rounded font-bold">48–72h</span>
                 </Link>
               </li>
               <li>
@@ -233,7 +233,7 @@ export const Footer: React.FC = () => {
         <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#525252] font-sans space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Partsly</strong> &bull; Hyderabad, Telangana, India
+              <strong className="text-[#171717] font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
               <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#B33E00] underline font-bold">grievance@partsly.in</a>)
@@ -244,7 +244,7 @@ export const Footer: React.FC = () => {
         {/* Bottom Divider & Legal Links */}
         <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525252] font-heading text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-            <span>&copy; {new Date().getFullYear()} Partsly. All rights reserved.</span>
+            <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
             <span>Hyderabad, Telangana, India</span>
           </div>
@@ -255,6 +255,9 @@ export const Footer: React.FC = () => {
             </Link>
             <Link href="/contact" className="hover:text-[#171717] transition-colors font-bold text-[#171717]">
               Contact Us
+            </Link>
+            <Link href="/build" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
+              Build Studio
             </Link>
             <Link href="/projects" className="hover:text-[#171717] transition-colors">
               Projects &amp; Kits

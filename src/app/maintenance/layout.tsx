@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
-  title: "Partsly | Pre-Launch Maintenance",
-  description: "Partsly Hardware Platform is preparing for official January 2027 dispatch launch.",
+  title: "Partsly | Scheduled Maintenance & Platform Preview",
+  description: "Partsly Hardware Platform is currently undergoing scheduled platform upgrades and warehouse dispatch maintenance.",
   robots: {
     index: false,
     follow: false,

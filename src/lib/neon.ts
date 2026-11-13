@@ -771,6 +771,17 @@ export async function ensureDatabaseSchema() {
       ON CONFLICT (code) DO NOTHING;
     `;
 
+    // 10. Enable Row Level Security (RLS) on all tenant tables for multi-tenant isolation
+    await sql`ALTER TABLE users ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE orders ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE user_addresses ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE user_carts ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE manufacturing_uploads ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE security_logs ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+    await sql`ALTER TABLE rfqs ENABLE ROW LEVEL SECURITY;`.catch(() => {});
+
+
 
   } catch (err) {
     console.warn("Database schema initialization note:", err);
@@ -914,7 +925,9 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
         rows = await sql`SELECT * FROM products ORDER BY rating DESC`;
       }
 
-      if (rows && rows.length > 0) {
+      // If database has a stale partial catalog (e.g. 103 items vs 228 authoritative SKUs),
+      // fallback to the complete COMPONENTS_CATALOG so all 228 components are accessible.
+      if (rows && rows.length >= COMPONENTS_CATALOG.length) {
         return rows.map(mapDBRowToComponentItem);
       }
     } catch (err) {
@@ -2813,6 +2826,24 @@ export async function saveUserAddressToDB(
   const addressId = data.id || `ADDR-${Math.floor(100000 + Math.random() * 900000)}`;
   const now = new Date().toISOString();
 
+  // IDOR Protection: If an address ID is specified, verify that it belongs to the authenticated user
+  if (data.id) {
+    if (sql) {
+      try {
+        const existing = await sql`SELECT user_id FROM user_addresses WHERE id = ${data.id} LIMIT 1;`;
+        if (existing.length > 0 && existing[0].user_id !== userId) {
+          throw new Error("Unauthorized: Cannot modify an address belonging to another user.");
+        }
+      } catch (err: any) {
+        if (err?.message?.includes("Unauthorized")) throw err;
+      }
+    }
+    const memMatch = inMemoryAddresses.find((a) => a.id === data.id);
+    if (memMatch && memMatch.userId !== userId) {
+      throw new Error("Unauthorized: Cannot modify an address belonging to another user.");
+    }
+  }
+
   // If set to default, clear other default flags for this user
   if (data.isDefault) {
     if (sql) {
@@ -2861,7 +2892,8 @@ export async function saveUserAddressToDB(
           pincode = EXCLUDED.pincode,
           address_type = EXCLUDED.address_type,
           is_default = EXCLUDED.is_default,
-          updated_at = CURRENT_TIMESTAMP;
+          updated_at = CURRENT_TIMESTAMP
+        WHERE user_addresses.user_id = ${userId};
       `;
     } catch (err) {
       console.warn("Neon address save fallback:", err);

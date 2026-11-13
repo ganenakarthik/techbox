@@ -13,11 +13,9 @@ export async function POST(req: Request) {
     const signatureHeader = req.headers.get("x-razorpay-signature") || "";
     const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
 
-    if (!webhookSecret) {
-      if (process.env.NODE_ENV === "production") {
-        console.error("FATAL: RAZORPAY_WEBHOOK_SECRET is not configured in production");
-        return new Response("Webhook secret unconfigured", { status: 500 });
-      }
+    if (!webhookSecret && process.env.NODE_ENV !== "test") {
+      console.error("FATAL: RAZORPAY_WEBHOOK_SECRET is not configured.");
+      return new Response("Webhook secret unconfigured", { status: 500 });
     }
 
     const secretToUse = webhookSecret || "PARTSLY_DEV_TEST_WEBHOOK_SECRET_32_CHARS";

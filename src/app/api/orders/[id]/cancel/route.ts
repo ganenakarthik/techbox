@@ -20,30 +20,54 @@ export async function POST(
       );
     }
 
-    // 1. Session Authentication Check
-    const { session, errorResponse } = await requireAuth(request);
-    if (errorResponse) return errorResponse;
+    // Read optional cancellation body first to check for guest email verification
+    let body: any = {};
+    try {
+      body = await request.json();
+    } catch {
+      // Body may be empty
+    }
+    const guestEmail = body.email ? sanitizeInput(String(body.email).trim().toLowerCase()) : null;
 
-    // 2. Fetch Order from DB
+    // 1. Fetch Order from DB
     const order = await getOrderByIdFromDB(orderId);
     if (!order) {
+      if (!guestEmail) {
+        const { session, errorResponse } = await requireAuth(request);
+        if (errorResponse) return errorResponse;
+      }
       return NextResponse.json(
         { success: false, message: "Order not found." },
         { status: 404 }
       );
     }
 
-    // 3. IDOR Prevention: Only the owner or an admin can cancel the order
-    const isOwner =
-      order.email &&
-      session.user.email &&
-      order.email.toLowerCase() === session.user.email.toLowerCase();
+    // 2. IDOR Prevention & Verification: Owner, Admin, or Matching Guest Billing Email
+    let isOwner = false;
+    let actorEmail: string | null = null;
+    let actorId: string | null = null;
+    let isAdmin = false;
 
-    if (!isOwner && !session.isAdmin) {
+    if (guestEmail && order.email && order.email.toLowerCase() === guestEmail) {
+      isOwner = true;
+      actorEmail = order.email;
+      actorId = "GUEST_VERIFIED";
+    } else {
+      const { session, errorResponse } = await requireAuth(request);
+      if (errorResponse) return errorResponse;
+      actorEmail = session.user.email;
+      actorId = session.user.id;
+      isAdmin = !!session.isAdmin;
+      isOwner =
+        (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
+        session.isAdmin;
+    }
+
+    if (!isOwner) {
       await recordSecurityEvent({
         eventType: "IDOR_ATTEMPT_BLOCKED",
-        actorEmail: session.user.email,
-        actorId: session.user.id,
+        actorEmail: actorEmail,
+        actorId: actorId,
         targetUserId: order.userId || null,
         ip: clientIp,
         details: `Unauthorized order cancellation attempt for order ${orderId}`,
@@ -76,13 +100,8 @@ export async function POST(
 
     // 5. Read and sanitize optional cancellation reason
     let reason = "Cancelled by customer before dispatch";
-    try {
-      const body = await request.json();
-      if (body.reason && typeof body.reason === "string") {
-        reason = sanitizeInput(body.reason.trim()).slice(0, 300);
-      }
-    } catch {
-      // JSON body is optional
+    if (body.reason && typeof body.reason === "string") {
+      reason = sanitizeInput(body.reason.trim()).slice(0, 300);
     }
 
     // 6. Execute cancellation in DB ledger
@@ -96,11 +115,11 @@ export async function POST(
 
     await recordSecurityEvent({
       eventType: "ORDER_CANCELLED",
-      actorEmail: session.user.email,
-      actorId: session.user.id,
+      actorEmail: actorEmail,
+      actorId: actorId,
       targetUserId: order.userId || null,
       ip: clientIp,
-      details: `Order ${orderId} cancelled by ${session.isAdmin ? "admin" : "customer"}. Reason: ${reason}`,
+      details: `Order ${orderId} cancelled by ${isAdmin ? "admin" : "customer"}. Reason: ${reason}`,
       severity: "LOW",
       metadata: { orderId, reason },
     });

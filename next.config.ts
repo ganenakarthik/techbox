@@ -84,6 +84,40 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+  async redirects() {
+    return [
+      {
+        source: "/services/pcb",
+        destination: "/pcb",
+        permanent: true,
+      },
+      {
+        source: "/services/3d-printing",
+        destination: "/3d-printing",
+        permanent: true,
+      },
+      {
+        source: "/services/3dprinting",
+        destination: "/3d-printing",
+        permanent: true,
+      },
+      {
+        source: "/services/sourcing",
+        destination: "/sourcing",
+        permanent: true,
+      },
+      {
+        source: "/services/build",
+        destination: "/build",
+        permanent: true,
+      },
+      {
+        source: "/services",
+        destination: "/build",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

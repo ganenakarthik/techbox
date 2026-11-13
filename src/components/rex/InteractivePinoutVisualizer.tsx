@@ -64,7 +64,7 @@ const TYPE_COLORS: Record<string, { bg: string; text: string; badge: string }> =
   uart: { bg: "bg-purple-500/15 border-purple-500/40", text: "text-purple-400", badge: "bg-purple-600 text-white" },
   adc: { bg: "bg-emerald-500/15 border-emerald-500/40", text: "text-emerald-400", badge: "bg-emerald-600 text-white" },
   gpio: { bg: "bg-blue-500/15 border-blue-500/40", text: "text-blue-400", badge: "bg-blue-600 text-white" },
-  flash: { bg: "bg-amber-500/20 border-amber-500/50", text: "text-amber-400", badge: "bg-amber-600 text-white" },
+  flash: { bg: "bg-red-500/25 border-red-500/60 shadow-[0_0_8px_rgba(239,68,68,0.3)]", text: "text-red-400 font-extrabold", badge: "bg-red-600 text-white font-extrabold shadow-[0_0_10px_rgba(239,68,68,0.5)]" },
 };
 
 export const InteractivePinoutVisualizer: React.FC<{ boardName?: string }> = ({
@@ -110,6 +110,15 @@ export const InteractivePinoutVisualizer: React.FC<{ boardName?: string }> = ({
               {filter}
             </button>
           ))}
+        </div>
+      </div>
+
+      {/* Hardware Constraint Banner for ESP32 Modules */}
+      <div className="p-2.5 rounded-xl bg-red-950/30 border border-red-500/40 text-red-200 text-[11px] font-mono flex items-start gap-2">
+        <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+        <div className="leading-snug">
+          <strong className="text-red-400 font-bold">ESP32-WROOM Hardware Constraint:</strong>{" "}
+          <span>GPIO 6, 7, 8, 9, 10, and 11 are permanently wired to internal SPI Flash memory and CANNOT be used for sensors, LEDs, or user I/O.</span>
         </div>
       </div>
 
@@ -208,14 +217,19 @@ export const InteractivePinoutVisualizer: React.FC<{ boardName?: string }> = ({
         </div>
 
         {selectedPin.type === "flash" ? (
-          <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[11px] font-mono font-bold">
-            <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
-            <span>Reserved for Onboard SPI Flash</span>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 p-3 rounded-xl bg-red-950/40 text-red-200 border border-red-500/50 text-xs font-mono">
+            <div className="flex items-center gap-1.5 font-bold text-red-400">
+              <ShieldAlert className="w-4 h-4 text-red-400 shrink-0 animate-pulse" />
+              <span>INTERNAL SPI FLASH BUS — DO NOT USE</span>
+            </div>
+            <span className="text-[11px] text-red-300 font-sans">
+              Permanently connected to onboard SPI Flash memory (CLK/CMD/D0-D3). Attaching external sensors or pulling these lines will corrupt cache fetching and crash the ESP32 CPU.
+            </span>
           </div>
         ) : (
           <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] font-mono font-bold">
             <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>Logic Safe Ready</span>
+            <span>Logic Safe Ready (3.3V Max)</span>
           </div>
         )}
       </div>

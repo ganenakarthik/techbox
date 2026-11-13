@@ -30,10 +30,10 @@ export default function ReturnsPage() {
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-2">
               <h3 className="font-bold text-sm text-[var(--accent)]">Pre-Dispatch Cancellation (Instant &amp; Free)</h3>
               <p className="text-[var(--muted)]">
-                Customers can cancel any standard catalog order free of charge directly from their <Link href="/account" className="underline text-[var(--accent)] font-bold">Account</Link> or <Link href="/orders" className="underline text-[var(--accent)] font-bold">Orders Desk</Link> at any time before the status transitions to &quot;Dispatched&quot;.
+                Customers can cancel any standard catalog order directly from their <Link href="/account" className="underline text-[var(--accent)] font-bold">Account</Link> or the <Link href="/orders" className="underline text-[var(--accent)] font-bold">Orders Desk</Link> at any time before the status transitions to &quot;Dispatched&quot;.
               </p>
               <p className="text-[var(--muted)]">
-                Upon cancellation, the reserved silicon inventory is automatically restocked, and 100% of the payment is queued for refund.
+                Upon cancellation, the order transitions to CANCELLED in our database, reserved component stock is immediately restocked, and the gateway reversal is transmitted through Razorpay for direct credit back to your original source payment method (UPI, Card, or NetBanking) within 3 to 5 banking business days. Zero cancellation fee is charged.
               </p>
             </div>
 

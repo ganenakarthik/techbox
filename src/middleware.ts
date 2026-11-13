@@ -52,9 +52,48 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
-  // 2. Public legal, compliance, and asset paths that MUST ALWAYS remain publicly accessible
-  // Essential so Payment Gateway reviewers (Razorpay/PayU) and search engines can inspect legal & policy disclosures
+  // 1.5 Service legacy URL redirects (/services/pcb -> /pcb, /services/3d-printing -> /3d-printing)
+  if (pathname === "/services/pcb" || pathname === "/services/pcb/") {
+    return NextResponse.redirect(new URL("/pcb", req.url), 301);
+  }
+  if (
+    pathname === "/services/3d-printing" ||
+    pathname === "/services/3d-printing/" ||
+    pathname === "/services/3dprinting" ||
+    pathname === "/services/3dprinting/"
+  ) {
+    return NextResponse.redirect(new URL("/3d-printing", req.url), 301);
+  }
+  if (pathname === "/services/sourcing" || pathname === "/services/sourcing/") {
+    return NextResponse.redirect(new URL("/sourcing", req.url), 301);
+  }
+  if (
+    pathname === "/services/build" ||
+    pathname === "/services/build/" ||
+    pathname === "/services" ||
+    pathname === "/services/"
+  ) {
+    return NextResponse.redirect(new URL("/build", req.url), 301);
+  }
+
+  // 2. Public legal, compliance, service, and asset paths that MUST ALWAYS remain publicly accessible
+  // Essential so customers, payment gateway reviewers (Razorpay/PayU) and search engines can inspect services & disclosures
   const isPublicLegalOrAsset =
+    pathname === "/build" ||
+    pathname.startsWith("/build/") ||
+    pathname === "/pcb" ||
+    pathname.startsWith("/pcb/") ||
+    pathname === "/3d-printing" ||
+    pathname.startsWith("/3d-printing/") ||
+    pathname === "/sourcing" ||
+    pathname.startsWith("/sourcing/") ||
+    pathname === "/catalog" ||
+    pathname.startsWith("/catalog/") ||
+    pathname.startsWith("/product/") ||
+    pathname === "/orders" ||
+    pathname.startsWith("/orders/") ||
+    pathname === "/projects" ||
+    pathname.startsWith("/projects/") ||
     pathname === "/privacy" ||
     pathname.startsWith("/privacy/") ||
     pathname === "/terms" ||
