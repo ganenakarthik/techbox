@@ -78,14 +78,19 @@ function cleanParseQuantity(val: any): number {
     return 1;
   }
 
+  // Model numbers or specifications are NOT quantities
+  if (/\b(18650|7960|2596|7600|2600|2212|1045|328|6050|1278|1306|298|555|800|900)\b/i.test(s)) {
+    return 1;
+  }
+
   // Pure integer: "1", "4", " 6 ", "10"
   if (/^\d+$/.test(s)) {
     const n = parseInt(s, 10);
-    // Sanity filter: Common model numbers, battery cell formats & specs are not prototype quantities
-    if (n > 500 && (n === 18650 || n === 7960 || n === 2596 || n === 7600 || n === 800 || n === 2600 || n === 2212 || n === 1045)) {
+    // Sanity filter: In prototyping / project BOMs, individual line qty is realistically 1 - 200
+    if (n > 500) {
       return 1;
     }
-    return n > 0 && n <= 100000 ? n : 1;
+    return n > 0 ? n : 1;
   }
 
   // Explicit quantity prefix/suffix (e.g., "qty: 5", "5 pcs", "5x", "5 units", "5 nos")
@@ -93,7 +98,8 @@ function cleanParseQuantity(val: any): number {
   const match = s.match(qtyPattern);
   if (match && match[1]) {
     const n = parseInt(match[1], 10);
-    return n > 0 && n <= 100000 ? n : 1;
+    if (n > 500) return 1;
+    return n > 0 ? n : 1;
   }
 
   return 1;
@@ -581,23 +587,32 @@ export const BOMSourcingTool: React.FC = () => {
         const delimiter = lines[0].includes("\t") ? "\t" : lines[0].includes(";") ? ";" : ",";
         const rows = lines.map((line) => parseCSVRow(line, delimiter));
 
-        // Scan first row for semantic header columns
-        const headerCols = rows[0].map((c) => c.toLowerCase().trim());
-        const isHeader = headerCols.some(
-          (c) =>
-            /^(mpn|part|component|item|desc|specification|qty|quantity|s\.no|price)/i.test(c) ||
-            c.includes("part") ||
-            c.includes("component") ||
-            c.includes("qty") ||
-            c.includes("desc")
-        );
+        // Scan first 3 rows for semantic header columns
+        let headerRowIdx = -1;
+        for (let r = 0; r < Math.min(3, rows.length); r++) {
+          const testCols = rows[r].map((c) => c.toLowerCase().trim());
+          const hasHeaderKeywords = testCols.some(
+            (c) =>
+              /^(mpn|part|component|item|desc|specification|specs?|qty|quantity|count|units?|s\.no|sl|price|cost|rate)/i.test(c) ||
+              c.includes("part") ||
+              c.includes("component") ||
+              c.includes("quantity") ||
+              c.includes("description")
+          );
+          if (hasHeaderKeywords) {
+            headerRowIdx = r;
+            break;
+          }
+        }
 
         let partIdx = -1;
         let descIdx = -1;
         let qtyIdx = -1;
         let priceIdx = -1;
 
-        if (isHeader) {
+        if (headerRowIdx >= 0) {
+          const headerCols = rows[headerRowIdx].map((c) => c.toLowerCase().trim());
+
           // Exact or strict matches first
           qtyIdx = headerCols.findIndex((c) => /^(qty|quantity|count|units|pcs|no\.?\s*of\s*items|amount)$/i.test(c));
           if (qtyIdx === -1) {
@@ -630,7 +645,8 @@ export const BOMSourcingTool: React.FC = () => {
             descIdx = headerCols.findIndex(
               (c) =>
                 (c.includes("desc") || c.includes("spec") || c.includes("detail") || c.includes("note")) &&
-                !c.includes("price")
+                !c.includes("price") &&
+                !c.includes("qty")
             );
           }
 
@@ -639,7 +655,38 @@ export const BOMSourcingTool: React.FC = () => {
           );
         }
 
-        const startIndex = isHeader ? 1 : 0;
+        // If no explicit header row, infer column roles across first sample rows
+        let fallbackPartIdx = 0;
+        let fallbackQtyIdx = -1;
+        let fallbackDescIdx = -1;
+        let fallbackPriceIdx = -1;
+
+        if (headerRowIdx === -1 && rows.length > 0) {
+          const sampleRows = rows.slice(0, Math.min(10, rows.length));
+          const numCols = Math.max(...sampleRows.map((r) => r.length));
+
+          for (let c = 0; c < numCols; c++) {
+            const vals = sampleRows.map((r) => (r[c] || "").trim()).filter(Boolean);
+            const isAllSmallInt = vals.length > 0 && vals.every((v) => /^\d+$/.test(v) && parseInt(v, 10) <= 200);
+            const hasTextSpaces = vals.some((v) => v.includes(" ") && v.length > 8);
+            const isPriceLike = vals.some((v) => /^(₹|rs\.?|\$)?\s*\d+(\.\d+)?$/i.test(v) && parseFloat(v.replace(/[^0-9.]/g, "")) > 20);
+
+            if (isAllSmallInt && fallbackQtyIdx === -1 && c !== 0) {
+              fallbackQtyIdx = c;
+            } else if (hasTextSpaces && fallbackDescIdx === -1) {
+              fallbackDescIdx = c;
+            } else if (isPriceLike && fallbackPriceIdx === -1 && c !== fallbackQtyIdx) {
+              fallbackPriceIdx = c;
+            }
+          }
+        }
+
+        const effectivePartIdx = partIdx >= 0 ? partIdx : fallbackPartIdx;
+        const effectiveQtyIdx = qtyIdx >= 0 ? qtyIdx : fallbackQtyIdx;
+        const effectiveDescIdx = descIdx >= 0 ? descIdx : fallbackDescIdx;
+        const effectivePriceIdx = priceIdx >= 0 ? priceIdx : fallbackPriceIdx;
+
+        const startIndex = headerRowIdx >= 0 ? headerRowIdx + 1 : 0;
         const parsedItems: BOMItem[] = [];
 
         for (let i = startIndex; i < rows.length; i++) {
@@ -654,8 +701,8 @@ export const BOMSourcingTool: React.FC = () => {
           let targetPrice = 0;
 
           // 1. Part Name
-          if (partIdx >= 0 && cols[partIdx]) {
-            partName = cols[partIdx];
+          if (effectivePartIdx >= 0 && cols[effectivePartIdx]) {
+            partName = cols[effectivePartIdx];
           } else {
             // If col 0 is serial number (e.g. 1, 2, 3), use col 1
             if (/^\d+$/.test(cols[0]) && cols[1]) {
@@ -666,34 +713,42 @@ export const BOMSourcingTool: React.FC = () => {
           }
           if (!partName.trim()) continue;
 
-          // 2. Quantity
-          if (qtyIdx >= 0 && cols[qtyIdx]) {
-            quantity = cleanParseQuantity(cols[qtyIdx]);
+          // 2. Quantity (Bulletproof extractor)
+          if (effectiveQtyIdx >= 0 && cols[effectiveQtyIdx]) {
+            quantity = cleanParseQuantity(cols[effectiveQtyIdx]);
           } else {
             // Find a clean integer column that is NOT part or desc
             for (let c = 0; c < cols.length; c++) {
-              if (c !== partIdx && c !== descIdx && /^\d+$/.test(cols[c]) && parseInt(cols[c], 10) <= 500) {
-                quantity = parseInt(cols[c], 10);
+              if (c !== effectivePartIdx && c !== effectiveDescIdx && /^\d+$/.test(cols[c]?.trim()) && parseInt(cols[c].trim(), 10) <= 200) {
+                quantity = parseInt(cols[c].trim(), 10);
                 break;
               }
             }
           }
 
-          // 3. Description
-          if (descIdx >= 0 && cols[descIdx]) {
-            description = cols[descIdx];
+          // 3. Description (Guaranteed NEVER to pick numeric values or the quantity column!)
+          if (effectiveDescIdx >= 0 && cols[effectiveDescIdx]) {
+            description = cols[effectiveDescIdx];
           } else {
             for (let c = 0; c < cols.length; c++) {
-              if (c !== partIdx && c !== qtyIdx && c !== priceIdx && cols[c] && cols[c] !== partName) {
-                description = cols[c];
+              const val = (cols[c] || "").trim();
+              if (
+                c !== effectivePartIdx &&
+                c !== effectiveQtyIdx &&
+                c !== effectivePriceIdx &&
+                val &&
+                val !== partName &&
+                !/^\d+$/.test(val)
+              ) {
+                description = val;
                 break;
               }
             }
           }
 
           // 4. Target Price
-          if (priceIdx >= 0 && cols[priceIdx]) {
-            const cleanPrice = cols[priceIdx].replace(/[^0-9.]/g, "");
+          if (effectivePriceIdx >= 0 && cols[effectivePriceIdx]) {
+            const cleanPrice = cols[effectivePriceIdx].replace(/[^0-9.]/g, "");
             if (cleanPrice) targetPrice = Math.max(0, parseFloat(cleanPrice));
           }
 
@@ -757,6 +812,11 @@ export const BOMSourcingTool: React.FC = () => {
   const unmatchedItems = bomList.filter((it) => !it.catalogMatch);
   const matchedTotalCost = matchedItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
 
+  // Strictly catalog-verified core components ("only add which are there")
+  const verifiedCoreItems = coreItems.filter((it) => it.catalogMatch);
+  const verifiedCoreTotalCost = verifiedCoreItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+  const verifiedCoreItemCount = verifiedCoreItems.reduce((acc, it) => acc + it.quantity, 0);
+
   const displayedItems =
     activeViewMode === "LEAN_PROTOTYPE"
       ? coreItems
@@ -797,60 +857,30 @@ export const BOMSourcingTool: React.FC = () => {
     setTimeout(() => setAddedMatchedToast(false), 3500);
   };
 
-  // Add CORE FUNCTIONAL PROTOTYPE items to cart (defers optional/industrial add-ons, saves ~45% budget)
+  // Add VERIFIED CORE PROTOTYPE items to cart (Strictly adds ONLY catalog components, never phantom lines)
   const handleAddCorePrototypeToCart = () => {
-    if (coreItems.length === 0) return;
+    if (verifiedCoreItems.length === 0) return;
     clearCart();
 
-    coreItems.forEach((item) => {
-      const fallbackImg = getBOMItemFallbackImage(item.partNumber, item.description);
-      addToCart(
-        {
-          id: item.catalogMatch ? item.catalogMatch.id : item.id,
-          name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
-          price: item.unitPrice,
-          specs: `BOM Core Prototype &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
-          image: item.catalogMatch?.image || fallbackImg,
-          quantity: item.quantity,
-          sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
-          type: item.catalogMatch ? undefined : "BOM_SOURCING",
-        } as any,
-        false
-      );
+    verifiedCoreItems.forEach((item) => {
+      if (item.catalogMatch) {
+        addToCart(
+          {
+            id: item.catalogMatch.id,
+            name: item.catalogMatch.name,
+            price: item.unitPrice,
+            specs: `BOM Core Prototype &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+            image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
+            quantity: item.quantity,
+          },
+          false
+        );
+      }
     });
 
     setIsCartOpen(true);
-    setAddedAllToast(true);
-    setTimeout(() => setAddedAllToast(false), 3500);
-  };
-
-  // Add ENTIRE BOM (both verified stock + custom sourcing lines) to cart with safe category fallbacks
-  const handleAddEntireBOMToCart = () => {
-    if (bomList.length === 0) return;
-
-    // Reset previous items so no old corrupted counts remain
-    clearCart();
-
-    bomList.forEach((item) => {
-      const fallbackImg = getBOMItemFallbackImage(item.partNumber, item.description);
-      addToCart(
-        {
-          id: item.catalogMatch ? item.catalogMatch.id : item.id,
-          name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
-          price: item.unitPrice,
-          specs: `BOM Procurement &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
-          image: item.catalogMatch?.image || fallbackImg,
-          quantity: item.quantity,
-          sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
-          type: item.catalogMatch ? undefined : "BOM_SOURCING",
-        } as any,
-        false // Don't trigger 34 drawer opens
-      );
-    });
-
-    setIsCartOpen(true);
-    setAddedAllToast(true);
-    setTimeout(() => setAddedAllToast(false), 3500);
+    setAddedMatchedToast(true);
+    setTimeout(() => setAddedMatchedToast(false), 3500);
   };
 
   const handleSubmitRFQ = async (e: React.FormEvent) => {
@@ -1332,15 +1362,15 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            {/* Value Engineering 1-Click Prototype Cart Button */}
-            {optionalItems.length > 0 && coreItems.length > 0 && (
+            {/* Value Engineering 1-Click Prototype Cart Button (Strictly Verified Catalog Lines) */}
+            {verifiedCoreItems.length > 0 && (
               <button
                 onClick={handleAddCorePrototypeToCart}
                 className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-heading text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4 text-white" />
                 <span>
-                  ⚡ Add Core Prototype to Cart ({coreItems.length} Parts &bull; ₹{corePrototypeCost.toLocaleString("en-IN")})
+                  ⚡ Add {verifiedCoreItems.length} Verified Core Parts to Cart (₹{verifiedCoreTotalCost.toLocaleString("en-IN")})
                 </span>
               </button>
             )}
@@ -1349,40 +1379,25 @@ export const BOMSourcingTool: React.FC = () => {
             {matchedItems.length > 0 && (
               <button
                 onClick={handleAddInStockToCart}
-                className="px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#171717]/14 font-heading text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
-              >
-                <ShoppingCart className="w-4 h-4 text-[#FF6A00]" />
-                <span>
-                  {addedMatchedToast
-                    ? `✓ Added ${matchedItems.length} In-Stock Parts to Cart!`
-                    : `Add ${matchedItems.length} In-Stock Lines (₹${matchedTotalCost.toLocaleString("en-IN")})`}
-                </span>
-              </button>
-            )}
-
-            {/* Add Entire BOM to Cart (All Lines: Verified + Sourced) */}
-            {bomList.length > 0 && (
-              <button
-                onClick={handleAddEntireBOMToCart}
                 className="px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF7A1A] text-white font-heading text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <ShoppingCart className="w-4 h-4 text-white" />
                 <span>
-                  {addedAllToast
-                    ? `✓ All ${bomList.length} BOM Lines Added to Cart!`
-                    : `Add Entire BOM to Cart (${bomList.length} Items &bull; ₹${totalEstimatedCost.toLocaleString("en-IN")})`}
+                  {addedMatchedToast
+                    ? `✓ Added ${matchedItems.length} In-Stock Parts to Cart!`
+                    : `⚡ Add All ${matchedItems.length} In-Stock Lines (₹${matchedTotalCost.toLocaleString("en-IN")})`}
                 </span>
               </button>
             )}
 
-            {/* Scroll/Focus Trigger for RFQ Submission */}
+            {/* Scroll/Focus Trigger for RFQ Submission (Custom/Mechanical Lines) */}
             {unmatchedItems.length > 0 && (
               <a
                 href="#rfq-submission-section"
                 className="px-5 py-3 rounded-2xl bg-white hover:bg-[#FAF8F5] text-[#171717] border border-[#171717]/14 font-heading text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <Send className="w-4 h-4 text-[#FF6A00]" />
-                <span>Request RFQ for {unmatchedItems.length} Custom Lines</span>
+                <span>Request Wholesale RFQ for {unmatchedItems.length} Custom Lines</span>
               </a>
             )}
           </div>

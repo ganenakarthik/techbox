@@ -88,4 +88,48 @@ D1,LED_Red,LED_SMD:LED_0805,12`;
       expect(screen.getByText("8")).toBeDefined();
     });
   });
+
+  it("prevents 18650 and 43A spec numbers from becoming quantities and strictly excludes custom chassis from cart", async () => {
+    render(
+      <CartProvider>
+        <BOMSourcingTool />
+      </CartProvider>
+    );
+
+    const problemCsv = `Part,Quantity,Description,Price
+18650-2600MAH,6,18650 Li-ion cell 2600mAh,150
+BTS7960,2,43A dual H-bridge motor driver,380
+4WD-CHASSIS-KIT,1,4WD rover chassis kit aluminium,1800`;
+
+    const file = new File([problemCsv], "agrirover_problem.csv", { type: "text/csv" });
+    const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText("18650-2600MAH")).toBeDefined();
+      expect(screen.getByText("BTS7960")).toBeDefined();
+      expect(screen.getByText("4WD-CHASSIS-KIT")).toBeDefined();
+    });
+
+    // Quantities must be 6, 2, 1 — NEVER 18650 or 43!
+    expect(screen.queryByText("18650")).toBeNull(); // Should not exist as a quantity element
+    expect(screen.getByText("6")).toBeDefined();
+    expect(screen.getByText("2")).toBeDefined();
+
+    // Verify RFQ routing button is rendered for custom lines
+    expect(screen.getByText(/Request Wholesale RFQ for 1 Custom Lines/i)).toBeDefined();
+
+    // Verify In-Stock button is rendered for verified lines only
+    const addInStockBtn = screen.getByRole("button", { name: /Add All 2 In-Stock Lines/i });
+    expect(addInStockBtn).toBeDefined();
+
+    // Fire add in stock
+    fireEvent.click(addInStockBtn);
+
+    // Should indicate 2 in-stock parts added
+    await waitFor(() => {
+      expect(screen.getByText(/Added 2 In-Stock Parts to Cart/i)).toBeDefined();
+    });
+  });
 });

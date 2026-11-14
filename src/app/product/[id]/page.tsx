@@ -19,6 +19,7 @@ import {
 
 import React, { use, useState, useRef, useEffect, useMemo } from "react";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
+import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Image from "next/image";
@@ -457,27 +458,8 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               </button>
             </div>
 
-            {/* Delivery & Trust Indicators */}
-            <div className="space-y-2 pt-2 text-xs font-['Space_Grotesk']">
-              <div className="flex items-center gap-2 text-emerald-700 font-semibold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span>In Stock • Ships in 24 Hrs</span>
-              </div>
-              <div className="grid grid-cols-3 gap-2 pt-2 text-[11px] text-[#5e5e64] border-t border-[#e7e9ed]">
-                <div className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#ff6a00]" />
-                  <span>Tested &amp; Verified</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#ff6a00]" />
-                  <span>Secure Payment</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Truck className="w-3.5 h-3.5 text-[#ff6a00]" />
-                  <span>Easy Returns</span>
-                </div>
-              </div>
-            </div>
+            {/* Delivery & Pincode Serviceability Estimator (Robu/Flipkart standard) */}
+            <PincodeDeliveryEstimator className="mt-2" />
           </div>
         </div>
 
