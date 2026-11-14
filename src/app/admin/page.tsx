@@ -213,7 +213,16 @@ export default function AdminPage() {
 
   // SOLE ADMIN DASHBOARD
   const filteredOrders = orders.filter((o) => {
-    const matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
+    let matchesStatus = statusFilter === "ALL" || o.status === statusFilter;
+    if (statusFilter === "PLACED") {
+      matchesStatus = o.status === "PLACED" || o.status === "PAID" || o.status === "COD_PENDING" || o.status === "VERIFIED";
+    } else if (statusFilter === "PACKED") {
+      matchesStatus = o.status === "PACKED" || o.status === "PACKING" || o.status === "PROCESSING";
+    } else if (statusFilter === "SHIPPED") {
+      matchesStatus = o.status === "SHIPPED" || o.status === "DISPATCHED";
+    } else if (statusFilter === "CANCELLED") {
+      matchesStatus = o.status === "CANCELLED" || o.status === "REFUNDED" || o.status === "REJECTED";
+    }
     if (!matchesStatus) return false;
     if (!searchQuery.trim()) return true;
     const q = searchQuery.toLowerCase();
@@ -376,7 +385,7 @@ export default function AdminPage() {
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-xs font-heading font-bold">
-                {["ALL", "UTR_PENDING", "VERIFIED", "PROCESSING", "DISPATCHED", "DELIVERED", "REJECTED"].map((st) => (
+                {["ALL", "PLACED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"].map((st) => (
                   <button
                     key={st}
                     onClick={() => setStatusFilter(st)}
@@ -499,49 +508,88 @@ export default function AdminPage() {
                           </button>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-2">
-                          {isUtrPending && (
-                            <button
-                              onClick={() => handleUpdateStatus(ord.id, "VERIFIED")}
-                              className="rounded-xl bg-teal-600 px-3.5 py-1.5 font-bold text-white hover:bg-teal-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
-                            >
-                              <ShieldCheck className="w-3.5 h-3.5" />
-                              <span>Verify UTR</span>
-                            </button>
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          {/* Live Inventory Stock Status Badge */}
+                          {ord.inventoryStatus === "COMMITTED" ? (
+                            <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                              <span>Stock: Deducted</span>
+                            </span>
+                          ) : ord.inventoryStatus === "RESTOCKED" ? (
+                            <span className="text-[10px] font-bold text-neutral-700 bg-neutral-100 border border-neutral-300 px-2.5 py-1 rounded-full flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-neutral-400" />
+                              <span>Stock: Restocked</span>
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full flex items-center gap-1">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              <span>Stock: Unconfirmed</span>
+                            </span>
                           )}
 
-                          {isVerified && (
+                          {/* Quick Order Status Dropdown Selector */}
+                          <div className="flex items-center gap-1.5 bg-[#F8F9FA] px-2.5 py-1 rounded-xl border border-[#171717]/10">
+                            <span className="text-[11px] text-[#737373] font-bold">Status:</span>
+                            <select
+                              value={
+                                ord.status === "DISPATCHED" || ord.status === "SHIPPED" ? "SHIPPED" :
+                                ord.status === "PACKING" || ord.status === "PROCESSING" || ord.status === "PACKED" ? "PACKED" :
+                                ord.status === "PAID" || ord.status === "COD_PENDING" || ord.status === "VERIFIED" || ord.status === "PLACED" ? "PLACED" :
+                                ord.status === "DELIVERED" ? "DELIVERED" :
+                                ord.status === "CANCELLED" || ord.status === "REFUNDED" || ord.status === "REJECTED" ? "CANCELLED" :
+                                ord.status
+                              }
+                              onChange={(e) => {
+                                const val = e.target.value as DBOrder["status"];
+                                if (val === "SHIPPED" || val === "DISPATCHED") {
+                                  handleOpenDispatchModal(ord);
+                                } else {
+                                  handleUpdateStatus(ord.id, val);
+                                }
+                              }}
+                              className="bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] rounded-lg px-2 py-1 focus:outline-none focus:border-[#FF6A00] cursor-pointer"
+                            >
+                              <option value="PLACED">Placed</option>
+                              <option value="PACKED">Packed</option>
+                              <option value="SHIPPED">Shipped</option>
+                              <option value="DELIVERED">Delivered</option>
+                              <option value="CANCELLED">Cancelled</option>
+                            </select>
+                          </div>
+
+                          {/* Action Buttons */}
+                          {(ord.status === "PLACED" || ord.status === "PAID" || ord.status === "COD_PENDING" || ord.status === "VERIFIED") && (
                             <button
-                              onClick={() => handleUpdateStatus(ord.id, "PROCESSING")}
-                              className="rounded-xl bg-indigo-600 px-3.5 py-1.5 font-bold text-white hover:bg-indigo-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                              onClick={() => handleUpdateStatus(ord.id, "PACKED")}
+                              className="rounded-xl bg-indigo-600 px-3 py-1.5 font-bold text-white hover:bg-indigo-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer text-xs"
                             >
                               <Package className="w-3.5 h-3.5" />
-                              <span>Pack in ESD Pouch</span>
+                              <span>Mark Packed</span>
                             </button>
                           )}
 
-                          {(isVerified || isProcessing) && (
+                          {(ord.status === "PACKED" || ord.status === "PACKING" || ord.status === "PROCESSING") && (
                             <button
                               onClick={() => handleOpenDispatchModal(ord)}
-                              className="rounded-xl bg-[#FF6A00] px-3.5 py-1.5 font-bold text-white hover:opacity-90 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                              className="rounded-xl bg-[#FF6A00] px-3.5 py-1.5 font-bold text-white hover:opacity-90 transition-all shadow-2xs flex items-center gap-1 cursor-pointer text-xs"
                             >
                               <Truck className="w-3.5 h-3.5" />
-                              <span>Dispatch with AWB</span>
+                              <span>Ship with AWB</span>
                             </button>
                           )}
 
-                          {isDispatched && (
+                          {(ord.status === "SHIPPED" || ord.status === "DISPATCHED") && (
                             <>
                               <button
                                 onClick={() => handleOpenDispatchModal(ord)}
-                                className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-1.5 font-bold text-blue-700 hover:bg-blue-100 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                                className="rounded-xl border border-blue-300 bg-blue-50 px-3 py-1.5 font-bold text-blue-700 hover:bg-blue-100 transition-all shadow-2xs flex items-center gap-1 cursor-pointer text-xs"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                                 <span>Edit AWB</span>
                               </button>
                               <button
                                 onClick={() => handleUpdateStatus(ord.id, "DELIVERED")}
-                                className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer"
+                                className="rounded-xl bg-emerald-600 px-3.5 py-1.5 font-bold text-white hover:bg-emerald-700 transition-all shadow-2xs flex items-center gap-1 cursor-pointer text-xs"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" />
                                 <span>Mark Delivered</span>
@@ -549,13 +597,15 @@ export default function AdminPage() {
                             </>
                           )}
 
-                          <button
-                            onClick={() => handleUpdateStatus(ord.id, "REJECTED")}
-                            className="rounded-xl border border-red-200 bg-red-50 px-3 py-1.5 font-bold text-red-700 hover:bg-red-100 transition-all flex items-center gap-1 cursor-pointer"
-                          >
-                            <XCircle className="w-3.5 h-3.5" />
-                            <span>Reject</span>
-                          </button>
+                          {ord.status !== "CANCELLED" && ord.status !== "DELIVERED" && ord.status !== "REFUNDED" && (
+                            <button
+                              onClick={() => handleUpdateStatus(ord.id, "CANCELLED")}
+                              className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 font-bold text-rose-700 hover:bg-rose-100 transition-all flex items-center gap-1 cursor-pointer text-xs"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Cancel</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     </div>

@@ -441,12 +441,12 @@ function OrdersContent() {
             {filteredOrders.map((order) => {
               const items = Array.isArray(order.items) ? order.items : [];
               const status = (order.status || "PAID").toUpperCase();
-              const isCancelled = status === "CANCELLED";
+              const isCancelled = status === "CANCELLED" || status === "REJECTED";
               const isRefunded = status === "REFUNDED";
               const isDelivered = status === "DELIVERED";
-              const isDispatched = status === "DISPATCHED" || isDelivered;
-              const isProcessing = status === "PROCESSING" || status === "PACKING" || isDispatched;
-              const isPaymentConfirmed = status === "PAID" || status === "VERIFIED" || status === "COD_PENDING" || isProcessing;
+              const isDispatched = status === "SHIPPED" || status === "DISPATCHED" || isDelivered;
+              const isProcessing = status === "PACKED" || status === "PACKING" || status === "PROCESSING" || isDispatched;
+              const isPaymentConfirmed = status === "PLACED" || status === "PAID" || status === "VERIFIED" || status === "COD_PENDING" || isProcessing;
               const isUtrPending = status === "UTR_PENDING" || status === "PENDING_PAYMENT";
 
               const canCancel = !isDispatched && !isDelivered && !isCancelled && !isRefunded;
@@ -462,15 +462,19 @@ function OrdersContent() {
               } else if (isDelivered) {
                 badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
                 badgeIconNode = <PackageCheck className="w-3.5 h-3.5" />;
-                badgeText = "Successfully Delivered";
+                badgeText = "Order Delivered";
               } else if (isDispatched) {
                 badgeColor = "bg-blue-50 text-blue-800 border-blue-200";
                 badgeIconNode = <Truck className="w-3.5 h-3.5" />;
                 badgeText = "In Transit (Air Express)";
-              } else if (status === "PROCESSING" || status === "PACKING") {
+              } else if (status === "PACKED" || status === "PACKING" || status === "PROCESSING") {
                 badgeColor = "bg-indigo-50 text-indigo-800 border-indigo-200";
                 badgeIconNode = <Layers className="w-3.5 h-3.5" />;
-                badgeText = "Hardware QC & ESD Packing";
+                badgeText = "Order Packed & Inspected";
+              } else if (status === "PLACED" || isPaymentConfirmed) {
+                badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
+                badgeIconNode = <CheckCircle className="w-3.5 h-3.5" />;
+                badgeText = "Order Placed & Confirmed";
               } else if (isUtrPending) {
                 badgeColor = "bg-amber-50 text-amber-800 border-amber-200";
                 badgeIconNode = <Clock className="w-3.5 h-3.5" />;
@@ -608,7 +612,7 @@ function OrdersContent() {
                                 }`}
                               />
                               <span className={isDispatched ? "text-emerald-700" : isProcessing ? "text-indigo-700 font-extrabold" : "text-[#94A3B8]"}>
-                                3. QC &amp; Packaging
+                                3. Packed
                               </span>
                             </div>
                             <div className="space-y-1">
@@ -622,7 +626,7 @@ function OrdersContent() {
                                 }`}
                               />
                               <span className={isDelivered ? "text-emerald-700" : isDispatched ? "text-[#FF6A00] font-extrabold" : "text-[#94A3B8]"}>
-                                4. {isDelivered ? "Delivered" : "In Transit"}
+                                4. {isDelivered ? "Delivered" : "Shipped"}
                               </span>
                             </div>
                           </div>

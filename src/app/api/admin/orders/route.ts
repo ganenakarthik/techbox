@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getOrdersFromDB, getOrderByIdFromDB, updateOrderStatusInDB } from "@/lib/neon";
+import { getOrdersFromDB, getOrderByIdFromDB, updateOrderStatusInDB, cancelOrderInDB } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
 import { requireAdmin } from "@/lib/auth";
 
@@ -14,14 +14,17 @@ export async function GET(req: Request) {
 
 // Strict E-Commerce Order Lifecycle State Machine
 const ALLOWED_TRANSITIONS: Record<string, string[]> = {
-  PENDING_PAYMENT: ["PAID", "CANCELLED", "UTR_PENDING", "VERIFIED"],
-  UTR_PENDING: ["VERIFIED", "CANCELLED", "REJECTED"],
-  VERIFIED: ["PROCESSING", "PACKING", "CANCELLED"],
-  COD_PENDING: ["PROCESSING", "CANCELLED"],
-  PAID: ["PROCESSING", "PACKING", "CANCELLED", "REFUNDED"],
-  PROCESSING: ["PACKING", "DISPATCHED", "CANCELLED", "REFUNDED"],
-  PACKING: ["DISPATCHED", "CANCELLED"],
-  DISPATCHED: ["DELIVERED", "REJECTED", "CANCELLED"],
+  PENDING_PAYMENT: ["PLACED", "PAID", "CANCELLED", "UTR_PENDING", "VERIFIED"],
+  UTR_PENDING: ["VERIFIED", "PLACED", "CANCELLED", "REJECTED"],
+  VERIFIED: ["PLACED", "PROCESSING", "PACKED", "PACKING", "CANCELLED"],
+  COD_PENDING: ["PLACED", "PROCESSING", "PACKED", "CANCELLED"],
+  PLACED: ["PACKED", "PACKING", "PROCESSING", "SHIPPED", "DISPATCHED", "CANCELLED", "REFUNDED"],
+  PAID: ["PLACED", "PACKED", "PACKING", "PROCESSING", "SHIPPED", "DISPATCHED", "CANCELLED", "REFUNDED"],
+  PROCESSING: ["PACKED", "PACKING", "SHIPPED", "DISPATCHED", "CANCELLED", "REFUNDED"],
+  PACKING: ["PACKED", "SHIPPED", "DISPATCHED", "CANCELLED"],
+  PACKED: ["SHIPPED", "DISPATCHED", "CANCELLED"],
+  DISPATCHED: ["SHIPPED", "DELIVERED", "REJECTED", "CANCELLED"],
+  SHIPPED: ["DELIVERED", "REJECTED", "CANCELLED"],
   DELIVERED: ["REFUNDED"],
   PAYMENT_FAILED: ["PENDING_PAYMENT", "CANCELLED"],
   CANCELLED: [], // Terminal state
@@ -71,10 +74,16 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const updated = await updateOrderStatusInDB(orderId, newStatus, {
-      trackingNumber: trackingNumber ? String(trackingNumber).trim() : undefined,
-      courierPartner: courierPartner ? String(courierPartner).trim() : undefined,
-    });
+    let updated = false;
+    if (newStatus === "CANCELLED") {
+      const cancelRes = await cancelOrderInDB(orderId, "Admin cancelled order via admin portal");
+      updated = typeof cancelRes === "boolean" ? cancelRes : Boolean((cancelRes as any)?.success);
+    } else {
+      updated = await updateOrderStatusInDB(orderId, newStatus, {
+        trackingNumber: trackingNumber ? String(trackingNumber).trim() : undefined,
+        courierPartner: courierPartner ? String(courierPartner).trim() : undefined,
+      });
+    }
 
     if (updated) {
       const trackingInfo = trackingNumber ? ` with AWB [${trackingNumber}] via [${courierPartner || 'Courier'}]` : "";

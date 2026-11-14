@@ -277,8 +277,9 @@ export default function AccountPage() {
                   <div className="space-y-4">
                     {orders.map((ord) => {
                       const isDelivered = ord.status === "DELIVERED";
-                      const isDispatched = ord.status === "DISPATCHED" || isDelivered;
-                      const isVerified = ord.status === "VERIFIED" || isDispatched;
+                      const isDispatched = ord.status === "SHIPPED" || ord.status === "DISPATCHED" || isDelivered;
+                      const isPacked = ord.status === "PACKED" || ord.status === "PACKING" || ord.status === "PROCESSING" || isDispatched;
+                      const isPlaced = ord.status === "PLACED" || ord.status === "PAID" || ord.status === "VERIFIED" || ord.status === "COD_PENDING" || isPacked;
 
                       return (
                         <div
@@ -307,7 +308,8 @@ export default function AccountPage() {
                                   year: "numeric",
                                 })}
                               </span>
-                              {ord.status !== "DISPATCHED" &&
+                              {ord.status !== "SHIPPED" &&
+                                ord.status !== "DISPATCHED" &&
                                 ord.status !== "DELIVERED" &&
                                 ord.status !== "CANCELLED" && (
                                   <button
@@ -336,12 +338,12 @@ export default function AccountPage() {
                                 <span className="text-emerald-700">1. Placed</span>
                               </div>
                               <div className="space-y-1">
-                                <div className={`h-1.5 rounded-full ${isVerified ? "bg-emerald-500" : "bg-neutral-200"}`} />
-                                <span className={isVerified ? "text-emerald-700" : "text-[#94A3B8]"}>2. Verified</span>
+                                <div className={`h-1.5 rounded-full ${isPacked ? "bg-emerald-500" : "bg-neutral-200"}`} />
+                                <span className={isPacked ? "text-emerald-700" : "text-[#94A3B8]"}>2. Packed</span>
                               </div>
                               <div className="space-y-1">
                                 <div className={`h-1.5 rounded-full ${isDispatched ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24]" : "bg-neutral-200"}`} />
-                                <span className={isDispatched ? "text-[#FF6A00]" : "text-[#94A3B8]"}>3. Dispatched</span>
+                                <span className={isDispatched ? "text-[#FF6A00]" : "text-[#94A3B8]"}>3. Shipped</span>
                               </div>
                               <div className="space-y-1">
                                 <div className={`h-1.5 rounded-full ${isDelivered ? "bg-emerald-500" : "bg-neutral-200"}`} />
