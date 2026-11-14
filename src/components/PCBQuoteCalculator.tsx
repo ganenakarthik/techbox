@@ -128,6 +128,14 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
     }
   };
 
+  const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
   const handleAddToCart = () => {
     if (onAddToCart) {
       onAddToCart({
@@ -138,7 +146,12 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
       });
       setIsAdded(true);
-      setTimeout(() => setIsAdded(false), 2500);
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      timeoutRef.current = setTimeout(() => {
+        if (typeof window !== "undefined") {
+          setIsAdded(false);
+        }
+      }, 2500);
     }
   };
 
