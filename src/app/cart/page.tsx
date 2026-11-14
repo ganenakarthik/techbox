@@ -300,6 +300,12 @@ export default function CartPage() {
           theme: {
             color: "#FF6A00",
           },
+          modal: {
+            ondismiss: function () {
+              setValidationError("Payment was cancelled or closed. You can retry checkout anytime.");
+              setIsSubmitting(false);
+            },
+          },
         };
         const rzp = new (window as any).Razorpay(options);
         rzp.on("payment.failed", function (response: any) {

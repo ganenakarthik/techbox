@@ -1085,7 +1085,7 @@ export async function createOrderInDB(
       id: orderId,
       status: defaultStatus,
       grandTotalPaise,
-      createdAt: new Date().toISOString(),
+      createdAt: (orderData as any).createdAt || new Date().toISOString(),
     };
 
     if (pool) {
@@ -1442,7 +1442,7 @@ export interface DBOrderIntent {
   grandTotal: number;
   grandTotalPaise: number;
   currency: string;
-  status: "CREATED" | "PAID" | "EXPIRED" | "CANCELLED";
+  status: "CREATED" | "PAID" | "EXPIRED" | "CANCELLED" | "PAYMENT_FAILED";
   gatewayPaymentId?: string | null;
   checkoutTokenHash?: string | null;
   expiresAt: string;
@@ -2249,6 +2249,13 @@ export async function executeWebhookOrderTransactionInDB(params: {
           }
         }
 
+        if (params.gatewayOrderId) {
+          await client.query(
+            `UPDATE order_intents SET status = 'PAYMENT_FAILED', updated_at = now() WHERE gateway_order_id = $1`,
+            [params.gatewayOrderId]
+          );
+        }
+
         await client.query(
           `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
           [params.eventId]
@@ -2551,6 +2558,9 @@ export async function executeWebhookOrderTransactionInDB(params: {
       if (existingOrder && !PAID_OR_FULFILLED_STATES.includes(existingOrder.status)) {
         existingOrder.status = "PAYMENT_FAILED";
         existingOrder.updatedAt = new Date().toISOString();
+      }
+      if (inMemoryOrderIntents[params.gatewayOrderId]) {
+        inMemoryOrderIntents[params.gatewayOrderId].status = "PAYMENT_FAILED";
       }
     } else if (params.eventType === "refund.processed") {
       if (params.paymentId) {
