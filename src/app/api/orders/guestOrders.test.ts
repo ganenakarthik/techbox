@@ -3,6 +3,7 @@ import { GET as getOrders } from "./route";
 import { GET as getInvoice } from "./[id]/invoice/route";
 import { POST as cancelOrder } from "./[id]/cancel/route";
 import * as neon from "@/lib/neon";
+import { clearRateLimitStore } from "@/lib/rateLimit";
 
 describe("Guest Order Tracking, Invoicing and Cancellation", () => {
   const mockOrder = {
@@ -25,6 +26,7 @@ describe("Guest Order Tracking, Invoicing and Cancellation", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    clearRateLimitStore();
   });
 
   describe("GET /api/orders (Guest Lookup)", () => {

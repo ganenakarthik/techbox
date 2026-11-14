@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrderByIdFromDB, cancelOrderInDB, createRefundInDB, createOutboxEventInDB } from "@/lib/neon";
 import { requireAuth } from "@/lib/auth";
-import { getClientIp } from "@/lib/rateLimit";
+import { getClientIp, checkRateLimit, createRateLimitResponse } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
 export async function POST(
@@ -9,6 +9,15 @@ export async function POST(
   props: { params: Promise<{ id: string }> }
 ) {
   const clientIp = getClientIp(request);
+  const rateLimit = checkRateLimit({
+    key: `cancel_order:${clientIp}`,
+    limit: 10,
+    windowMs: 5 * 60 * 1000,
+  });
+  if (!rateLimit.allowed) {
+    return createRateLimitResponse(rateLimit);
+  }
+
   try {
     const params = await props.params;
     const orderId = sanitizeInput(params.id);

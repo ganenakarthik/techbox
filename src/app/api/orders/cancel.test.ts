@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from "vitest";
 import { POST as cancelOrder } from "./[id]/cancel/route";
 import { createOrderInDB, inMemoryOrders, inMemoryUsers } from "@/lib/neon";
 import { createSessionToken } from "@/lib/auth";
+import { clearRateLimitStore } from "@/lib/rateLimit";
 
 describe("Customer Order Cancellation API (/api/orders/[id]/cancel)", () => {
   const customerEmail = "customer@techbox.com";
@@ -9,6 +10,7 @@ describe("Customer Order Cancellation API (/api/orders/[id]/cancel)", () => {
 
   beforeEach(() => {
     inMemoryOrders.length = 0;
+    clearRateLimitStore();
     // Ensure test user exists in inMemoryUsers
     if (!inMemoryUsers.find((u) => u.email === otherUserEmail)) {
       inMemoryUsers.push({

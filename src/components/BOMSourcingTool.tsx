@@ -843,7 +843,7 @@ export const BOMSourcingTool: React.FC = () => {
             id: item.catalogMatch.id,
             name: item.catalogMatch.name,
             price: item.unitPrice,
-            specs: `BOM Volume Tier &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+            specs: `BOM Volume Tier • Qty: ${item.quantity} pcs • Lead: ${item.leadTime}`,
             image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
             quantity: item.quantity,
           },
@@ -869,7 +869,7 @@ export const BOMSourcingTool: React.FC = () => {
             id: item.catalogMatch.id,
             name: item.catalogMatch.name,
             price: item.unitPrice,
-            specs: `BOM Core Prototype &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+            specs: `BOM Core Prototype • Qty: ${item.quantity} pcs • Lead: ${item.leadTime}`,
             image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
             quantity: item.quantity,
           },
@@ -1217,7 +1217,7 @@ export const BOMSourcingTool: React.FC = () => {
             <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
             <span className="text-[#171717] font-semibold">
               {uploadedFileName
-                ? `Active Custom BOM: ${uploadedFileName} (${bomList.length} line items loaded &bull; ${totalItemCount} total units)`
+                ? `Active Custom BOM: ${uploadedFileName} (${bomList.length} line items loaded • ${totalItemCount} total units)`
                 : `Interactive Sample BOM (${bomList.length} items loaded) • Upload custom CSV to quote your custom build.`}
             </span>
           </div>
@@ -1289,7 +1289,7 @@ export const BOMSourcingTool: React.FC = () => {
                     {item.alternative && (
                       <div className="mt-1 p-1.5 rounded-lg bg-blue-50/80 border border-blue-200/60 text-[10px] text-blue-900">
                         <span className="font-bold">Compatible Alternative:</span> {item.alternative.name} (
-                        {item.alternative.sku}) &bull; {item.alternative.reason}
+                        {item.alternative.sku}) • {item.alternative.reason}
                       </div>
                     )}
                   </td>

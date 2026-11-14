@@ -105,16 +105,10 @@ export async function POST(req: Request) {
           type: "3D_PRINT",
         });
       } else if (item.type === "BOM_SOURCING" || (typeof item.id === "string" && (item.id.startsWith("bom-") || item.id.startsWith("bom_")))) {
-        const unitPrice = Math.max(1, Math.round(Number(item.priceRupees || item.price) || 150));
-        verifiedItems.push({
-          id: item.id || `bom_${Date.now()}`,
-          name: sanitizeInput(String(item.name || "Custom Hardware Sourcing Item")),
-          sku: item.sku || "SKU-BOM-PROCURE",
-          priceRupees: unitPrice,
-          quantity: qty,
-          hsnCode: "85423100",
-          type: "BOM_SOURCING",
-        });
+        return NextResponse.json(
+          { success: false, message: `Custom BOM line '${item.name || item.id}' requires official RFQ quotation review before ordering.` },
+          { status: 400 }
+        );
       } else {
         const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
         if (!catalogProduct) {

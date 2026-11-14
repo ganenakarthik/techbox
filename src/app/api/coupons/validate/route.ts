@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/neon";
 import { sanitizeInput } from "@/lib/security";
+import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export interface CouponRule {
   code: string;
@@ -60,6 +61,16 @@ const DEFAULT_COUPONS: Record<string, CouponRule> = {
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    const rateLimit = checkRateLimit({
+      key: `coupon_validate:${clientIp}`,
+      limit: 15,
+      windowMs: 5 * 60 * 1000,
+    });
+    if (!rateLimit.allowed) {
+      return createRateLimitResponse(rateLimit);
+    }
+
     const body = await req.json();
     const rawCode = body.code || body.couponCode || "";
     const rawSubtotal = Number(body.subtotal) || 0;

@@ -37,6 +37,7 @@ export interface RateLimitOptions {
 
 export interface RateLimitResult {
   success: boolean;
+  allowed: boolean;
   limit: number;
   remaining: number;
   resetMs: number;
@@ -63,6 +64,7 @@ export function checkRateLimit({ key, limit, windowMs }: RateLimitOptions): Rate
     const resetMs = Math.max(0, windowMs - (now - oldest));
     return {
       success: false,
+      allowed: false,
       limit,
       remaining: 0,
       resetMs,
@@ -74,6 +76,7 @@ export function checkRateLimit({ key, limit, windowMs }: RateLimitOptions): Rate
 
   return {
     success: true,
+    allowed: true,
     limit,
     remaining: Math.max(0, limit - record.timestamps.length),
     resetMs: windowMs,
@@ -102,7 +105,8 @@ export function getClientIp(req: Request): string {
 /**
  * Creates standard HTTP 429 Too Many Requests response with Retry-After header.
  */
-export function createRateLimitResponse(resetMs: number, customMessage?: string): Response {
+export function createRateLimitResponse(resetMsOrResult: number | RateLimitResult, customMessage?: string): Response {
+  const resetMs = typeof resetMsOrResult === "number" ? resetMsOrResult : (resetMsOrResult?.resetMs || 60000);
   const retrySeconds = Math.max(1, Math.ceil(resetMs / 1000));
   return new Response(
     JSON.stringify({

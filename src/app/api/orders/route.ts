@@ -24,6 +24,16 @@ export async function GET(request: Request) {
 
   // GUEST LOOKUP PATH: Allows tracking with Order ID and matching billing email
   if (orderId && email) {
+    const clientIp = getClientIp(request);
+    const rateLimit = checkRateLimit({
+      key: `guest_order_lookup:${clientIp}`,
+      limit: 15,
+      windowMs: 5 * 60 * 1000,
+    });
+    if (!rateLimit.allowed) {
+      return createRateLimitResponse(rateLimit);
+    }
+
     const cleanId = sanitizeInput(orderId.trim());
     const cleanEmail = sanitizeInput(email.trim().toLowerCase());
     const order = await getOrderByIdFromDB(cleanId);
@@ -195,21 +205,9 @@ export async function POST(request: Request) {
             sku: "CUST-3DP",
             hsnCode: "84779000",
           };
-        }
-
-        // 4. Verified BOM Custom Sourcing line item
+        }        // 4. Reject arbitrary client-supplied custom BOM prices
         if (item.type === "BOM_SOURCING" || (typeof item.id === "string" && (item.id.startsWith("bom-") || item.id.startsWith("bom_")))) {
-          const unitPrice = Math.max(1, Math.round(Number(item.priceRupees || item.price) || 150));
-          return {
-            id: item.id || `bom_${Date.now()}`,
-            productId: undefined,
-            name: sanitizeInput(String(item.name || "Custom Hardware Sourcing Item")),
-            price: unitPrice,
-            priceRupees: unitPrice,
-            quantity: safeQuantity,
-            sku: item.sku || "SKU-BOM-PROCURE",
-            hsnCode: "85423100",
-          };
+          throw new Error(`Unverified pricing for custom item '${item.name || item.id}'. Custom procurement lines require official quotation review.`);
         }
 
         // 5. Reject unverified arbitrary prices
