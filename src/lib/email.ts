@@ -288,3 +288,123 @@ export function renderOrderPaidHtml(order: DBOrder): string {
   </html>
   `;
 }
+
+/**
+ * Template: Password Reset Request (Strict 30-minute validity)
+ */
+export function renderPasswordResetHtml(resetUrl: string, name: string = "Customer"): string {
+  return `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Reset Your Partsly Password</title>
+  </head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FAFAFA; margin: 0; padding: 24px; color: #171717;">
+    <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; border: 1px solid #E5E7EB; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
+      <div style="background: #171717; padding: 24px 32px; text-align: left;">
+        <span style="font-size: 20px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.5px;">PARTSLY<span style="color: #FF6A00;">.</span></span>
+        <div style="font-size: 12px; color: #9CA3AF; margin-top: 4px;">Security &amp; Account Protection Desk</div>
+      </div>
+      <div style="padding: 32px;">
+        <h2 style="font-size: 18px; margin: 0 0 16px 0; color: #171717;">Password Reset Request</h2>
+        <p style="font-size: 14px; color: #525252; margin: 0 0 20px 0; line-height: 1.6;">
+          Hello <strong>${name}</strong>,<br>
+          We received a request to reset the password for your Partsly engineering account. Click the button below to choose a new password.
+        </p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${resetUrl}" style="background: #FF6A00; color: #FFFFFF; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 14px; display: inline-block;">
+            Reset Password &rarr;
+          </a>
+        </div>
+        <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #92400E; margin-bottom: 20px;">
+          ⏱ <strong>Notice:</strong> This password reset link strictly expires in <strong>30 minutes</strong>. If you did not request this, please disregard this email or contact security@partsly.in.
+        </div>
+        <p style="font-size: 11px; color: #9CA3AF; word-break: break-all;">
+          Or copy and paste this URL into your browser:<br>
+          <a href="${resetUrl}" style="color: #6B7280;">${resetUrl}</a>
+        </p>
+      </div>
+    </div>
+  </body>
+  </html>
+  `;
+}
+
+/**
+ * Template: Email Address Verification on Signup
+ */
+export function renderEmailVerificationHtml(verifyUrl: string, name: string = "Customer"): string {
+  return `
+  <!DOCTYPE html>
+  <html>
+  <head>
+    <meta charset="utf-8">
+    <title>Verify Your Email - Partsly</title>
+  </head>
+  <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #FAFAFA; margin: 0; padding: 24px; color: #171717;">
+    <div style="max-width: 580px; margin: 0 auto; background: #FFFFFF; border-radius: 16px; border: 1px solid #E5E7EB; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.04);">
+      <div style="background: #171717; padding: 24px 32px; text-align: left;">
+        <span style="font-size: 20px; font-weight: 900; color: #FFFFFF; letter-spacing: -0.5px;">PARTSLY<span style="color: #FF6A00;">.</span></span>
+        <div style="font-size: 12px; color: #9CA3AF; margin-top: 4px;">Silicon Sourcing &amp; Prototyping Platform</div>
+      </div>
+      <div style="padding: 32px;">
+        <h2 style="font-size: 18px; margin: 0 0 16px 0; color: #171717;">Welcome to Partsly, ${name}!</h2>
+        <p style="font-size: 14px; color: #525252; margin: 0 0 20px 0; line-height: 1.6;">
+          Thank you for creating an account. Please verify your email address to enable rapid order tracking, automated GST invoicing, and volume BOM pricing.
+        </p>
+        <div style="text-align: center; margin: 28px 0;">
+          <a href="${verifyUrl}" style="background: #171717; color: #FFFFFF; text-decoration: none; padding: 12px 28px; border-radius: 10px; font-weight: 700; font-size: 14px; display: inline-block;">
+            Verify Email Address &rarr;
+          </a>
+        </div>
+        <p style="font-size: 11px; color: #9CA3AF; word-break: break-all;">
+          Or copy and paste this link:<br>
+          <a href="${verifyUrl}" style="color: #6B7280;">${verifyUrl}</a>
+        </p>
+      </div>
+    </div>
+  </body>
+  </html>
+  `;
+}
+
+/**
+ * Dispatch Password Reset Email
+ */
+export async function sendPasswordResetEmail(
+  email: string,
+  token: string,
+  name: string = "Customer"
+): Promise<SendEmailResponse> {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in";
+  const resetUrl = `${baseUrl}/reset-password?token=${encodeURIComponent(token)}`;
+  const provider = getEmailProvider();
+
+  return provider.sendEmail({
+    to: email,
+    subject: "Reset your Partsly password (30-minute validity)",
+    html: renderPasswordResetHtml(resetUrl, name),
+    text: `Reset your Partsly password here: ${resetUrl}. This link expires in 30 minutes.`,
+  });
+}
+
+/**
+ * Dispatch Email Verification Link
+ */
+export async function sendEmailVerificationEmail(
+  email: string,
+  token: string,
+  name: string = "Customer"
+): Promise<SendEmailResponse> {
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in";
+  const verifyUrl = `${baseUrl}/verify-email?token=${encodeURIComponent(token)}`;
+  const provider = getEmailProvider();
+
+  return provider.sendEmail({
+    to: email,
+    subject: "Verify your email address - Partsly",
+    html: renderEmailVerificationHtml(verifyUrl, name),
+    text: `Verify your Partsly email address here: ${verifyUrl}`,
+  });
+}

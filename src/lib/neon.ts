@@ -31,7 +31,9 @@ export interface DBUser {
   role: "admin" | "customer";
   passwordHash: string;
   avatar?: string;
+  isVerified?: boolean;
   createdAt: string;
+  updatedAt?: string;
 }
 
 export interface DBOrder {
@@ -431,6 +433,18 @@ export const inMemoryAddresses: UserAddress[] = [
   }
 ];
 
+export interface InMemoryToken {
+  id: string;
+  userId: string;
+  tokenHash: string;
+  expiresAt: Date;
+  usedAt?: Date | null;
+  createdAt: Date;
+}
+
+export const inMemoryPasswordResetTokens: InMemoryToken[] = [];
+export const inMemoryEmailVerificationTokens: InMemoryToken[] = [];
+
 /**
  * Auto-initialize complete enterprise database tables in Neon if not exists
  */
@@ -468,6 +482,32 @@ export async function ensureDatabaseSchema() {
         created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // 2.1 Password Reset Tokens Table (Strict 30-minute token expiry)
+    await sql`
+      CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash VARCHAR(128) UNIQUE NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        used_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_hash ON password_reset_tokens(token_hash);`.catch(() => {});
+
+    // 2.2 Email Verification Tokens Table
+    await sql`
+      CREATE TABLE IF NOT EXISTS email_verification_tokens (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        token_hash VARCHAR(128) UNIQUE NOT NULL,
+        expires_at TIMESTAMPTZ NOT NULL,
+        used_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS idx_email_verification_tokens_hash ON email_verification_tokens(token_hash);`.catch(() => {});
 
     // 3. Products Catalog Table (100% Real Silicon & Hardware Inventory)
     await sql`
@@ -529,6 +569,23 @@ export async function ensureDatabaseSchema() {
     } catch (err: any) {
       console.error("[CRITICAL DATABASE MIGRATION ERROR] chk_products_stock_non_negative check failed:", err?.message || err);
       throw err;
+    }
+
+    // 3.2 Auto-seed Products Catalog if table is empty
+    try {
+      if (pool) {
+        const client = await pool.connect();
+        try {
+          const countRes = await client.query(`SELECT COUNT(*)::int AS cnt FROM products`);
+          if (countRes.rows && countRes.rows[0]?.cnt === 0) {
+            await seedProductsInDB(client);
+          }
+        } finally {
+          client.release();
+        }
+      }
+    } catch (seedErr) {
+      console.warn("Auto-seeding products on schema init notice:", seedErr);
     }
 
     // 4. Inventory Ledger (Audit Trail for Stock In/Out & Reservation Locks)
@@ -4494,4 +4551,356 @@ export async function restoreOrderStockInDB(orderId: string): Promise<{ success:
   if (mem) mem.inventoryStatus = "RESTOCKED";
   order.inventoryStatus = "RESTOCKED";
   return { success: true };
+}
+
+/**
+ * Seed all authoritative SKUs from COMPONENTS_CATALOG into the PostgreSQL products table.
+ * Supports custom database client injection for tests and atomic transactions.
+ */
+export async function seedProductsInDB(customClient?: any): Promise<{ inserted: number; updated: number; total: number }> {
+  let inserted = 0;
+  let updated = 0;
+
+  const runUpsert = async (client: any, prod: ComponentItem) => {
+    const slug = prod.id;
+    const techSpecs = JSON.stringify(prod.techSpecs || {});
+    const whatsIncluded = JSON.stringify(prod.whatsIncluded || []);
+    const compatibleWith = JSON.stringify(prod.compatibleWith || []);
+    const images = JSON.stringify([prod.image]);
+    const stockQty = prod.inStockCount ?? 100;
+    const stockStatus = prod.stock || (stockQty > 0 ? "In Stock" : "Out of Stock");
+
+    const query = `
+      INSERT INTO products (
+        id, slug, name, category_name, manufacturer, sku, hsn_code,
+        price, original_price, badge, stock_status, stock_quantity,
+        min_stock_alert, specs, tech_specs, whats_included, compatible_with,
+        description, image, images, datasheet_url, rating, review_count, status, updated_at
+      ) VALUES (
+        $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, now()
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        name = EXCLUDED.name,
+        category_name = EXCLUDED.category_name,
+        manufacturer = EXCLUDED.manufacturer,
+        sku = EXCLUDED.sku,
+        price = EXCLUDED.price,
+        original_price = EXCLUDED.original_price,
+        stock_status = EXCLUDED.stock_status,
+        stock_quantity = EXCLUDED.stock_quantity,
+        specs = EXCLUDED.specs,
+        tech_specs = EXCLUDED.tech_specs,
+        whats_included = EXCLUDED.whats_included,
+        compatible_with = EXCLUDED.compatible_with,
+        description = EXCLUDED.description,
+        image = EXCLUDED.image,
+        datasheet_url = EXCLUDED.datasheet_url,
+        updated_at = now()
+      RETURNING (xmax = 0) AS is_insert;
+    `;
+
+    const values = [
+      prod.id,
+      slug,
+      prod.name,
+      prod.category,
+      prod.manufacturer,
+      prod.sku,
+      "85423100",
+      prod.price,
+      prod.originalPrice || prod.price,
+      prod.badge || null,
+      stockStatus,
+      stockQty,
+      10,
+      prod.specs,
+      techSpecs,
+      whatsIncluded,
+      compatibleWith,
+      prod.description,
+      prod.image,
+      images,
+      prod.datasheetUrl || null,
+      prod.rating || 4.9,
+      prod.reviewCount || 0,
+      "ACTIVE",
+    ];
+
+    const res = await client.query(query, values);
+    if (res.rows && res.rows.length > 0 && res.rows[0].is_insert) {
+      inserted++;
+    } else {
+      updated++;
+    }
+  };
+
+  if (customClient) {
+    for (const prod of COMPONENTS_CATALOG) {
+      await runUpsert(customClient, prod);
+      setInMemoryProductStock(prod.id, prod.inStockCount ?? 100);
+    }
+    return { inserted, updated, total: COMPONENTS_CATALOG.length };
+  }
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      for (const prod of COMPONENTS_CATALOG) {
+        await runUpsert(client, prod);
+        setInMemoryProductStock(prod.id, prod.inStockCount ?? 100);
+      }
+      await client.query("COMMIT");
+      return { inserted, updated, total: COMPONENTS_CATALOG.length };
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      console.warn("seedProductsInDB pool failure, falling back to in-memory:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-memory fallback
+  for (const prod of COMPONENTS_CATALOG) {
+    setInMemoryProductStock(prod.id, prod.inStockCount ?? 100);
+  }
+  return { inserted: COMPONENTS_CATALOG.length, updated: 0, total: COMPONENTS_CATALOG.length };
+}
+
+/**
+ * Generate cryptographically secure password reset token (30-minute expiry).
+ * Plaintext token is delivered to customer; SHA-256 hash is persisted.
+ */
+export async function createPasswordResetTokenInDB(userId: string): Promise<{ token: string; expiresAt: Date }> {
+  const token = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 minutes strict expiry
+  const id = `RST-${crypto.randomUUID()}`;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query(
+        `INSERT INTO password_reset_tokens (id, user_id, token_hash, expires_at, created_at)
+         VALUES ($1, $2, $3, $4, now())`,
+        [id, userId, tokenHash, expiresAt]
+      );
+    } catch (err) {
+      console.warn("createPasswordResetTokenInDB pool write failure, caching in memory:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  inMemoryPasswordResetTokens.push({
+    id,
+    userId,
+    tokenHash,
+    expiresAt,
+    usedAt: null,
+    createdAt: new Date(),
+  });
+
+  return { token, expiresAt };
+}
+
+/**
+ * Verify and consume a password reset token.
+ * Validates expiration (<=30 minutes), single-use status, updates password hash,
+ * and terminates active sessions to enforce fresh login.
+ */
+export async function verifyAndConsumePasswordResetTokenInDB(
+  rawToken: string,
+  newPasswordHash: string
+): Promise<{ success: boolean; error?: string; userId?: string }> {
+  if (!rawToken || typeof rawToken !== "string" || rawToken.trim().length === 0) {
+    return { success: false, error: "Invalid password reset token." };
+  }
+
+  const tokenHash = crypto.createHash("sha256").update(rawToken.trim()).digest("hex");
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const res = await client.query(
+        `SELECT id, user_id, expires_at, used_at FROM password_reset_tokens WHERE token_hash = $1 FOR UPDATE`,
+        [tokenHash]
+      );
+
+      if (!res.rowCount || res.rowCount === 0) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "Invalid or nonexistent password reset token." };
+      }
+
+      const row = res.rows[0];
+      if (row.used_at) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "This password reset token has already been used." };
+      }
+
+      if (new Date(row.expires_at).getTime() < Date.now()) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "Password reset token has expired (30-minute limit exceeded)." };
+      }
+
+      await client.query(`UPDATE password_reset_tokens SET used_at = now() WHERE id = $1`, [row.id]);
+      await client.query(
+        `UPDATE users SET password_hash = $1, updated_at = now() WHERE id = $2`,
+        [newPasswordHash, row.user_id]
+      );
+      await client.query(`DELETE FROM sessions WHERE user_id = $1`, [row.user_id]);
+      await client.query("COMMIT");
+
+      const memToken = inMemoryPasswordResetTokens.find((t) => t.tokenHash === tokenHash);
+      if (memToken) memToken.usedAt = new Date();
+      const memUser = inMemoryUsers.find((u) => u.id === row.user_id);
+      if (memUser) {
+        memUser.passwordHash = newPasswordHash;
+        memUser.updatedAt = new Date().toISOString();
+      }
+
+      return { success: true, userId: row.user_id };
+    } catch (err: any) {
+      await client.query("ROLLBACK").catch(() => {});
+      return { success: false, error: err?.message || "Password reset failed." };
+    } finally {
+      client.release();
+    }
+  }
+
+  const memToken = inMemoryPasswordResetTokens.find((t) => t.tokenHash === tokenHash);
+  if (!memToken) {
+    return { success: false, error: "Invalid or nonexistent password reset token." };
+  }
+  if (memToken.usedAt) {
+    return { success: false, error: "This password reset token has already been used." };
+  }
+  if (memToken.expiresAt.getTime() < Date.now()) {
+    return { success: false, error: "Password reset token has expired (30-minute limit exceeded)." };
+  }
+
+  memToken.usedAt = new Date();
+  const memUser = inMemoryUsers.find((u) => u.id === memToken.userId);
+  if (memUser) {
+    memUser.passwordHash = newPasswordHash;
+    memUser.updatedAt = new Date().toISOString();
+  }
+
+  return { success: true, userId: memToken.userId };
+}
+
+/**
+ * Generate email verification token (24-hour expiry).
+ */
+export async function createEmailVerificationTokenInDB(userId: string): Promise<{ token: string; expiresAt: Date }> {
+  const token = crypto.randomBytes(32).toString("hex");
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const id = `VER-${crypto.randomUUID()}`;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query(
+        `INSERT INTO email_verification_tokens (id, user_id, token_hash, expires_at, created_at)
+         VALUES ($1, $2, $3, $4, now())`,
+        [id, userId, tokenHash, expiresAt]
+      );
+    } catch (err) {
+      console.warn("createEmailVerificationTokenInDB pool write failure, caching in memory:", err);
+    } finally {
+      client.release();
+    }
+  }
+
+  inMemoryEmailVerificationTokens.push({
+    id,
+    userId,
+    tokenHash,
+    expiresAt,
+    usedAt: null,
+    createdAt: new Date(),
+  });
+
+  return { token, expiresAt };
+}
+
+/**
+ * Verify customer email address via token and mark user verified.
+ */
+export async function verifyEmailVerificationTokenInDB(
+  rawToken: string
+): Promise<{ success: boolean; error?: string; userId?: string }> {
+  if (!rawToken || typeof rawToken !== "string" || rawToken.trim().length === 0) {
+    return { success: false, error: "Invalid email verification token." };
+  }
+
+  const tokenHash = crypto.createHash("sha256").update(rawToken.trim()).digest("hex");
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const res = await client.query(
+        `SELECT id, user_id, expires_at, used_at FROM email_verification_tokens WHERE token_hash = $1 FOR UPDATE`,
+        [tokenHash]
+      );
+
+      if (!res.rowCount || res.rowCount === 0) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "Invalid or nonexistent verification token." };
+      }
+
+      const row = res.rows[0];
+      if (row.used_at) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "This email verification token has already been used." };
+      }
+
+      if (new Date(row.expires_at).getTime() < Date.now()) {
+        await client.query("ROLLBACK");
+        return { success: false, error: "Verification token has expired." };
+      }
+
+      await client.query(`UPDATE email_verification_tokens SET used_at = now() WHERE id = $1`, [row.id]);
+      await client.query(`UPDATE users SET is_verified = true, updated_at = now() WHERE id = $1`, [row.user_id]);
+      await client.query("COMMIT");
+
+      const memToken = inMemoryEmailVerificationTokens.find((t) => t.tokenHash === tokenHash);
+      if (memToken) memToken.usedAt = new Date();
+      const memUser = inMemoryUsers.find((u) => u.id === row.user_id);
+      if (memUser) {
+        memUser.isVerified = true;
+        memUser.updatedAt = new Date().toISOString();
+      }
+
+      return { success: true, userId: row.user_id };
+    } catch (err: any) {
+      await client.query("ROLLBACK").catch(() => {});
+      return { success: false, error: err?.message || "Email verification failed." };
+    } finally {
+      client.release();
+    }
+  }
+
+  const memToken = inMemoryEmailVerificationTokens.find((t) => t.tokenHash === tokenHash);
+  if (!memToken) {
+    return { success: false, error: "Invalid or nonexistent verification token." };
+  }
+  if (memToken.usedAt) {
+    return { success: false, error: "This email verification token has already been used." };
+  }
+  if (memToken.expiresAt.getTime() < Date.now()) {
+    return { success: false, error: "Verification token has expired." };
+  }
+
+  memToken.usedAt = new Date();
+  const memUser = inMemoryUsers.find((u) => u.id === memToken.userId);
+  if (memUser) {
+    memUser.isVerified = true;
+    memUser.updatedAt = new Date().toISOString();
+  }
+
+  return { success: true, userId: memToken.userId };
 }

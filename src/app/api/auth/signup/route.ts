@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
-import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
+import { getUserByEmailFromDB, createUserInDB, createEmailVerificationTokenInDB } from "@/lib/neon";
 import { hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { sendEmailVerificationEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
@@ -78,6 +79,18 @@ export async function POST(req: Request) {
       role,
       passwordHash,
     });
+
+    // Dispatch Email Verification Token on Signup
+    if (email && email.includes("@") && !email.endsWith("@customer.partsly.in")) {
+      try {
+        const { token: verifyToken } = await createEmailVerificationTokenInDB(newUser.id);
+        await sendEmailVerificationEmail(email, verifyToken, name).catch((err) => {
+          console.warn("[SIGNUP EMAIL VERIFY WARNING]", err);
+        });
+      } catch (err) {
+        console.warn("[SIGNUP VERIFICATION TOKEN GENERATION FAILED]", err);
+      }
+    }
 
     await recordSecurityEvent({
       eventType: "AUTH_SIGNUP",

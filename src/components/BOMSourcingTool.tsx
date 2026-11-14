@@ -193,8 +193,10 @@ export function resolveCustomHardwarePrice(partNumber: string, description: stri
 
 // Strict regex pattern aliases matching verified warehouse components (prevents partial token accidents)
 const STRICT_CATALOG_ALIASES = [
-  { match: /\b(esp32[- ]devkit|wroom[- ]32|nodemcu[- ]32)\b/i, sku: "PRT-007" },
+  { match: /\b(esp[- ]?32|esp32[- ]devkit|wroom[- ]32|nodemcu[- ]32)\b/i, sku: "PRT-007" },
   { match: /\b(esp32[- ]cam|ov2640)\b/i, sku: "PRT-009" },
+  { match: /\b(bme[- ]?280)\b/i, sku: "PRT-025" },
+  { match: /\b(bmp[- ]?280)\b/i, sku: "PRT-024" },
   { match: /\b(bts7960|ibt[- ]2)\b/i, sku: "PRT-125" },
   { match: /\b(lm2596|buck converter 12v to 5v)\b/i, sku: "PRT-182" },
   { match: /\b(18650|li[- ]ion cell)\b/i, sku: "PRT-174" },
@@ -423,6 +425,11 @@ export const BOMSourcingTool: React.FC = () => {
   const [rfqName, setRfqName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [addedMatchedToast, setAddedMatchedToast] = useState(false);
+  const [bomRoutingNotice, setBomRoutingNotice] = useState<{
+    inStockCount: number;
+    customCount: number;
+    customParts: string[];
+  } | null>(null);
   const [addedAllToast, setAddedAllToast] = useState(false);
   const [parseError, setParseError] = useState<string | null>(null);
 
@@ -828,6 +835,73 @@ export const BOMSourcingTool: React.FC = () => {
   const displayedItemCount = displayedItems.reduce((acc, it) => acc + it.quantity, 0);
 
   const cartItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
+
+  // "Add Entire BOM to Cart" handler:
+  // Strictly separates verified in-stock catalog items (added to Cart)
+  // from custom/unverified lines (routed to the RFQ desk).
+  const handleAddEntireBOMToCart = () => {
+    // 1. Identify verified in-stock catalog items
+    const verifiedInStock = bomList.filter(
+      (it) => it.catalogMatch && (it.catalogMatch.inStockCount ?? 0) > 0 && it.stockStatus === "IN_STOCK"
+    );
+
+    // 2. Identify custom / unverified / out-of-stock lines
+    const customLines = bomList.filter(
+      (it) => !it.catalogMatch || (it.catalogMatch.inStockCount ?? 0) <= 0 || it.stockStatus !== "IN_STOCK"
+    );
+
+    // Reset previous items so no stale counts remain
+    clearCart();
+
+    // 3. Add ONLY verified in-stock catalog items to cart
+    verifiedInStock.forEach((item) => {
+      if (item.catalogMatch) {
+        addToCart(
+          {
+            id: item.catalogMatch.id,
+            name: item.catalogMatch.name,
+            price: item.unitPrice,
+            specs: `BOM Verified • Qty: ${item.quantity} pcs • Lead: ${item.leadTime}`,
+            image: item.catalogMatch.image || getBOMItemFallbackImage(item.partNumber, item.description),
+            quantity: item.quantity,
+          },
+          false
+        );
+      }
+    });
+
+    // 4. Send custom / unverified lines to RFQ desk
+    if (customLines.length > 0) {
+      setBomRoutingNotice({
+        inStockCount: verifiedInStock.length,
+        customCount: customLines.length,
+        customParts: customLines.map((i) => i.partNumber || i.description),
+      });
+
+      if (!rfqName) {
+        setRfqName(
+          uploadedFileName
+            ? `BOM Custom Sourcing - ${uploadedFileName}`
+            : `Custom Hardware BOM (${customLines.length} Custom Lines)`
+        );
+      }
+
+      const rfqEl = document.getElementById("rfq-submission-section");
+      if (rfqEl && typeof rfqEl.scrollIntoView === "function") {
+        rfqEl.scrollIntoView({ behavior: "smooth" });
+      }
+    } else {
+      setBomRoutingNotice({
+        inStockCount: verifiedInStock.length,
+        customCount: 0,
+        customParts: [],
+      });
+      setIsCartOpen(true);
+    }
+
+    setAddedMatchedToast(true);
+    setTimeout(() => setAddedMatchedToast(false), 4000);
+  };
 
   // Add ONLY verified in-stock catalog items to cart (wipes stale test items)
   const handleAddInStockToCart = () => {
@@ -1362,6 +1436,15 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Primary "Add Entire BOM to Cart" Button */}
+            <button
+              onClick={handleAddEntireBOMToCart}
+              className="btn-electric-sweep px-5 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF7A1A] text-white font-heading text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
+            >
+              <ShoppingCart className="w-4 h-4 text-white" />
+              <span>Add Entire BOM to Cart</span>
+            </button>
+
             {/* Value Engineering 1-Click Prototype Cart Button (Strictly Verified Catalog Lines) */}
             {verifiedCoreItems.length > 0 && (
               <button
@@ -1403,6 +1486,32 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
         </div>
 
+        {/* Routing Notice Banner */}
+        {bomRoutingNotice && (
+          <div data-testid="bom-routing-notice" className="mt-4 p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-950 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <span>
+                Added <strong>{bomRoutingNotice.inStockCount} verified in-stock items</strong> to your Cart.
+                {bomRoutingNotice.customCount > 0 && (
+                  <span className="text-amber-900 ml-1">
+                    ({bomRoutingNotice.customCount} custom/unverified lines routed to the RFQ desk below:{" "}
+                    <strong>{bomRoutingNotice.customParts.slice(0, 3).join(", ")}{bomRoutingNotice.customParts.length > 3 ? "..." : ""}</strong>)
+                  </span>
+                )}
+              </span>
+            </div>
+            {bomRoutingNotice.inStockCount > 0 && (
+              <button
+                onClick={() => setIsCartOpen(true)}
+                className="px-3 py-1.5 rounded-xl bg-white border border-blue-300 text-blue-700 hover:bg-blue-100 font-heading text-xs font-bold transition-all cursor-pointer whitespace-nowrap"
+              >
+                View Cart ({bomRoutingNotice.inStockCount}) &rarr;
+              </button>
+            )}
+          </div>
+        )}
+
         {/* Formal RFQ Submission Desk */}
         <div id="rfq-submission-section" className="mt-8 p-6 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2 border-b border-[#171717]/8 pb-3">
@@ -1418,6 +1527,19 @@ export const BOMSourcingTool: React.FC = () => {
               4-Hour Desk Turnaround
             </div>
           </div>
+
+          {bomRoutingNotice && bomRoutingNotice.customCount > 0 && (
+            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 space-y-1">
+              <div className="flex items-center gap-1.5 font-heading font-bold text-amber-900">
+                <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                <span>{bomRoutingNotice.customCount} Custom Lines Routed from BOM</span>
+              </div>
+              <p className="text-[11px] text-amber-800">
+                The following non-catalog or custom fabrication parts require procurement desk quote:{" "}
+                <strong>{bomRoutingNotice.customParts.join(", ")}</strong>. Complete the form below to lock pricing.
+              </p>
+            </div>
+          )}
 
           {rfqSubmitted ? (
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-2">
