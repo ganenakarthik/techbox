@@ -61,5 +61,66 @@ describe("BOM CSV Upload & Parsing Integrity", () => {
 
     // Verify realistic total estimate of ~₹24,183 instead of inflated ₹43,490
     expect(screen.getAllByText(/24,183/).length).toBeGreaterThanOrEqual(1);
+
+    // Verify Value Engineering Advisor card appears and offers Prototype savings
+    expect(screen.getByText(/Hardware Value Engineering • Prototype Advisor/i)).toBeDefined();
+    expect(screen.getByText(/10,875/i)).toBeDefined();
+  });
+
+  it("supports switching to other hardware project blueprints like Autonomous Drone and Robotic Arm", async () => {
+    render(
+      <CartProvider>
+        <BOMSourcingTool />
+      </CartProvider>
+    );
+
+    // Switch to Quadcopter Drone blueprint
+    const droneBtn = screen.getByText("Autonomous FPV Drone");
+    fireEvent.click(droneBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText("F450-FRAME-KIT")).toBeDefined();
+      expect(screen.getByText("A2212-1000KV")).toBeDefined();
+      expect(screen.getByText("FLYSKY-FS-I6X")).toBeDefined();
+    });
+
+    // Switch to 6-DOF Robotic Arm blueprint
+    const armBtn = screen.getByText("6-DOF Robotic Arm");
+    fireEvent.click(armBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText("6DOF-ARM-MECHANICAL-KIT")).toBeDefined();
+      expect(screen.getByText("ARDUINO-UNO-R3")).toBeDefined();
+      expect(screen.getByText("PCA9685-16CH")).toBeDefined();
+    });
+  });
+
+  it("enables 1-click Prototype filter mode to strip optional add-ons and lower budget", async () => {
+    render(
+      <CartProvider>
+        <BOMSourcingTool />
+      </CartProvider>
+    );
+
+    // Load Agrirover blueprint
+    const agriBtn = screen.getByText("Agrirover Farm Robot");
+    fireEvent.click(agriBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText("NPK-RS485-3IN1")).toBeDefined();
+    });
+
+    // Switch to Core Prototype view mode using the filter tab button
+    const protoBtn = screen.getByRole("button", { name: /⚡ Core Prototype/i });
+    fireEvent.click(protoBtn);
+
+    // NPK probe, SIM7600, etc. should be filtered out from the table view
+    await waitFor(() => {
+      expect(screen.queryByText("NPK-RS485-3IN1")).toBeNull();
+      expect(screen.queryByText("PH-PROBE-ANALOG")).toBeNull();
+      // Core essentials remain visible
+      expect(screen.getByText("ESP32-DEVKIT-V1")).toBeDefined();
+      expect(screen.getByText("BTS7960")).toBeDefined();
+    });
   });
 });

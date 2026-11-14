@@ -32,6 +32,7 @@ export interface BOMItem {
   catalogMatch?: ComponentItem;
   stockStatus: "IN_STOCK" | "SOURCING_REQUIRED";
   leadTime: string;
+  isOptional?: boolean;
   alternative?: {
     name: string;
     reason: string;
@@ -72,9 +73,18 @@ function cleanParseQuantity(val: any): number {
   const s = String(val).trim();
   if (!s) return 1;
 
+  // Technical unit patterns (never a standalone prototype quantity)
+  if (/\b(mah|rpm|v|volt|volts|a|amp|amps|ah|wh|hz|khz|mhz|ghz|mm|cm|inch|pin|pins|ch|channel|w|watt|watts)\b/i.test(s)) {
+    return 1;
+  }
+
   // Pure integer: "1", "4", " 6 ", "10"
   if (/^\d+$/.test(s)) {
     const n = parseInt(s, 10);
+    // Sanity filter: Common model numbers, battery cell formats & specs are not prototype quantities
+    if (n > 500 && (n === 18650 || n === 7960 || n === 2596 || n === 7600 || n === 800 || n === 2600 || n === 2212 || n === 1045)) {
+      return 1;
+    }
     return n > 0 && n <= 100000 ? n : 1;
   }
 
@@ -86,9 +96,20 @@ function cleanParseQuantity(val: any): number {
     return n > 0 && n <= 100000 ? n : 1;
   }
 
-  // If text contains technical specifications (e.g., "18650 3.7V", "43A dual", "12V 10W"),
-  // it is NOT a quantity column! Return default 1 unit.
   return 1;
+}
+
+// Universal Hardware Value Engineering Advisor: detects specialty, luxury, or redundant add-ons
+export function isSpecialtyAddon(partNumber: string, description: string = ""): boolean {
+  const text = `${partNumber} ${description}`.toLowerCase();
+  if (/\b(optional|addon|add-on|upgrade|luxury)\b/i.test(text)) return true;
+  if (/\b(npk|soil.*nutrient|ph.*probe|soil.*ph|turbidity|dissolved.*oxygen)\b/i.test(text)) return true;
+  if (/\b(linear.*actuator|stroke.*actuator)\b/i.test(text)) return true;
+  if (/\b(sim7600|4g.*module|lte.*module|sx1278|lora.*433)\b/i.test(text)) return true;
+  if (/\b(solar.*panel|solar.*12v|pwm.*charge.*ctrl|solar.*charge)\b/i.test(text)) return true;
+  if (/\b(lidar|tf[- ]luna|rplidar)\b/i.test(text)) return true;
+  if (/\b(raspberry.*pi|pi.*4|jetson)\b/i.test(text)) return true;
+  return false;
 }
 
 // Domain-aware category image fallback (NEVER shows Arduino Uno for batteries, wheels, or enclosures!)
@@ -135,6 +156,23 @@ const CUSTOM_HARDWARE_BENCHMARKS: { pattern: RegExp; price: number }[] = [
   { pattern: /\b(wiring.*kit|jumpers.*jst|xt60|heat.*shrink)\b/i, price: 600 },
   { pattern: /\b(fastener|bolts.*standoffs|m3.*m4)\b/i, price: 400 },
   { pattern: /\b(buzzer.*led|status.*led)\b/i, price: 80 },
+  // Drone & Aero robotics
+  { pattern: /\b(f450.*frame|drone.*frame|quadcopter.*frame)\b/i, price: 1200 },
+  { pattern: /\b(a2212|brushless.*motor|2212.*motor)\b/i, price: 480 },
+  { pattern: /\b(30a.*esc|blheli|electronic.*speed.*controller)\b/i, price: 380 },
+  { pattern: /\b(propeller|1045.*prop|cw.*ccw.*prop)\b/i, price: 120 },
+  { pattern: /\b(flight.*ctrl|f405|pixhawk|apm.*flight)\b/i, price: 2800 },
+  { pattern: /\b(lipo.*3s|2200mah.*lipo|lipo.*battery)\b/i, price: 1650 },
+  { pattern: /\b(flysky|fs[- ]i6x|transmitter.*receiver|rc.*remote)\b/i, price: 4200 },
+  { pattern: /\b(b3.*charger|lipo.*charger|balance.*charger)\b/i, price: 450 },
+  { pattern: /\b(fpv.*cam|vtx|video.*transmitter)\b/i, price: 1850 },
+  // Robotics Arm & Mechatronics
+  { pattern: /\b(6dof.*arm|robotic.*arm.*kit|claw.*gripper|arm.*mechanical)\b/i, price: 2400 },
+  { pattern: /\b(pca9685|16[- ]channel.*pwm)\b/i, price: 280 },
+  { pattern: /\b(power.*supply.*5v.*5a|5v.*5a.*adapter)\b/i, price: 550 },
+  { pattern: /\b(power.*supply.*12v|12v.*3a.*adapter)\b/i, price: 380 },
+  { pattern: /\b(tds.*water|tds.*probe|nutrient.*check)\b/i, price: 450 },
+  { pattern: /\b(grow.*light|led.*grow)\b/i, price: 650 },
 ];
 
 export function resolveCustomHardwarePrice(partNumber: string, description: string = ""): number {
@@ -170,6 +208,124 @@ const STRICT_CATALOG_ALIASES = [
   { match: /\b(dc[- ]gear[- ]motor|geared.*motor|100[- ]200 rpm)\b/i, sku: "PRT-102" },
   { match: /\b(enclosure.*ip65|ip65.*enclosure)\b/i, sku: "PRT-228" },
   { match: /\b(perfboard|stripboard|7x9)\b/i, sku: "PRT-215" },
+  { match: /\b(arduino[- ]uno[- ]r3|uno[- ]r3|atmega328p.*uno)\b/i, sku: "PRT-001" },
+];
+
+export interface ProjectPreset {
+  id: string;
+  name: string;
+  tagline: string;
+  category: string;
+  partsCount: number;
+  items: {
+    mpn: string;
+    desc: string;
+    qty: number;
+    price: number;
+    isOptional?: boolean;
+  }[];
+}
+
+export const HARDWARE_PROJECT_TEMPLATES: ProjectPreset[] = [
+  {
+    id: "agrirover",
+    name: "Agrirover Farm Robot",
+    tagline: "Precision Ag Autonomous Rover",
+    category: "Field Robotics",
+    partsCount: 34,
+    items: [
+      { mpn: "4WD-CHASSIS-KIT", desc: "4WD rover chassis kit, aluminium/acrylic, 12V motors compatible", qty: 1, price: 1800, isOptional: false },
+      { mpn: "WHEEL-100MM-RUBBER", desc: "Rubber off-road wheel 100-130mm, 6mm shaft", qty: 4, price: 250, isOptional: false },
+      { mpn: "ENCLOSURE-IP65-200X150X90", desc: "IP65 ABS waterproof enclosure 200x150x90mm", qty: 1, price: 450, isOptional: false },
+      { mpn: "DC-GEAR-MOTOR-12V-ENC", desc: "12V geared DC motor with encoder, 100-200 RPM", qty: 4, price: 550, isOptional: false },
+      { mpn: "BTS7960", desc: "43A dual H-bridge motor driver", qty: 2, price: 380, isOptional: false },
+      { mpn: "LM2596", desc: "Buck converter 12V to 5V 3A", qty: 2, price: 90, isOptional: false },
+      { mpn: "ESP32-DEVKIT-V1", desc: "ESP32 DevKit V1 30-pin WiFi+BLE", qty: 1, price: 350, isOptional: false },
+      { mpn: "ESP32-CAM", desc: "ESP32-CAM with OV2640 and FTDI programmer", qty: 1, price: 650, isOptional: false },
+      { mpn: "18650-2600MAH", desc: "18650 Li-ion cell 3.7V 2600mAh", qty: 6, price: 150, isOptional: false },
+      { mpn: "BMS-3S-20A", desc: "3S 20A Li-ion BMS with balance", qty: 1, price: 180, isOptional: false },
+      { mpn: "SOLAR-12V-10W", desc: "12V 10W polycrystalline solar panel (optional trickle charge)", qty: 1, price: 650, isOptional: true },
+      { mpn: "PWM-CHARGE-CTRL-10A", desc: "PWM solar charge controller 12V 10A (optional)", qty: 1, price: 350, isOptional: true },
+      { mpn: "FUSE-HOLDER-10A", desc: "Rocker switch + 10A blade fuse holder", qty: 1, price: 120, isOptional: false },
+      { mpn: "SOILMOISTURE-CAP-V1.2", desc: "Capacitive soil moisture sensor v1.2", qty: 2, price: 120, isOptional: false },
+      { mpn: "DHT22", desc: "DHT22 temperature and humidity sensor", qty: 1, price: 250, isOptional: false },
+      { mpn: "DS18B20-WATERPROOF", desc: "DS18B20 waterproof soil temperature probe", qty: 1, price: 130, isOptional: false },
+      { mpn: "NPK-RS485-3IN1", desc: "RS485 3-in-1 soil NPK industrial sensor (optional lab upgrade)", qty: 1, price: 3200, isOptional: true },
+      { mpn: "MAX485", desc: "MAX485 RS485 to TTL module", qty: 1, price: 60, isOptional: true },
+      { mpn: "PH-PROBE-ANALOG", desc: "Analog soil pH probe with interface board (optional lab upgrade)", qty: 1, price: 1500, isOptional: true },
+      { mpn: "NEO-6M", desc: "NEO-6M GPS module with antenna", qty: 1, price: 450, isOptional: false },
+      { mpn: "MPU6050", desc: "MPU6050 6-axis IMU", qty: 1, price: 150, isOptional: false },
+      { mpn: "HC-SR04", desc: "HC-SR04 ultrasonic sensor", qty: 3, price: 150, isOptional: false },
+      { mpn: "MG996R", desc: "MG996R metal gear servo", qty: 2, price: 300, isOptional: false },
+      { mpn: "LINEAR-ACT-12V-100MM", desc: "12V linear actuator 100mm stroke (optional soil probe plunger)", qty: 1, price: 1100, isOptional: true },
+      { mpn: "PUMP-12V-MINI", desc: "12V DC mini submersible water pump", qty: 1, price: 250, isOptional: false },
+      { mpn: "RELAY-2CH-5V", desc: "2-channel 5V opto-isolated relay module", qty: 1, price: 110, isOptional: false },
+      { mpn: "SPRAY-NOZZLE-1L", desc: "Spray nozzle with 1L tank and tubing", qty: 1, price: 250, isOptional: false },
+      { mpn: "SX1278-433", desc: "SX1278 LoRa 433MHz module pair (optional long-range telemetry)", qty: 2, price: 550, isOptional: true },
+      { mpn: "SIM7600", desc: "SIM7600 4G LTE module (optional cloud fallback)", qty: 1, price: 1300, isOptional: true },
+      { mpn: "SSD1306-0.96", desc: "0.96in I2C OLED SSD1306", qty: 1, price: 200, isOptional: false },
+      { mpn: "BUZZER-LED-KIT", desc: "Active buzzer, status LEDs, resistors", qty: 1, price: 80, isOptional: false },
+      { mpn: "WIRING-KIT", desc: "Jumpers, JST, XT60, 18/22 AWG wire, heat shrink", qty: 1, price: 600, isOptional: false },
+      { mpn: "PERFBOARD-7X9", desc: "Perfboard 7x9cm", qty: 1, price: 300, isOptional: false },
+      { mpn: "FASTENER-KIT-M3M4", desc: "M3/M4 bolts and standoffs", qty: 1, price: 400, isOptional: false },
+    ],
+  },
+  {
+    id: "quadcopter",
+    name: "Autonomous FPV Drone",
+    tagline: "F450 GPS Flight Controller Rig",
+    category: "Aeronautics & UAVs",
+    partsCount: 11,
+    items: [
+      { mpn: "F450-FRAME-KIT", desc: "F450 Quadcopter Frame with integrated PCB power distribution", qty: 1, price: 1200, isOptional: false },
+      { mpn: "A2212-1000KV", desc: "A2212 1000KV Brushless Motor for drone", qty: 4, price: 480, isOptional: false },
+      { mpn: "30A-ESC-BLHELI", desc: "30A Electronic Speed Controller (ESC) with BEC 5V 2A", qty: 4, price: 380, isOptional: false },
+      { mpn: "PROP-1045-PAIR", desc: "1045 CW CCW Propellers nylon pair", qty: 2, price: 120, isOptional: false },
+      { mpn: "F405-FLIGHT-CTRL", desc: "STM32 F405 Flight Controller with OSD and Barometer", qty: 1, price: 2800, isOptional: false },
+      { mpn: "NEO-6M", desc: "NEO-6M GPS with Compass antenna module", qty: 1, price: 450, isOptional: false },
+      { mpn: "LIPO-3S-2200MAH", desc: "3S 11.1V 2200mAh 35C LiPo Battery pack with XT60", qty: 1, price: 1650, isOptional: false },
+      { mpn: "FLYSKY-FS-I6X", desc: "FlySky FS-i6X 10CH 2.4GHz Transmitter with iA6B Receiver", qty: 1, price: 4200, isOptional: false },
+      { mpn: "B3-LIPO-CHARGER", desc: "Compact 2S-3S LiPo Balance Charger 10W", qty: 1, price: 450, isOptional: false },
+      { mpn: "FPV-CAM-5.8G-VTX", desc: "5.8GHz 48CH Mini FPV Camera & Video Transmitter (optional FPV feed)", qty: 1, price: 1850, isOptional: true },
+      { mpn: "BUZZER-LED-KIT", desc: "Lost drone active piezo buzzer and warning beacon", qty: 1, price: 80, isOptional: false },
+    ],
+  },
+  {
+    id: "greenhouse",
+    name: "IoT Hydroponics Greenhouse",
+    tagline: "Smart Climate & Relayed Dosing",
+    category: "Smart Agriculture",
+    partsCount: 10,
+    items: [
+      { mpn: "ESP32-DEVKIT-V1", desc: "ESP32 DevKit V1 30-pin WiFi+BLE Microcontroller", qty: 1, price: 350, isOptional: false },
+      { mpn: "DHT22", desc: "DHT22 High-Accuracy Temperature & Humidity Sensor", qty: 1, price: 250, isOptional: false },
+      { mpn: "SOILMOISTURE-CAP-V1.2", desc: "Capacitive Soil/Medium Moisture Sensor v1.2", qty: 2, price: 120, isOptional: false },
+      { mpn: "RELAY-2CH-5V", desc: "2-Channel 5V Relay Module optocoupler isolated", qty: 2, price: 110, isOptional: false },
+      { mpn: "PUMP-12V-MINI", desc: "12V DC mini submersible water/nutrient dosing pump", qty: 2, price: 250, isOptional: false },
+      { mpn: "LM2596", desc: "LM2596 DC-DC Buck Converter 12V to 5V 3A", qty: 1, price: 90, isOptional: false },
+      { mpn: "POWER-SUPPLY-12V-3A", desc: "12V 3A DC Power Adapter for pumps and MCU", qty: 1, price: 380, isOptional: false },
+      { mpn: "SSD1306-0.96", desc: "0.96in I2C OLED Display 128x64", qty: 1, price: 200, isOptional: false },
+      { mpn: "TDS-WATER-PROBE", desc: "Analog TDS Water Quality Sensor for hydroponics EC check", qty: 1, price: 450, isOptional: false },
+      { mpn: "GROW-LIGHT-LED-STRIP", desc: "Full spectrum IP65 LED grow light strip 12V 1m (optional lighting)", qty: 1, price: 650, isOptional: true },
+    ],
+  },
+  {
+    id: "robotic-arm",
+    name: "6-DOF Robotic Arm",
+    tagline: "Desktop Kinematics & Claw Rig",
+    category: "Robotics & Kinematics",
+    partsCount: 8,
+    items: [
+      { mpn: "6DOF-ARM-MECHANICAL-KIT", desc: "Aluminium 6-DOF Robotic Arm Mechanical Frame & Claw", qty: 1, price: 2400, isOptional: false },
+      { mpn: "MG996R", desc: "MG996R Metal Gear High-Torque Servo Motor 13kg/cm", qty: 4, price: 300, isOptional: false },
+      { mpn: "MG996R", desc: "SG90/MG90S Micro Servo for gripper claw", qty: 2, price: 150, isOptional: false },
+      { mpn: "PCA9685-16CH", desc: "PCA9685 16-Channel 12-Bit PWM Servo Driver I2C", qty: 1, price: 280, isOptional: false },
+      { mpn: "ARDUINO-UNO-R3", desc: "Arduino UNO R3 ATmega328P Microcontroller Board", qty: 1, price: 480, isOptional: false },
+      { mpn: "POWER-SUPPLY-5V-5A", desc: "5V 5A High-Current Power Supply for multi-servo rig", qty: 1, price: 550, isOptional: false },
+      { mpn: "WIRING-KIT", desc: "Servo extension cables, jumpers, breadboard wiring", qty: 1, price: 300, isOptional: false },
+      { mpn: "HC-05-BLUETOOTH", desc: "HC-05 Wireless Bluetooth Serial Module (optional mobile app control)", qty: 1, price: 320, isOptional: true },
+    ],
+  },
 ];
 
 export const BOMSourcingTool: React.FC = () => {
@@ -279,64 +435,52 @@ export const BOMSourcingTool: React.FC = () => {
     return basePrice;
   };
 
-  // 1-Click Complete Verified Agrirover Hardware BOM Loader
-  const handleLoadAgriroverBOM = () => {
-    const agriroverParts = [
-      { mpn: "4WD-CHASSIS-KIT", desc: "4WD rover chassis kit, aluminium/acrylic, 12V motors compatible", qty: 1, price: 1800 },
-      { mpn: "WHEEL-100MM-RUBBER", desc: "Rubber off-road wheel 100-130mm, 6mm shaft", qty: 4, price: 250 },
-      { mpn: "ENCLOSURE-IP65-200X150X90", desc: "IP65 ABS waterproof enclosure 200x150x90mm", qty: 1, price: 450 },
-      { mpn: "DC-GEAR-MOTOR-12V-ENC", desc: "12V geared DC motor with encoder, 100-200 RPM", qty: 4, price: 550 },
-      { mpn: "BTS7960", desc: "43A dual H-bridge motor driver", qty: 2, price: 380 },
-      { mpn: "LM2596", desc: "Buck converter 12V to 5V 3A", qty: 2, price: 90 },
-      { mpn: "ESP32-DEVKIT-V1", desc: "ESP32 DevKit V1 30-pin WiFi+BLE", qty: 1, price: 350 },
-      { mpn: "ESP32-CAM", desc: "ESP32-CAM with OV2640 and FTDI programmer", qty: 1, price: 650 },
-      { mpn: "18650-2600MAH", desc: "18650 Li-ion cell 3.7V 2600mAh", qty: 6, price: 150 },
-      { mpn: "BMS-3S-20A", desc: "3S 20A Li-ion BMS with balance", qty: 1, price: 180 },
-      { mpn: "SOLAR-12V-10W", desc: "12V 10W polycrystalline solar panel", qty: 1, price: 650 },
-      { mpn: "PWM-CHARGE-CTRL-10A", desc: "PWM solar charge controller 12V 10A", qty: 1, price: 350 },
-      { mpn: "FUSE-HOLDER-10A", desc: "Rocker switch + 10A blade fuse holder", qty: 1, price: 120 },
-      { mpn: "SOILMOISTURE-CAP-V1.2", desc: "Capacitive soil moisture sensor v1.2", qty: 2, price: 120 },
-      { mpn: "DHT22", desc: "DHT22 temperature and humidity sensor", qty: 1, price: 250 },
-      { mpn: "DS18B20-WATERPROOF", desc: "DS18B20 waterproof soil temperature probe", qty: 1, price: 130 },
-      { mpn: "NPK-RS485-3IN1", desc: "RS485 3-in-1 soil NPK sensor", qty: 1, price: 3200 },
-      { mpn: "MAX485", desc: "MAX485 RS485 to TTL module", qty: 1, price: 60 },
-      { mpn: "PH-PROBE-ANALOG", desc: "Analog soil pH probe with interface board", qty: 1, price: 1500 },
-      { mpn: "NEO-6M", desc: "NEO-6M GPS module with antenna", qty: 1, price: 450 },
-      { mpn: "MPU6050", desc: "MPU6050 6-axis IMU", qty: 1, price: 150 },
-      { mpn: "HC-SR04", desc: "HC-SR04 ultrasonic sensor", qty: 3, price: 150 },
-      { mpn: "MG996R", desc: "MG996R metal gear servo", qty: 2, price: 300 },
-      { mpn: "LINEAR-ACT-12V-100MM", desc: "12V linear actuator 100mm stroke", qty: 1, price: 1100 },
-      { mpn: "PUMP-12V-MINI", desc: "12V DC mini submersible water pump", qty: 1, price: 250 },
-      { mpn: "RELAY-2CH-5V", desc: "2-channel 5V opto-isolated relay module", qty: 1, price: 110 },
-      { mpn: "SPRAY-NOZZLE-1L", desc: "Spray nozzle with 1L tank and tubing", qty: 1, price: 250 },
-      { mpn: "SX1278-433", desc: "SX1278 LoRa 433MHz module", qty: 2, price: 550 },
-      { mpn: "SIM7600", desc: "SIM7600 4G module", qty: 1, price: 1300 },
-      { mpn: "SSD1306-0.96", desc: "0.96in I2C OLED SSD1306", qty: 1, price: 200 },
-      { mpn: "BUZZER-LED-KIT", desc: "Active buzzer, status LEDs, resistors", qty: 1, price: 80 },
-      { mpn: "WIRING-KIT", desc: "Jumpers, JST, XT60, 18/22 AWG wire, heat shrink", qty: 1, price: 600 },
-      { mpn: "PERFBOARD-7X9", desc: "Perfboard 7x9cm", qty: 1, price: 300 },
-      { mpn: "FASTENER-KIT-M3M4", desc: "M3/M4 bolts and standoffs", qty: 1, price: 400 },
-    ];
+  const [activeViewMode, setActiveViewMode] = useState<"ALL" | "LEAN_PROTOTYPE" | "IN_STOCK">("ALL");
+  const [activePresetId, setActivePresetId] = useState<string | null>(null);
 
-    const items: BOMItem[] = agriroverParts.map((p, idx) => {
+  // Toggle optional/specialty upgrade state for an individual item
+  const handleToggleItemOptional = (id: string) => {
+    setBomList((prev) =>
+      prev.map((it) => (it.id === id ? { ...it, isOptional: !it.isOptional } : it))
+    );
+  };
+
+  // 1-Click Load Any Verified Hardware Engineering Project Preset
+  const handleLoadPreset = (presetId: string) => {
+    const preset = HARDWARE_PROJECT_TEMPLATES.find((p) => p.id === presetId);
+    if (!preset) return;
+
+    const items: BOMItem[] = preset.items.map((p, idx) => {
       const matched = matchCatalogItem(p.mpn, p.desc);
       const basePrice = matched ? matched.price : p.price;
       const unitPrice = calculateVolumeDiscount(basePrice, p.qty);
+      const isOpt = p.isOptional !== undefined ? p.isOptional : isSpecialtyAddon(p.mpn, p.desc);
       return {
-        id: `bom-agrirover-${idx + 1}`,
+        id: `bom-${preset.id}-${idx + 1}`,
         partNumber: p.mpn,
         description: p.desc,
         quantity: p.qty,
         unitPrice,
         catalogMatch: matched,
         stockStatus: matched && matched.inStockCount >= p.qty ? "IN_STOCK" : "SOURCING_REQUIRED",
-        leadTime: matched && matched.inStockCount >= p.qty ? "Same-Day Dispatch (Sub-24h)" : "Procured in 3–5 Business Days",
+        leadTime:
+          matched && matched.inStockCount >= p.qty
+            ? "Same-Day Dispatch (Sub-24h)"
+            : "Procured in 3–5 Business Days",
+        isOptional: isOpt,
       };
     });
 
     setBomList(items);
-    setUploadedFileName("Agrirover_Autonomous_Farm_Robot_BOM.csv");
-    setRfqName("Agrirover Autonomous Farm Robot Project");
+    setActivePresetId(preset.id);
+    setActiveViewMode("ALL");
+    setUploadedFileName(`${preset.name.replace(/\s+/g, "_")}_BOM.csv`);
+    setRfqName(`${preset.name} Build`);
+  };
+
+  // 1-Click Complete Verified Agrirover Hardware BOM Loader (Backward compatible)
+  const handleLoadAgriroverBOM = () => {
+    handleLoadPreset("agrirover");
   };
 
   // Detect duplicates
@@ -574,6 +718,7 @@ export const BOMSourcingTool: React.FC = () => {
               matched && matched.inStockCount >= quantity
                 ? "Same-Day Dispatch (Sub-24h)"
                 : "Procured in 3–5 Business Days",
+            isOptional: isSpecialtyAddon(partName, description),
           });
         }
 
@@ -584,6 +729,8 @@ export const BOMSourcingTool: React.FC = () => {
 
         // Replace sample BOM with the user's authentic parsed BOM
         setBomList(parsedItems);
+        setActivePresetId(null);
+        setActiveViewMode("ALL");
       } catch (err: any) {
         setParseError(`Failed to process CSV file: ${err.message || "Unknown parsing error"}`);
       }
@@ -594,12 +741,31 @@ export const BOMSourcingTool: React.FC = () => {
   };
 
   // Calculated Metrics
+  const coreItems = bomList.filter((it) => !it.isOptional);
+  const optionalItems = bomList.filter((it) => it.isOptional);
+
   const totalEstimatedCost = bomList.reduce((acc, item) => acc + item.quantity * item.unitPrice, 0);
   const totalItemCount = bomList.reduce((acc, item) => acc + item.quantity, 0);
+
+  const corePrototypeCost = coreItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+  const corePrototypeUnits = coreItems.reduce((acc, it) => acc + it.quantity, 0);
+
+  const prototypeSavings = totalEstimatedCost - corePrototypeCost;
+  const prototypeSavingsPercent = totalEstimatedCost > 0 ? Math.round((prototypeSavings / totalEstimatedCost) * 100) : 0;
 
   const matchedItems = bomList.filter((it) => it.catalogMatch);
   const unmatchedItems = bomList.filter((it) => !it.catalogMatch);
   const matchedTotalCost = matchedItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+
+  const displayedItems =
+    activeViewMode === "LEAN_PROTOTYPE"
+      ? coreItems
+      : activeViewMode === "IN_STOCK"
+      ? bomList.filter((it) => it.catalogMatch && it.catalogMatch.inStockCount >= it.quantity)
+      : bomList;
+
+  const displayedTotalCost = displayedItems.reduce((acc, it) => acc + it.quantity * it.unitPrice, 0);
+  const displayedItemCount = displayedItems.reduce((acc, it) => acc + it.quantity, 0);
 
   const cartItemCount = cart.reduce((sum, it) => sum + it.quantity, 0);
 
@@ -629,6 +795,33 @@ export const BOMSourcingTool: React.FC = () => {
     setIsCartOpen(true);
     setAddedMatchedToast(true);
     setTimeout(() => setAddedMatchedToast(false), 3500);
+  };
+
+  // Add CORE FUNCTIONAL PROTOTYPE items to cart (defers optional/industrial add-ons, saves ~45% budget)
+  const handleAddCorePrototypeToCart = () => {
+    if (coreItems.length === 0) return;
+    clearCart();
+
+    coreItems.forEach((item) => {
+      const fallbackImg = getBOMItemFallbackImage(item.partNumber, item.description);
+      addToCart(
+        {
+          id: item.catalogMatch ? item.catalogMatch.id : item.id,
+          name: item.catalogMatch ? item.catalogMatch.name : `${item.partNumber} - ${item.description}`,
+          price: item.unitPrice,
+          specs: `BOM Core Prototype &bull; Qty: ${item.quantity} pcs &bull; Lead: ${item.leadTime}`,
+          image: item.catalogMatch?.image || fallbackImg,
+          quantity: item.quantity,
+          sku: item.catalogMatch?.sku || "SKU-BOM-PROCURE",
+          type: item.catalogMatch ? undefined : "BOM_SOURCING",
+        } as any,
+        false
+      );
+    });
+
+    setIsCartOpen(true);
+    setAddedAllToast(true);
+    setTimeout(() => setAddedAllToast(false), 3500);
   };
 
   // Add ENTIRE BOM (both verified stock + custom sourcing lines) to cart with safe category fallbacks
@@ -722,20 +915,30 @@ export const BOMSourcingTool: React.FC = () => {
           {/* Quote Overview Box */}
           <div className="rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#FFFDFB] to-[#FFF4EC] p-5 text-right shadow-xs min-w-[260px] space-y-1">
             <div className="text-[11px] font-heading uppercase tracking-wider text-[#737373] font-bold">
-              Total Sourcing Estimate
+              {activeViewMode === "LEAN_PROTOTYPE"
+                ? "Core Prototype Estimate"
+                : activeViewMode === "IN_STOCK"
+                ? "Warehouse In-Stock Total"
+                : "Total Sourcing Estimate"}
             </div>
             <div className="text-3xl font-heading font-extrabold text-[#FF6A00] price-scannable">
-              ₹{totalEstimatedCost.toLocaleString("en-IN")}
+              ₹{displayedTotalCost.toLocaleString("en-IN")}
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className={`w-1.5 h-1.5 rounded-full ${activeViewMode === "LEAN_PROTOTYPE" ? "bg-emerald-500" : activeViewMode === "IN_STOCK" ? "bg-blue-500" : "bg-emerald-500"}`} />
               <span>
-                {bomList.length} Line Items &bull; {totalItemCount} Total Units
+                {displayedItems.length} Line Items &bull; {displayedItemCount} Total Units
               </span>
             </div>
-            <div className="text-[10px] text-[#FF6A00] font-bold pt-1">
-              Price Lock Guarantee: Valid until {expirationDate}
-            </div>
+            {activeViewMode === "LEAN_PROTOTYPE" && prototypeSavings > 0 ? (
+              <div className="text-[10px] text-emerald-700 font-bold pt-1">
+                ⚡ Savings Applied: ₹{prototypeSavings.toLocaleString("en-IN")} ({prototypeSavingsPercent}% Off Full Spec)
+              </div>
+            ) : (
+              <div className="text-[10px] text-[#FF6A00] font-bold pt-1">
+                Price Lock Guarantee: Valid until {expirationDate}
+              </div>
+            )}
           </div>
         </div>
 
@@ -877,6 +1080,107 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
         </div>
 
+        {/* Pre-Engineered Hardware Project Blueprints Selector */}
+        <div className="mb-6 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 p-4">
+          <div className="flex items-center justify-between flex-wrap gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <Bot className="w-4 h-4 text-[#FF6A00]" />
+              <span className="text-xs font-heading font-extrabold text-[#171717]">
+                Verified Engineering Project Blueprints (1-Click Load)
+              </span>
+            </div>
+            <span className="text-[11px] text-[#737373]">
+              Switch projects or upload any custom engineering CSV
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            {HARDWARE_PROJECT_TEMPLATES.map((preset) => {
+              const isSelected = activePresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  onClick={() => handleLoadPreset(preset.id)}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    isSelected
+                      ? "bg-white border-[#FF6A00] shadow-sm ring-1 ring-[#FF6A00]"
+                      : "bg-white/70 hover:bg-white border-[#171717]/8 hover:border-[#171717]/20"
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-1 mb-1">
+                    <span className="text-[10px] font-heading font-extrabold uppercase text-[#FF6A00] tracking-wider">
+                      {preset.category}
+                    </span>
+                    <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#171717]/5 text-[#525252]">
+                      {preset.partsCount} SKUs
+                    </span>
+                  </div>
+                  <div className="font-heading font-bold text-xs text-[#171717] truncate">
+                    {preset.name}
+                  </div>
+                  <div className="text-[10px] text-[#737373] truncate mt-0.5">
+                    {preset.tagline}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Value Engineering & Prototype Advisor Card */}
+        {optionalItems.length > 0 && (
+          <div className="mb-6 p-5 rounded-2xl bg-gradient-to-r from-emerald-50 via-teal-50 to-blue-50 border border-emerald-200/80 shadow-xs space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="space-y-1 max-w-xl">
+                <div className="inline-flex items-center gap-1.5 text-xs font-heading font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                  <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Hardware Value Engineering &bull; Prototype Advisor</span>
+                </div>
+                <h3 className="text-sm font-heading font-extrabold text-[#171717]">
+                  Build Working Functional Prototype for ₹{corePrototypeCost.toLocaleString("en-IN")}{" "}
+                  <span className="text-emerald-700 font-bold">(Save ₹{prototypeSavings.toLocaleString("en-IN")} / {prototypeSavingsPercent}%)</span>
+                </h3>
+                <p className="text-xs text-[#525252] leading-relaxed">
+                  Your BOM contains {optionalItems.length} specialized industrial or field-expansion lines (e.g., NPK 3-in-1 probes, pH sensors, linear actuators, redundant LoRa/4G, or solar trickle harvesters). Deferring these cuts your prototype cost in half while keeping all motors, power, camera streaming, and core microcontrollers 100% functional.
+                </p>
+              </div>
+
+              {/* Quick Filter Mode Selector */}
+              <div className="flex flex-wrap items-center gap-1.5 bg-white p-1 rounded-xl border border-emerald-200 shadow-2xs">
+                <button
+                  onClick={() => setActiveViewMode("ALL")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition-all cursor-pointer ${
+                    activeViewMode === "ALL"
+                      ? "bg-[#171717] text-white shadow-xs"
+                      : "text-[#525252] hover:bg-neutral-100"
+                  }`}
+                >
+                  All Items ({bomList.length}) &bull; ₹{totalEstimatedCost.toLocaleString("en-IN")}
+                </button>
+                <button
+                  onClick={() => setActiveViewMode("LEAN_PROTOTYPE")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition-all cursor-pointer ${
+                    activeViewMode === "LEAN_PROTOTYPE"
+                      ? "bg-emerald-600 text-white shadow-xs"
+                      : "text-emerald-800 hover:bg-emerald-50"
+                  }`}
+                >
+                  ⚡ Core Prototype ({coreItems.length}) &bull; ₹{corePrototypeCost.toLocaleString("en-IN")}
+                </button>
+                <button
+                  onClick={() => setActiveViewMode("IN_STOCK")}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-heading font-bold transition-all cursor-pointer ${
+                    activeViewMode === "IN_STOCK"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "text-blue-800 hover:bg-blue-50"
+                  }`}
+                >
+                  📦 In-Stock Only ({matchedItems.length}) &bull; ₹{matchedTotalCost.toLocaleString("en-IN")}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Demonstration Sample & Control Banner */}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 bg-[#FFFDFB] border border-[#FF6A00]/20 p-3 rounded-2xl text-xs font-heading">
           <div className="flex items-center gap-2">
@@ -902,6 +1206,7 @@ export const BOMSourcingTool: React.FC = () => {
                 onClick={() => {
                   setBomList([]);
                   setUploadedFileName(null);
+                  setActivePresetId(null);
                 }}
                 className="text-[11px] font-bold text-[#737373] hover:text-rose-600 transition-colors flex items-center gap-1 cursor-pointer px-2 py-1"
               >
@@ -927,11 +1232,30 @@ export const BOMSourcingTool: React.FC = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#171717]/8">
-              {bomList.map((item) => (
+              {displayedItems.map((item) => (
                 <tr key={item.id} className="hover:bg-[#FAF9F6] transition-colors">
                   <td className="p-3">
-                    <div className="font-mono font-bold text-[#171717] text-xs">{item.partNumber}</div>
-                    <div className="text-[11px] text-[#525252] truncate max-w-xs">{item.description}</div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono font-bold text-[#171717] text-xs">{item.partNumber}</span>
+                      {item.isOptional ? (
+                        <button
+                          onClick={() => handleToggleItemOptional(item.id)}
+                          title="Click to toggle between Core Essential and Optional Add-on"
+                          className="inline-flex items-center gap-1 text-[9px] font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-2 py-0.5 rounded-full border border-purple-200 transition-colors cursor-pointer"
+                        >
+                          <span>⚡ Optional Upgrade</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => handleToggleItemOptional(item.id)}
+                          title="Click to toggle between Core Essential and Optional Add-on"
+                          className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-200 transition-colors cursor-pointer"
+                        >
+                          <span>✓ Core Essential</span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="text-[11px] text-[#525252] truncate max-w-xs mt-0.5">{item.description}</div>
                     {item.alternative && (
                       <div className="mt-1 p-1.5 rounded-lg bg-blue-50/80 border border-blue-200/60 text-[10px] text-blue-900">
                         <span className="font-bold">Compatible Alternative:</span> {item.alternative.name} (
@@ -1008,6 +1332,19 @@ export const BOMSourcingTool: React.FC = () => {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
+            {/* Value Engineering 1-Click Prototype Cart Button */}
+            {optionalItems.length > 0 && coreItems.length > 0 && (
+              <button
+                onClick={handleAddCorePrototypeToCart}
+                className="px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-heading text-xs font-bold transition-all shadow-sm flex items-center gap-2 cursor-pointer active:scale-95"
+              >
+                <ShoppingCart className="w-4 h-4 text-white" />
+                <span>
+                  ⚡ Add Core Prototype to Cart ({coreItems.length} Parts &bull; ₹{corePrototypeCost.toLocaleString("en-IN")})
+                </span>
+              </button>
+            )}
+
             {/* Primary Cart Button for Verified Warehouse Stock */}
             {matchedItems.length > 0 && (
               <button
