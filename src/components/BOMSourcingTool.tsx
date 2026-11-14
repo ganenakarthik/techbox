@@ -120,39 +120,57 @@ export function getBOMItemFallbackImage(partNumber: string, description: string 
 }
 
 // Deep hardware alias dictionary for intelligent catalog mapping
-const HARDWARE_ALIASES: Record<string, string[]> = {
-  "esp32-devkit": ["esp32-devkit", "esp32 devkit", "esp32 wroom", "prt-007"],
-  "esp32-cam": ["esp32-cam", "ov2640", "prt-009"],
-  "esp32": ["esp32", "wroom", "nodemcu-32"],
-  "arduino": ["arduino", "atmega328p", "uno r3", "uno"],
-  "bme280": ["bme280", "bmp280"],
-  "l298n": ["l298n", "l298"],
-  "bts7960": ["bts7960", "bts 7960", "ibt-2", "43a dual"],
-  "lm2596": ["lm2596", "buck converter", "step-down", "step down"],
-  "hc-sr04": ["hc-sr04", "hcsr04", "ultrasonic"],
-  "oled": ["oled", "ssd1306", "128x64"],
-  "relay": ["relay", "optocoupler", "opto-isolated"],
-  "servo": ["mg996r", "sg90", "mg90s", "servo motor"],
-  "raspberry pi": ["raspberry pi", "raspi", "rpi 4", "rpi"],
-  "pico": ["rp2040", "raspberry pi pico"],
-  "dht22": ["dht22", "am2302"],
-  "dht11": ["dht11"],
-  "ds18b20": ["ds18b20", "soil temperature probe"],
-  "18650": ["18650", "li-ion cell", "lithium-ion cell", "2600mah"],
-  "bms": ["bms", "battery management system", "3s 20a", "balance board"],
-  "solar": ["solar panel", "photovoltaic", "polycrystalline", "solar-12v"],
-  "pwm": ["pwm solar", "charge controller", "pwm-charge"],
-  "fuse": ["fuse", "fuse holder", "blade fuse", "ptc resettable"],
-  "enclosure": ["enclosure", "abs waterproof", "ip65", "project box"],
-  "dc motor": ["dc geared motor", "dc gear", "gear-motor", "100-200 rpm", "gearmotor"],
-  "max485": ["max485", "rs485 to ttl", "rs-485"],
-  "mpu6050": ["mpu6050", "mpu-6050", "6-axis imu", "gyroscope"],
-  "gps": ["neo-6m", "gps module", "ublox"],
-  "lora": ["sx1278", "lora 433mhz", "rfm95"],
-  "sim7600": ["sim7600", "4g module", "sim800l", "lte module"],
-  "perfboard": ["perfboard", "stripboard", "7x9cm", "fr4 pcb"],
-  "fasteners": ["m3/m4", "standoffs", "brass hex", "fastener", "fastener-kit"],
-};
+// Calibrated custom hardware procurement benchmarks for components outside warehouse electronic IC catalog
+const CUSTOM_HARDWARE_BENCHMARKS: { pattern: RegExp; price: number }[] = [
+  { pattern: /\b(chassis|4wd.*rover|rover.*chassis)\b/i, price: 1800 },
+  { pattern: /\b(wheel|rubber.*wheel|off[- ]road.*wheel)\b/i, price: 250 },
+  { pattern: /\b(linear.*actuator|stroke.*actuator)\b/i, price: 1100 },
+  { pattern: /\b(water.*pump|submersible.*pump|mini.*pump)\b/i, price: 250 },
+  { pattern: /\b(spray.*nozzle|mist.*nozzle|tank.*tubing)\b/i, price: 250 },
+  { pattern: /\b(npk|soil.*nutrient)\b/i, price: 3200 },
+  { pattern: /\b(ph.*probe|soil.*ph)\b/i, price: 1500 },
+  { pattern: /\b(soil.*moisture|capacitive.*moisture)\b/i, price: 120 },
+  { pattern: /\b(fuse.*holder|blade.*fuse|rocker.*switch)\b/i, price: 120 },
+  { pattern: /\b(pwm.*solar|solar.*charge.*ctrl|charge.*controller)\b/i, price: 350 },
+  { pattern: /\b(wiring.*kit|jumpers.*jst|xt60|heat.*shrink)\b/i, price: 600 },
+  { pattern: /\b(fastener|bolts.*standoffs|m3.*m4)\b/i, price: 400 },
+  { pattern: /\b(buzzer.*led|status.*led)\b/i, price: 80 },
+];
+
+export function resolveCustomHardwarePrice(partNumber: string, description: string = ""): number {
+  const text = `${partNumber} ${description}`.trim();
+  for (const item of CUSTOM_HARDWARE_BENCHMARKS) {
+    if (item.pattern.test(text)) {
+      return item.price;
+    }
+  }
+  return 150;
+}
+
+// Strict regex pattern aliases matching verified warehouse components (prevents partial token accidents)
+const STRICT_CATALOG_ALIASES = [
+  { match: /\b(esp32[- ]devkit|wroom[- ]32|nodemcu[- ]32)\b/i, sku: "PRT-007" },
+  { match: /\b(esp32[- ]cam|ov2640)\b/i, sku: "PRT-009" },
+  { match: /\b(bts7960|ibt[- ]2)\b/i, sku: "PRT-125" },
+  { match: /\b(lm2596|buck converter 12v to 5v)\b/i, sku: "PRT-182" },
+  { match: /\b(18650|li[- ]ion cell)\b/i, sku: "PRT-174" },
+  { match: /\b(bms[- ]3s|3s.*bms|bms.*3s)\b/i, sku: "PRT-179" },
+  { match: /\b(solar[- ]12v|solar panel 12v|10w.*solar|solar.*10w)\b/i, sku: "PRT-188" },
+  { match: /\b(dht22|am2302)\b/i, sku: "PRT-022" },
+  { match: /\b(ds18b20)\b/i, sku: "PRT-028" },
+  { match: /\b(max485|rs485 to ttl)\b/i, sku: "PRT-211" },
+  { match: /\b(neo[- ]6m|gps module)\b/i, sku: "PRT-053" },
+  { match: /\b(mpu[- ]?6050)\b/i, sku: "PRT-047" },
+  { match: /\b(hc[- ]?sr04)\b/i, sku: "PRT-038" },
+  { match: /\b(mg996r)\b/i, sku: "PRT-084" },
+  { match: /\b(relay[- ]2ch|2[- ]channel.*relay|relay.*2[- ]channel)\b/i, sku: "PRT-091" },
+  { match: /\b(sx1278|lora 433)\b/i, sku: "PRT-162" },
+  { match: /\b(sim7600)\b/i, sku: "PRT-165" },
+  { match: /\b(ssd1306|oled.*0\.96|0\.96.*oled)\b/i, sku: "PRT-150" },
+  { match: /\b(dc[- ]gear[- ]motor|geared.*motor|100[- ]200 rpm)\b/i, sku: "PRT-102" },
+  { match: /\b(enclosure.*ip65|ip65.*enclosure)\b/i, sku: "PRT-228" },
+  { match: /\b(perfboard|stripboard|7x9)\b/i, sku: "PRT-215" },
+];
 
 export const BOMSourcingTool: React.FC = () => {
   const { addToCart, clearCart, cart, setIsCartOpen } = useCart();
@@ -160,8 +178,13 @@ export const BOMSourcingTool: React.FC = () => {
   // Helper function to match part numbers & descriptions against verified catalog
   const matchCatalogItem = (query: string, desc: string = ""): ComponentItem | undefined => {
     if (!query && !desc) return undefined;
-    const combined = `${query} ${desc}`.trim().toLowerCase();
+    const combined = `${query} ${desc}`.trim();
     const cleanQuery = query.trim().toLowerCase();
+
+    // Guardrail: Mechanical parts must NEVER match electronic development boards!
+    if (/\b(wheel|chassis|linear.*actuator|spray|nozzle|pump|fastener|standoff)\b/i.test(combined)) {
+      return undefined;
+    }
 
     // 1. Exact SKU or ID match
     const exactSku = COMPONENTS_CATALOG.find(
@@ -169,35 +192,19 @@ export const BOMSourcingTool: React.FC = () => {
     );
     if (exactSku) return exactSku;
 
-    // 2. Direct name match
-    const directName = COMPONENTS_CATALOG.find(
-      (c) => c.name.toLowerCase() === cleanQuery || cleanQuery.includes(c.name.toLowerCase())
-    );
-    if (directName) return directName;
-
-    // 3. Hardware alias dictionary matching
-    for (const [key, aliases] of Object.entries(HARDWARE_ALIASES)) {
-      if (aliases.some((alias) => combined.includes(alias))) {
-        const aliasMatch = COMPONENTS_CATALOG.find((c) => {
-          const itemText = `${c.name} ${c.sku} ${c.description} ${c.id}`.toLowerCase();
-          return itemText.includes(key);
-        });
-        if (aliasMatch) return aliasMatch;
+    // 2. Strict regex pattern aliases with word boundaries (prevents partial token accidents)
+    for (const entry of STRICT_CATALOG_ALIASES) {
+      if (entry.match.test(combined)) {
+        const found = COMPONENTS_CATALOG.find((c) => c.sku.toUpperCase() === entry.sku);
+        if (found) return found;
       }
     }
 
-    // 4. Token-based multi-keyword intersection
-    const tokens = combined
-      .split(/[\s,_\-\/\+]+/)
-      .filter((t) => t.length >= 3 && !/^\d+$/.test(t) && !["kit", "and", "the", "for", "with", "item"].includes(t));
-
-    if (tokens.length > 0) {
-      const tokenMatch = COMPONENTS_CATALOG.find((c) => {
-        const target = `${c.name} ${c.sku} ${c.description} ${Object.values(c.techSpecs || {}).join(" ")}`.toLowerCase();
-        return tokens.some((token) => target.includes(token));
-      });
-      if (tokenMatch) return tokenMatch;
-    }
+    // 3. Exact full name match
+    const exactName = COMPONENTS_CATALOG.find(
+      (c) => c.name.toLowerCase() === cleanQuery
+    );
+    if (exactName) return exactName;
 
     return undefined;
   };
@@ -362,7 +369,11 @@ export const BOMSourcingTool: React.FC = () => {
     if (!newPartNumber.trim()) return;
 
     const matched = matchCatalogItem(newPartNumber, newDescription);
-    const basePrice = matched ? matched.price : newTargetPrice > 0 ? newTargetPrice : 150;
+    const basePrice = newTargetPrice > 0
+      ? newTargetPrice
+      : matched
+      ? matched.price
+      : resolveCustomHardwarePrice(newPartNumber, newDescription);
     const discountedUnitPrice = calculateVolumeDiscount(basePrice, newQuantity);
 
     const newItem: BOMItem = {
@@ -542,9 +553,13 @@ export const BOMSourcingTool: React.FC = () => {
             if (cleanPrice) targetPrice = Math.max(0, parseFloat(cleanPrice));
           }
 
-          // 5. Intelligent Catalog Matching
+          // 5. Intelligent Catalog Matching & Realistic Benchmark Pricing
           const matched = matchCatalogItem(partName, description);
-          const basePrice = matched ? matched.price : targetPrice > 0 ? targetPrice : 150;
+          const basePrice = targetPrice > 0
+            ? targetPrice
+            : matched
+            ? matched.price
+            : resolveCustomHardwarePrice(partName, description);
           const discountedPrice = calculateVolumeDiscount(basePrice, quantity);
 
           parsedItems.push({

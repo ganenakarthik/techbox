@@ -24,7 +24,7 @@ describe("BOM CSV Upload & Parsing Integrity", () => {
     expect(enclosureImg).not.toContain("arduino-uno");
   });
 
-  it("accurately parses agrirover_partsly_upload.csv with 0 spec-as-quantity corruption", async () => {
+  it("accurately parses agrirover_partsly_upload.csv with 0 spec-as-quantity corruption and strictly realistic pricing", async () => {
     const csvContent = fs.readFileSync("C:/Users/ganen/Downloads/agrirover_partsly_upload.csv", "utf8");
 
     render(
@@ -48,12 +48,18 @@ describe("BOM CSV Upload & Parsing Integrity", () => {
     expect(screen.queryByText("18650 Total Units")).toBeNull();
     expect(screen.queryByText(/19000 Total Units/i)).toBeNull();
 
-    // Verify correct total units is around 52
+    // Verify correct total units is 52
     expect(screen.getByText(/34 Line Items • 52 Total Units/i)).toBeDefined();
 
     // Verify BTS7960, LM2596, ESP32-DEVKIT-V1 are in table
     expect(screen.getByText("BTS7960")).toBeDefined();
     expect(screen.getByText("LM2596")).toBeDefined();
     expect(screen.getByText("ESP32-DEVKIT-V1")).toBeDefined();
+
+    // Verify wheels are NOT matched to Raspberry Pi 4 (which blew up the bill to 43k!)
+    expect(screen.queryByText(/Raspberry Pi 4 Model B/i)).toBeNull();
+
+    // Verify realistic total estimate of ~₹24,183 instead of inflated ₹43,490
+    expect(screen.getAllByText(/24,183/).length).toBeGreaterThanOrEqual(1);
   });
 });
