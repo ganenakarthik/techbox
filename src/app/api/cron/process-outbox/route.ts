@@ -62,3 +62,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
   }
 }
+
+/**
+ * Support Vercel Cron GET requests as well as standard scheduler POSTs
+ */
+export async function GET(req: Request) {
+  return POST(req);
+}

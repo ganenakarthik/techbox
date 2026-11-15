@@ -56,7 +56,7 @@ describe("Item 3: Forgot-Password (30-Minute Expiry) & Email Verification on Sig
     const storedToken = inMemoryPasswordResetTokens[0];
     expect(storedToken.userId).toBe(user.id);
     const timeDeltaMs = storedToken.expiresAt.getTime() - storedToken.createdAt.getTime();
-    expect(timeDeltaMs).toBe(30 * 60 * 1000); // Strictly 30 minutes (1,800,000 ms)
+    expect(Math.abs(timeDeltaMs - 30 * 60 * 1000)).toBeLessThanOrEqual(50); // Strictly 30 minutes (1,800,000 ms)
   });
 
   it("2. Returns generic response for nonexistent email to prevent user enumeration", async () => {

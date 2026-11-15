@@ -7,7 +7,9 @@ import {
   getOrderByIdFromDB, 
   isPaymentIdRedeemed, 
   getOrderIntentFromDB, 
-  updateOrderIntentStatusInDB 
+  updateOrderIntentStatusInDB,
+  getUserByIdFromDB,
+  getUserByEmailFromDB
 } from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
@@ -118,6 +120,25 @@ export async function POST(request: Request) {
     }
     if (rawItems.length === 0) {
       return NextResponse.json({ success: false, error: "Cannot create an empty order. Cart is empty." }, { status: 400 });
+    }
+
+    // Strict Rule: Allow browsing, require email verification before checkout
+    let customerUser = null;
+    if (userId) {
+      customerUser = await getUserByIdFromDB(userId);
+    } else if (email) {
+      customerUser = await getUserByEmailFromDB(email);
+    }
+
+    if (customerUser && customerUser.isVerified === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Email verification required before checkout. Please check your inbox or verify your email to proceed.",
+          code: "EMAIL_VERIFICATION_REQUIRED",
+        },
+        { status: 403 }
+      );
     }
 
     const isCOD = paymentMethod === "COD" || paymentMethod === "CAMPUS_COD";

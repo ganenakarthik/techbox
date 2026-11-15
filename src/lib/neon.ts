@@ -377,6 +377,7 @@ export const inMemoryUsers: DBUser[] = [
     role: "admin",
     passwordHash: ADMIN_INIT_HASH,
     avatar: "/avatars/avatar-robot-rex.jpg",
+    isVerified: true,
     createdAt: new Date().toISOString(),
   },
   {
@@ -387,6 +388,7 @@ export const inMemoryUsers: DBUser[] = [
     role: "customer",
     passwordHash: ADMIN_INIT_HASH,
     avatar: "/avatars/avatar-maker-default.jpg",
+    isVerified: true,
     createdAt: new Date().toISOString(),
   }
 ];
@@ -935,7 +937,39 @@ export async function getUserByEmailFromDB(identifier: string): Promise<DBUser |
   const target = identifier.trim().toLowerCase();
   const digitsOnly = target.replace(/\D/g, "");
 
-  if (sql) {
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `SELECT * FROM users 
+         WHERE LOWER(email) = $1 
+            OR phone = $1 
+            OR ($2::boolean AND phone = $3)
+         LIMIT 1`,
+        [target, digitsOnly.length >= 10, digitsOnly]
+      );
+      if (res.rowCount && res.rowCount > 0) {
+        const u = res.rows[0];
+        return {
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          role: u.role,
+          passwordHash: u.password_hash || u.passwordHash,
+          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
+          createdAt: u.created_at || u.createdAt,
+          updatedAt: u.updated_at || u.updatedAt,
+        };
+      }
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getUserByEmail pool fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
     try {
       await ensureDatabaseSchema();
       const rows = await sql`
@@ -955,7 +989,9 @@ export async function getUserByEmailFromDB(identifier: string): Promise<DBUser |
           role: u.role,
           passwordHash: u.password_hash || u.passwordHash,
           avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
           createdAt: u.created_at || u.createdAt,
+          updatedAt: u.updated_at || u.updatedAt,
         };
       }
     } catch (err) {
@@ -978,13 +1014,68 @@ export async function getUserByEmailFromDB(identifier: string): Promise<DBUser |
   return found || null;
 }
 
+export async function getUserByIdFromDB(userId: string): Promise<DBUser | null> {
+  if (!userId) return null;
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(`SELECT * FROM users WHERE id = $1 LIMIT 1`, [userId]);
+      if (res.rowCount && res.rowCount > 0) {
+        const u = res.rows[0];
+        return {
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          role: u.role,
+          passwordHash: u.password_hash || u.passwordHash,
+          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
+          createdAt: u.created_at || u.createdAt,
+          updatedAt: u.updated_at || u.updatedAt,
+        };
+      }
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getUserById pool fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const rows = await sql`SELECT * FROM users WHERE id = ${userId} LIMIT 1`;
+      if (rows && rows.length > 0) {
+        const u = rows[0];
+        return {
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          role: u.role,
+          passwordHash: u.password_hash || u.passwordHash,
+          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
+          createdAt: u.created_at || u.createdAt,
+          updatedAt: u.updated_at || u.updatedAt,
+        };
+      }
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getUserById fallback:", err);
+    }
+  }
+  const found = inMemoryUsers.find((u) => u.id === userId);
+  return found || null;
+}
+
 /**
  * Register User in DB
  */
 export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Promise<DBUser> {
   const newUser: DBUser = {
+    isVerified: user.isVerified !== undefined ? user.isVerified : false,
     ...user,
-    id: `USR-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: (user as any).id || `USR-${Math.floor(1000 + Math.random() * 9000)}`,
     createdAt: new Date().toISOString(),
   };
 

@@ -6,7 +6,7 @@ import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
-import { createOrderIntentInDB } from "@/lib/neon";
+import { createOrderIntentInDB, getUserByIdFromDB, getUserByEmailFromDB } from "@/lib/neon";
 import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -39,6 +39,28 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, message: "Cannot initiate payment for empty cart." },
         { status: 400 }
+      );
+    }
+
+    // Strict Rule: Allow browsing, require email verification before checkout
+    const session = await getSessionUser(req);
+    const userId = session?.user?.id || null;
+    let customerUser = null;
+
+    if (userId) {
+      customerUser = await getUserByIdFromDB(userId);
+    } else if (body.email) {
+      customerUser = await getUserByEmailFromDB(String(body.email));
+    }
+
+    if (customerUser && customerUser.isVerified === false) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Email verification required before checkout. Please check your inbox or verify your email to proceed.",
+          code: "EMAIL_VERIFICATION_REQUIRED",
+        },
+        { status: 403 }
       );
     }
 
@@ -178,8 +200,6 @@ export async function POST(req: Request) {
       }
 
       const rzpOrder = await rzpResponse.json();
-      const session = await getSessionUser(req);
-      const userId = session?.user?.id || null;
 
       const checkoutToken = generateCheckoutToken({
         gatewayOrderId: rzpOrder.id,
@@ -230,8 +250,6 @@ export async function POST(req: Request) {
     }
 
     const simulatedOrderId = `order_test_${Math.floor(100000 + Math.random() * 900000)}`;
-    const session = await getSessionUser(req);
-    const userId = session?.user?.id || null;
 
     const checkoutToken = generateCheckoutToken({
       gatewayOrderId: simulatedOrderId,

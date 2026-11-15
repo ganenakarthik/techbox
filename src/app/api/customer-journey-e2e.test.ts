@@ -150,6 +150,10 @@ describe("Customer End-to-End Journey (Signup -> Login -> Search -> Cart -> Chec
     userToken = signupJson.token;
     sessionCookie = `partsly_session=${userToken}`;
 
+    // Verify email to satisfy checkout verification policy
+    const inMemUser = inMemoryUsers.find((u) => u.id === customerId);
+    if (inMemUser) inMemUser.isVerified = true;
+
     // -----------------------------------------------------------------------
     // STEP 2: LOGIN (POST /api/auth/login) & SESSION VERIFICATION (GET /api/auth/me)
     // -----------------------------------------------------------------------
@@ -540,6 +544,12 @@ describe("Customer End-to-End Journey (Signup -> Login -> Search -> Cart -> Chec
       );
       const jsonB = await signupB.json();
       const tokenB = jsonB.token;
+
+      // Verify emails for IDOR test accounts
+      const aliceMem = inMemoryUsers.find((u) => u.email === "alice.idor@partsly.in");
+      if (aliceMem) aliceMem.isVerified = true;
+      const bobMem = inMemoryUsers.find((u) => u.email === "bob.idor@partsly.in");
+      if (bobMem) bobMem.isVerified = true;
 
       // 3. User A checkout & place order
       const product = COMPONENTS_CATALOG[0];
