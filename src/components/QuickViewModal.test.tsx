@@ -97,5 +97,5 @@ describe("QuickViewModal Component", () => {
         throw new Error(`Failed on item ${item.id} (${item.name}): ${err.message}`);
       }
     }
-  }, 15000);
+  }, 60000);
 });

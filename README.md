@@ -64,6 +64,8 @@ Verify the output confirms:
    - `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET`
    - `RESEND_API_KEY` & `EMAIL_FROM`
    - `CRON_SECRET` (generate at least 32 random characters)
+   - `MAINTENANCE_MODE=true` (keeps site safely in maintenance mode during initial setup)
+   - `MAINTENANCE_PASSKEY` (comma-separated staff bypass codes)
    - `SENTRY_DSN` & `NEXT_PUBLIC_SENTRY_DSN`
    - `COMPANY_GSTIN` & `ADMIN_EMAIL`
 3. Trigger a fresh deployment (`Redeploy`).
@@ -79,7 +81,8 @@ Verify the output confirms:
    - Signup &rarr; Verify Email via link &rarr; Add Item to Cart &rarr; Checkout &rarr; Payment &rarr; Order Confirmation.
    - Verify stock decrements in `products` table and an entry is created in `inventory_ledger`.
    - Verify transactional email is received in customer inbox.
-2. When satisfied, remove or empty `MAINTENANCE_PASSKEY` in Vercel to open the platform to public makers and enterprise engineering teams.
+2. When completely ready to launch, set `MAINTENANCE_MODE="false"` in your Vercel Project Environment Variables to open the platform to public makers and enterprise engineering teams.
+   > **⚠️ CRITICAL WARNING:** The maintenance gate is fail-safe: if `MAINTENANCE_MODE` is unset or set to anything other than `"false"` in production, the site remains strictly **CLOSED** to the public with all unauthenticated visitors redirected to `/maintenance`. Setting `MAINTENANCE_MODE="false"` is the authoritative trigger that opens the entire site to public customer traffic.
 
 ---
 

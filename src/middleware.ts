@@ -107,8 +107,12 @@ export async function middleware(req: NextRequest) {
     pathname === "/about" ||
     pathname.startsWith("/about/") ||
     pathname.startsWith("/_next") ||
+    pathname === "/api/health" ||
     pathname.startsWith("/api/bypass") ||
     pathname.startsWith("/api/auth") ||
+    pathname.startsWith("/api/webhooks") ||
+    pathname.startsWith("/api/cron") ||
+    pathname === "/api/orders/expire-unpaid" ||
     pathname.startsWith("/api/waitlist") ||
     pathname === "/favicon.ico" ||
     pathname === "/favicon.png" ||
@@ -127,9 +131,14 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Maintenance Mode Gate (Temporarily disabled for user website testing)
-  // Set isMaintenanceActive = true when user requests to turn maintenance back on.
-  const isMaintenanceActive = false;
+  // 3. Maintenance Mode Gate (Fail-safe enforcement)
+  // In production, the site is closed (maintenance on) by default if MAINTENANCE_MODE is missing.
+  // It opens to the public ONLY when MAINTENANCE_MODE is explicitly set to "false".
+  // In development and test environments, it remains open unless MAINTENANCE_MODE is explicitly "true".
+  const isMaintenanceActive =
+    process.env.NODE_ENV === "production"
+      ? process.env.MAINTENANCE_MODE !== "false"
+      : process.env.MAINTENANCE_MODE === "true";
 
   if (!isMaintenanceActive) {
     return NextResponse.next();
