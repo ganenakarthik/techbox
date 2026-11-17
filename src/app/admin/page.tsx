@@ -27,6 +27,7 @@ import {
   XCircle,
   UserCheck,
   User,
+  Download,
 } from "lucide-react";
 
 export default function AdminPage() {
@@ -484,11 +485,27 @@ export default function AdminPage() {
 
                         <div className="space-y-2 bg-[#F8F9FA] p-4 rounded-2xl border border-[#171717]/6">
                           <p className="font-heading font-bold text-[#171717]">Ordered Components ({ord.items.length}):</p>
-                          <div className="space-y-1.5 max-h-32 overflow-y-auto pr-1">
-                            {ord.items.map((it, idx) => (
-                              <div key={idx} className="flex justify-between items-center text-xs">
-                                <span className="font-medium text-[#171717]">{it.name} &times; {it.quantity}</span>
-                                <span className="font-mono font-bold text-[#525252]">₹{it.price * it.quantity}</span>
+                          <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
+                            {ord.items.map((it: any, idx) => (
+                              <div key={idx} className="space-y-1 py-1 border-b border-[#171717]/5 last:border-b-0">
+                                <div className="flex justify-between items-center text-xs">
+                                  <span className="font-medium text-[#171717]">{it.name} &times; {it.quantity}</span>
+                                  <span className="font-mono font-bold text-[#525252]">₹{it.price * it.quantity}</span>
+                                </div>
+                                {it.uploadFileId && (
+                                  <div className="flex items-center gap-2 pt-0.5">
+                                    <a
+                                      href={`/api/admin/uploads/${it.uploadFileId}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-heading font-extrabold text-[#FF6A00] bg-[#FFF0E4] hover:bg-[#FFE2CE] border border-[#FF6A00]/30 transition-colors"
+                                      title={it.uploadFileName || "Download Customer Archive"}
+                                    >
+                                      <Download className="w-3 h-3" />
+                                      <span>Download Customer Archive ({it.uploadFileName || "File"})</span>
+                                    </a>
+                                  </div>
+                                )}
                               </div>
                             ))}
                           </div>

@@ -901,6 +901,25 @@ export async function ensureDatabaseSchema() {
       CREATE INDEX IF NOT EXISTS idx_refunds_order_id ON refunds (order_id);
     `.catch(() => {});
 
+    // 11.5 Manufacturing File Uploads
+    await sql`
+      CREATE TABLE IF NOT EXISTS manufacturing_uploads (
+        id VARCHAR(64) PRIMARY KEY,
+        user_id VARCHAR(64) NOT NULL,
+        type VARCHAR(32) NOT NULL,
+        original_name VARCHAR(255) NOT NULL,
+        file_size INTEGER NOT NULL,
+        file_sha256 VARCHAR(64) NOT NULL,
+        storage_path TEXT,
+        file_data BYTEA,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
+    await sql`
+      CREATE INDEX IF NOT EXISTS idx_mfg_uploads_user ON manufacturing_uploads (user_id);
+    `.catch(() => {});
+
     // 12. Ensure order lifecycle separation columns
     await sql`
       ALTER TABLE orders 

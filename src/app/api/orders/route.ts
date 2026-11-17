@@ -200,7 +200,7 @@ export async function POST(request: Request) {
         }
 
         // 3. Custom Fabrication with Spec Parameters: Authoritatively recalculated on server
-        if (item.type === "PCB" && item.params) {
+        if ((item.type === "PCB" || (typeof item.id === "string" && item.id.startsWith("pcb-custom"))) && item.params) {
           const recalculated = calculatePCBQuotePrice(item.params);
           return {
             id: sanitizeInput(String(item.id || "pcb-custom")),
@@ -211,10 +211,12 @@ export async function POST(request: Request) {
             quantity: safeQuantity,
             sku: "CUST-PCB",
             hsnCode: "85340000",
+            uploadFileId: item.uploadFileId ? sanitizeInput(String(item.uploadFileId)) : undefined,
+            uploadFileName: item.uploadFileName ? sanitizeInput(String(item.uploadFileName)) : undefined,
           };
         }
 
-        if (item.type === "3D_PRINT" && item.params) {
+        if ((item.type === "3D_PRINT" || (typeof item.id === "string" && item.id.startsWith("3d-print-custom"))) && item.params) {
           const recalculated = calculatePrint3DQuotePrice(item.params);
           return {
             id: sanitizeInput(String(item.id || "3d-print-custom")),
@@ -225,6 +227,8 @@ export async function POST(request: Request) {
             quantity: safeQuantity,
             sku: "CUST-3DP",
             hsnCode: "84779000",
+            uploadFileId: item.uploadFileId ? sanitizeInput(String(item.uploadFileId)) : undefined,
+            uploadFileName: item.uploadFileName ? sanitizeInput(String(item.uploadFileName)) : undefined,
           };
         }        // 4. Reject arbitrary client-supplied custom BOM prices
         if (item.type === "BOM_SOURCING" || (typeof item.id === "string" && (item.id.startsWith("bom-") || item.id.startsWith("bom_")))) {

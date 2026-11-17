@@ -135,7 +135,10 @@ export async function processOutboxBatch(
             await updateRefundStatusInDB(refundId, "PROCESSED", refundData.id);
             success = true;
           } else {
-            // Mock / Local Test Mode: safe recorded transition
+            if (process.env.NODE_ENV === "production") {
+              throw new Error("Cannot execute gateway refund: Live payment gateway credentials (RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET) are unconfigured in production.");
+            }
+            // Mock / Local Test Mode: safe recorded transition for development/test only
             const mockRefundId = `rfnd_mock_${Date.now()}`;
             await updateRefundStatusInDB(refundId, "PROCESSED", mockRefundId);
             success = true;

@@ -29,6 +29,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           fileSha256: res.rows[0].file_sha256,
           storagePath: res.rows[0].storage_path,
           createdAt: res.rows[0].created_at,
+          fileBuffer: res.rows[0].file_data ? Buffer.from(res.rows[0].file_data) : undefined,
         };
       }
     } finally {
@@ -64,7 +65,19 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       });
     }
 
-    // 2. Local Filesystem Fallback
+    // 2. Database BYTEA or In-Memory buffer fallback
+    if (uploadRecord.fileBuffer) {
+      return new Response(new Uint8Array(uploadRecord.fileBuffer), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/octet-stream",
+          "Content-Disposition": `attachment; filename="${uploadRecord.fileName}"`,
+          "Content-Length": String(uploadRecord.fileBuffer.length),
+        },
+      });
+    }
+
+    // 3. Local Filesystem Fallback
     const fileBuffer = await fs.readFile(uploadRecord.storagePath);
     return new Response(new Uint8Array(fileBuffer), {
       status: 200,

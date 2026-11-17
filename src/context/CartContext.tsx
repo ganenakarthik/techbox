@@ -11,6 +11,10 @@ export interface CartItem {
   quantity: number;
   specs: string;
   image: string;
+  type?: "PCB" | "3D_PRINT" | string;
+  params?: any;
+  uploadFileId?: string;
+  uploadFileName?: string;
 }
 
 interface CartContextType {
@@ -24,7 +28,19 @@ interface CartContextType {
   applyCoupon: (code: string) => boolean;
   applyPromoCode: (code: string) => boolean;
   addToCart: (
-    item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number },
+    item: {
+      id: string;
+      name: string;
+      price: number;
+      originalPrice?: number;
+      specs: string;
+      image: string;
+      quantity?: number;
+      type?: "PCB" | "3D_PRINT" | string;
+      params?: any;
+      uploadFileId?: string;
+      uploadFileName?: string;
+    },
     openDrawer?: boolean
   ) => void;
   removeFromCart: (id: string) => void;
@@ -169,7 +185,19 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const addToCart = (
-    item: { id: string; name: string; price: number; originalPrice?: number; specs: string; image: string; quantity?: number },
+    item: {
+      id: string;
+      name: string;
+      price: number;
+      originalPrice?: number;
+      specs: string;
+      image: string;
+      quantity?: number;
+      type?: "PCB" | "3D_PRINT" | string;
+      params?: any;
+      uploadFileId?: string;
+      uploadFileName?: string;
+    },
     openDrawer: boolean = true
   ) => {
     const qtyToAdd = item.quantity || 1;

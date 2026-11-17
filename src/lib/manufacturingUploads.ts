@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import { pool, sql } from "@/lib/neon";
 import { isCloudStorageConfigured, uploadToCloudStorage } from "@/lib/cloudStorage";
+import { validateGerberArchive } from "@/lib/gerberValidator";
 
 export const MAX_UPLOAD_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
 export const MAX_ZIP_UNCOMPRESSED_BYTES = 100 * 1024 * 1024; // 100 MB max expanded size (anti zip-bomb)
@@ -16,6 +17,7 @@ export interface UploadedFileRecord {
   fileSize: number;
   fileSha256: string;
   storagePath: string;
+  fileBuffer?: Buffer;
   createdAt: string;
 }
 
@@ -152,22 +154,38 @@ export async function processManufacturingUpload({
   originalName: string;
   userId: string;
   type: "PCB" | "3D_PRINT";
-}): Promise<{ fileId: string; fileSha256: string; fileName: string; fileSize: number }> {
+}): Promise<{
+  fileId: string;
+  fileSha256: string;
+  fileName: string;
+  fileSize: number;
+  gerberReport?: any;
+  cadReport?: any;
+}> {
   if (buffer.length > MAX_UPLOAD_SIZE_BYTES) {
     throw new Error(`File exceeds maximum allowed size of ${MAX_UPLOAD_SIZE_BYTES / (1024 * 1024)}MB.`);
   }
 
+  let gerberReport: any = null;
+  let cadReport: any = null;
+
   // Content validation
   if (type === "PCB") {
-    const check = validateGerberZip(buffer);
+    const zipCheck = validateGerberZip(buffer);
+    if (!zipCheck.isValid) {
+      throw new Error(zipCheck.error || "Invalid ZIP archive");
+    }
+    const check = validateGerberArchive(buffer);
     if (!check.isValid) {
       throw new Error(check.error || "Invalid Gerber archive");
     }
+    gerberReport = check;
   } else if (type === "3D_PRINT") {
     const check = validateCadModel(buffer, originalName);
     if (!check.isValid) {
       throw new Error(check.error || "Invalid 3D CAD model");
     }
+    cadReport = check;
   }
 
   // Compute cryptographic SHA-256 hash of the uploaded payload
@@ -176,9 +194,10 @@ export async function processManufacturingUpload({
   const safeExt = path.extname(originalName).toLowerCase() || (type === "PCB" ? ".zip" : ".stl");
 
   let finalStoragePath: string;
+  const isCloudActive = isCloudStorageConfigured();
 
   // 1. Primary: Cloudflare R2 / AWS S3 Private Object Storage
-  if (isCloudStorageConfigured()) {
+  if (isCloudActive) {
     const cloudKey = `manufacturing/${userId}/${fileId}${safeExt}`;
     const contentType = type === "PCB" ? "application/zip" : "model/stl";
     const uploadRes = await uploadToCloudStorage({
@@ -210,6 +229,7 @@ export async function processManufacturingUpload({
     fileSize: buffer.length,
     fileSha256,
     storagePath: finalStoragePath,
+    fileBuffer: buffer,
     createdAt: new Date().toISOString(),
   };
 
@@ -219,9 +239,9 @@ export async function processManufacturingUpload({
     const client = await pool.connect();
     try {
       await client.query(
-        `INSERT INTO manufacturing_uploads (id, user_id, type, original_name, file_size, file_sha256, storage_path, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, now())`,
-        [fileId, userId, type, originalName, buffer.length, fileSha256, finalStoragePath]
+        `INSERT INTO manufacturing_uploads (id, user_id, type, original_name, file_size, file_sha256, storage_path, file_data, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())`,
+        [fileId, userId, type, originalName, buffer.length, fileSha256, finalStoragePath, isCloudActive ? null : buffer]
       );
     } catch (err) {
       console.warn("Neon upload insert note:", err);
@@ -235,5 +255,7 @@ export async function processManufacturingUpload({
     fileSha256,
     fileName: originalName,
     fileSize: buffer.length,
+    gerberReport,
+    cadReport,
   };
 }

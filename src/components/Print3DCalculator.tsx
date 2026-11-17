@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
+import { parseStlModel } from "@/lib/stlParser";
 import {
   ShoppingCart,
   Upload,
@@ -23,6 +24,10 @@ interface Print3DCalculatorProps {
     price: number;
     specs: string;
     image: string;
+    type?: string;
+    params?: any;
+    uploadFileId?: string;
+    uploadFileName?: string;
   }) => void;
 }
 
@@ -84,6 +89,9 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
   const [finish, setFinish] = useState<string>("Standard Raw");
   const [heatInserts, setHeatInserts] = useState<number>(0);
   const [cadFile, setCadFile] = useState<File | null>(null);
+  const [uploadFileId, setUploadFileId] = useState<string | null>(null);
+  const [uploadFileName, setUploadFileName] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [slicingReport, setSlicingReport] = useState<{
     fileName: string;
@@ -91,6 +99,9 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
     format: string;
     estimatedLayers: number;
     estimatedBuildHours: string;
+    triangleCount?: number;
+    volumeCm3?: number;
+    dimensionsMm?: { x: number; y: number; z: number };
   } | null>(null);
   const [isAdded, setIsAdded] = useState(false);
 
@@ -112,9 +123,11 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
   const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
   const ALLOWED_EXTENSIONS = [".stl", ".step", ".stp", ".3mf", ".obj"];
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setUploadError(null);
     setSlicingReport(null);
+    setUploadFileId(null);
+    setUploadFileName(null);
 
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
@@ -134,21 +147,78 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
 
       setCadFile(file);
 
-      // Auto estimate weight from geometry size
-      const approxWeight = Math.min(350, Math.max(15, Math.round(file.size / 15000)));
-      setEstimatedWeight(approxWeight);
+      let realWeight = estimatedWeight;
+      let triangles = 0;
+      let volCm3 = 0;
+      let dims = { x: 0, y: 0, z: 0 };
+      let formatStr = ext.toUpperCase().replace(".", "");
 
-      // Generate slicing telemetry
-      const estHours = (approxWeight * (infill / 100) * 0.08 + 1.2).toFixed(1);
-      const estLayers = Math.round(approxWeight * 8);
+      // 1. If it's an STL file, perform instant mathematical signed tetrahedron volume integration
+      if (ext === ".stl" && typeof (file as any).arrayBuffer === "function") {
+        try {
+          // Attempt immediate sync / async buffer parse
+          file.arrayBuffer().then((ab) => {
+            const stlRes = parseStlModel(ab);
+            if (stlRes.isValid) {
+              const density = 1.24;
+              const infillFactor = 0.20 + (infill / 100) * 0.80;
+              const w = Math.max(5, Math.round(stlRes.volumeCm3 * density * infillFactor));
+              setEstimatedWeight(w);
+              setSlicingReport((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      triangleCount: stlRes.triangleCount,
+                      volumeCm3: stlRes.volumeCm3,
+                      dimensionsMm: stlRes.dimensionsMm,
+                    }
+                  : prev
+              );
+            }
+          }).catch(() => {});
+        } catch (meshErr) {
+          console.warn("Client STL mesh parse notice:", meshErr);
+        }
+      }
+
+      // Generate instant slicing telemetry for optimistic UI rendering
+      const estHours = (realWeight * 0.04 + 0.8).toFixed(1);
+      const estLayers = Math.round(realWeight * 8);
 
       setSlicingReport({
         fileName: file.name,
         fileSizeBytes: file.size,
-        format: ext.toUpperCase().replace(".", ""),
+        format: formatStr,
         estimatedLayers: estLayers,
         estimatedBuildHours: `${estHours} hrs`,
+        triangleCount: triangles,
+        volumeCm3: volCm3,
+        dimensionsMm: dims,
       });
+
+      setIsUploading(true);
+
+      // 2. Background persistent server upload & admin download binding
+      try {
+        const formData = new FormData();
+        formData.append("type", "3D_PRINT");
+        formData.append("file", file);
+
+        const res = await fetch("/api/uploads/manufacturing", {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setUploadFileId(data.fileId);
+          setUploadFileName(data.fileName);
+        }
+      } catch (err: any) {
+        console.warn("Background 3D model persistence note:", err?.message);
+      } finally {
+        setIsUploading(false);
+      }
     }
   };
 
@@ -160,6 +230,16 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
         price: totalPrice,
         specs: `${material} (${selectedSpec.type}), Accuracy: ${selectedSpec.dimensionalAccuracy}, Finish: ${finish}${heatInserts > 0 ? `, ${heatInserts}x Brass Inserts` : ""}, Qty: ${quantity}`,
         image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80",
+        type: "3D_PRINT",
+        params: {
+          material,
+          infillPercent: infill,
+          estimatedWeightGrams: estimatedWeight,
+          quantity,
+          finish,
+        },
+        uploadFileId: uploadFileId || undefined,
+        uploadFileName: uploadFileName || undefined,
       });
       setIsAdded(true);
       setTimeout(() => setIsAdded(false), 2500);
@@ -346,11 +426,22 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
               <Upload className="w-5 h-5" />
             </div>
             <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-              {cadFile ? cadFile.name : "Click to select or drag 3D CAD File"}
+              {isUploading
+                ? "Uploading & Slicing 3D CAD Geometry..."
+                : uploadFileId
+                ? `✓ ${cadFile?.name || "3D Model Uploaded"} (Ready)`
+                : cadFile
+                ? cadFile.name
+                : "Click to select or drag 3D CAD File"}
             </span>
             <span className="mt-1 text-[11px] text-[#737373]">
               Supports standard STL triangle mesh and ISO-10303-21 STEP interchange &bull; Max 50MB
             </span>
+            {uploadFileId && (
+              <span className="mt-2 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                Server Verified Ref: {uploadFileId}
+              </span>
+            )}
             {uploadError && (
               <div className="mt-3 text-xs text-red-600 font-medium flex items-center gap-1.5 bg-red-50 px-3 py-1.5 rounded-xl border border-red-200">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -392,6 +483,26 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
                 <span className="text-[#525252] text-[10px] block">Infill Density</span>
                 <strong className="font-mono text-[#171717]">{infill}% Solid</strong>
               </div>
+              {slicingReport.volumeCm3 !== undefined && slicingReport.volumeCm3 > 0 && (
+                <div className="bg-white/80 p-2.5 rounded-xl border border-blue-200/60">
+                  <span className="text-[#525252] text-[10px] block">Mathematical Volume</span>
+                  <strong className="font-mono text-[#171717]">{slicingReport.volumeCm3.toFixed(2)} cm³</strong>
+                </div>
+              )}
+              {slicingReport.triangleCount !== undefined && slicingReport.triangleCount > 0 && (
+                <div className="bg-white/80 p-2.5 rounded-xl border border-blue-200/60">
+                  <span className="text-[#525252] text-[10px] block">Mesh Facets</span>
+                  <strong className="font-mono text-[#171717]">{slicingReport.triangleCount.toLocaleString()} Triangles</strong>
+                </div>
+              )}
+              {slicingReport.dimensionsMm && slicingReport.dimensionsMm.x > 0 && (
+                <div className="col-span-2 bg-white/80 p-2.5 rounded-xl border border-blue-200/60">
+                  <span className="text-[#525252] text-[10px] block">Part Bounding Box (X × Y × Z)</span>
+                  <strong className="font-mono text-[#171717]">
+                    {slicingReport.dimensionsMm.x.toFixed(1)} × {slicingReport.dimensionsMm.y.toFixed(1)} × {slicingReport.dimensionsMm.z.toFixed(1)} mm
+                  </strong>
+                </div>
+              )}
             </div>
           </div>
         )}

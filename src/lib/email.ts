@@ -112,6 +112,15 @@ export class MockEmailProvider implements EmailProvider {
   name = "mock";
 
   async sendEmail(options: SendEmailOptions): Promise<SendEmailResponse> {
+    if (process.env.NODE_ENV === "production") {
+      console.error("[CRITICAL PRODUCTION ERROR] Attempted to dispatch email using MockEmailProvider in production. Transactional emails require RESEND_API_KEY.");
+      return {
+        success: false,
+        error: "Transactional email provider is not configured. Please configure RESEND_API_KEY in the production environment.",
+        isMock: true,
+      };
+    }
+
     if (mockEmailFailureMode) {
       return {
         success: false,

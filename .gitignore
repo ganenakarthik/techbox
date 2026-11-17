@@ -30,6 +30,7 @@ Thumbs.db
 
 # Temporary scripts & scratch files
 scratch/
+storage/
 
 
 .vercel

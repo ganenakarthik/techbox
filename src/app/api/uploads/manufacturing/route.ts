@@ -29,9 +29,40 @@ export async function POST(req: Request) {
     const session = await getSessionUser(req);
     const userId = session?.user?.id || `guest_${clientIp.replace(/[^a-zA-Z0-9]/g, "_")}`;
 
-    const formData = await req.formData();
-    const type = formData.get("type") as string;
-    const file = formData.get("file") as File | null;
+    const contentType = req.headers.get("content-type") || "";
+    let type: "PCB" | "3D_PRINT";
+    let originalName: string;
+    let buffer: Buffer;
+
+    if (contentType.includes("application/json")) {
+      const body = await req.json();
+      type = body.type;
+      originalName = body.fileName || (type === "PCB" ? "archive.zip" : "model.stl");
+      if (!body.fileBase64) {
+        return NextResponse.json({ success: false, error: "No file provided in form submission." }, { status: 400 });
+      }
+      buffer = Buffer.from(body.fileBase64, "base64");
+    } else {
+      const formData = await req.formData();
+      type = formData.get("type") as "PCB" | "3D_PRINT";
+      const file = formData.get("file");
+
+      if (!file) {
+        return NextResponse.json({ success: false, error: "No file provided in form submission." }, { status: 400 });
+      }
+
+      if (typeof file === "string") {
+        buffer = Buffer.from(file, "binary");
+        originalName = type === "PCB" ? "archive.zip" : "model.stl";
+      } else if (typeof (file as any).arrayBuffer === "function") {
+        const ab = await (file as any).arrayBuffer();
+        buffer = Buffer.from(ab);
+        originalName = (file as any).name || (type === "PCB" ? "archive.zip" : "model.stl");
+      } else {
+        buffer = Buffer.from(await (file as any).text(), "binary");
+        originalName = (file as any).name || (type === "PCB" ? "archive.zip" : "model.stl");
+      }
+    }
 
     if (!type || (type !== "PCB" && type !== "3D_PRINT")) {
       return NextResponse.json(
@@ -40,16 +71,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!file) {
-      return NextResponse.json({ success: false, error: "No file provided in form submission." }, { status: 400 });
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
     const result = await processManufacturingUpload({
       buffer,
-      originalName: file.name,
+      originalName,
       userId,
       type,
     });
@@ -60,6 +84,8 @@ export async function POST(req: Request) {
       fileSha256: result.fileSha256,
       fileName: result.fileName,
       fileSize: result.fileSize,
+      gerberReport: result.gerberReport,
+      cadReport: result.cadReport,
     });
   } catch (err: any) {
     console.error("Manufacturing Upload Error:", err);
