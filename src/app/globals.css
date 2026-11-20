@@ -874,6 +874,167 @@ body {
   stroke-dasharray: 4 3;
 }
 
+/* =========================================================================
+   LIQUID GLASS & WATER DROPLET FLOWING INTERACTION ENGINE
+   ========================================================================= */
+
+@keyframes waterDropletStretchRight {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  20% {
+    transform: scale(1.32, 0.84) skewX(-7deg);
+  }
+  50% {
+    transform: scale(1.15, 0.88) skewX(-3deg);
+  }
+  72% {
+    transform: scale(0.92, 1.10) skewX(2deg);
+  }
+  88% {
+    transform: scale(1.04, 0.97) skewX(-1deg);
+  }
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+}
+
+@keyframes waterDropletStretchLeft {
+  0% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+  20% {
+    transform: scale(1.32, 0.84) skewX(7deg);
+  }
+  50% {
+    transform: scale(1.15, 0.88) skewX(3deg);
+  }
+  72% {
+    transform: scale(0.92, 1.10) skewX(-2deg);
+  }
+  88% {
+    transform: scale(1.04, 0.97) skewX(1deg);
+  }
+  100% {
+    transform: scale(1, 1) skewX(0deg);
+  }
+}
+
+@keyframes liquidStreamFlow {
+  0% {
+    opacity: 0;
+    transform: scaleY(0.2) scaleX(0.85);
+  }
+  25% {
+    opacity: 0.95;
+    transform: scaleY(0.9) scaleX(1);
+  }
+  65% {
+    opacity: 0.65;
+    transform: scaleY(0.6) scaleX(0.95);
+  }
+  100% {
+    opacity: 0;
+    transform: scaleY(0.1) scaleX(0.7);
+  }
+}
+
+@keyframes waterCausticSweep {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.9;
+  }
+  70% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes waterRipple1 {
+  0% {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.85;
+    border-width: 2px;
+  }
+  60% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.6);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+@keyframes waterRipple2 {
+  0% {
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0.9;
+    border-width: 1.5px;
+  }
+  70% {
+    opacity: 0.3;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.1);
+    opacity: 0;
+    border-width: 0.5px;
+  }
+}
+
+@keyframes liquidTopProgress {
+  0% {
+    width: 0%;
+    opacity: 1;
+  }
+  45% {
+    width: 72%;
+    opacity: 1;
+  }
+  85% {
+    width: 98%;
+    opacity: 0.9;
+  }
+  100% {
+    width: 100%;
+    opacity: 0;
+  }
+}
+
+.animate-water-flow-right {
+  animation: waterDropletStretchRight 0.52s cubic-bezier(0.25, 1.4, 0.45, 1) both;
+}
+
+.animate-water-flow-left {
+  animation: waterDropletStretchLeft 0.52s cubic-bezier(0.25, 1.4, 0.45, 1) both;
+}
+
+.animate-liquid-stream {
+  animation: liquidStreamFlow 0.45s ease-out both;
+}
+
+.animate-water-caustic {
+  animation: waterCausticSweep 0.52s ease-out both;
+}
+
+.animate-water-ripple-1 {
+  animation: waterRipple1 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
+}
+
+.animate-water-ripple-2 {
+  animation: waterRipple2 0.75s cubic-bezier(0.2, 0.8, 0.3, 1) 0.08s forwards;
+}
+
+.animate-liquid-top-progress {
+  animation: liquidTopProgress 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* 4. PERFORMANCE & ACCESSIBILITY (PREFERS-REDUCED-MOTION) */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -893,6 +1054,13 @@ body {
   .animate-spin-badge-slow,
   .animate-heart-pop,
   .animate-cart-bump,
+  .animate-water-flow-right,
+  .animate-water-flow-left,
+  .animate-liquid-stream,
+  .animate-water-caustic,
+  .animate-water-ripple-1,
+  .animate-water-ripple-2,
+  .animate-liquid-top-progress,
   .shimmer-loading,
   .pulse-status,
   .page-enter {

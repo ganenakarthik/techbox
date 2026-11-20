@@ -96,23 +96,55 @@ export const Navbar: React.FC = () => {
   // Active slot for mobile floating liquid glass dock:
   // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Cart, 4: Profile
   const [activeSlot, setActiveSlot] = useState<number>(0);
+  const [prevSlot, setPrevSlot] = useState<number>(0);
+  const [isWaterFlowing, setIsWaterFlowing] = useState<boolean>(false);
+  const [waterDirection, setWaterDirection] = useState<"right" | "left" | "none">("none");
+  const [waterRippleKey, setWaterRippleKey] = useState<number>(0);
+  const [routeTransitioning, setRouteTransitioning] = useState<boolean>(false);
+
+  const triggerWaterFlow = (fromSlot: number, toSlot: number) => {
+    if (fromSlot !== toSlot) {
+      setPrevSlot(fromSlot);
+      setWaterDirection(toSlot > fromSlot ? "right" : "left");
+      setIsWaterFlowing(true);
+      setWaterRippleKey((k) => k + 1);
+      setRouteTransitioning(true);
+
+      const waterTimer = setTimeout(() => setIsWaterFlowing(false), 550);
+      const routeTimer = setTimeout(() => setRouteTransitioning(false), 700);
+      return () => {
+        clearTimeout(waterTimer);
+        clearTimeout(routeTimer);
+      };
+    }
+  };
 
   useEffect(() => {
+    let newSlot = activeSlot;
     if (isCartOpen || pathname === "/cart") {
-      setActiveSlot(3);
+      newSlot = 3;
     } else if (pathname === "/") {
-      setActiveSlot(0);
+      newSlot = 0;
     } else if (pathname.startsWith("/catalog")) {
-      setActiveSlot(1);
+      newSlot = 1;
     } else if (pathname.startsWith("/pcb") || pathname.startsWith("/3d-printing") || pathname.startsWith("/build") || pathname.startsWith("/sourcing")) {
-      setActiveSlot(2);
+      newSlot = 2;
     } else if (pathname.startsWith("/account") || pathname === "/login" || pathname === "/orders") {
-      setActiveSlot(4);
+      newSlot = 4;
+    }
+
+    if (newSlot !== activeSlot) {
+      triggerWaterFlow(activeSlot, newSlot);
+      setActiveSlot(newSlot);
     }
   }, [pathname, isCartOpen]);
 
   const handleSlotSelect = (index: number) => {
-    setActiveSlot(index);
+    if (index !== activeSlot) {
+      triggerWaterFlow(activeSlot, index);
+      setActiveSlot(index);
+    }
+
     if (index === 0) {
       setIsCartOpen(false);
       setIsSearchOpen(false);
@@ -173,6 +205,16 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
+      {/* Liquid Water Route Flow Stream (Tactile fluid stream when changing tabs & routes) */}
+      {routeTransitioning && (
+        <div
+          aria-hidden="true"
+          className="fixed top-0 inset-x-0 h-[3.5px] z-[120] pointer-events-none overflow-hidden"
+        >
+          <div className="h-full bg-gradient-to-r from-[#FF8C36] via-[#FF6A00] to-[#FFA86B] rounded-r-full shadow-[0_0_14px_rgba(255,106,0,0.85),0_0_4px_rgba(255,255,255,0.9)] animate-liquid-top-progress" />
+        </div>
+      )}
+
       {/* Staff Preview Banner with 1-Click Relock */}
       {isDevBypass && (
         <div className="w-full bg-[#171717] text-white text-[11px] py-1 px-4 sm:px-6 flex items-center justify-between z-50 border-b border-amber-500/30">
@@ -566,22 +608,68 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Luminous White Liquid Glass Floating Dock with Dynamic Sliding Squircle Lens */}
+      {/* Luminous White Liquid Glass Floating Dock with Dynamic Fluid Water Droplet Lens */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
           className="md:hidden fixed bottom-5 inset-x-0 mx-auto w-[340px] max-w-[calc(100vw-28px)] z-50 h-[58px] bg-white/85 backdrop-blur-2xl border border-white/95 rounded-full px-1.5 flex items-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] select-none"
         >
-          {/* Dynamic Sliding Elevated Glass Squircle Lens (Glides smoothly across active tab) */}
+          {/* Fluid Water Stream Meniscus (Viscous liquid connecting origin and landing spot) */}
+          {isWaterFlowing && prevSlot !== activeSlot && (
+            <div
+              key={`stream-${prevSlot}-${activeSlot}-${waterRippleKey}`}
+              className="absolute top-[8px] h-[42px] pointer-events-none z-0 animate-liquid-stream"
+              style={{
+                left: `${Math.min(prevSlot, activeSlot) * 20 + 3}%`,
+                width: `${(Math.abs(activeSlot - prevSlot) + 1) * 20 - 6}%`,
+              }}
+            >
+              <div className="w-full h-full rounded-[22px] bg-gradient-to-r from-white/40 via-[#FF6A00]/20 to-white/40 backdrop-blur-lg border border-white/60 shadow-[0_4px_16px_rgba(255,106,0,0.18)]" />
+            </div>
+          )}
+
+          {/* Concentric Water Droplet Ripple Rings on Arrival */}
+          {isWaterFlowing && (
+            <div
+              key={`ripple-${waterRippleKey}`}
+              className="absolute top-1/2 -translate-y-1/2 pointer-events-none z-0"
+              style={{
+                left: `${activeSlot * 20 + 10}%`,
+              }}
+            >
+              <span className="absolute w-[44px] h-[44px] rounded-full border-[1.5px] border-[#FF6A00]/40 animate-water-ripple-1 pointer-events-none" />
+              <span className="absolute w-[62px] h-[62px] rounded-full border border-white/85 animate-water-ripple-2 pointer-events-none" />
+            </div>
+          )}
+
+          {/* Dynamic Sliding Elevated Liquid Glass Droplet Lens (Glides with fluid surface-tension physics) */}
           <div
-            className="absolute top-0 bottom-0 left-0 w-1/5 pointer-events-none z-0 transition-transform duration-350 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            className="absolute top-0 bottom-0 left-0 w-1/5 pointer-events-none z-0 transition-transform duration-450 ease-[cubic-bezier(0.25,1.4,0.45,1)]"
             style={{ transform: `translateX(${activeSlot * 100}%)` }}
           >
-            <div className="relative mx-auto w-[58px] h-[66px] -top-[4px] rounded-[22px] bg-gradient-to-b from-white/95 via-white/90 to-[#FFF5ED]/95 backdrop-blur-3xl border-[1.5px] border-white shadow-[0_12px_28px_rgba(255,106,0,0.22),0_4px_12px_rgba(0,0,0,0.06),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1.5px_1px_rgba(255,106,0,0.1)] overflow-hidden">
-              {/* Top specular highlight rim (True iOS physical bevel) */}
-              <div className="absolute top-1 inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none" />
-              {/* Bottom ambient orange reflection */}
-              <div className="absolute bottom-1 inset-x-2.5 h-[1px] rounded-full bg-gradient-to-r from-transparent via-[#FF6A00]/30 to-transparent pointer-events-none" />
+            <div
+              className={`relative mx-auto w-[58px] h-[66px] -top-[4px] rounded-[24px] bg-gradient-to-b from-white/95 via-white/90 to-[#FFF3E8]/95 backdrop-blur-3xl border-[1.5px] border-white shadow-[0_12px_28px_rgba(255,106,0,0.24),0_4px_12px_rgba(0,0,0,0.06),inset_0_2px_1.5px_rgba(255,255,255,1),inset_0_-2px_1.5px_rgba(255,106,0,0.15)] overflow-hidden transition-all ${
+                isWaterFlowing
+                  ? waterDirection === "right"
+                    ? "animate-water-flow-right"
+                    : "animate-water-flow-left"
+                  : ""
+              }`}
+            >
+              {/* Internal Caustic Water Wave Refraction sweep */}
+              {isWaterFlowing && (
+                <div
+                  key={`caustic-${waterRippleKey}`}
+                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/85 to-transparent pointer-events-none animate-water-caustic"
+                />
+              )}
+
+              {/* Water surface tension curved meniscus light highlights */}
+              <div className="absolute top-1 inset-x-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none shadow-[0_1px_3px_rgba(255,255,255,1)]" />
+              <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-white/70 blur-[0.5px] pointer-events-none" />
+
+              {/* Bottom liquid amber/orange caustic refraction glow */}
+              <div className="absolute bottom-1 inset-x-2 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#FF6A00]/40 to-transparent pointer-events-none" />
             </div>
           </div>
 
