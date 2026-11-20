@@ -543,105 +543,108 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Instagram-Style Floating Glass Navigation Dock (No labels, big dark icons, bold active highlight, real face photo, center Rex AI) */}
+      {/* iOS Liquid Glass Floating Navigation Dock (Inspired by media_1795179554675_5b1f5d93.png) */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-4 left-4 right-4 max-w-sm mx-auto z-50 bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_16px_40px_rgba(0,0,0,0.16),0_2px_8px_rgba(0,0,0,0.06)] rounded-full px-3.5 py-1.5 flex items-center justify-between select-none"
+          className="md:hidden fixed bottom-5 inset-x-0 mx-auto w-[330px] max-w-[calc(100vw-32px)] z-50 h-[56px] bg-[#0E1015]/90 backdrop-blur-2xl border border-white/[0.14] rounded-full px-2.5 flex items-center justify-between shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)] select-none"
         >
-          {/* 1. Home Tab - Bold Obvious Highlight */}
+          {/* 1. Home Tab */}
           <Link
             href="/"
             aria-label="Home page"
-            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer ${
-              pathname === "/"
-                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
-                : "text-neutral-900 hover:bg-neutral-100/70"
-            }`}
+            className="flex-1 flex flex-col items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer relative"
           >
             <Home
-              className={`w-6 h-6 transition-all ${
-                pathname === "/" ? "fill-[#EA580C] stroke-[#EA580C] stroke-[2]" : "stroke-neutral-900 stroke-[2.2]"
+              className={`w-[21px] h-[21px] transition-colors ${
+                pathname === "/"
+                  ? "text-[#FF6A00] stroke-[#FF6A00] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,106,0,0.5)]"
+                  : "text-neutral-400 hover:text-white stroke-[2]"
               }`}
             />
+            {pathname === "/" && (
+              <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#FF6A00] shadow-[0_0_6px_#FF6A00]" />
+            )}
           </Link>
 
           {/* 2. Catalog / Explore Tab */}
           <Link
             href="/catalog"
             aria-label="Components catalog"
-            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer ${
-              pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
-                : "text-neutral-900 hover:bg-neutral-100/70"
-            }`}
+            className="flex-1 flex flex-col items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer relative"
           >
             <LayoutGrid
-              className={`w-6 h-6 transition-all ${
+              className={`w-[21px] h-[21px] transition-colors ${
                 pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                  ? "text-[#EA580C] stroke-[2.5]"
-                  : "stroke-neutral-900 stroke-[2.2]"
+                  ? "text-[#FF6A00] stroke-[#FF6A00] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,106,0,0.5)]"
+                  : "text-neutral-400 hover:text-white stroke-[2]"
               }`}
             />
+            {pathname.startsWith("/catalog") && !pathname.includes("wishlist") && (
+              <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#FF6A00] shadow-[0_0_6px_#FF6A00]" />
+            )}
           </Link>
 
-          {/* 3. Rex AI Copilot (Meta AI / Siri Style Center Glowing Orb) */}
-          <button
-            onClick={() => openRex()}
-            aria-label="Rex AI Hardware Copilot"
-            className="relative flex items-center justify-center -my-1.5 group active:scale-75 transition-all duration-200 cursor-pointer"
-          >
-            <div className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-[#EA580C] via-amber-400 to-indigo-500 shadow-[0_4px_16px_rgba(234,88,12,0.4)] group-hover:shadow-[0_4px_20px_rgba(234,88,12,0.6)] transition-all">
-              <div className="w-full h-full rounded-full bg-neutral-950 flex items-center justify-center text-white">
-                <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />
-              </div>
-            </div>
-          </button>
-
-          {/* 4. Cart Tab - With Live Counter Badge */}
+          {/* 3. Center Elevated iOS Liquid Glass Squircle Lens (Cart Hero Action) */}
           <button
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 relative cursor-pointer ${
-              pathname === "/cart"
-                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
-                : "text-neutral-900 hover:bg-neutral-100/70"
-            }`}
+            className="relative -my-3 mx-1 w-[62px] h-[62px] rounded-[22px] bg-gradient-to-b from-white/[0.18] to-white/[0.05] backdrop-blur-3xl border border-white/35 flex flex-col items-center justify-center shadow-[0_12px_32px_rgba(0,0,0,0.55),inset_0_1.5px_1px_rgba(255,255,255,0.6),inset_0_-1.5px_1px_rgba(0,0,0,0.35)] active:scale-90 transition-all duration-200 cursor-pointer group overflow-hidden"
           >
-            <div className="relative">
+            {/* Top & Bottom Specular Bevel Highlights (True iOS Liquid Glass) */}
+            <div className="absolute top-1 inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
+            <div className="absolute bottom-1 inset-x-2.5 h-[1px] rounded-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
+
+            <div className="relative flex items-center justify-center">
               <ShoppingBag
-                className={`w-6 h-6 transition-all ${
-                  pathname === "/cart" ? "stroke-[#EA580C] stroke-[2.4]" : "stroke-neutral-900 stroke-[2.2]"
+                className={`w-[20px] h-[20px] transition-all duration-150 ${
+                  pathname === "/cart" || totalCartCount > 0
+                    ? "text-white stroke-[2.2]"
+                    : "text-neutral-200 group-hover:text-white stroke-[2]"
                 }`}
               />
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
-                  className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] bg-[#EA580C] text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 shadow-xs animate-cart-bump"
+                  className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(255,106,0,0.7)] animate-cart-bump"
                 >
                   {totalCartCount > 99 ? "99+" : totalCartCount}
                 </span>
               )}
             </div>
+            <span className="text-[9.5px] font-medium tracking-wide text-neutral-200 group-hover:text-white mt-0.5 leading-none">
+              Cart
+            </span>
           </button>
 
-          {/* 5. Profile Tab - Real Face Photo with Active Highlight Ring */}
+          {/* 4. Search Tab */}
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            aria-label="Search components"
+            className="flex-1 flex items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer"
+          >
+            <Search className="w-[21px] h-[21px] text-neutral-400 hover:text-white stroke-[2] transition-colors" />
+          </button>
+
+          {/* 5. Profile Tab (Strictly Constrained Avatar Circle) */}
           <Link
             href={user ? "/account" : "/login"}
             aria-label="Profile and account"
-            className="flex items-center justify-center p-1.5 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer"
+            className="flex-1 flex items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer"
           >
             <div
-              className={`w-7.5 h-7.5 rounded-full overflow-hidden transition-all ${
+              className={`w-[28px] h-[28px] min-w-[28px] min-h-[28px] max-w-[28px] max-h-[28px] rounded-full overflow-hidden flex-shrink-0 transition-all ${
                 pathname === "/account" || pathname === "/login"
-                  ? "ring-2 ring-[#EA580C] ring-offset-2 ring-offset-white shadow-xs"
-                  : "ring-1.5 ring-neutral-300 hover:ring-neutral-900"
+                  ? "ring-2 ring-[#FF6A00] ring-offset-2 ring-offset-[#0E1015] shadow-xs"
+                  : "ring-1.5 ring-white/30 hover:ring-white"
               }`}
             >
               <img
                 src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
                 alt={user?.name || "Profile"}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover block"
+                width={28}
+                height={28}
               />
             </div>
           </Link>

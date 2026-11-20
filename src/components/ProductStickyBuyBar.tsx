@@ -37,7 +37,7 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
         isVisible
           ? "translate-y-0 opacity-100 pointer-events-auto"
           : "translate-y-full opacity-0 pointer-events-none"
-      } bottom-[76px] md:bottom-0 left-3 right-3 md:left-0 md:right-0 rounded-2xl md:rounded-none bg-white/98 backdrop-blur-md border border-[#FF6A00]/25 md:border-x-0 md:border-b-0 md:border-t md:border-[#171717]/10 shadow-[0_8px_30px_rgba(0,0,0,0.14)] md:shadow-[0_-6px_28px_rgba(0,0,0,0.08)]`}
+      } bottom-[84px] md:bottom-0 left-3 right-3 md:left-0 md:right-0 rounded-2xl md:rounded-none bg-white/98 backdrop-blur-md border border-[#FF6A00]/25 md:border-x-0 md:border-b-0 md:border-t md:border-[#171717]/10 shadow-[0_8px_30px_rgba(0,0,0,0.14)] md:shadow-[0_-6px_28px_rgba(0,0,0,0.08)]`}
     >
       <div className="max-w-[1360px] mx-auto px-3 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between gap-2.5 sm:gap-6">
         {/* Left: Thumbnail + Title + Brand/Stock */}
