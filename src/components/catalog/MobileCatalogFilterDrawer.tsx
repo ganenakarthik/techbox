@@ -33,11 +33,12 @@ const SORT_OPTIONS = [
 ];
 
 const PRICE_BRACKETS = [
-  { label: "All Prices", min: 0, max: 10000 },
+  { label: "All Prices", min: 0, max: 30000 },
   { label: "Under ₹200", min: 0, max: 200 },
   { label: "₹200 - ₹500", min: 200, max: 500 },
-  { label: "₹500 - ₹1.5k", min: 500, max: 1500 },
-  { label: "₹1.5k+", min: 1500, max: 10000 },
+  { label: "₹500 - ₹2k", min: 500, max: 2000 },
+  { label: "₹2k - ₹10k", min: 2000, max: 10000 },
+  { label: "High-End & AI", min: 10000, max: 30000 },
 ];
 
 export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps> = ({
@@ -104,7 +105,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
   const draftActiveCount =
     (draft.category !== "All Categories" ? 1 : 0) +
     (draft.inStockOnly ? 1 : 0) +
-    (draft.minPrice > 0 || draft.maxPrice < 10000 ? 1 : 0) +
+    (draft.minPrice > 0 || draft.maxPrice < 30000 ? 1 : 0) +
     draft.selectedBrands.length +
     (draft.minRating > 0 ? 1 : 0) +
     (draft.sortBy !== "popular" ? 1 : 0);
@@ -122,7 +123,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
     setDraft({
       category: "All Categories",
       minPrice: 0,
-      maxPrice: 10000,
+      maxPrice: 30000,
       inStockOnly: false,
       selectedBrands: [],
       minRating: 0,
@@ -316,8 +317,8 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
             <input
               type="range"
               min="0"
-              max="10000"
-              step="50"
+              max="30000"
+              step="250"
               value={draft.maxPrice}
               onChange={(e) =>
                 setDraft((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))

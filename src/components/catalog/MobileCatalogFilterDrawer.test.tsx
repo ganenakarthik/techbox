@@ -10,7 +10,7 @@ import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 const defaultFilters: MobileCatalogFilterValues = {
   category: "All Categories",
   minPrice: 0,
-  maxPrice: 10000,
+  maxPrice: 30000,
   inStockOnly: false,
   selectedBrands: [],
   minRating: 0,
@@ -87,14 +87,14 @@ describe("MobileCatalogFilterDrawer", () => {
       />
     );
 
-    // Initial count is all items in default price range (<= 10000)
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("226 Parts");
+    // Initial count is all 228 items in catalog
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("228 Parts");
 
     // Click Development Boards
     fireEvent.click(screen.getByTestId("category-pill-development-boards"));
 
     // Development Boards has 20 items
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("19 Parts");
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("20 Parts");
     expect(screen.getByTestId("draft-active-badge").textContent).toBe("1 active");
   });
 
@@ -194,7 +194,7 @@ describe("MobileCatalogFilterDrawer", () => {
 
     fireEvent.click(screen.getByTestId("mobile-filters-clear-all"));
     expect(screen.queryByTestId("draft-active-badge")).toBeNull();
-    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("226 Parts");
+    expect(screen.getByTestId("mobile-filters-apply").textContent).toContain("228 Parts");
   });
 
   it("calls onApply with updated filters and closes drawer on Apply", () => {
