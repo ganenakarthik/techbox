@@ -94,22 +94,22 @@ export const Navbar: React.FC = () => {
   const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
 
   // Active slot for mobile floating liquid glass dock:
-  // 0: Home, 1: Catalog, 2: Cart, 3: Search, 4: Profile
+  // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Cart, 4: Profile
   const [activeSlot, setActiveSlot] = useState<number>(0);
 
   useEffect(() => {
     if (isCartOpen || pathname === "/cart") {
-      setActiveSlot(2);
-    } else if (isSearchOpen) {
       setActiveSlot(3);
     } else if (pathname === "/") {
       setActiveSlot(0);
     } else if (pathname.startsWith("/catalog")) {
       setActiveSlot(1);
-    } else if (pathname.startsWith("/account") || pathname === "/login") {
+    } else if (pathname.startsWith("/pcb") || pathname.startsWith("/3d-printing") || pathname.startsWith("/build") || pathname.startsWith("/sourcing")) {
+      setActiveSlot(2);
+    } else if (pathname.startsWith("/account") || pathname === "/login" || pathname === "/orders") {
       setActiveSlot(4);
     }
-  }, [pathname, isCartOpen, isSearchOpen]);
+  }, [pathname, isCartOpen]);
 
   const handleSlotSelect = (index: number) => {
     setActiveSlot(index);
@@ -122,11 +122,12 @@ export const Navbar: React.FC = () => {
       setIsSearchOpen(false);
       if (!pathname.startsWith("/catalog")) router.push("/catalog");
     } else if (index === 2) {
+      setIsCartOpen(false);
+      setIsSearchOpen(false);
+      if (!pathname.startsWith("/pcb")) router.push("/pcb");
+    } else if (index === 3) {
       setIsSearchOpen(false);
       setIsCartOpen(true);
-    } else if (index === 3) {
-      setIsCartOpen(false);
-      setIsSearchOpen(true);
     } else if (index === 4) {
       setIsCartOpen(false);
       setIsSearchOpen(false);
@@ -624,16 +625,36 @@ export const Navbar: React.FC = () => {
             )}
           </button>
 
-          {/* Slot 2: Cart (Hero Center Position) */}
+          {/* Slot 2: Labs (Custom PCB, 3D Print & Build Studio) */}
           <button
             onClick={() => handleSlotSelect(2)}
+            aria-label="Rapid Prototyping Labs (PCB & 3D Printing)"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
+          >
+            <Layers
+              className={`transition-all duration-200 ${
+                activeSlot === 2
+                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
+                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+              }`}
+            />
+            {activeSlot === 2 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Labs
+              </span>
+            )}
+          </button>
+
+          {/* Slot 3: Cart (Direct Tap & Live Counter) */}
+          <button
+            onClick={() => handleSlotSelect(3)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
             className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
             <div className="relative flex items-center justify-center">
               <ShoppingBag
                 className={`transition-all duration-200 ${
-                  activeSlot === 2
+                  activeSlot === 3
                     ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
                     : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
                 }`}
@@ -647,29 +668,9 @@ export const Navbar: React.FC = () => {
                 </span>
               )}
             </div>
-            {activeSlot === 2 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Cart
-              </span>
-            )}
-          </button>
-
-          {/* Slot 3: Search */}
-          <button
-            onClick={() => handleSlotSelect(3)}
-            aria-label="Search components"
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <Search
-              className={`transition-all duration-200 ${
-                activeSlot === 3
-                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
-                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
-              }`}
-            />
             {activeSlot === 3 && (
               <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Search
+                Cart
               </span>
             )}
           </button>

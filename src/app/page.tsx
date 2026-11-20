@@ -46,76 +46,6 @@ const SPEC_ICONS: Record<string, React.ElementType> = {
   usb: Usb,
 };
 
-const PROMO_SLIDES = [
-  {
-    productId: "prt-016-raspberry-pi-4-5",
-    tag: "FEATURED BOARD",
-    titleLine1: "Raspberry Pi 4",
-    titleLine2: "Model B",
-    highlightText: "(4GB RAM)",
-    subtitle: "Quad-Core 64-bit ARM Cortex-A72 @ 1.5GHz • Dual 4K Micro-HDMI\nGigabit Ethernet • Ready for Express Dispatch",
-    price: 5499,
-    originalPrice: 6499,
-    inStockCount: 142,
-    ctaText: "Buy Now — ₹5,499",
-    ctaLink: "/product/prt-016-raspberry-pi-4-5",
-    badgeLabel: "Raspberry Pi 4",
-    badgeSub: "4GB RAM",
-    image: "/products/raspberry-pi-4-clean.webp",
-    mobileImage: "/products/raspberry-pi-4-mobile.webp",
-    specs: [
-      { label: "4GB LPDDR4", sub: "SDRAM", icon: "memory" },
-      { label: "Dual 4K", sub: "Micro-HDMI", icon: "tv" },
-      { label: "Gigabit Ethernet", sub: "Realtek GbE", icon: "lan" },
-      { label: "Genuine", sub: "Raspberry Pi", icon: "verified" },
-    ],
-  },
-  {
-    productId: "prt-007-esp32-devkit-v1-wroom-32",
-    tag: "EDGE COMPUTE & WIRELESS",
-    titleLine1: "ESP32-WROOM-32D",
-    titleLine2: "Dual-Core DevKit",
-    highlightText: "(Wi-Fi + BLE)",
-    subtitle: "240MHz Dual-Core Xtensa LX6 • 38 Breadboard-Friendly GPIOs\nUltra-Low 5µA Deep Sleep • Ready for Express Dispatch",
-    price: 349,
-    originalPrice: 499,
-    inStockCount: 480,
-    ctaText: "Buy Now — ₹349",
-    ctaLink: "/product/prt-007-esp32-devkit-v1-wroom-32",
-    badgeLabel: "ESP32 DevKit",
-    badgeSub: "NodeMCU",
-    image: "/products/esp32-hero-wide.webp",
-    specs: [
-      { label: "240MHz", sub: "Xtensa LX6", icon: "memory" },
-      { label: "Wi-Fi + BLE 4.2", sub: "802.11 b/g/n", icon: "wifi" },
-      { label: "38 GPIOs", sub: "3.3V Logic", icon: "cable" },
-      { label: "Genuine", sub: "Espressif Silicon", icon: "verified" },
-    ],
-  },
-  {
-    productId: "prt-001-arduino-uno-r3",
-    tag: "MAKER ESSENTIAL",
-    titleLine1: "Arduino Uno R3",
-    titleLine2: "Development Board",
-    highlightText: "(ATmega328P)",
-    subtitle: "16MHz Clock Speed • 14 Digital I/O Pins • 6 Analog Inputs\nUSB Plug-and-Play • Ready for Express Dispatch",
-    price: 549,
-    originalPrice: 799,
-    inStockCount: 310,
-    ctaText: "Buy Now — ₹549",
-    ctaLink: "/product/prt-001-arduino-uno-r3",
-    badgeLabel: "Arduino Uno",
-    badgeSub: "ATmega328P",
-    image: "/products/arduino-uno-hero-wide.webp",
-    specs: [
-      { label: "16MHz", sub: "ATmega328P", icon: "memory" },
-      { label: "14 Digital Pins", sub: "6 PWM Channels", icon: "cable" },
-      { label: "5V Logic", sub: "USB-B Interface", icon: "usb" },
-      { label: "Genuine", sub: "Arduino Uno", icon: "verified" },
-    ],
-  },
-];
-
 const FEATURED_CATEGORIES = [
   {
     id: "raspberry-pi",
@@ -177,7 +107,6 @@ const FEATURED_CATEGORIES = [
 
 export default function HomePage() {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
-  const [activeSlide, setActiveSlide] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
@@ -381,167 +310,219 @@ export default function HomePage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 3. HERO SECTION (DYNAMIC INTERACTIVE CAROUSEL SHOWCASE)                   */}
+      {/* 3. REDESIGNED HERO SECTION: PLATFORM SHOWCASE (NOT A SINGLE RASPI STORE)  */}
       {/* ========================================================================= */}
-      {(() => {
-        const currentSlide = PROMO_SLIDES[activeSlide] || PROMO_SLIDES[0];
-
-        return (
-          <section className="relative w-full bg-white select-none overflow-hidden pt-5 pb-8 sm:pt-8 sm:pb-12 border-b border-[#171717]/6">
-            {/* Ambient Lighting */}
-            
-            
-
-            <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
-              {/* Dynamic Slide Navigation Tabs (Product & Live Price) */}
-              <div className="flex items-center gap-2 pb-5 overflow-x-auto no-scrollbar">
-                {PROMO_SLIDES.map((slide, idx) => (
-                  <button
-                    key={slide.titleLine1}
-                    type="button"
-                    onClick={() => setActiveSlide(idx)}
-                    aria-label={`View ${slide.titleLine1} showcase`}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer flex items-center gap-2 whitespace-nowrap ${
-                      activeSlide === idx
-                        ? "bg-[#FF6A00] text-white shadow-xs"
-                        : "bg-[#F8F9FA] text-[#525252] hover:text-[#171717] border border-[#171717]/10 hover:border-[#FF6A00]/40"
-                    }`}
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current opacity-75" />
-                    <span>{slide.titleLine1}</span>
-                    <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                      activeSlide === idx ? "bg-black/20 text-white" : "bg-[#171717]/6 text-[#171717] font-bold"
-                    }`}>
-                      ₹{slide.price.toLocaleString("en-IN")}
-                    </span>
-                  </button>
-                ))}
+      <section className="relative w-full bg-white select-none overflow-hidden pt-4 pb-7 sm:pt-7 sm:pb-10 border-b border-[#171717]/6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            {/* Left Column (Platform Value Proposition, Clear Unified CTAs, Trust Guarantees) */}
+            <div className="lg:col-span-7 space-y-3.5 text-left relative z-10 flex flex-col">
+              {/* Authenticity & Dispatch Assurance Tag */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-xs font-heading font-extrabold uppercase tracking-wider w-fit">
+                <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
+                <span>India&apos;s Hardware Procurement &amp; Rapid Fabrication Desk</span>
               </div>
 
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-center">
-                {/* Left Column (Content, Specs & Direct Shopping Action) */}
-                <div className="lg:col-span-7 space-y-3.5 text-left relative z-10 flex flex-col">
-                  {/* Authenticity & Dispatch Assurance Tag */}
-                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-[11px] font-heading font-extrabold uppercase tracking-wider w-fit">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-                    <span>{currentSlide.tag} • Hyderabad Tracked Dispatch</span>
-                  </div>
+              {/* Punchy Platform Heading */}
+              <h1 className="font-heading text-2xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.14]">
+                Authentic Silicon &amp; <br className="hidden sm:inline" />
+                <span className="text-[#FF6A00]">Rapid Prototyping</span> On-Demand.
+              </h1>
 
-                  {/* Punchy Product Heading */}
-                  <h1 className="font-heading text-2xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.16]">
-                    {currentSlide.titleLine1} {currentSlide.titleLine2}{" "}
-                    <span className="text-[#FF6A00]">{currentSlide.highlightText}</span>
-                  </h1>
+              {/* Subtitle */}
+              <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans">
+                Procure 228+ verified dev boards, sensors, and ICs with same-day Hyderabad dispatch. Fabricate custom 2–6 layer circuit boards and order rapid 3D printed enclosures with instant online pricing.
+              </p>
 
-                  {/* MOBILE ONLY: Product Image immediately visible in initial viewport */}
-                  <div className="lg:hidden w-full py-2 my-1 flex items-center justify-center">
-                    <Link
-                      href={currentSlide.ctaLink}
-                      className="block group/hw cursor-pointer w-full max-w-[280px] sm:max-w-[340px]"
-                    >
-                      <Image
-                        src={currentSlide.mobileImage || currentSlide.image}
-                        alt={currentSlide.titleLine1}
-                        width={340}
-                        height={224}
-                        sizes="(max-width: 640px) 340px, 480px"
-                        priority
-                        unoptimized
-                        fetchPriority="high"
-                        className="w-full h-44 sm:h-56 object-contain drop-shadow-[0_12px_28px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-300 ease-out mx-auto"
-                      />
-                    </Link>
-                  </div>
+              {/* Clear, Non-Competing CTAs */}
+              <div className="pt-1.5 flex items-center gap-2.5 sm:gap-3 flex-wrap">
+                {/* Primary Action: Explore Full Catalog */}
+                <Link
+                  href="/catalog"
+                  className="flex-1 sm:flex-initial px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_16px_rgba(255,106,0,0.3)] hover:shadow-[0_6px_22px_rgba(255,106,0,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Explore 228+ Components</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
 
-                  {/* Description */}
-                  <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans whitespace-pre-line">
-                    {currentSlide.subtitle}
-                  </p>
+                {/* Secondary Action: Rapid Fabrication Labs */}
+                <Link
+                  href="/pcb"
+                  className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Layers className="w-4 h-4 text-[#FF6A00]" />
+                  <span>Rapid PCB &amp; 3D Labs</span>
+                </Link>
+              </div>
 
-                  {/* Clear Shopping Price & Stock Lockup */}
-                  <div className="flex items-baseline gap-2.5 pt-1 flex-wrap">
-                    <span className="text-2xl sm:text-4xl font-black font-heading text-[#171717] tracking-tight tabular-nums">
-                      ₹{currentSlide.price.toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-xs sm:text-sm font-heading font-medium text-[#525252] line-through">
-                      ₹{currentSlide.originalPrice.toLocaleString("en-IN")}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] sm:text-[11px] font-heading font-black">
-                      {Math.round(((currentSlide.originalPrice - currentSlide.price) / currentSlide.originalPrice) * 100)}% OFF
-                    </span>
-                    <span className="text-[11px] sm:text-xs text-[#525252] font-heading font-semibold flex items-center gap-1.5 ml-auto sm:ml-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>In Stock ({currentSlide.inStockCount} units) &bull; Ready to Ship</span>
-                    </span>
-                  </div>
+              {/* Bulk BOM RFQ Link */}
+              <div className="pt-0.5">
+                <Link
+                  href="/sourcing"
+                  className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#525252] hover:text-[#FF6A00] transition-colors py-0.5"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#FF6A00]" />
+                  <span>Have a volume project BOM? Upload Excel/CSV for Bulk RFQ &rarr;</span>
+                </Link>
+              </div>
 
-                  {/* Clear Distinction Between Buying and Browsing CTAs */}
-                  <div className="pt-2 flex items-center gap-2.5 sm:gap-3 flex-wrap">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const found = COMPONENTS_CATALOG.find((p) => p.id === currentSlide.productId);
-                        if (found) handleAddToCart(found);
-                      }}
-                      aria-label={`Buy ${currentSlide.titleLine1} now for ${currentSlide.price} rupees`}
-                      className="flex-1 sm:flex-initial px-6 sm:px-8 py-3 sm:py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-xs hover:shadow active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
-                    >
-                      <ShoppingCart className="w-4 h-4" />
-                      <span>Buy Now — ₹{currentSlide.price.toLocaleString("en-IN")}</span>
-                    </button>
-
-                    <Link
-                      href="/catalog"
-                      className="px-4 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                    >
-                      <span>Explore All 228 Components</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </div>
-
-                  {/* Grounded Hardware Specs Row */}
-                  <div className="pt-4 mt-2 border-t border-[#171717]/10 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
-                    {currentSlide.specs.map((sp) => {
-                      const IconComp = SPEC_ICONS[sp.icon] || Cpu;
-                      return (
-                        <div key={sp.label} className="p-2 sm:p-0 rounded-xl sm:rounded-none bg-[#FAF8F5] sm:bg-transparent border sm:border-0 border-[#171717]/6">
-                          <div className="text-[9px] sm:text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#525252] flex items-center gap-1">
-                            <IconComp className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FF6A00]" />
-                            <span>{sp.sub}</span>
-                          </div>
-                          <div className="font-heading font-black text-xs sm:text-sm text-[#171717] mt-0.5 truncate">
-                            {sp.label}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+              {/* Grounded Speed & Authenticity Assurances */}
+              <div className="pt-3.5 mt-1 border-t border-[#171717]/8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-heading font-bold text-[#171717]">
+                <div className="flex items-center gap-1.5">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>100% Genuine Silicon</span>
                 </div>
-
-                {/* Right Column (Desktop Only): Heroic Large Product Image */}
-                <div className="hidden lg:flex lg:col-span-5 items-center justify-center relative select-none py-2 lg:py-0">
-                  <Link
-                    href={currentSlide.ctaLink}
-                    className="relative z-10 block group/hw cursor-pointer w-full max-w-[480px] lg:max-w-[520px] p-2"
-                  >
-                    <Image
-                      src={currentSlide.image}
-                      alt={currentSlide.titleLine1}
-                      width={520}
-                      height={380}
-                      sizes="(min-width: 1024px) 520px, 480px"
-                      priority
-                      unoptimized
-                      fetchPriority="high"
-                      className="w-full h-auto max-h-[380px] lg:max-h-[420px] object-contain drop-shadow-[0_20px_40px_rgba(0,0,0,0.12)] group-hover/hw:scale-104 transition-transform duration-500 ease-out mx-auto"
-                    />
-                  </Link>
+                <div className="flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+                  <span>Hyderabad Same-Day Tracked Dispatch</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>GST Commercial Tax Invoicing</span>
                 </div>
               </div>
             </div>
-          </section>
-        );
-      })()}
+
+            {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Zero Single-Product Monopoly) */}
+            <div className="lg:col-span-5 relative z-10">
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
+                {/* Pillar 1: Development Boards & MCUs */}
+                <Link
+                  href="/catalog?category=Development+Boards"
+                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#171717]/8 text-[9px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                      28+ Platforms
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                  </div>
+                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/raspberry-pi-4-clean.webp"
+                      alt="Development Boards and Microcontrollers"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                      Dev Boards &amp; MCUs
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      ESP32, Pi 4, Arduino, STM32
+                    </p>
+                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
+                      From ₹149 &bull; Ready to Ship
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Pillar 2: Sensors & IoT Modules */}
+                <Link
+                  href="/catalog?category=Sensors"
+                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#171717]/8 text-[9px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                      Precision IoT
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                  </div>
+                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/bme280.jpg"
+                      alt="Sensors and telemetry modules"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                      Sensors &amp; Telemetry
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      IMU, Temp, Gas, Optical
+                    </p>
+                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
+                      From ₹89 &bull; Ready to Ship
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Pillar 3: Custom PCB Fabrication */}
+                <Link
+                  href="/pcb"
+                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
+                      48–72h Fab
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                  </div>
+                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/pcb-fab.jpg"
+                      alt="Custom PCB Manufacturing"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                      Custom PCB Fab
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      1–6 Layers &bull; Instant DRC
+                    </p>
+                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
+                      From ₹180 &bull; Upload Gerber
+                    </div>
+                  </div>
+                </Link>
+
+                {/* Pillar 4: On-Demand 3D Print Farm */}
+                <Link
+                  href="/3d-printing"
+                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9px] sm:text-[10px] font-heading font-extrabold text-blue-800 shadow-2xs">
+                      24–48h Build
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                  </div>
+                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/petg-filament.jpg"
+                      alt="On-Demand 3D Printing Enclosures"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                    />
+                  </div>
+                  <div>
+                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                      3D Print Farm
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      PLA+, PETG Enclosures
+                    </p>
+                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
+                      From ₹99 &bull; Upload STL
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* ========================================================================= */}
       {/* 4. REDESIGNED ON-DEMAND SERVICES SECTION (CLEAR PRODUCTS CUSTOMERS BUY)    */}
