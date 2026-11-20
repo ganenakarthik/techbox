@@ -201,7 +201,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       uploadFileId?: string;
       uploadFileName?: string;
     },
-    openDrawer: boolean = true
+    openDrawer: boolean = false
   ) => {
     const qtyToAdd = item.quantity || 1;
     setCart((prev) => {

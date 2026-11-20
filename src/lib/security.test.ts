@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   sanitizeInput,
+  decodeHtmlEntities,
   hashPassword,
   verifyPassword,
   recordSecurityEvent,
@@ -14,12 +15,18 @@ describe("Web Security Engine & Authorization (Partsly)", () => {
       const malicious = '<script>alert("XSS")</script>';
       const sanitized = sanitizeInput(malicious);
       expect(sanitized).not.toContain("<script>");
-      expect(sanitized).toBe("&lt;script&gt;alert(&quot;XSS&quot;)&lt;&#x2F;script&gt;");
+      expect(sanitized).toBe("&lt;script&gt;alert(&quot;XSS&quot;)&lt;/script&gt;");
     });
 
     it("should escape quotes and ampersands", () => {
       expect(sanitizeInput('Tom & "Jerry"')).toBe("Tom &amp; &quot;Jerry&quot;");
       expect(sanitizeInput("'Single'")).toBe("&#x27;Single&#x27;");
+    });
+
+    it("should decode html entities back into readable product characters", () => {
+      expect(decodeHtmlEntities("PIC16F877A &#x2F; PIC18F4550")).toBe("PIC16F877A / PIC18F4550");
+      expect(decodeHtmlEntities("Tom &amp; Jerry")).toBe("Tom & Jerry");
+      expect(decodeHtmlEntities("&#x27;Quoted&#x27;")).toBe("'Quoted'");
     });
 
     it("should handle empty or falsy values gracefully", () => {

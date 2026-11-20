@@ -153,19 +153,8 @@ export async function recordSecurityEvent(input: SecurityEventInput): Promise<Se
   return log;
 }
 
-/**
- * XSS prevention: Sanitize untrusted input strings
- */
-export function sanitizeInput(input: string): string {
-  if (typeof input !== "string") return "";
-  return input
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#x27;")
-    .replace(/\//g, "&#x2F;");
-}
+// Re-export client-safe sanitization and decoding
+export { sanitizeInput, decodeHtmlEntities } from "./sanitize";
 
 /**
  * Cryptographic Password Hashing using Node scrypt with unique per-user 16-byte random salt.

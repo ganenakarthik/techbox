@@ -22,6 +22,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { RollingNumber } from "@/components/ui/RollingNumber";
+import { decodeHtmlEntities } from "@/lib/sanitize";
 
 export default function CartPage() {
   const {
@@ -1097,16 +1098,16 @@ export default function CartPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <h4 className="font-heading text-xs font-extrabold text-[#171717] truncate group-hover:text-[#FF6A00] transition-colors">
-                          {item.name}
+                          {decodeHtmlEntities(item.name)}
                         </h4>
                         {item.uploadFileName && (
                           <div className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-1 max-w-full truncate">
-                            <span>📎 {item.uploadFileName}</span>
+                            <span>📎 {decodeHtmlEntities(item.uploadFileName)}</span>
                           </div>
                         )}
                         {item.specs && (
                           <div className="text-[10px] text-[#737373] truncate font-sans">
-                            {item.specs}
+                            {decodeHtmlEntities(item.specs)}
                           </div>
                         )}
                         <div className="text-xs font-heading font-black text-[#FF6A00] mt-0.5 price-scannable">
