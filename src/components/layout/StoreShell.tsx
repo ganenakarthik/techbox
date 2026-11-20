@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { CookieBanner } from "@/components/ui/CookieBanner";
+import { NetworkStatusBanner } from "@/components/ui/NetworkStatusBanner";
 
 const CartDrawerGlobal = dynamic(
   () => import("@/components/layout/CartDrawerGlobal").then((m) => m.CartDrawerGlobal),
@@ -48,6 +49,9 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
 
       {/* Privacy & Cookie Notice Banner */}
       <CookieBanner />
+
+      {/* Network & Offline Status Banner */}
+      <NetworkStatusBanner />
     </div>
   );
 }

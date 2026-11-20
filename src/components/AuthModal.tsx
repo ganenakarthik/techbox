@@ -17,7 +17,7 @@ import { useAuth } from "@/context/AuthContext";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 
 export function AuthModal() {
-  const { isAuthModalOpen, closeAuthModal, authModalMode, login, signup } = useAuth();
+  const { isAuthModalOpen, closeAuthModal, authModalMode, sessionExpiredMessage, login, signup } = useAuth();
 
   // Navigation state: "login" | "register"
   const [view, setView] = useState<"login" | "register">("login");
@@ -138,6 +138,12 @@ export function AuthModal() {
         </div>
 
         {/* Feedback Alerts */}
+        {sessionExpiredMessage && (
+          <div className="rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-900 font-medium font-sans flex items-start gap-2 animate-in fade-in duration-200">
+            <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <span className="leading-snug">{sessionExpiredMessage}</span>
+          </div>
+        )}
         {errorMsg && (
           <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs text-rose-700 font-medium font-sans flex items-start gap-2 animate-in fade-in duration-200">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />

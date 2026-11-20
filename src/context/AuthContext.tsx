@@ -19,8 +19,10 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthModalOpen: boolean;
   authModalMode: "login" | "signup";
+  sessionExpiredMessage: string | null;
   openAuthModal: (mode?: "login" | "signup") => void;
   closeAuthModal: () => void;
+  triggerSessionExpired: (message?: string) => void;
   login: (identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
   signup: (name: string, identifier: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => void;
@@ -35,6 +37,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<"login" | "signup">("login");
+  const [sessionExpiredMessage, setSessionExpiredMessage] = useState<string | null>(null);
+
+  const triggerSessionExpired = (message?: string) => {
+    setUser(null);
+    setToken(null);
+    localStorage.removeItem("partsly_user_session");
+    localStorage.removeItem("partsly_auth_token");
+    setSessionExpiredMessage(message || "Your session has expired. Please sign in to resume.");
+    setAuthModalMode("login");
+    setIsAuthModalOpen(true);
+  };
 
   // Load session from secure HTTP-only cookie on mount
   useEffect(() => {
@@ -79,11 +92,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const openAuthModal = (mode: "login" | "signup" = "login") => {
     setAuthModalMode(mode);
+    setSessionExpiredMessage(null);
     setIsAuthModalOpen(true);
   };
 
   const closeAuthModal = () => {
     setIsAuthModalOpen(false);
+    setSessionExpiredMessage(null);
   };
 
   const login = async (identifier: string, password: string) => {
@@ -189,8 +204,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthModalOpen,
         authModalMode,
+        sessionExpiredMessage,
         openAuthModal,
         closeAuthModal,
+        triggerSessionExpired,
         login,
         signup,
         logout,
