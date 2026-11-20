@@ -9,6 +9,7 @@ import {
   User,
   Heart,
   ShoppingCart,
+  ShoppingBag,
   LayoutGrid,
   Cpu,
   Layers,
@@ -25,6 +26,8 @@ import {
   Sparkles,
   Rocket,
   Lock,
+  Compass,
+  Terminal,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -153,55 +156,44 @@ export const Navbar: React.FC = () => {
         </div>
       )}
 
-      {/* Futuristic Frosted Liquid Glass Navbar */}
-      <header className="sticky top-0 left-0 right-0 w-full z-40 liquid-glass-navbar transition-all overflow-visible">
-        {/* Ambient Orange Atmospheric Under-Glow Halo */}
-        <div className="pointer-events-none absolute -top-8 left-1/3 -translate-x-1/2 w-[550px] h-24 bg-gradient-to-r from-transparent via-[#FF6A00]/22 to-[#FFA24C]/10 blur-3xl opacity-85" />
-        <div className="pointer-events-none absolute top-0 right-10 w-72 h-16 bg-[#FF6A00]/12 blur-2xl" />
-
-        <div className="h-16 sm:h-20 max-w-[1360px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-6 relative z-10">
-          <div className="flex items-center gap-2 flex-shrink-0">
+      {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
+      <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
+        <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 relative z-10">
+          <div className="flex items-center gap-3 flex-shrink-0">
             {/* Mobile Menu / Category Drawer Trigger */}
             <button
               onClick={() => setIsMobileCategoryDrawerOpen(true)}
               aria-label="Open mobile category drawer"
               data-testid="mobile-category-drawer-trigger"
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#171717] hover:text-[#FF6A00] transition-colors shadow-2xs active:scale-95 cursor-pointer flex-shrink-0"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-800 transition-colors active:scale-95 cursor-pointer flex-shrink-0"
               title="Departments & Categories"
             >
-              <Menu className="w-5 h-5 text-[#171717]" />
+              <Menu className="w-5 h-5 text-neutral-800" />
             </button>
 
-            {/* Brand Logo Lockup (Crisp Vector SVG with Zero Gray Compression Artifacts) */}
+            {/* Brand Logo Lockup */}
             <Link href="/" className="flex-shrink-0">
               <PartslyLogo />
             </Link>
           </div>
 
-          {/* Seamless Integrated Liquid-Glass Search Capsule with Live Autocomplete */}
+          {/* Seamless Integrated Search Capsule with Live Autocomplete */}
           <div className="flex-1 max-w-lg lg:max-w-xl hidden md:block relative z-50">
             <SearchAutocomplete initialCategory={searchCategory} />
           </div>
 
-          {/* Right Action Controls: Uniform Height & Capsule Geometry */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-            {/* Rex AI Pill Button with Cute Mascot (AI Parts Assistant) */}
+          {/* Right Action Controls */}
+          <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
+            {/* Sleek AI Copilot Command Pill */}
             <button
               onClick={() => openRex()}
               aria-label="Rex AI: Parts & BOM Hardware Assistant"
-              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-2.5 sm:px-3 rounded-full bg-gradient-to-r from-[#FFF0E4] via-white to-[#FFF7F0] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-heading font-extrabold text-xs transition-all shadow-2xs hover:shadow-[0_4px_16px_rgba(255,106,0,0.2)] cursor-pointer group"
+              className="flex items-center gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-neutral-900 hover:bg-[#EA580C] text-white text-xs font-heading font-bold transition-all shadow-xs cursor-pointer group"
               title="Rex AI: Parts & BOM Hardware Assistant (Ctrl+J)"
             >
-              <CuteRexMascot mood="waving" size="sm" />
-              <div className="flex flex-col text-left leading-tight hidden sm:flex">
-                <span className="text-xs font-black font-heading text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  Rex AI
-                </span>
-                <span className="text-[9px] font-heading font-bold text-[#FF6A00] hidden lg:inline -mt-0.5">
-                  Parts Assistant
-                </span>
-              </div>
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse ml-0.5" />
+              <Terminal className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white transition-colors" />
+              <span className="hidden sm:inline font-mono tracking-wider text-[11px]">REX AI</span>
+              <span className="hidden lg:inline text-[10px] text-neutral-400 group-hover:text-white/80 font-normal ml-0.5">⌘J</span>
             </button>
 
             {/* Orders Tracker Pill (Shown only for authenticated users) */}
@@ -541,84 +533,150 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Docked Mobile Bottom Navigation Bar (100% Solid Opaque Background to Prevent Orange Bleed) */}
+      {/* Instagram-Style Floating Curved Navigation Dock (Ergonomic, non-rectangular, fluid micro-interactions) */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white border-t border-[#171717]/10 shadow-[0_-4px_24px_rgba(0,0,0,0.08)] px-1 pt-1 pb-[max(0.6rem,env(safe-area-inset-bottom))] flex items-center justify-around select-none"
+          className="md:hidden fixed bottom-3.5 left-4 right-4 max-w-sm mx-auto z-50 bg-white/95 backdrop-blur-2xl border border-neutral-200/90 rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.06)] px-3.5 py-1.5 flex items-center justify-between select-none"
         >
+          {/* 1. Home Tab */}
           <Link
             href="/"
             aria-label="Home page"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
-              pathname === "/"
-                ? "text-[#CC4E00] font-heading font-black"
-                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
-            }`}
+            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
           >
-            <Home className="w-5 h-5 leading-none" />
-            <span className="text-[10px] mt-0.5 tracking-tight">Home</span>
+            <Home
+              className={`w-5 h-5 transition-colors ${
+                pathname === "/" ? "text-[#0F172A] stroke-[2.4]" : "text-neutral-400 stroke-[1.8]"
+              }`}
+            />
+            <span
+              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
+                pathname === "/" ? "opacity-100 scale-100" : "opacity-0 scale-50"
+              }`}
+            />
           </Link>
 
+          {/* 2. Catalog / Explore Tab */}
           <Link
             href="/catalog"
             aria-label="Components catalog"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all ${
-              pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                ? "text-[#CC4E00] font-heading font-black"
-                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
-            }`}
+            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
           >
-            <LayoutGrid className="w-5 h-5 leading-none" />
-            <span className="text-[10px] mt-0.5 tracking-tight">Catalog</span>
+            <Compass
+              className={`w-5 h-5 transition-colors ${
+                pathname.startsWith("/catalog") && !pathname.includes("wishlist")
+                  ? "text-[#0F172A] stroke-[2.4]"
+                  : "text-neutral-400 stroke-[1.8]"
+              }`}
+            />
+            <span
+              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
+                pathname.startsWith("/catalog") && !pathname.includes("wishlist")
+                  ? "opacity-100 scale-100"
+                  : "opacity-0 scale-50"
+              }`}
+            />
           </Link>
 
-          <button
-            onClick={() => setIsSearchOpen(true)}
-            aria-label="Search components"
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#CC4E00] transition-all cursor-pointer font-heading font-bold"
-          >
-            <Search className="w-5 h-5 leading-none" />
-            <span className="text-[10px] mt-0.5 tracking-tight">Search</span>
-          </button>
-
+          {/* 3. Custom Fabrication / Labs Tab (PCB & 3D Print) */}
           <Link
-            href="/catalog?wishlist=true"
-            aria-label="Saved components"
-            className={`flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl transition-all relative ${
-              pathname.includes("wishlist")
-                ? "text-[#CC4E00] font-heading font-black"
-                : "text-[#525252] hover:text-[#CC4E00] font-heading font-bold"
-            }`}
+            href="/pcb"
+            aria-label="Custom Fabrication Labs"
+            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
           >
-            <Heart className="w-5 h-5 leading-none" />
-            {wishlist.length > 0 && (
-              <span
-                key={wishlist.length}
-                className="absolute top-1 right-2 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-badge-bump"
-              >
-                {wishlist.length}
-              </span>
-            )}
-            <span className="text-[10px] mt-0.5 tracking-tight">Saved</span>
+            <Layers
+              className={`w-5 h-5 transition-colors ${
+                pathname === "/pcb" || pathname === "/3d-printing" || pathname === "/sourcing" || pathname === "/build"
+                  ? "text-[#0F172A] stroke-[2.4]"
+                  : "text-neutral-400 stroke-[1.8]"
+              }`}
+            />
+            <span
+              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
+                pathname === "/pcb" || pathname === "/3d-printing" || pathname === "/sourcing" || pathname === "/build"
+                  ? "opacity-100 scale-100"
+                  : "opacity-0 scale-50"
+              }`}
+            />
           </Link>
 
+          {/* 4. Cart Tab (With Notification Counter) */}
           <button
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="flex flex-col items-center justify-center min-w-[54px] min-h-[48px] py-1 px-2 rounded-xl text-[#525252] hover:text-[#CC4E00] relative transition-all cursor-pointer font-heading font-bold"
+            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
           >
-            <ShoppingCart className="w-5 h-5 leading-none" />
-            {totalCartCount > 0 && (
-              <span
-                key={totalCartCount}
-                className="absolute top-1 right-2 w-4 h-4 bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center animate-cart-bump"
-              >
-                {totalCartCount}
-              </span>
-            )}
-            <span className="text-[10px] mt-0.5 tracking-tight">Cart</span>
+            <div className="relative">
+              <ShoppingBag
+                className={`w-5 h-5 transition-colors ${
+                  totalCartCount > 0 ? "text-[#0F172A] stroke-[2.2]" : "text-neutral-400 stroke-[1.8]"
+                }`}
+              />
+              {totalCartCount > 0 && (
+                <span
+                  key={totalCartCount}
+                  className="absolute -top-1.5 -right-2 min-w-[16px] h-4 bg-[#EA580C] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-2xs animate-cart-bump"
+                >
+                  {totalCartCount > 99 ? "99+" : totalCartCount}
+                </span>
+              )}
+            </div>
+            <span className="w-1 h-1 rounded-full bg-[#EA580C] mt-1 opacity-0 scale-50" />
           </button>
+
+          {/* 5. Profile Tab (Instagram circular avatar style) */}
+          {user ? (
+            <Link
+              href="/account"
+              aria-label="User Account"
+              className="flex flex-col items-center justify-center p-1 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+            >
+              <div
+                className={`w-6 h-6 rounded-full overflow-hidden transition-all ${
+                  pathname === "/account"
+                    ? "ring-2 ring-[#EA580C] ring-offset-1 ring-offset-white"
+                    : "ring-1 ring-neutral-300"
+                }`}
+              >
+                {user.avatar ? (
+                  <img
+                    src={user.avatar}
+                    alt={user.name || "User"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">
+                    {(user.name?.[0] || "U").toUpperCase()}
+                  </div>
+                )}
+              </div>
+              <span
+                className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
+                  pathname === "/account" ? "opacity-100 scale-100" : "opacity-0 scale-50"
+                }`}
+              />
+            </Link>
+          ) : (
+            <button
+              onClick={() => openAuthModal("login")}
+              aria-label="Sign in"
+              className="flex flex-col items-center justify-center p-1 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+            >
+              <div
+                className={`w-6 h-6 rounded-full border border-dashed border-neutral-400 flex items-center justify-center transition-all ${
+                  pathname === "/login" ? "border-[#EA580C] text-[#EA580C]" : "text-neutral-500"
+                }`}
+              >
+                <User className="w-3.5 h-3.5" />
+              </div>
+              <span
+                className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
+                  pathname === "/login" ? "opacity-100 scale-100" : "opacity-0 scale-50"
+                }`}
+              />
+            </button>
+          )}
         </nav>
       )}
 
