@@ -33,7 +33,6 @@ import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
-import { useRex } from "@/context/RexContext";
 import dynamic from "next/dynamic";
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 
@@ -49,7 +48,6 @@ const MobileCategoryDrawer = dynamic(
   () => import("@/components/layout/MobileCategoryDrawer").then((mod) => mod.MobileCategoryDrawer),
   { ssr: false }
 );
-import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
 
 const TAB_ICONS: Record<string, React.ElementType> = {
   memory: Cpu,
@@ -86,15 +84,55 @@ const HARDWARE_TABS = [
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const router = useRouter();
-  const { cart, wishlist, setIsCartOpen } = useCart();
+  const { cart, wishlist, isCartOpen, setIsCartOpen } = useCart();
   const { user, openAuthModal } = useAuth();
-  const { openRex } = useRex();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchCategory, setSearchCategory] = useState("all");
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
   const [isDevBypass, setIsDevBypass] = useState(false);
   const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
+
+  // Active slot for mobile floating liquid glass dock:
+  // 0: Home, 1: Catalog, 2: Cart, 3: Search, 4: Profile
+  const [activeSlot, setActiveSlot] = useState<number>(0);
+
+  useEffect(() => {
+    if (isCartOpen || pathname === "/cart") {
+      setActiveSlot(2);
+    } else if (isSearchOpen) {
+      setActiveSlot(3);
+    } else if (pathname === "/") {
+      setActiveSlot(0);
+    } else if (pathname.startsWith("/catalog")) {
+      setActiveSlot(1);
+    } else if (pathname.startsWith("/account") || pathname === "/login") {
+      setActiveSlot(4);
+    }
+  }, [pathname, isCartOpen, isSearchOpen]);
+
+  const handleSlotSelect = (index: number) => {
+    setActiveSlot(index);
+    if (index === 0) {
+      setIsCartOpen(false);
+      setIsSearchOpen(false);
+      if (pathname !== "/") router.push("/");
+    } else if (index === 1) {
+      setIsCartOpen(false);
+      setIsSearchOpen(false);
+      if (!pathname.startsWith("/catalog")) router.push("/catalog");
+    } else if (index === 2) {
+      setIsSearchOpen(false);
+      setIsCartOpen(true);
+    } else if (index === 3) {
+      setIsCartOpen(false);
+      setIsSearchOpen(true);
+    } else if (index === 4) {
+      setIsCartOpen(false);
+      setIsSearchOpen(false);
+      router.push(user ? "/account" : "/login");
+    }
+  };
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -192,18 +230,6 @@ export const Navbar: React.FC = () => {
               title="Search components"
             >
               <Search className="w-4.5 h-4.5 text-neutral-900 stroke-[2.2]" />
-            </button>
-
-            {/* Desktop-Only AI Copilot Command Pill (On mobile, Rex lives in the bottom nav like Meta AI) */}
-            <button
-              onClick={() => openRex()}
-              aria-label="Rex AI: Parts & BOM Hardware Assistant"
-              className="hidden md:flex items-center gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-neutral-900 hover:bg-[#EA580C] text-white text-xs font-heading font-bold transition-all shadow-xs cursor-pointer group"
-              title="Rex AI: Parts & BOM Hardware Assistant (Ctrl+J)"
-            >
-              <Terminal className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white transition-colors" />
-              <span className="hidden sm:inline font-mono tracking-wider text-[11px]">REX AI</span>
-              <span className="hidden lg:inline text-[10px] text-neutral-400 group-hover:text-white/80 font-normal ml-0.5">⌘J</span>
             </button>
 
             {/* Orders Tracker Pill (Shown only for authenticated users) */}
@@ -411,19 +437,15 @@ export const Navbar: React.FC = () => {
                           { label: "Custom PCB Fabrication", href: "/pcb", desc: "Instant DRC & 48–72hr fab", icon: "layers", badge: "Live" },
                           { label: "3D Printing On-Demand", href: "/3d-printing", desc: "Live STL quote & 24–48hr build", icon: "view_in_ar", badge: "Rapid" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
-                          { label: "Rex AI Copilot", href: "/projects", desc: "Pinouts & parts assistant", icon: "auto_awesome", badge: "AI" },
+                          { label: "Hardware Project Recipes", href: "/projects", desc: "Pinouts & circuit guides", icon: "auto_awesome", badge: "Guides" },
                         ].map((lab) => {
                           const IconComp = TAB_ICONS[lab.icon] || Cpu;
                           return (
                             <Link
                               key={lab.label}
                               href={lab.href}
-                              onClick={(e) => {
+                              onClick={() => {
                                 setIsCategoryMenuOpen(false);
-                                if (lab.label === "Rex AI Copilot") {
-                                  e.preventDefault();
-                                  openRex();
-                                }
                               }}
                               className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
                             >
@@ -543,111 +565,142 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* iOS Liquid Glass Floating Navigation Dock (Inspired by media_1795179554675_5b1f5d93.png) */}
+      {/* Luminous White Liquid Glass Floating Dock with Dynamic Sliding Squircle Lens */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-5 inset-x-0 mx-auto w-[330px] max-w-[calc(100vw-32px)] z-50 h-[56px] bg-[#0E1015]/90 backdrop-blur-2xl border border-white/[0.14] rounded-full px-2.5 flex items-center justify-between shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.12)] select-none"
+          className="md:hidden fixed bottom-5 inset-x-0 mx-auto w-[340px] max-w-[calc(100vw-28px)] z-50 h-[58px] bg-white/85 backdrop-blur-2xl border border-white/95 rounded-full px-1.5 flex items-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] select-none"
         >
-          {/* 1. Home Tab */}
-          <Link
-            href="/"
-            aria-label="Home page"
-            className="flex-1 flex flex-col items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer relative"
+          {/* Dynamic Sliding Elevated Glass Squircle Lens (Glides smoothly across active tab) */}
+          <div
+            className="absolute top-0 bottom-0 left-0 w-1/5 pointer-events-none z-0 transition-transform duration-350 ease-[cubic-bezier(0.34,1.35,0.64,1)]"
+            style={{ transform: `translateX(${activeSlot * 100}%)` }}
+          >
+            <div className="relative mx-auto w-[58px] h-[66px] -top-[4px] rounded-[22px] bg-gradient-to-b from-white/95 via-white/90 to-[#FFF5ED]/95 backdrop-blur-3xl border-[1.5px] border-white shadow-[0_12px_28px_rgba(255,106,0,0.22),0_4px_12px_rgba(0,0,0,0.06),inset_0_1.5px_1px_rgba(255,255,255,1),inset_0_-1.5px_1px_rgba(255,106,0,0.1)] overflow-hidden">
+              {/* Top specular highlight rim (True iOS physical bevel) */}
+              <div className="absolute top-1 inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none" />
+              {/* Bottom ambient orange reflection */}
+              <div className="absolute bottom-1 inset-x-2.5 h-[1px] rounded-full bg-gradient-to-r from-transparent via-[#FF6A00]/30 to-transparent pointer-events-none" />
+            </div>
+          </div>
+
+          {/* Slot 0: Home */}
+          <button
+            onClick={() => handleSlotSelect(0)}
+            aria-label="Home"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
             <Home
-              className={`w-[21px] h-[21px] transition-colors ${
-                pathname === "/"
-                  ? "text-[#FF6A00] stroke-[#FF6A00] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,106,0,0.5)]"
-                  : "text-neutral-400 hover:text-white stroke-[2]"
+              className={`transition-all duration-200 ${
+                activeSlot === 0
+                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
+                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
               }`}
             />
-            {pathname === "/" && (
-              <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#FF6A00] shadow-[0_0_6px_#FF6A00]" />
+            {activeSlot === 0 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Home
+              </span>
             )}
-          </Link>
+          </button>
 
-          {/* 2. Catalog / Explore Tab */}
-          <Link
-            href="/catalog"
-            aria-label="Components catalog"
-            className="flex-1 flex flex-col items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer relative"
+          {/* Slot 1: Catalog */}
+          <button
+            onClick={() => handleSlotSelect(1)}
+            aria-label="Catalog"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
             <LayoutGrid
-              className={`w-[21px] h-[21px] transition-colors ${
-                pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                  ? "text-[#FF6A00] stroke-[#FF6A00] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,106,0,0.5)]"
-                  : "text-neutral-400 hover:text-white stroke-[2]"
+              className={`transition-all duration-200 ${
+                activeSlot === 1
+                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
+                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
               }`}
             />
-            {pathname.startsWith("/catalog") && !pathname.includes("wishlist") && (
-              <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#FF6A00] shadow-[0_0_6px_#FF6A00]" />
+            {activeSlot === 1 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Catalog
+              </span>
             )}
-          </Link>
+          </button>
 
-          {/* 3. Center Elevated iOS Liquid Glass Squircle Lens (Cart Hero Action) */}
+          {/* Slot 2: Cart (Hero Center Position) */}
           <button
-            onClick={() => setIsCartOpen(true)}
+            onClick={() => handleSlotSelect(2)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="relative -my-3 mx-1 w-[62px] h-[62px] rounded-[22px] bg-gradient-to-b from-white/[0.18] to-white/[0.05] backdrop-blur-3xl border border-white/35 flex flex-col items-center justify-center shadow-[0_12px_32px_rgba(0,0,0,0.55),inset_0_1.5px_1px_rgba(255,255,255,0.6),inset_0_-1.5px_1px_rgba(0,0,0,0.35)] active:scale-90 transition-all duration-200 cursor-pointer group overflow-hidden"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
-            {/* Top & Bottom Specular Bevel Highlights (True iOS Liquid Glass) */}
-            <div className="absolute top-1 inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none" />
-            <div className="absolute bottom-1 inset-x-2.5 h-[1px] rounded-full bg-gradient-to-r from-transparent via-white/30 to-transparent pointer-events-none" />
-
             <div className="relative flex items-center justify-center">
               <ShoppingBag
-                className={`w-[20px] h-[20px] transition-all duration-150 ${
-                  pathname === "/cart" || totalCartCount > 0
-                    ? "text-white stroke-[2.2]"
-                    : "text-neutral-200 group-hover:text-white stroke-[2]"
+                className={`transition-all duration-200 ${
+                  activeSlot === 2
+                    ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
+                    : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
                 }`}
               />
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
-                  className="absolute -top-1.5 -right-2 min-w-[17px] h-[17px] bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(255,106,0,0.7)] animate-cart-bump"
+                  className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(255,106,0,0.7)] animate-cart-bump"
                 >
                   {totalCartCount > 99 ? "99+" : totalCartCount}
                 </span>
               )}
             </div>
-            <span className="text-[9.5px] font-medium tracking-wide text-neutral-200 group-hover:text-white mt-0.5 leading-none">
-              Cart
-            </span>
+            {activeSlot === 2 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Cart
+              </span>
+            )}
           </button>
 
-          {/* 4. Search Tab */}
+          {/* Slot 3: Search */}
           <button
-            onClick={() => setIsSearchOpen(true)}
+            onClick={() => handleSlotSelect(3)}
             aria-label="Search components"
-            className="flex-1 flex items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
-            <Search className="w-[21px] h-[21px] text-neutral-400 hover:text-white stroke-[2] transition-colors" />
+            <Search
+              className={`transition-all duration-200 ${
+                activeSlot === 3
+                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
+                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+              }`}
+            />
+            {activeSlot === 3 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Search
+              </span>
+            )}
           </button>
 
-          {/* 5. Profile Tab (Strictly Constrained Avatar Circle) */}
-          <Link
-            href={user ? "/account" : "/login"}
+          {/* Slot 4: Profile */}
+          <button
+            onClick={() => handleSlotSelect(4)}
             aria-label="Profile and account"
-            className="flex-1 flex items-center justify-center py-2 active:scale-75 transition-all duration-150 cursor-pointer"
+            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
           >
             <div
-              className={`w-[28px] h-[28px] min-w-[28px] min-h-[28px] max-w-[28px] max-h-[28px] rounded-full overflow-hidden flex-shrink-0 transition-all ${
-                pathname === "/account" || pathname === "/login"
-                  ? "ring-2 ring-[#FF6A00] ring-offset-2 ring-offset-[#0E1015] shadow-xs"
-                  : "ring-1.5 ring-white/30 hover:ring-white"
+              className={`w-[24px] h-[24px] min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
+                activeSlot === 4
+                  ? "ring-2 ring-[#FF6A00] ring-offset-1 ring-offset-white scale-105 shadow-2xs"
+                  : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
               }`}
             >
               <img
                 src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
                 alt={user?.name || "Profile"}
                 className="w-full h-full object-cover block"
-                width={28}
-                height={28}
+                width={24}
+                height={24}
               />
             </div>
-          </Link>
+            {activeSlot === 4 && (
+              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
+                Profile
+              </span>
+            )}
+          </button>
         </nav>
       )}
 

@@ -20,7 +20,6 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { useRex } from "@/context/RexContext";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 
 interface MobileCategoryDrawerProps {
@@ -103,7 +102,6 @@ interface LabItem {
   desc: string;
   badge: string;
   icon: React.ElementType;
-  isRex?: boolean;
 }
 
 const LAB_SERVICES: LabItem[] = [
@@ -129,12 +127,11 @@ const LAB_SERVICES: LabItem[] = [
     icon: FileSpreadsheet,
   },
   {
-    name: "Rex AI Hardware Copilot",
+    name: "Hardware Project Recipes",
     href: "/projects",
-    desc: "Circuit diagnostics & pinout assistant",
-    badge: "AI",
+    desc: "Schematics, pinouts & circuit tutorials",
+    badge: "Guides",
     icon: Sparkles,
-    isRex: true,
   },
 ];
 
@@ -142,7 +139,6 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
   isOpen,
   onClose,
 }) => {
-  const { openRex } = useRex();
   const [activeDepartment, setActiveDepartment] = useState<DepartmentId>(null);
 
   // Reset drill-down state on close
@@ -285,7 +281,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       </h4>
                     </div>
                     <p className="text-[11px] text-[#737373] truncate">
-                      PCB Fab, 3D Print, BOM Sourcing, Rex AI
+                      PCB Fab, 3D Print, BOM Sourcing, Project Guides
                     </p>
                   </div>
                 </div>
@@ -315,21 +311,19 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     <span className="text-[10px] text-[#737373] font-mono">Catalog &rarr;</span>
                   </Link>
 
-                  <button
-                    onClick={() => {
-                      onClose();
-                      openRex();
-                    }}
+                  <Link
+                    href="/projects"
+                    onClick={onClose}
                     className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors text-left cursor-pointer"
                   >
                     <div className="flex items-center gap-2.5">
                       <Sparkles className="w-4 h-4 text-[#FF6A00]" />
-                      <span>Rex AI Hardware Copilot</span>
+                      <span>Hardware Project Recipes</span>
                     </div>
-                    <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 text-[9px] font-extrabold">
-                      Live
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[9px] font-extrabold border border-[#FF6A00]/25">
+                      Guides
                     </span>
-                  </button>
+                  </Link>
 
                   <Link
                     href="/orders"
@@ -429,13 +423,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     <Link
                       key={lab.name}
                       href={lab.href}
-                      onClick={(e) => {
-                        onClose();
-                        if (lab.isRex) {
-                          e.preventDefault();
-                          openRex();
-                        }
-                      }}
+                      onClick={onClose}
                       className="flex items-center justify-between p-3 rounded-xl hover:bg-[#FFF4EC] border border-transparent hover:border-[#FF6A00]/20 transition-all group cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">

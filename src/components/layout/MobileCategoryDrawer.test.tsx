@@ -66,7 +66,7 @@ describe("MobileCategoryDrawer", () => {
     expect(screen.getByText("PCB Fabrication Desk")).toBeDefined();
     expect(screen.getByText("3D Printing Desk")).toBeDefined();
     expect(screen.getByText("BOM Sourcing RFQ")).toBeDefined();
-    expect(screen.getByText("Rex AI Hardware Copilot")).toBeDefined();
+    expect(screen.getByText("Hardware Project Recipes")).toBeDefined();
   });
 
   it("calls onClose when close button is clicked", () => {

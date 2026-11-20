@@ -65,7 +65,7 @@ export const TopUtilityBar: React.FC = () => {
           <div className="flex items-center gap-4 font-semibold text-[11px]">
             <Link href="/projects" className="text-[#525252] hover:text-[#FF6A00] transition-colors flex items-center gap-1">
               <span className="text-[#FF6A00] text-xs">✦</span>
-              <span>Rex AI Copilot</span>
+              <span>Hardware Recipes</span>
             </Link>
             <span className="text-[#FF6A00]/20">&bull;</span>
             <Link href="/cart" className="text-[#525252] hover:text-[#FF6A00] transition-colors">

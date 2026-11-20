@@ -13,11 +13,6 @@ const CartDrawerGlobal = dynamic(
   { ssr: false }
 );
 
-const RexWorkbench = dynamic(
-  () => import("@/components/RexWorkbench").then((m) => m.RexWorkbench),
-  { ssr: false }
-);
-
 export function StoreShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isMaintenance = pathname === "/maintenance" || pathname?.startsWith("/maintenance/");
@@ -43,9 +38,6 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
 
       {/* Persistent Cart & Checkout Drawer */}
       <CartDrawerGlobal />
-
-      {/* Global Rex AI Hardware Workbench (Bottom-Right Widget + Mascot) */}
-      <RexWorkbench />
 
       {/* Privacy & Cookie Notice Banner */}
       <CookieBanner />
