@@ -1,5 +1,5 @@
 import React from "react";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Manrope, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
@@ -28,8 +28,18 @@ const spaceGrotesk = Space_Grotesk({
   preload: false,
 });
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  themeColor: "#FF6A00",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://partsly.in"),
+  alternates: {
+    canonical: "https://partsly.in",
+  },
   title: "Partsly | Hardware Procurement & On-Demand Manufacturing Desk",
   description: "India's engineering hardware distributor. Factory-direct microcontrollers, ICs, sensors, custom 2/4-layer PCB fabrication, 3D printing STL quotes, and bulk BOM sourcing.",
   openGraph: {

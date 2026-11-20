@@ -6,6 +6,9 @@ export const metadata = {
   title: "About Us | Partsly — India's Premier Hardware Procurement Desk",
   description:
     "Learn about Partsly's mission to empower engineers, makers, and deep-tech hardware startups across India with genuine authentic silicon procured through verified distribution channels, custom PCB fabrication, and on-demand 3D prototyping.",
+  alternates: {
+    canonical: "https://partsly.in/about",
+  },
 };
 
 export default function AboutPage() {

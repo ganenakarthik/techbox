@@ -49,12 +49,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     },
     {
-      url: `${baseUrl}/orders`,
-      lastModified: new Date(),
-      changeFrequency: "daily",
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/about`,
       lastModified: new Date(),
       changeFrequency: "monthly",
@@ -92,6 +86,23 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // High-authority category crawl clusters
+  const categoryRoutes: MetadataRoute.Sitemap = [
+    "Development Boards",
+    "Sensors",
+    "Modules",
+    "Microcontrollers",
+    "Motors",
+    "Displays",
+    "Power",
+    "Tools & Accessories",
+  ].map((cat) => ({
+    url: `${baseUrl}/catalog?category=${encodeURIComponent(cat)}`,
+    lastModified: new Date(),
+    changeFrequency: "daily",
+    priority: 0.85,
+  }));
+
   // Dynamic catalog product entries
   const productRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
@@ -100,5 +111,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...productRoutes];
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes];
 }

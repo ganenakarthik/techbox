@@ -4,6 +4,9 @@ import Link from "next/link";
 export const metadata = {
   title: "Privacy Policy | Partsly Hardware Network",
   description: "Partsly's privacy policy compliant with India's Digital Personal Data Protection Act (DPDP).",
+  alternates: {
+    canonical: "https://partsly.in/privacy",
+  },
 };
 
 export default function PrivacyPage() {

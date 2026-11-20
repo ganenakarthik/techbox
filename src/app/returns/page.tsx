@@ -4,11 +4,33 @@ import Link from "next/link";
 export const metadata = {
   title: "Refund, Return & Cancellation Policy | Partsly Hardware Network",
   description: "Official Refund, Replacement, 7-Day DOA, and Order Cancellation Policy compliant with Indian E-Commerce consumer guidelines.",
+  alternates: {
+    canonical: "https://partsly.in/returns",
+  },
+};
+
+const returnsJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "MerchantReturnPolicy",
+  "@id": "https://partsly.in/returns#policy",
+  "name": "Partsly 7-Day DOA & Defect Return Policy",
+  "url": "https://partsly.in/returns",
+  "applicableCountry": "IN",
+  "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+  "merchantReturnDays": 7,
+  "returnMethod": "https://schema.org/ReturnByMail",
+  "returnFees": "https://schema.org/FreeReturn",
+  "refundType": "https://schema.org/FullRefund",
 };
 
 export default function ReturnsPage() {
   return (
-    <div className="wrap py-12 max-w-4xl space-y-8">
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(returnsJsonLd) }}
+      />
+      <div className="wrap py-12 max-w-4xl space-y-8">
       <div className="border-b border-[var(--line)] pb-4 space-y-2">
         <p className="eyebrow text-xs uppercase font-bold text-[var(--accent)] tracking-wider">
           Consumer Protection &amp; Fair Trade
@@ -132,5 +154,6 @@ export default function ReturnsPage() {
         </div>
       </div>
     </div>
+    </>
   );
 }

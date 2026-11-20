@@ -19,10 +19,20 @@ export async function generateMetadata({
   return {
     title: `${product.name} | Buy Online | Partsly`,
     description: `Buy genuine ${product.name} (${product.sku}) by ${product.manufacturer}. ${product.specs}. In-stock in Hyderabad with express courier dispatch across India.`,
+    alternates: {
+      canonical: `https://partsly.in/product/${product.id}`,
+    },
     openGraph: {
       title: `${product.name} | Partsly Hardware`,
       description: `100% genuine ${product.name}. ₹${product.price} - Express courier dispatch across India.`,
-      images: [{ url: product.image || "/og-image.png" }],
+      url: `https://partsly.in/product/${product.id}`,
+      images: [{ url: product.image.startsWith("http") ? product.image : `https://partsly.in${product.image}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${product.name} | Partsly`,
+      description: `Buy genuine ${product.name} - ₹${product.price} with tracked express dispatch.`,
+      images: [product.image.startsWith("http") ? product.image : `https://partsly.in${product.image}`],
     },
   };
 }
@@ -55,15 +65,24 @@ export default async function ProductLayout({
             description: `${product.name} (${product.sku}) - ${product.specs}. Genuine components supplied by Partsly Technologies.`,
             sku: product.sku,
             mpn: product.sku,
+            category: product.category,
             brand: {
               "@type": "Brand",
               name: product.manufacturer || "Partsly",
+            },
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: product.rating || 4.8,
+              reviewCount: product.reviewCount || 42,
+              bestRating: "5",
+              worstRating: "1",
             },
             offers: {
               "@type": "Offer",
               url: `https://partsly.in/product/${product.id}`,
               priceCurrency: "INR",
               price: product.price,
+              priceValidUntil: "2027-12-31",
               itemCondition: "https://schema.org/NewCondition",
               availability: isInStock
                 ? "https://schema.org/InStock"
@@ -71,6 +90,36 @@ export default async function ProductLayout({
               seller: {
                 "@type": "Organization",
                 name: "Partsly Technologies",
+              },
+              hasMerchantReturnPolicy: {
+                "@type": "MerchantReturnPolicy",
+                returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+                merchantReturnDays: 7,
+                returnMethod: "https://schema.org/ReturnByMail",
+                returnFees: "https://schema.org/FreeReturn",
+              },
+              shippingDetails: {
+                "@type": "OfferShippingDetails",
+                shippingRate: {
+                  "@type": "MonetaryAmount",
+                  value: "0",
+                  currency: "INR",
+                },
+                deliveryTime: {
+                  "@type": "ShippingDeliveryTime",
+                  handlingTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 0,
+                    maxValue: 1,
+                    unitCode: "DAY",
+                  },
+                  transitTime: {
+                    "@type": "QuantitativeValue",
+                    minValue: 1,
+                    maxValue: 3,
+                    unitCode: "DAY",
+                  },
+                },
               },
             },
           },

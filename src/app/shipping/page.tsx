@@ -9,6 +9,9 @@ import {
 export const metadata = {
   title: "Shipping & Fulfillment Policy | Partsly Hardware Network",
   description: "Clear service-level standards for component dispatch, custom PCB fabrication, 3D printing, and Hyderabad local delivery transit times.",
+  alternates: {
+    canonical: "https://partsly.in/shipping",
+  },
 };
 
 export default function ShippingPage() {

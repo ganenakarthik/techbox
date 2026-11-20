@@ -4,6 +4,9 @@ import Link from "next/link";
 export const metadata = {
   title: "Terms of Service | Partsly Hardware Network",
   description: "Terms and conditions governing component procurement, custom PCB manufacturing, and 3D printing.",
+  alternates: {
+    canonical: "https://partsly.in/terms",
+  },
 };
 
 export default function TermsPage() {
