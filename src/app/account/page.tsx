@@ -21,6 +21,7 @@ import {
   ExternalLink,
   Check,
   Sparkles,
+  ShoppingCart,
 } from "lucide-react";
 
 export default function AccountPage() {
@@ -159,34 +160,34 @@ export default function AccountPage() {
 
   // 2. Authenticated Customer Dashboard
   return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
-      <div className="max-w-[1360px] mx-auto space-y-8">
+    <div className="w-full bg-[#FFFFFF] min-h-screen pt-4 pb-36 sm:pt-8 sm:pb-20 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      <div className="max-w-[1360px] mx-auto space-y-6 sm:space-y-8">
         {/* Header Profile Strip */}
-        <div className="border-b border-[#171717]/8 pb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
+        <div className="border-b border-[#171717]/8 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 sm:gap-4">
             <UserAvatar
               src={user?.avatar}
               name={user?.name}
               size="lg"
-              priority={true}
               ring={true}
             />
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl sm:text-3xl font-heading font-black tracking-tight text-[#171717]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl lg:text-3xl font-heading font-black tracking-tight text-[#171717] truncate">
                   {user?.name || "Hardware Maker"}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-heading font-extrabold text-emerald-700">
-                  {user?.role === "admin" ? "Staff Admin" : "Verified Customer"}
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[10px] font-heading font-extrabold text-emerald-800 shrink-0">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <span>{user?.role === "admin" ? "Staff Admin" : "Verified Customer"}</span>
                 </span>
               </div>
-              <p className="text-xs text-[#737373] font-sans mt-0.5">
+              <p className="text-xs text-[#737373] font-sans mt-0.5 truncate">
                 {user?.email} {user?.phone ? `• +91 ${user.phone}` : ""}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 self-start md:self-auto">
             <Link
               href="/catalog"
               className="px-4 py-2 rounded-xl border border-[#171717]/10 hover:border-[#FF6A00]/30 bg-white text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-all shadow-2xs"
@@ -205,73 +206,85 @@ export default function AccountPage() {
 
         {/* Dashboard Surface */}
         <div className="rounded-3xl border border-[#171717]/8 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.03)] overflow-hidden">
-          {/* Navigation Tabs */}
-          <div className="flex border-b border-[#171717]/8 bg-[#F8F9FA] text-xs font-heading font-bold uppercase tracking-wider">
+          {/* Navigation Tabs (Smooth, Horizontal Flow, Zero Awkward Wrapping) */}
+          <div className="flex border-b border-[#171717]/8 bg-[#F8F9FA] text-xs font-heading font-bold uppercase tracking-wider overflow-x-auto no-scrollbar">
             <button
               onClick={() => setActiveTab("orders")}
-              className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`flex-1 min-w-[110px] py-3.5 sm:py-4 px-3 transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap ${
                 activeTab === "orders"
                   ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <Truck className="w-4 h-4" />
-              <span>Your Orders ({orders.length})</span>
+              <Truck className="w-4 h-4 shrink-0" />
+              <span>Orders ({orders.length})</span>
             </button>
             <button
               onClick={() => setActiveTab("profile")}
-              className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`flex-1 min-w-[110px] py-3.5 sm:py-4 px-3 transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap ${
                 activeTab === "profile"
                   ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <User className="w-4 h-4" />
+              <User className="w-4 h-4 shrink-0" />
               <span>Profile &amp; GSTIN</span>
             </button>
             <button
               onClick={() => setActiveTab("payments")}
-              className={`flex-1 py-4 transition-all cursor-pointer flex items-center justify-center gap-2 ${
+              className={`flex-1 min-w-[110px] py-3.5 sm:py-4 px-3 transition-all cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2 whitespace-nowrap ${
                 activeTab === "payments"
                   ? "border-b-2 border-[#FF6A00] text-[#FF6A00] bg-white font-extrabold shadow-2xs"
                   : "text-[#737373] hover:text-[#171717]"
               }`}
             >
-              <Receipt className="w-4 h-4" />
-              <span>Payment Transactions</span>
+              <Receipt className="w-4 h-4 shrink-0" />
+              <span>Payment History</span>
             </button>
           </div>
 
           {/* Tab Body */}
-          <div className="p-6 sm:p-8">
+          <div className="p-5 sm:p-8">
             {/* Orders Tab */}
             {activeTab === "orders" && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
-                    Order Tracking &amp; Delivery Lifecycle
-                  </h3>
-                  <span className="text-[11px] font-heading text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold flex items-center gap-1.5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
+                      Order Tracking &amp; Delivery Lifecycle
+                    </h3>
+                    <p className="text-[11px] text-[#737373] font-sans">
+                      Track Hyderabad dispatch, courier AWB &amp; download GST invoices
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-heading font-extrabold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs w-fit">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Live Neon DB Telemetry
+                    <span>Real-Time Express Tracking</span>
                   </span>
                 </div>
 
                 {orders.length === 0 ? (
-                  <div className="text-center py-12 space-y-4">
+                  <div className="text-center py-8 sm:py-12 space-y-4 max-w-sm mx-auto">
                     <div className="w-16 h-16 bg-[#FFF0E4] text-[#FF6A00] rounded-2xl flex items-center justify-center mx-auto border border-[#FF6A00]/20 shadow-xs">
                       <PackageOpen className="w-7 h-7" />
                     </div>
-                    <p className="text-sm font-heading font-bold text-[#171717]">No orders placed yet</p>
-                    <p className="text-xs text-[#737373] max-w-sm mx-auto">
-                      Explore authentic microcontrollers, sensors, and development boards in the catalog to get started.
-                    </p>
-                    <Link
-                      href="/catalog"
-                      className="btn-electric-sweep inline-block rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-2.5 text-xs font-heading font-extrabold text-white shadow-xs"
-                    >
-                      Browse Catalog &rarr;
-                    </Link>
+                    <div>
+                      <p className="text-sm sm:text-base font-heading font-bold text-[#171717]">
+                        No orders placed yet
+                      </p>
+                      <p className="text-xs text-[#737373] mt-1 leading-relaxed">
+                        Explore authentic microcontrollers, sensors, and development boards in the catalog to get started.
+                      </p>
+                    </div>
+                    <div className="pt-2 pb-2">
+                      <Link
+                        href="/catalog"
+                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-[#FF6A00] hover:bg-[#E65F00] text-white px-7 py-3 text-xs font-heading font-extrabold shadow-[0_4px_16px_rgba(255,106,0,0.3)] hover:shadow-[0_6px_22px_rgba(255,106,0,0.4)] active:scale-95 transition-all cursor-pointer"
+                      >
+                        <ShoppingCart className="w-4 h-4" />
+                        <span>Browse Catalog &rarr;</span>
+                      </Link>
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
