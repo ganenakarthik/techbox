@@ -140,17 +140,20 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const timer = setTimeout(async () => {
         try {
           isSyncingServer.current = true;
-          await fetch("/api/cart", {
+          const res = await fetch("/api/cart", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ items: cart }),
           });
-        } catch {
-          // ignore network failure
+          if (!res.ok) {
+            console.warn("[OPTIMISTIC CART SYNC] Server sync returned status:", res.status);
+          }
+        } catch (err) {
+          console.warn("[OPTIMISTIC CART SYNC] Network background sync deferred:", err);
         } finally {
           isSyncingServer.current = false;
         }
-      }, 500);
+      }, 300);
 
       return () => clearTimeout(timer);
     }

@@ -646,7 +646,7 @@ function CatalogContent() {
             ) : viewMode === "grid" ? (
               /* Elevated Grid View Matching Reference (Clean White Cards, Inset Stage, Bold Orange Prices) */
               <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
-                {filtered.map((item) => {
+                {filtered.map((item, idx) => {
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
                     : null;
@@ -709,7 +709,8 @@ function CatalogContent() {
                             width={240}
                             height={240}
                             sizes="(max-width: 640px) 160px, (max-width: 1024px) 200px, 240px"
-                            loading="lazy"
+                            priority={idx < 4}
+                            loading={idx < 4 ? undefined : "lazy"}
                             decoding="async"
                             className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out"
                           />
@@ -822,7 +823,7 @@ function CatalogContent() {
             ) : (
               /* Elevated List View Matching Reference */
               <div className="flex flex-col gap-3.5">
-                {filtered.map((item) => {
+                {filtered.map((item, idx) => {
                   const isJustAdded = addedCardId === item.id;
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
@@ -844,7 +845,8 @@ function CatalogContent() {
                             width={112}
                             height={112}
                             sizes="112px"
-                            loading="lazy"
+                            priority={idx < 2}
+                            loading={idx < 2 ? undefined : "lazy"}
                             decoding="async"
                             className="w-full h-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
                           />

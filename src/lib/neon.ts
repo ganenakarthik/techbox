@@ -953,8 +953,24 @@ export async function ensureDatabaseSchema() {
     await sql`ALTER TABLE security_logs ENABLE ROW LEVEL SECURITY;`.catch(() => {});
     await sql`ALTER TABLE rfqs ENABLE ROW LEVEL SECURITY;`.catch(() => {});
 
+    // 14. Performance B-Tree Indexes for Search, Filter, Sort & Relational Lookups
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_category ON products (LOWER(category_name));`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_price ON products (price);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_rating ON products (rating DESC);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_status ON products (status);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_sku ON products (sku);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_stock ON products (stock_quantity);`.catch(() => {});
 
+    await sql`CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders (user_id);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_orders_email ON orders (LOWER(email));`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_orders_status ON orders (status);`.catch(() => {});
 
+    await sql`CREATE INDEX IF NOT EXISTS idx_order_intents_gateway_order ON order_intents (gateway_order_id);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_order_intents_user ON order_intents (user_id);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_user_addresses_user ON user_addresses (user_id);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_order_items_order_id ON order_items (order_id);`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_inventory_ledger_product ON inventory_ledger (product_id);`.catch(() => {});
   } catch (err) {
     console.warn("Database schema initialization note:", err);
   }
@@ -1156,12 +1172,59 @@ export function mapDBRowToComponentItem(row: any): ComponentItem {
   };
 }
 
+interface CatalogCacheEntry {
+  data: ComponentItem[];
+  expiresAt: number;
+}
+const catalogCache = new Map<string, CatalogCacheEntry>();
+const CATALOG_CACHE_TTL_MS = 60 * 1000; // 60s TTL in memory
+
+/**
+ * Invalidate catalog in-memory cache (called when admin updates products/stock)
+ */
+export function invalidateCatalogCache(): void {
+  catalogCache.clear();
+}
+
+/**
+ * Batch-fetch multiple products by IDs in a single query (eliminates N+1 query patterns)
+ */
+export async function getProductsByIdsInDB(ids: string[]): Promise<ComponentItem[]> {
+  const uniqueIds = [...new Set(ids.filter(Boolean))];
+  if (uniqueIds.length === 0) return [];
+
+  if (sql) {
+    try {
+      const rows = await sql`
+        SELECT * FROM products WHERE id = ANY(${uniqueIds})
+      `;
+      if (rows && rows.length > 0) {
+        return rows.map(mapDBRowToComponentItem);
+      }
+    } catch (err) {
+      console.warn("Neon DB batch products query fallback:", err);
+    }
+  }
+
+  return COMPONENTS_CATALOG.filter((p) => uniqueIds.includes(p.id));
+}
+
 export async function getProductsFromDB(category?: string, query?: string): Promise<ComponentItem[]> {
+  const cleanCat = (category && category !== "All Categories" && category !== "all") ? category.trim() : null;
+  const cleanQ = (query && query.trim()) ? query.trim() : null;
+  const cacheKey = `${cleanCat ? cleanCat.toLowerCase() : "all"}:${cleanQ ? cleanQ.toLowerCase() : "all"}`;
+
+  // Check in-memory TTL cache first (instant sub-millisecond response)
+  const cached = catalogCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.data;
+  }
+
+  let finalProducts: ComponentItem[] | null = null;
+
   if (sql) {
     try {
       let rows;
-      const cleanCat = (category && category !== "All Categories" && category !== "all") ? category.trim() : null;
-      const cleanQ = (query && query.trim()) ? query.trim() : null;
 
       if (cleanCat && cleanQ) {
         rows = await sql`
@@ -1189,32 +1252,42 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
       // If database has a stale partial catalog (e.g. 103 items vs 228 authoritative SKUs),
       // fallback to the complete COMPONENTS_CATALOG so all 228 components are accessible.
       if (rows && rows.length >= COMPONENTS_CATALOG.length) {
-        return rows.map(mapDBRowToComponentItem);
+        finalProducts = rows.map(mapDBRowToComponentItem);
       }
     } catch (err) {
       console.warn("Neon DB Query fallback to static catalog:", err);
     }
   }
 
-  let items = COMPONENTS_CATALOG;
-  if (category && category !== "All Categories" && category !== "all") {
-    const targetCat = category.trim().toLowerCase();
-    items = items.filter((p) => {
-      const c = (p.category || (p as any).category_name || "").toLowerCase();
-      return c === targetCat || (targetCat === "microcontrollers" && (c === "development boards" || c === "modules"));
-    });
+  if (!finalProducts) {
+    let items = COMPONENTS_CATALOG;
+    if (category && category !== "All Categories" && category !== "all") {
+      const targetCat = category.trim().toLowerCase();
+      items = items.filter((p) => {
+        const c = (p.category || (p as any).category_name || "").toLowerCase();
+        return c === targetCat || (targetCat === "microcontrollers" && (c === "development boards" || c === "modules"));
+      });
+    }
+    if (query) {
+      const q = query.trim().toLowerCase();
+      items = items.filter(
+        (p) =>
+          (p.name || "").toLowerCase().includes(q) ||
+          (p.manufacturer || "").toLowerCase().includes(q) ||
+          (p.sku || "").toLowerCase().includes(q) ||
+          (p.specs || "").toLowerCase().includes(q)
+      );
+    }
+    finalProducts = items;
   }
-  if (query) {
-    const q = query.trim().toLowerCase();
-    items = items.filter(
-      (p) =>
-        (p.name || "").toLowerCase().includes(q) ||
-        (p.manufacturer || "").toLowerCase().includes(q) ||
-        (p.sku || "").toLowerCase().includes(q) ||
-        (p.specs || "").toLowerCase().includes(q)
-    );
-  }
-  return items;
+
+  // Populate cache with TTL
+  catalogCache.set(cacheKey, {
+    data: finalProducts,
+    expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
+  });
+
+  return finalProducts;
 }
 
 const inMemoryOrderCreationLocks = new Map<string, Promise<DBOrder>>();

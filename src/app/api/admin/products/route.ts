@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sql, getProductsFromDB } from "@/lib/neon";
+import { sql, getProductsFromDB, invalidateCatalogCache } from "@/lib/neon";
 import { requireAdmin } from "@/lib/auth";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
@@ -55,6 +55,7 @@ export async function POST(req: Request) {
             stock_quantity = EXCLUDED.stock_quantity,
             updated_at = CURRENT_TIMESTAMP
         `;
+        invalidateCatalogCache();
       } catch (err) {
         console.warn("Neon product insert fallback:", err);
       }
