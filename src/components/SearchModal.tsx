@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { COMPONENTS_CATALOG, ComponentItem } from "../data/componentsCatalog";
 import { searchComponents } from "@/lib/search";
@@ -18,6 +18,8 @@ import {
   Tv,
   BatteryCharging,
   Factory,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 
 interface SearchModalProps {
@@ -130,7 +132,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
 
   if (!isOpen) return null;
 
-  const { results, totalMatches } = searchComponents(COMPONENTS_CATALOG, query, "all", 8);
+  const { results } = searchComponents(COMPONENTS_CATALOG, query, "all", 8);
 
   const handleQuickAddToCart = (e: React.MouseEvent, product: ComponentItem) => {
     e.stopPropagation();
@@ -193,62 +195,88 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 backdrop-blur-sm pt-12 sm:pt-20 p-4 transition-all animate-in fade-in duration-200 select-none">
-      <div className="relative w-full max-w-2xl overflow-hidden rounded-[28px] border-2 border-[#FF6A00]/30 bg-white shadow-[0_24px_70px_rgba(255,106,0,0.22)] animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh]">
-        {/* Search Header Input Bar */}
-        <div className="relative border-b border-[#FF6A00]/15 p-4 sm:p-5 bg-white">
+    <div className="fixed inset-0 z-50 flex flex-col bg-black/60 backdrop-blur-sm sm:items-center sm:justify-start sm:p-4 sm:pt-16 transition-all animate-in fade-in duration-150 select-none">
+      <div className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] sm:max-w-2xl bg-white sm:rounded-[28px] border-0 sm:border-2 sm:border-[#FF6A00]/30 shadow-none sm:shadow-[0_24px_70px_rgba(255,106,0,0.22)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
+        
+        {/* Sticky Search Header (Never scrolls away) */}
+        <div className="sticky top-0 z-20 shrink-0 bg-white border-b border-[#FF6A00]/15 p-3 sm:p-5 shadow-xs">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               handleExecuteSearch(query);
             }}
-            className="relative flex items-center"
+            className="relative flex items-center gap-1.5"
           >
-            <Search className="absolute left-4 text-[#FF6A00] w-5 h-5 pointer-events-none" />
+            {/* Mobile Native-Style Back Arrow */}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Back to store"
+              data-testid="search-back-button"
+              className="sm:hidden p-2 rounded-xl text-[#171717] hover:bg-[#F8F9FA] active:scale-95 transition-all cursor-pointer shrink-0"
+            >
+              <ArrowLeft className="w-5 h-5 text-[#171717]" />
+            </button>
 
-            <input
-              ref={inputRef}
-              type="text"
-              placeholder="Search components, MPN, SKU, category (e.g. ESP32, Arduino, Sensor)..."
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setSelectedIndex(-1);
-              }}
-              onKeyDown={handleInputKeyDown}
-              className="w-full rounded-2xl border border-[#FF6A00]/20 bg-[#FFFBF8] pl-12 pr-28 py-4 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)] font-sans font-medium transition-all"
-            />
+            <div className="relative flex-1 flex items-center">
+              <Search className="absolute left-3.5 sm:left-4 text-[#FF6A00] w-4.5 h-4.5 pointer-events-none" />
 
-            <div className="absolute right-3 flex items-center gap-1.5">
-              {query && (
+              <input
+                ref={inputRef}
+                type="search"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck="false"
+                enterKeyHint="search"
+                placeholder="Search 228+ components (e.g. ESP32, Arduino, BME280)..."
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setSelectedIndex(-1);
+                }}
+                onKeyDown={handleInputKeyDown}
+                className="w-full rounded-2xl border border-[#FF6A00]/25 bg-[#FFFBF8] pl-10 sm:pl-12 pr-20 sm:pr-24 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)] font-sans font-medium transition-all"
+              />
+
+              <div className="absolute right-2.5 flex items-center gap-1">
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setSelectedIndex(-1);
+                      inputRef.current?.focus();
+                    }}
+                    aria-label="Clear search input"
+                    data-testid="search-clear-button"
+                    className="p-1.5 rounded-full text-[#737373] hover:text-[#171717] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                    title="Clear input"
+                  >
+                    <X className="w-4 h-4 leading-none" />
+                  </button>
+                )}
                 <button
                   type="button"
-                  onClick={() => {
-                    setQuery("");
-                    setSelectedIndex(-1);
-                    inputRef.current?.focus();
-                  }}
-                  className="p-1.5 rounded-full text-[#737373] hover:text-[#171717] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
-                  title="Clear input"
+                  onClick={onClose}
+                  aria-label="Close search"
+                  data-testid="search-close-button"
+                  className="hidden sm:flex p-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-white border border-[#171717]/10 text-xs font-heading font-bold text-[#525252] hover:text-[#FF6A00] hover:border-[#FF6A00]/40 cursor-pointer shadow-2xs transition-colors items-center gap-1 active:scale-95"
                 >
                   <X className="w-4 h-4 leading-none" />
+                  <span className="text-[11px] font-mono font-bold">ESC</span>
                 </button>
-              )}
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close search"
-                className="p-1.5 sm:px-2.5 sm:py-1 rounded-xl bg-white border border-[#171717]/10 text-xs font-heading font-bold text-[#525252] hover:text-[#FF6A00] hover:border-[#FF6A00]/40 cursor-pointer shadow-2xs transition-colors flex items-center gap-1 active:scale-95"
-              >
-                <X className="w-4 h-4 leading-none" />
-                <span className="hidden sm:inline text-[11px] font-mono font-bold">ESC</span>
-              </button>
+              </div>
             </div>
           </form>
         </div>
 
-        {/* Scrollable Content: Live Suggestions OR Recent & Popular */}
-        <div ref={resultsContainerRef} className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+        {/* Scrollable Content: Live Suggestions OR Recent & Popular (Independent Scroll + Keyboard Safe Bottom Padding) */}
+        <div
+          ref={resultsContainerRef}
+          data-testid="search-scroll-area"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-5 space-y-6 pb-32 sm:pb-8"
+        >
           {query.trim() === "" ? (
             /* When Query is Empty: Recent Searches & Popular Categories */
             <div className="space-y-6">
@@ -262,6 +290,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                     </span>
                     <button
                       onClick={clearAllRecent}
+                      data-testid="clear-all-recent-button"
                       className="text-[11px] font-heading font-bold text-[#94A3B8] hover:text-[#FF6A00] transition-colors cursor-pointer"
                     >
                       Clear All
@@ -282,6 +311,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         <span>{term}</span>
                         <button
                           onClick={(e) => removeRecentSearch(term, e)}
+                          aria-label={`Remove recent search ${term}`}
+                          data-testid={`remove-recent-${term}`}
                           className="ml-1 text-[#94A3B8] hover:text-[#FF6A00] cursor-pointer"
                           title="Remove item"
                         >
@@ -323,7 +354,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </div>
           ) : results.length === 0 ? (
             /* No Results Found State */
-            <div className="py-14 text-center space-y-3">
+            <div data-testid="search-no-results" className="py-12 text-center space-y-3">
               <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center text-2xl border border-[#FF6A00]/25 shadow-2xs">
                 <SearchX className="w-7 h-7" />
               </div>
@@ -331,14 +362,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 No matching hardware found for &quot;{query}&quot;
               </p>
               <p className="text-xs text-[#737373] font-sans max-w-sm mx-auto">
-                Check for typos or try searching by generic keywords like &quot;ESP32&quot;, &quot;Arduino&quot;, &quot;Sensors&quot;, or &quot;Stepper Motor&quot;.
+                Check for typos or try searching generic keywords like &quot;ESP32&quot;, &quot;Arduino&quot;, &quot;Sensors&quot;, or &quot;Raspberry Pi&quot;.
               </p>
               <div className="pt-2">
                 <button
                   onClick={() => handleExecuteSearch(query)}
-                  className="px-5 py-2 rounded-full bg-[#FF6A00] hover:bg-[#FF8A24] text-white font-heading font-bold text-xs transition-colors cursor-pointer shadow-xs"
+                  className="px-6 py-2.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-bold text-xs transition-colors cursor-pointer shadow-xs inline-flex items-center gap-1.5"
                 >
-                  Search Full Catalog &rarr;
+                  <span>Search Full Catalog &rarr;</span>
                 </button>
               </div>
             </div>
@@ -346,8 +377,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             /* Beautiful Live Suggestions with Product Images & Prices */
             <div className="space-y-2">
               <div className="flex items-center justify-between pb-1 text-xs font-heading text-[#737373]">
-                <span>Showing {results.length} silicon matches</span>
-                <span className="text-[#FF6A00] font-bold">Use ↑ ↓ keys to navigate</span>
+                <span data-testid="search-matches-count">Showing {results.length} silicon matches</span>
+                <span className="text-[#FF6A00] font-bold hidden sm:inline">Use ↑ ↓ keys to navigate</span>
               </div>
 
               <div className="divide-y divide-[#171717]/6">
@@ -358,6 +389,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                       key={item.id}
                       onClick={() => handleSelectProduct(item)}
                       onMouseEnter={() => setSelectedIndex(idx)}
+                      data-testid={`search-result-${item.id}`}
                       className={`group flex cursor-pointer items-center justify-between p-3 sm:p-3.5 rounded-2xl transition-all ${
                         isHighlighted
                           ? "bg-[#FFF5ED] border border-[#FF6A00]/30 shadow-xs"
@@ -399,12 +431,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                       </div>
 
                       {/* Price, Navigation Pill & Quick Add Button */}
-                      <div className="flex items-center gap-3 shrink-0 ml-3">
+                      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0 ml-2 sm:ml-3">
                         <div className="text-right">
-                          <div className="font-heading font-extrabold text-base sm:text-lg text-[#FF6A00] tabular-nums tracking-tight">
+                          <div className="font-heading font-extrabold text-sm sm:text-base text-[#FF6A00] tabular-nums tracking-tight">
                             ₹{item.price.toLocaleString("en-IN")}
                           </div>
-                          <span className="text-[11px] font-heading font-extrabold text-[#171717] group-hover:text-[#FF6A00] inline-flex items-center gap-1 transition-colors">
+                          <span className="text-[10px] sm:text-[11px] font-heading font-extrabold text-[#171717] group-hover:text-[#FF6A00] inline-flex items-center gap-1 transition-colors">
                             <span>View</span>
                             <span className="group-hover:translate-x-1 transition-transform">&rarr;</span>
                           </span>
@@ -413,6 +445,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         <button
                           type="button"
                           onClick={(e) => handleQuickAddToCart(e, item)}
+                          aria-label={`Quick add ${item.name} to cart`}
+                          data-testid={`quick-add-${item.id}`}
                           className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all duration-200 flex items-center gap-1 cursor-pointer shadow-2xs ${
                             addedIds[item.id]
                               ? "bg-emerald-600 text-white shadow-[0_2px_10px_rgba(16,185,129,0.35)]"
@@ -442,18 +476,18 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               <div className="pt-2 text-center">
                 <button
                   onClick={() => handleExecuteSearch(query)}
-                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FFE6D4] text-[#FF6A00] font-heading font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full py-2.5 rounded-xl bg-[#FFF0E4] hover:bg-[#FFE6D4] text-[#FF6A00] font-heading font-extrabold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <span>See all matches for &quot;{query}&quot; in catalog</span>
-                  <span>&rarr;</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
           )}
         </div>
 
-        {/* Modal Footer Keyboard Legend */}
-        <div className="border-t border-[#FF6A00]/15 bg-[#FAF8F5] px-5 py-2.5 flex items-center justify-between text-[11px] font-heading text-[#737373]">
+        {/* Modal Footer Keyboard Legend (Desktop Only) */}
+        <div className="hidden sm:flex border-t border-[#FF6A00]/15 bg-[#FAF8F5] px-5 py-2.5 items-center justify-between text-[11px] font-heading text-[#737373] shrink-0">
           <div className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#171717]/10 text-[10px] font-mono shadow-2xs font-bold text-[#171717]">
@@ -469,7 +503,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               <span>to select</span>
             </span>
           </div>
-          <span className="hidden sm:inline text-[#FF6A00] font-bold">Partsly Silicon Live Index</span>
+          <span className="text-[#FF6A00] font-bold">Partsly Silicon Live Index</span>
         </div>
       </div>
     </div>
