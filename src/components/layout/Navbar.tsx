@@ -184,11 +184,21 @@ export const Navbar: React.FC = () => {
 
           {/* Right Action Controls */}
           <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-            {/* Sleek AI Copilot Command Pill */}
+            {/* Mobile Top Search Button (Clean, 1-tap search at top) */}
+            <button
+              onClick={() => setIsSearchOpen(true)}
+              aria-label="Search components"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 active:scale-95 transition-all cursor-pointer shadow-2xs"
+              title="Search components"
+            >
+              <Search className="w-4.5 h-4.5 text-neutral-900 stroke-[2.2]" />
+            </button>
+
+            {/* Desktop-Only AI Copilot Command Pill (On mobile, Rex lives in the bottom nav like Meta AI) */}
             <button
               onClick={() => openRex()}
               aria-label="Rex AI: Parts & BOM Hardware Assistant"
-              className="flex items-center gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-neutral-900 hover:bg-[#EA580C] text-white text-xs font-heading font-bold transition-all shadow-xs cursor-pointer group"
+              className="hidden md:flex items-center gap-2 h-9 sm:h-10 px-3 sm:px-3.5 rounded-xl bg-neutral-900 hover:bg-[#EA580C] text-white text-xs font-heading font-bold transition-all shadow-xs cursor-pointer group"
               title="Rex AI: Parts & BOM Hardware Assistant (Ctrl+J)"
             >
               <Terminal className="w-3.5 h-3.5 text-emerald-400 group-hover:text-white transition-colors" />
@@ -533,26 +543,25 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Instagram-Style Floating Curved Navigation Dock (Ergonomic, non-rectangular, fluid micro-interactions) */}
+      {/* Instagram-Style Floating Glass Navigation Dock (No labels, big dark icons, bold active highlight, real face photo, center Rex AI) */}
       {pathname !== "/cart" && (
         <nav
           aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-3.5 left-4 right-4 max-w-sm mx-auto z-50 bg-white/95 backdrop-blur-2xl border border-neutral-200/90 rounded-full shadow-[0_12px_36px_rgba(0,0,0,0.14),0_2px_8px_rgba(0,0,0,0.06)] px-3.5 py-1.5 flex items-center justify-between select-none"
+          className="md:hidden fixed bottom-4 left-4 right-4 max-w-sm mx-auto z-50 bg-white/80 backdrop-blur-2xl border border-white/60 shadow-[0_16px_40px_rgba(0,0,0,0.16),0_2px_8px_rgba(0,0,0,0.06)] rounded-full px-3.5 py-1.5 flex items-center justify-between select-none"
         >
-          {/* 1. Home Tab */}
+          {/* 1. Home Tab - Bold Obvious Highlight */}
           <Link
             href="/"
             aria-label="Home page"
-            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer ${
+              pathname === "/"
+                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
+                : "text-neutral-900 hover:bg-neutral-100/70"
+            }`}
           >
             <Home
-              className={`w-5 h-5 transition-colors ${
-                pathname === "/" ? "text-[#0F172A] stroke-[2.4]" : "text-neutral-400 stroke-[1.8]"
-              }`}
-            />
-            <span
-              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
-                pathname === "/" ? "opacity-100 scale-100" : "opacity-0 scale-50"
+              className={`w-6 h-6 transition-all ${
+                pathname === "/" ? "fill-[#EA580C] stroke-[#EA580C] stroke-[2]" : "stroke-neutral-900 stroke-[2.2]"
               }`}
             />
           </Link>
@@ -561,122 +570,81 @@ export const Navbar: React.FC = () => {
           <Link
             href="/catalog"
             aria-label="Components catalog"
-            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer ${
+              pathname.startsWith("/catalog") && !pathname.includes("wishlist")
+                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
+                : "text-neutral-900 hover:bg-neutral-100/70"
+            }`}
           >
-            <Compass
-              className={`w-5 h-5 transition-colors ${
+            <LayoutGrid
+              className={`w-6 h-6 transition-all ${
                 pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                  ? "text-[#0F172A] stroke-[2.4]"
-                  : "text-neutral-400 stroke-[1.8]"
-              }`}
-            />
-            <span
-              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
-                pathname.startsWith("/catalog") && !pathname.includes("wishlist")
-                  ? "opacity-100 scale-100"
-                  : "opacity-0 scale-50"
+                  ? "text-[#EA580C] stroke-[2.5]"
+                  : "stroke-neutral-900 stroke-[2.2]"
               }`}
             />
           </Link>
 
-          {/* 3. Custom Fabrication / Labs Tab (PCB & 3D Print) */}
-          <Link
-            href="/pcb"
-            aria-label="Custom Fabrication Labs"
-            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+          {/* 3. Rex AI Copilot (Meta AI / Siri Style Center Glowing Orb) */}
+          <button
+            onClick={() => openRex()}
+            aria-label="Rex AI Hardware Copilot"
+            className="relative flex items-center justify-center -my-1.5 group active:scale-75 transition-all duration-200 cursor-pointer"
           >
-            <Layers
-              className={`w-5 h-5 transition-colors ${
-                pathname === "/pcb" || pathname === "/3d-printing" || pathname === "/sourcing" || pathname === "/build"
-                  ? "text-[#0F172A] stroke-[2.4]"
-                  : "text-neutral-400 stroke-[1.8]"
-              }`}
-            />
-            <span
-              className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
-                pathname === "/pcb" || pathname === "/3d-printing" || pathname === "/sourcing" || pathname === "/build"
-                  ? "opacity-100 scale-100"
-                  : "opacity-0 scale-50"
-              }`}
-            />
-          </Link>
+            <div className="w-11 h-11 rounded-full p-[2px] bg-gradient-to-tr from-[#EA580C] via-amber-400 to-indigo-500 shadow-[0_4px_16px_rgba(234,88,12,0.4)] group-hover:shadow-[0_4px_20px_rgba(234,88,12,0.6)] transition-all">
+              <div className="w-full h-full rounded-full bg-neutral-950 flex items-center justify-center text-white">
+                <Sparkles className="w-5 h-5 text-amber-300 animate-pulse" />
+              </div>
+            </div>
+          </button>
 
-          {/* 4. Cart Tab (With Notification Counter) */}
+          {/* 4. Cart Tab - With Live Counter Badge */}
           <button
             onClick={() => setIsCartOpen(true)}
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="flex flex-col items-center justify-center p-2 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+            className={`flex items-center justify-center p-2 rounded-2xl active:scale-75 transition-all duration-200 relative cursor-pointer ${
+              pathname === "/cart"
+                ? "bg-[#FFF0E4] text-[#EA580C] shadow-xs"
+                : "text-neutral-900 hover:bg-neutral-100/70"
+            }`}
           >
             <div className="relative">
               <ShoppingBag
-                className={`w-5 h-5 transition-colors ${
-                  totalCartCount > 0 ? "text-[#0F172A] stroke-[2.2]" : "text-neutral-400 stroke-[1.8]"
+                className={`w-6 h-6 transition-all ${
+                  pathname === "/cart" ? "stroke-[#EA580C] stroke-[2.4]" : "stroke-neutral-900 stroke-[2.2]"
                 }`}
               />
               {totalCartCount > 0 && (
                 <span
                   key={totalCartCount}
-                  className="absolute -top-1.5 -right-2 min-w-[16px] h-4 bg-[#EA580C] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-2xs animate-cart-bump"
+                  className="absolute -top-1.5 -right-2 min-w-[18px] h-[18px] bg-[#EA580C] text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 shadow-xs animate-cart-bump"
                 >
                   {totalCartCount > 99 ? "99+" : totalCartCount}
                 </span>
               )}
             </div>
-            <span className="w-1 h-1 rounded-full bg-[#EA580C] mt-1 opacity-0 scale-50" />
           </button>
 
-          {/* 5. Profile Tab (Instagram circular avatar style) */}
-          {user ? (
-            <Link
-              href="/account"
-              aria-label="User Account"
-              className="flex flex-col items-center justify-center p-1 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
+          {/* 5. Profile Tab - Real Face Photo with Active Highlight Ring */}
+          <Link
+            href={user ? "/account" : "/login"}
+            aria-label="Profile and account"
+            className="flex items-center justify-center p-1.5 rounded-2xl active:scale-75 transition-all duration-200 cursor-pointer"
+          >
+            <div
+              className={`w-7.5 h-7.5 rounded-full overflow-hidden transition-all ${
+                pathname === "/account" || pathname === "/login"
+                  ? "ring-2 ring-[#EA580C] ring-offset-2 ring-offset-white shadow-xs"
+                  : "ring-1.5 ring-neutral-300 hover:ring-neutral-900"
+              }`}
             >
-              <div
-                className={`w-6 h-6 rounded-full overflow-hidden transition-all ${
-                  pathname === "/account"
-                    ? "ring-2 ring-[#EA580C] ring-offset-1 ring-offset-white"
-                    : "ring-1 ring-neutral-300"
-                }`}
-              >
-                {user.avatar ? (
-                  <img
-                    src={user.avatar}
-                    alt={user.name || "User"}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center">
-                    {(user.name?.[0] || "U").toUpperCase()}
-                  </div>
-                )}
-              </div>
-              <span
-                className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
-                  pathname === "/account" ? "opacity-100 scale-100" : "opacity-0 scale-50"
-                }`}
+              <img
+                src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
+                alt={user?.name || "Profile"}
+                className="w-full h-full object-cover"
               />
-            </Link>
-          ) : (
-            <button
-              onClick={() => openAuthModal("login")}
-              aria-label="Sign in"
-              className="flex flex-col items-center justify-center p-1 rounded-full hover:bg-neutral-100/60 active:scale-90 transition-transform relative cursor-pointer"
-            >
-              <div
-                className={`w-6 h-6 rounded-full border border-dashed border-neutral-400 flex items-center justify-center transition-all ${
-                  pathname === "/login" ? "border-[#EA580C] text-[#EA580C]" : "text-neutral-500"
-                }`}
-              >
-                <User className="w-3.5 h-3.5" />
-              </div>
-              <span
-                className={`w-1 h-1 rounded-full bg-[#EA580C] mt-1 transition-all duration-200 ${
-                  pathname === "/login" ? "opacity-100 scale-100" : "opacity-0 scale-50"
-                }`}
-              />
-            </button>
-          )}
+            </div>
+          </Link>
         </nav>
       )}
 
