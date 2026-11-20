@@ -23,9 +23,20 @@ describe("MobileCategoryDrawer", () => {
 
     expect(screen.getByTestId("mobile-category-drawer-panel")).toBeDefined();
     expect(screen.getByText("Electronic Components")).toBeDefined();
-    expect(screen.getByText("Engineering Labs")).toBeDefined();
+    expect(screen.getByText("Engineering Services")).toBeDefined();
     expect(screen.getByText("228 SKUs")).toBeDefined();
-    expect(screen.getByText("4 Desks")).toBeDefined();
+    expect(screen.getByText("4 Services")).toBeDefined();
+
+    // Verify BOM Sourcing is in Quick Access
+    expect(screen.getByText("BOM Sourcing & Procurement")).toBeDefined();
+
+    // Verify Business Solutions section is rendered
+    expect(screen.getByText("Business Solutions")).toBeDefined();
+    expect(screen.getByText("GST Invoiced")).toBeDefined();
+
+    // Verify operational evidence in footer
+    expect(screen.getByText("100% Genuine Silicon")).toBeDefined();
+    expect(screen.getByText("Same-Day Dispatch by 2 PM IST")).toBeDefined();
   });
 
   it("navigates into Electronic Components department and displays categories", () => {
@@ -54,18 +65,18 @@ describe("MobileCategoryDrawer", () => {
     // Click back
     fireEvent.click(screen.getByTestId("drawer-back-button"));
     expect(screen.getByText("Electronic Components")).toBeDefined();
-    expect(screen.getByText("Engineering Labs")).toBeDefined();
+    expect(screen.getByText("Engineering Services")).toBeDefined();
   });
 
-  it("navigates into Engineering Labs department and displays lab services", () => {
+  it("navigates into Engineering Services department and displays lab services", () => {
     render(<MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />);
 
     // Click Labs trigger
     fireEvent.click(screen.getByTestId("dept-labs-trigger"));
 
-    expect(screen.getByText("PCB Fabrication Desk")).toBeDefined();
-    expect(screen.getByText("3D Printing Desk")).toBeDefined();
-    expect(screen.getByText("BOM Sourcing RFQ")).toBeDefined();
+    expect(screen.getByText("Custom PCB Fabrication")).toBeDefined();
+    expect(screen.getByText("Rapid 3D Printing")).toBeDefined();
+    expect(screen.getByText("Enterprise BOM Sourcing")).toBeDefined();
     expect(screen.getByText("Hardware Project Recipes")).toBeDefined();
   });
 

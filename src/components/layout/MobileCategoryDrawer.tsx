@@ -19,6 +19,7 @@ import {
   Heart,
   ShieldCheck,
   Zap,
+  Building2,
 } from "lucide-react";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 
@@ -106,21 +107,21 @@ interface LabItem {
 
 const LAB_SERVICES: LabItem[] = [
   {
-    name: "PCB Fabrication Desk",
+    name: "Custom PCB Fabrication",
     href: "/pcb",
-    desc: "Instant DRC check, 48–72hr fab",
+    desc: "Instant DRC check, 2–6 layers, 48–72hr fab",
     badge: "Live",
     icon: Layers,
   },
   {
-    name: "3D Printing Desk",
+    name: "Rapid 3D Printing",
     href: "/3d-printing",
     desc: "Automated STL slicing & instant quote",
     badge: "Rapid",
     icon: Box,
   },
   {
-    name: "BOM Sourcing RFQ",
+    name: "Enterprise BOM Sourcing",
     href: "/sourcing",
     desc: "Bulk part matching & volume rates",
     badge: "Volume",
@@ -264,7 +265,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 </div>
               </button>
 
-              {/* Department 2 Card: Engineering Labs & Desks */}
+              {/* Department 2 Card: Engineering Services */}
               <button
                 onClick={() => setActiveDepartment("labs")}
                 data-testid="dept-labs-trigger"
@@ -277,7 +278,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <h4 className="font-heading font-extrabold text-sm text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                        Engineering Labs
+                        Engineering Services
                       </h4>
                     </div>
                     <p className="text-[11px] text-[#737373] truncate">
@@ -287,13 +288,13 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                   <span className="px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-[#FF6A00]/20">
-                    4 Desks
+                    4 Services
                   </span>
                   <ChevronRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF6A00] transition-colors" />
                 </div>
               </button>
 
-              {/* Quick Shortcuts Section */}
+              {/* Quick Shortcuts Section (Primary Navigation) */}
               <div className="pt-2 border-t border-[#171717]/8 space-y-1.5">
                 <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#737373] px-1">
                   Quick Access
@@ -309,6 +310,20 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <span>Browse All 228 Components</span>
                     </div>
                     <span className="text-[10px] text-[#737373] font-mono">Catalog &rarr;</span>
+                  </Link>
+
+                  <Link
+                    href="/sourcing"
+                    onClick={onClose}
+                    className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <FileSpreadsheet className="w-4 h-4 text-[#FF6A00]" />
+                      <span>BOM Sourcing &amp; Procurement</span>
+                    </div>
+                    <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[9px] font-extrabold border border-[#FF6A00]/25">
+                      Instant Match
+                    </span>
                   </Link>
 
                   <Link
@@ -348,6 +363,42 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     </div>
                     <span className="text-[10px] text-[#737373]">&rarr;</span>
                   </Link>
+                </div>
+              </div>
+
+              {/* Dedicated Business & Institutional Solutions Entry Point */}
+              <div className="pt-2 border-t border-[#171717]/8 space-y-2">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#171717] via-[#242424] to-[#1C1C1C] text-white border border-white/10 shadow-sm space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Building2 className="w-3.5 h-3.5 text-[#FF6A00]" />
+                      <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white">
+                        Business Solutions
+                      </span>
+                    </div>
+                    <span className="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                      GST Invoiced
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-neutral-300 leading-snug font-sans">
+                    Automated BOM matching, net volume price breaks &amp; institutional procurement for labs &amp; OEMs.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Link
+                      href="/sourcing"
+                      onClick={onClose}
+                      className="text-center py-1.5 px-2 rounded-lg bg-white/10 hover:bg-[#FF6A00] text-[10.5px] font-heading font-extrabold text-white transition-colors"
+                    >
+                      Upload BOM &rarr;
+                    </Link>
+                    <Link
+                      href="/account"
+                      onClick={onClose}
+                      className="text-center py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-heading font-extrabold text-neutral-200 transition-colors"
+                    >
+                      GSTIN Profile
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
@@ -401,7 +452,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
             </div>
           )}
 
-          {/* LEVEL 2: ENGINEERING LABS SERVICES */}
+          {/* LEVEL 2: ENGINEERING SERVICES */}
           {activeDepartment === "labs" && (
             <div className="space-y-3 animate-in fade-in duration-200">
               <div className="p-3 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/25">
@@ -409,7 +460,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   Department
                 </span>
                 <h3 className="font-heading font-extrabold text-sm text-[#171717]">
-                  Engineering Labs &amp; Desks
+                  Engineering Services
                 </h3>
                 <p className="text-[11px] text-[#737373]">
                   Rapid PCB fabrication, 3D printing &amp; enterprise sourcing
@@ -451,15 +502,31 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER FOOTER (SAFE AREA COMPLIANT)                               */}
+        {/* DRAWER FOOTER (SAFE AREA COMPLIANT WITH OPERATIONAL EVIDENCE)     */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 p-4 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
-          <div className="flex items-center gap-2 text-[10px] text-[#525252] font-heading">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-            <span>100% Genuine Components &bull; Same-Day Dispatch</span>
+        <div className="relative z-10 p-3.5 sm:p-4 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
+          {/* Tangible Operational Evidence */}
+          <div className="space-y-1.5 text-[10.5px] font-heading">
+            <div className="flex items-start gap-2">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="text-[#171717] font-extrabold block">100% Genuine Silicon</span>
+                <span className="text-[10px] text-[#737373]">Factory-direct lot traceability &amp; anti-counterfeit guarantee</span>
+              </div>
+            </div>
+            <div className="flex items-start gap-2">
+              <Truck className="w-3.5 h-3.5 text-[#FF6A00] flex-shrink-0 mt-0.5" />
+              <div>
+                <span className="text-[#171717] font-extrabold block">Same-Day Dispatch by 2 PM IST</span>
+                <span className="text-[10px] text-[#737373]">From Hyderabad logistics hub across 19,000+ Indian pincodes</span>
+              </div>
+            </div>
           </div>
-          <div className="text-[10px] text-[#737373] font-mono">
-            Partsly Maker Marketplace &bull; Express Dispatch
+
+          {/* New Hybrid Platform Positioning */}
+          <div className="pt-2 border-t border-[#171717]/6 flex items-center justify-between text-[10px] text-[#737373] font-mono">
+            <span>Partsly Hardware Procurement</span>
+            <span>Rapid Labs &bull; In-Stock</span>
           </div>
         </div>
       </div>
