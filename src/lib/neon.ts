@@ -435,6 +435,8 @@ export const inMemoryAddresses: UserAddress[] = [
   }
 ];
 
+export const usedQuoteIds = new Set<string>();
+
 export interface InMemoryToken {
   id: string;
   userId: string;
@@ -920,6 +922,15 @@ export async function ensureDatabaseSchema() {
       CREATE INDEX IF NOT EXISTS idx_mfg_uploads_user ON manufacturing_uploads (user_id);
     `.catch(() => {});
 
+    // 11.6 Quotation One-Time Redemption Ledger
+    await sql`
+      CREATE TABLE IF NOT EXISTS used_quotes (
+        quote_id VARCHAR(128) PRIMARY KEY,
+        order_id VARCHAR(64) NOT NULL,
+        used_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `.catch(() => {});
+
     // 12. Ensure order lifecycle separation columns
     await sql`
       ALTER TABLE orders 
@@ -1345,10 +1356,46 @@ export async function createOrderInDB(
           }
           newOrder.inventoryStatus = "COMMITTED";
         } else {
+          // Pre-check warehouse stock availability for pending payment orders
+          const uniqueProductIds = [...new Set(newOrder.items.map((it) => it.id).filter(Boolean))].sort();
+          if (uniqueProductIds.length > 0) {
+            const checkRes = await client.query(
+              `SELECT id, stock_quantity, name FROM products WHERE id = ANY($1)`,
+              [uniqueProductIds]
+            );
+            const stockMap = new Map(checkRes.rows.map((r: any) => [r.id, { qty: Number(r.stock_quantity), name: r.name }]));
+            for (const it of newOrder.items) {
+              if (!it.id) continue;
+              const prod = stockMap.get(it.id);
+              const qty = Math.max(1, Math.floor(it.quantity || 1));
+              if (prod && prod.qty < qty) {
+                throw new Error(`Insufficient warehouse stock for '${prod.name}'. Available: ${prod.qty}, requested: ${qty}`);
+              }
+            }
+          }
           newOrder.inventoryStatus = "UNCONFIRMED";
         }
 
-        // 2. Atomic coupon usage increment if coupon applied
+        // 2. Atomic quote redemption inside transaction to prevent replay attacks / concurrent reuse
+        const quoteItems = newOrder.items.filter((it: any) => it.quoteId || (it as any).quote?.id);
+        for (const qItem of quoteItems) {
+          const qId = (qItem as any).quoteId || (qItem as any).quote?.id;
+          if (qId) {
+            const quoteRes = await client.query(
+              `INSERT INTO used_quotes (quote_id, order_id, used_at)
+               VALUES ($1, $2, now())
+               ON CONFLICT (quote_id) DO NOTHING
+               RETURNING quote_id`,
+              [qId, orderId]
+            );
+            if (!quoteRes.rowCount || quoteRes.rowCount === 0) {
+              throw new Error(`Quote '${qId}' has already been redeemed or expired.`);
+            }
+            usedQuoteIds.add(qId);
+          }
+        }
+
+        // 3. Atomic coupon usage increment if coupon applied
         if (newOrder.couponCode) {
           const coupRes = await client.query(
             `UPDATE coupons 
@@ -1473,6 +1520,18 @@ export async function createOrderInDB(
       newOrder.inventoryStatus = "COMMITTED";
     } else {
       newOrder.inventoryStatus = "UNCONFIRMED";
+    }
+
+    // Atomic in-memory quote redemption check
+    const inMemQuoteItems = newOrder.items.filter((it: any) => it.quoteId || (it as any).quote?.id);
+    for (const qItem of inMemQuoteItems) {
+      const qId = (qItem as any).quoteId || (qItem as any).quote?.id;
+      if (qId) {
+        if (usedQuoteIds.has(qId)) {
+          throw new Error(`Quote '${qId}' has already been redeemed or expired.`);
+        }
+        usedQuoteIds.add(qId);
+      }
     }
 
     inMemoryOrders.unshift(newOrder);
@@ -1778,6 +1837,27 @@ export async function createOrderIntentInDB(
   if (pool) {
     const client = await pool.connect();
     try {
+      // Pre-check warehouse stock availability before creating order intent
+      const items = Array.isArray(intent.items) ? intent.items : [];
+      const catalogIds = [...new Set(items.map((it: any) => it.id).filter(Boolean))].filter(
+        (id) => !String(id).startsWith("quote_") && !String(id).startsWith("pcb_") && !String(id).startsWith("print3d_")
+      );
+      if (catalogIds.length > 0) {
+        const stockRes = await client.query(
+          `SELECT id, name, stock_quantity FROM products WHERE id = ANY($1)`,
+          [catalogIds]
+        );
+        const stockMap = new Map(stockRes.rows.map((r: any) => [r.id, { qty: Number(r.stock_quantity), name: r.name }]));
+        for (const it of items) {
+          if (!it.id || String(it.id).startsWith("quote_") || String(it.id).startsWith("pcb_") || String(it.id).startsWith("print3d_")) continue;
+          const prod = stockMap.get(it.id);
+          const reqQty = Math.max(1, Math.floor(it.quantity || 1));
+          if (prod && prod.qty < reqQty) {
+            throw new Error(`Insufficient warehouse stock for '${prod.name}'. Available: ${prod.qty}, requested: ${reqQty}.`);
+          }
+        }
+      }
+
       await client.query(
         `INSERT INTO order_intents (
           gateway_order_id, user_id, customer_name, email, phone, address, items,
@@ -2134,8 +2214,12 @@ export async function executeWebhookOrderTransactionInDB(params: {
              WHERE id = $2`,
             [params.paymentId || null, order.id]
           );
-          // Real inventory deduction upon confirmed payment
-          await deductOrderStockInDB(order.id);
+          // Real inventory deduction upon confirmed payment (using caller's active transaction client)
+          const deductRes = await deductOrderStockInDB(order.id, client);
+          if (!deductRes.success) {
+            await client.query("ROLLBACK");
+            throw new Error(`Inventory deduction failed: ${deductRes.error}`);
+          }
 
           await client.query(
             `UPDATE order_intents 
@@ -4353,7 +4437,7 @@ export async function expireUnpaidOrdersInDB(
       await client.query("BEGIN");
 
       const selectRes = await client.query(
-        `SELECT id, items, coupon_code 
+        `SELECT id, items, coupon_code, inventory_status 
          FROM orders 
          WHERE status = 'PENDING_PAYMENT' 
            AND created_at < (now() - ($1 || ' minutes')::INTERVAL)
@@ -4362,25 +4446,28 @@ export async function expireUnpaidOrdersInDB(
       );
 
       for (const ord of selectRes.rows) {
-        const items = typeof ord.items === "string" ? JSON.parse(ord.items) : ord.items;
+        // Only restore stock if inventory was actually deducted/committed (prevents phantom inventory inflation)
+        if (ord.inventory_status === "COMMITTED" || ord.inventory_status === "DEDUCTED") {
+          const items = typeof ord.items === "string" ? JSON.parse(ord.items) : ord.items;
 
-        if (Array.isArray(items)) {
-          for (const item of items) {
-            const qty = Number(item.quantity) || 1;
-            if (item.id) {
-              await client.query(
-                `UPDATE products 
-                 SET stock_quantity = stock_quantity + $1,
-                     stock_status = 'In Stock',
-                     updated_at = now()
-                 WHERE id = $2`,
-                [qty, item.id]
-              );
-              await client.query(
-                `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
-                 VALUES ($1, $2, $3, 'ORDER_EXPIRE_RESTOCK', $4, $5, now())`,
-                [`LEDGER-${crypto.randomUUID()}`, item.id, qty, ord.id, `Restocked from expired unpaid order ${ord.id}`]
-              );
+          if (Array.isArray(items)) {
+            for (const item of items) {
+              const qty = Number(item.quantity) || 1;
+              if (item.id) {
+                await client.query(
+                  `UPDATE products 
+                   SET stock_quantity = stock_quantity + $1,
+                       stock_status = 'In Stock',
+                       updated_at = now()
+                   WHERE id = $2`,
+                  [qty, item.id]
+                );
+                await client.query(
+                  `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+                   VALUES ($1, $2, $3, 'ORDER_EXPIRE_RESTOCK', $4, $5, now())`,
+                  [`LEDGER-${crypto.randomUUID()}`, item.id, qty, ord.id, `Restocked from expired unpaid order ${ord.id}`]
+                );
+              }
             }
           }
         }
@@ -4467,8 +4554,81 @@ export function setInMemoryProductStock(productId: string, stock: number): void 
  * Deduct stock for an order ONLY after payment is confirmed.
  * Implements deterministic row-level locks (PostgreSQL) and atomic serialization (Memory)
  * to guarantee that two buyers cannot purchase the last item at the same time.
+ * Accepts an optional externalClient to execute inside an existing transaction and avoid self-deadlocks.
  */
-export async function deductOrderStockInDB(orderId: string): Promise<{ success: boolean; error?: string }> {
+export async function deductOrderStockInDB(
+  orderId: string,
+  externalClient?: any
+): Promise<{ success: boolean; error?: string }> {
+  // 1. If externalClient is provided, execute within caller's transaction
+  if (externalClient) {
+    const orderRes = await externalClient.query(
+      `SELECT id, items, inventory_status FROM orders WHERE id = $1 FOR UPDATE`,
+      [orderId]
+    );
+    if (!orderRes.rowCount || orderRes.rowCount === 0) {
+      return { success: false, error: "Order not found" };
+    }
+    const orderRow = orderRes.rows[0];
+    const invStatus = orderRow.inventory_status;
+    if (invStatus === "COMMITTED" || invStatus === "DEDUCTED") {
+      return { success: true };
+    }
+    const rawItems = orderRow.items;
+    const items = typeof rawItems === "string" ? JSON.parse(rawItems) : (Array.isArray(rawItems) ? rawItems : []);
+    if (items.length === 0) return { success: true };
+
+    const uniqueIds = [...new Set(items.map((it: any) => it.id).filter(Boolean))].sort();
+    if (uniqueIds.length > 0) {
+      await externalClient.query(
+        `SELECT id, stock_quantity, name FROM products WHERE id = ANY($1) ORDER BY id FOR UPDATE`,
+        [uniqueIds]
+      );
+    }
+
+    for (const it of items) {
+      if (!it.id) continue;
+      const qty = Math.max(1, Math.floor(it.quantity || 1));
+
+      const res = await externalClient.query(
+        `UPDATE products 
+         SET stock_quantity = stock_quantity - $2,
+             stock_status = CASE WHEN stock_quantity - $2 <= 0 THEN 'Out of Stock' ELSE stock_status END,
+             updated_at = now()
+         WHERE id = $1 AND stock_quantity >= $2
+         RETURNING stock_quantity`,
+        [it.id, qty]
+      );
+
+      if (!res.rowCount || res.rowCount === 0) {
+        const check = await externalClient.query(`SELECT stock_quantity, name FROM products WHERE id = $1`, [it.id]);
+        const available = check.rowCount && check.rowCount > 0 ? check.rows[0].stock_quantity : 0;
+        const name = check.rowCount && check.rowCount > 0 ? check.rows[0].name : (it.name || it.id);
+        return {
+          success: false,
+          error: `Insufficient warehouse stock for '${name}'. Available: ${available}, requested: ${qty}.`,
+        };
+      }
+
+      await externalClient.query(
+        `INSERT INTO inventory_ledger (id, product_id, change_qty, reference_type, reference_id, notes, created_at)
+         VALUES ($1, $2, $3, 'ORDER_SALE', $4, $5, now())`,
+        [`LEDGER-${crypto.randomUUID()}`, it.id, -qty, orderId, `Stock deducted after payment confirmation for Order ${orderId}`]
+      ).catch(() => {});
+    }
+
+    await externalClient.query(
+      `UPDATE orders SET inventory_status = 'COMMITTED', updated_at = now() WHERE id = $1`,
+      [orderId]
+    );
+
+    const mem = inMemoryOrders.find((o) => o.id === orderId);
+    if (mem) mem.inventoryStatus = "COMMITTED";
+
+    return { success: true };
+  }
+
+  // 2. Standalone execution: connects to pool and manages its own transaction
   const order = await getOrderByIdFromDB(orderId);
   if (!order) return { success: false, error: "Order not found" };
 

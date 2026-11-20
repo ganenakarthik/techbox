@@ -1,7 +1,9 @@
 import crypto from "crypto";
 import { PCBQuoteConfig, Print3DQuoteConfig, calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "./manufacturingCalculations";
 import { rupeesToPaise } from "./money";
-import { pool } from "./neon";
+import { pool, usedQuoteIds } from "./neon";
+
+export { usedQuoteIds };
 
 export function getQuoteSecret(): string {
   const secret = process.env.QUOTE_SECRET || process.env.QUOTE_SECRET_SALT;
@@ -33,9 +35,6 @@ export interface SignedQuote {
   signature: string;
   status: "ACTIVE" | "EXPIRED" | "CONVERTED";
 }
-
-// In-memory replay attack prevention tracker
-export const usedQuoteIds = new Set<string>();
 
 /**
  * Checks if a quote has already been redeemed in an order
