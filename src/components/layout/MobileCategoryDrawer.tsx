@@ -180,13 +180,13 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
       role="dialog"
       aria-label="Mobile Navigation Drawer"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-start bg-black/65 backdrop-blur-sm select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex justify-start bg-black/75 backdrop-blur-md select-none animate-in fade-in duration-200"
     >
       {/* Sliding Drawer Container */}
       <div
         data-testid="mobile-category-drawer-panel"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[88vw] max-w-[360px] h-[100dvh] bg-white flex flex-col justify-between border-r border-[#171717]/10 shadow-[0_0_50px_rgba(0,0,0,0.22)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
+        className="relative w-[90vw] sm:w-[380px] max-w-[400px] h-[100dvh] bg-white flex flex-col justify-between border-r border-[#171717]/10 shadow-[0_0_60px_rgba(0,0,0,0.28)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
       >
         {/* Soft Ambient Glow Halo at top */}
         <div className="pointer-events-none absolute -top-8 left-0 right-0 h-32 bg-gradient-to-b from-[#FFF0E4] to-transparent opacity-80" />
@@ -366,35 +366,37 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                 </div>
               </div>
 
-              {/* Dedicated Business & Institutional Solutions Entry Point */}
+              {/* Dedicated Business & Institutional Solutions Entry Point - 100% Partsly Signature Theme */}
               <div className="pt-2 border-t border-[#171717]/8 space-y-2">
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#171717] via-[#242424] to-[#1C1C1C] text-white border border-white/10 shadow-sm space-y-2">
+                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FFFBF8] via-[#FFF5ED] to-[#FFEBDD] border border-[#FF6A00]/25 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <Building2 className="w-3.5 h-3.5 text-[#FF6A00]" />
-                      <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white">
+                      <div className="w-5 h-5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center">
+                        <Building2 className="w-3.5 h-3.5" />
+                      </div>
+                      <span className="text-[10.5px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
                         Business Solutions
                       </span>
                     </div>
-                    <span className="text-[9px] font-mono text-emerald-400 font-bold bg-emerald-950/80 px-1.5 py-0.5 rounded border border-emerald-500/30">
+                    <span className="text-[9px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-500/30">
                       GST Invoiced
                     </span>
                   </div>
-                  <p className="text-[11px] text-neutral-300 leading-snug font-sans">
-                    Automated BOM matching, net volume price breaks &amp; institutional procurement for labs &amp; OEMs.
+                  <p className="text-[11px] text-[#525252] leading-snug font-sans">
+                    Automated BOM matching, volume price breaks &amp; institutional procurement for labs &amp; OEMs.
                   </p>
                   <div className="grid grid-cols-2 gap-2 pt-1">
                     <Link
                       href="/sourcing"
                       onClick={onClose}
-                      className="text-center py-1.5 px-2 rounded-lg bg-white/10 hover:bg-[#FF6A00] text-[10.5px] font-heading font-extrabold text-white transition-colors"
+                      className="text-center py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-[11px] font-heading font-extrabold shadow-xs hover:opacity-95 active:scale-95 transition-all"
                     >
                       Upload BOM &rarr;
                     </Link>
                     <Link
                       href="/account"
                       onClick={onClose}
-                      className="text-center py-1.5 px-2 rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-heading font-extrabold text-neutral-200 transition-colors"
+                      className="text-center py-2 px-2.5 rounded-xl bg-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[11px] font-heading font-extrabold text-[#171717] hover:text-[#FF6A00] shadow-2xs active:scale-95 transition-all"
                     >
                       GSTIN Profile
                     </Link>
@@ -502,29 +504,29 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER FOOTER (SAFE AREA COMPLIANT WITH OPERATIONAL EVIDENCE)     */}
+        {/* DRAWER FOOTER (COMPACT, MODERN TRUST ROW)                         */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 p-3.5 sm:p-4 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(1rem,env(safe-area-inset-bottom))] space-y-2">
-          {/* Tangible Operational Evidence */}
-          <div className="space-y-1.5 text-[10.5px] font-heading">
-            <div className="flex items-start gap-2">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="text-[#171717] font-extrabold block">100% Genuine Silicon</span>
-                <span className="text-[10px] text-[#737373]">Factory-direct lot traceability &amp; anti-counterfeit guarantee</span>
+        <div className="relative z-10 px-4 py-3 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
+          {/* Operational Evidence Trust Badges */}
+          <div className="grid grid-cols-2 gap-2 text-[10.5px] font-heading">
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#171717]/8 shadow-2xs">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[#171717] font-extrabold block text-[10px] truncate">100% Genuine Silicon</span>
+                <span className="text-[9px] text-[#737373] block truncate">Lot Traceability</span>
               </div>
             </div>
-            <div className="flex items-start gap-2">
-              <Truck className="w-3.5 h-3.5 text-[#FF6A00] flex-shrink-0 mt-0.5" />
-              <div>
-                <span className="text-[#171717] font-extrabold block">Same-Day Dispatch by 2 PM IST</span>
-                <span className="text-[10px] text-[#737373]">From Hyderabad logistics hub across 19,000+ Indian pincodes</span>
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#171717]/8 shadow-2xs">
+              <Truck className="w-4 h-4 text-[#FF6A00] flex-shrink-0" />
+              <div className="min-w-0">
+                <span className="text-[#171717] font-extrabold block text-[10px] truncate">Same-Day Dispatch by 2 PM IST</span>
+                <span className="text-[9px] text-[#737373] block truncate">Across India</span>
               </div>
             </div>
           </div>
 
-          {/* New Hybrid Platform Positioning */}
-          <div className="pt-2 border-t border-[#171717]/6 flex items-center justify-between text-[10px] text-[#737373] font-mono">
+          {/* Hybrid Platform Positioning */}
+          <div className="pt-1.5 border-t border-[#171717]/6 flex items-center justify-between text-[9.5px] text-[#737373] font-mono">
             <span>Partsly Hardware Procurement</span>
             <span>Rapid Labs &bull; In-Stock</span>
           </div>

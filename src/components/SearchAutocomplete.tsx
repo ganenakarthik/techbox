@@ -304,16 +304,20 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
         {/* Voice Search (Mic) Button */}
         <button
           type="button"
-          onClick={toggleListening}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleListening();
+          }}
           aria-label={isListening ? "Stop voice search" : "Search components with voice"}
           title={isListening ? "Listening... Click to stop" : "Search by voice (e.g. 'ESP32')"}
           className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
             isListening
-              ? "text-[#FF6A00] bg-[#FFF0E4] ring-2 ring-[#FF6A00] animate-pulse"
+              ? "text-white bg-[#FF6A00] ring-2 ring-[#FF6A00]/40 shadow-xs scale-105"
               : "text-[#737373] hover:text-[#FF6A00] hover:bg-[#FFF0E4]"
           }`}
         >
-          <Mic className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isListening ? "animate-bounce" : ""}`} />
+          <Mic className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isListening ? "animate-pulse" : ""}`} />
         </button>
 
         {/* Action Button */}

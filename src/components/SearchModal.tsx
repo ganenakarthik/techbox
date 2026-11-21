@@ -246,31 +246,45 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 autoCapitalize="none"
                 spellCheck="false"
                 enterKeyHint="search"
-                placeholder="Search 228+ components (e.g. ESP32, Arduino, BME280)..."
+                placeholder={isListening ? "Listening... Speak component name (e.g. ESP32, Arduino)..." : "Search 228+ components (e.g. ESP32, Arduino, BME280)..."}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setSelectedIndex(-1);
                 }}
                 onKeyDown={handleInputKeyDown}
-                className="w-full rounded-2xl border border-[#FF6A00]/25 bg-[#FFFBF8] pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)] font-sans font-medium transition-all"
+                className={`w-full rounded-2xl border bg-[#FFFBF8] pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] font-sans font-medium transition-all ${
+                  isListening
+                    ? "border-[#FF6A00] ring-4 ring-[#FF6A00]/25 shadow-[0_4px_24px_rgba(255,106,0,0.22)]"
+                    : "border-[#FF6A00]/25 focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)]"
+                }`}
               />
 
               <div className="absolute right-2 sm:right-2.5 flex items-center gap-0.5 sm:gap-1">
                 {/* Voice Search (Mic) Button */}
                 <button
                   type="button"
-                  onClick={toggleListening}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    toggleListening();
+                  }}
                   aria-label={isListening ? "Stop voice search" : "Search components with voice"}
                   data-testid="search-mic-button"
                   title={isListening ? "Listening... Click to stop" : "Search by voice (e.g. 'ESP32')"}
-                  className={`p-1.5 sm:p-2 rounded-xl transition-all cursor-pointer ${
+                  className={`relative p-2 rounded-xl transition-all cursor-pointer ${
                     isListening
-                      ? "text-[#FF6A00] bg-[#FFF0E4] ring-2 ring-[#FF6A00] animate-pulse shadow-xs"
+                      ? "text-white bg-[#FF6A00] ring-4 ring-[#FF6A00]/30 shadow-md scale-105"
                       : "text-[#737373] hover:text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-95"
                   }`}
                 >
-                  <Mic className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isListening ? "animate-bounce" : ""}`} />
+                  {isListening && (
+                    <span className="absolute -top-1 -right-1 flex h-2.5 w-2.5">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6A00] opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF6A00]"></span>
+                    </span>
+                  )}
+                  <Mic className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isListening ? "animate-pulse" : ""}`} />
                 </button>
 
                 {query && (
