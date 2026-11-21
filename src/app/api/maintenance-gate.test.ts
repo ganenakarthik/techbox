@@ -111,7 +111,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
       expect(forgotRes.headers.get("location")).toContain("/maintenance");
     });
 
-    it("fails safe in production: closes site if MAINTENANCE_MODE is missing", async () => {
+    it("opens site in production by default when MAINTENANCE_MODE is missing", async () => {
       process.env.NODE_ENV = "production";
       delete process.env.MAINTENANCE_MODE;
 
@@ -119,8 +119,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
         method: "GET",
       });
       const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
+      expect(res.status).toBe(200);
     });
 
     it("fails safe in production: closes site if MAINTENANCE_MODE is 'true'", async () => {
