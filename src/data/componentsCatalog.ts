@@ -11494,6 +11494,7 @@ export function filterProducts(
 ): ComponentItem[] {
   const cleanQ = (query || "").trim().toLowerCase();
   const cleanCat = (category || "All Categories").trim().toLowerCase();
+  const rawTokens = cleanQ.split(/\s+/).filter(Boolean);
 
   let result = (catalog || []).filter((item) => {
     if (!item) return false;
@@ -11503,14 +11504,11 @@ export function filterProducts(
     const sku = (item.sku || "").toLowerCase();
     const specs = (item.specs || "").toLowerCase();
     const desc = (item.description || "").toLowerCase();
+    const combined = `${name} ${mfr} ${sku} ${specs} ${desc}`;
 
     const matchesQuery =
-      cleanQ === "" ||
-      name.includes(cleanQ) ||
-      mfr.includes(cleanQ) ||
-      sku.includes(cleanQ) ||
-      specs.includes(cleanQ) ||
-      desc.includes(cleanQ);
+      rawTokens.length === 0 ||
+      rawTokens.every((token) => combined.includes(token));
 
     const itemCat = (item.category || (item as any).category_name || "").toLowerCase().trim();
     const normCleanCat = cleanCat.replace(/\+/g, " ").replace(/%26/g, "&").trim();
@@ -11545,6 +11543,18 @@ export function filterProducts(
     result.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   } else if (sortBy === "rating") {
     result.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  } else if (cleanQ !== "") {
+    // Relevance sort when a search query is active
+    result.sort((a, b) => {
+      const aName = (a.name || "").toLowerCase();
+      const bName = (b.name || "").toLowerCase();
+
+      const aExact = aName === cleanQ ? 100 : aName.startsWith(cleanQ) ? 60 : aName.includes(cleanQ) ? 30 : 0;
+      const bExact = bName === cleanQ ? 100 : bName.startsWith(cleanQ) ? 60 : bName.includes(cleanQ) ? 30 : 0;
+
+      if (aExact !== bExact) return bExact - aExact;
+      return (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0);
+    });
   } else if (sortBy === "popular") {
     result.sort((a, b) => (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0));
   }

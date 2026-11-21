@@ -76,10 +76,7 @@ const HARDWARE_TABS = [
   { label: "Drones & UAVs", href: "/catalog?search=motor", icon: "rocket_launch" },
   { label: "Industrial & Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
-  { label: "Build Studio", href: "/build", icon: "precision_manufacturing" },
-  { label: "Custom PCB", href: "/pcb", icon: "layers" },
-  { label: "3D Printing", href: "/3d-printing", icon: "box" },
-  { label: "BOM Sourcing", href: "/sourcing", icon: "assignment" }];
+];
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -318,10 +315,10 @@ export const Navbar: React.FC = () => {
               </button>
             )}
 
-            {/* Wishlist Pill (With accessible label & tooltip) */}
+            {/* Wishlist Pill (Hidden on narrow desktop to give Search & Cart breathing room; accessible in mobile dock & 2xl displays) */}
             <Link
               href="/catalog?wishlist=true"
-              className="hidden md:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
+              className="hidden 2xl:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
               title="Wishlist (Saved Components)"
               aria-label="Wishlist (Saved Components)"
             >

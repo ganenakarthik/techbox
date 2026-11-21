@@ -45,9 +45,13 @@ function CatalogContent() {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [productsList, setProductsList] = useState<ComponentItem[]>(COMPONENTS_CATALOG);
 
-  // Initialize from searchParams if present
+  // Initialize from searchParams if present (?search=..., ?q=..., ?query=...)
   const initialCategory = searchParams.get("category") || "All Categories";
-  const initialQuery = searchParams.get("q") || "";
+  const initialQuery =
+    searchParams.get("search") ||
+    searchParams.get("q") ||
+    searchParams.get("query") ||
+    "";
   const isWishlistOnly = searchParams.get("wishlist") === "true";
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
@@ -71,7 +75,10 @@ function CatalogContent() {
       const decodedCat = decodeURIComponent(cat).replace(/\+/g, " ").trim();
       setSelectedCategory(decodedCat);
     }
-    const q = searchParams.get("q") ?? searchParams.get("query");
+    const q =
+      searchParams.get("search") ??
+      searchParams.get("q") ??
+      searchParams.get("query");
     if (q !== null && q !== undefined) {
       setSearchQuery(q.trim());
     }

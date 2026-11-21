@@ -325,13 +325,13 @@ export default function HomePage() {
 
               {/* Punchy Platform Heading */}
               <h1 className="font-heading text-2xl sm:text-4xl lg:text-[44px] font-black text-[#171717] tracking-tight leading-[1.14]">
-                Authentic Silicon &amp; <br className="hidden sm:inline" />
-                <span className="text-[#FF6A00]">Rapid Prototyping</span> On-Demand.
+                Electronic Components. <br className="hidden sm:inline" />
+                <span className="text-[#FF6A00]">Engineering, Made On-Demand.</span>
               </h1>
 
               {/* Subtitle */}
               <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans">
-                Procure 228+ verified dev boards, sensors, and ICs with same-day Hyderabad dispatch. Fabricate custom 2–6 layer circuit boards and order rapid 3D printed enclosures with instant online pricing.
+                Source electronic components, procure hardware in bulk, and manufacture custom PCBs and 3D-printed enclosures — all in one place.
               </p>
 
               {/* Clear, Non-Competing CTAs */}
@@ -369,17 +369,17 @@ export default function HomePage() {
 
               {/* Grounded Speed & Authenticity Assurances */}
               <div className="pt-3.5 mt-1 border-t border-[#171717]/8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-heading font-bold text-[#171717]">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5" title="Sourced directly from authorized OEM distributors & factory-sealed reels; batch tested.">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>100% Genuine Silicon</span>
+                  <span>100% Genuine Silicon &bull; OEM Verified</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5" title="Orders placed before 2:00 PM IST dispatched same day with express courier tracking.">
                   <Truck className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-                  <span>Hyderabad Same-Day Tracked Dispatch</span>
+                  <span>Same-Day Dispatch (Orders before 2 PM IST)</span>
                 </div>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5" title="Instant B2B GST tax invoice with 18% Input Tax Credit (ITC) for registered businesses.">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>GST Commercial Tax Invoicing</span>
+                  <span>GST Invoicing (18% ITC Input Credit)</span>
                 </div>
               </div>
             </div>
@@ -393,7 +393,7 @@ export default function HomePage() {
                   className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#171717]/8 text-[9px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
                       28+ Platforms
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
@@ -426,14 +426,14 @@ export default function HomePage() {
                   className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded-full bg-white border border-[#171717]/8 text-[9px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
                       Precision IoT
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
                   </div>
                   <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
                     <Image
-                      src="/products/bme280.jpg"
+                      src="/products/bme688-studio.jpg"
                       alt="Sensors and telemetry modules"
                       width={110}
                       height={90}
@@ -459,14 +459,14 @@ export default function HomePage() {
                   className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
                       48–72h Fab
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
                   </div>
                   <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
                     <Image
-                      src="/products/pcb-fab.jpg"
+                      src="/products/pcb-fab-studio.jpg"
                       alt="Custom PCB Manufacturing"
                       width={110}
                       height={90}
@@ -492,14 +492,14 @@ export default function HomePage() {
                   className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9px] sm:text-[10px] font-heading font-extrabold text-blue-800 shadow-2xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
                       24–48h Build
                     </span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
                   </div>
                   <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
                     <Image
-                      src="/products/petg-filament.jpg"
+                      src="/products/3d-enclosure-studio.jpg"
                       alt="On-Demand 3D Printing Enclosures"
                       width={110}
                       height={90}
@@ -519,6 +519,93 @@ export default function HomePage() {
                   </div>
                 </Link>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 3.5 B2B & ENGINEERING SOURCING SECTION: BUILT FOR ENGINEERS & ENTERPRISES */}
+      {/* ========================================================================= */}
+      <section className="relative w-full bg-[#FAF9F6] py-10 sm:py-14 border-b border-[#171717]/8 select-none">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-8">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-xs font-heading font-extrabold uppercase tracking-wider mb-2.5">
+              <span>Enterprise &amp; Startup Hardware Desk</span>
+            </div>
+            <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-black text-[#171717] tracking-tight">
+              Built for engineers. Ready for businesses.
+            </h2>
+            <p className="mt-2 text-xs sm:text-sm text-[#525252] font-sans leading-relaxed">
+              Source one component or procure an entire production BOM through one unified procurement workflow.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {/* Card 1: Bulk BOM Sourcing */}
+            <div className="rounded-2xl sm:rounded-3xl bg-white p-6 border border-[#171717]/8 shadow-sm flex flex-col justify-between hover:border-[#FF6A00]/40 transition-all">
+              <div>
+                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] mb-4">
+                  <FileSpreadsheet className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-lg font-black text-[#171717] mb-2">
+                  Bulk BOM Sourcing
+                </h3>
+                <p className="text-xs text-[#525252] leading-relaxed mb-4">
+                  Upload your component list in Excel or CSV format. Our automated parser verifies stock across 228+ SKUs, flags obsolete parts, and generates volume quote pricing with a 7-day price lock guarantee.
+                </p>
+              </div>
+              <Link
+                href="/sourcing"
+                className="inline-flex items-center gap-2 text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#E65F00] transition-colors pt-2 border-t border-[#171717]/6"
+              >
+                <span>Upload Project BOM</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* Card 2: Turnkey Manufacturing Labs */}
+            <div className="rounded-2xl sm:rounded-3xl bg-white p-6 border border-[#171717]/8 shadow-sm flex flex-col justify-between hover:border-[#FF6A00]/40 transition-all">
+              <div>
+                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] mb-4">
+                  <Layers className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-lg font-black text-[#171717] mb-2">
+                  Rapid Fabrication Labs
+                </h3>
+                <p className="text-xs text-[#525252] leading-relaxed mb-4">
+                  Order custom 2–6 layer FR4 PCBs with automated pre-flight Gerber DRC inspection. Print functional PLA+ and PETG enclosures with instant 3D slicing telemetry and zero upfront tooling setup costs.
+                </p>
+              </div>
+              <Link
+                href="/pcb"
+                className="inline-flex items-center gap-2 text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#E65F00] transition-colors pt-2 border-t border-[#171717]/6"
+              >
+                <span>Configure Fabrication</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {/* Card 3: Business Procurement Desk */}
+            <div className="rounded-2xl sm:rounded-3xl bg-white p-6 border border-[#171717]/8 shadow-sm flex flex-col justify-between hover:border-[#FF6A00]/40 transition-all">
+              <div>
+                <div className="w-10 h-10 rounded-2xl bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] mb-4">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <h3 className="font-heading text-lg font-black text-[#171717] mb-2">
+                  Enterprise Hardware Desk
+                </h3>
+                <p className="text-xs text-[#525252] leading-relaxed mb-4">
+                  Need volume reels or recurring components for batch production? Access dedicated procurement managers, formal GST tax credit invoices, and Net-30 credit terms for approved corporate accounts.
+                </p>
+              </div>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#E65F00] transition-colors pt-2 border-t border-[#171717]/6"
+              >
+                <span>Business Procurement Enquiry</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>
