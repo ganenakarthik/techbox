@@ -14,14 +14,6 @@ export async function POST(req: Request) {
   try {
     const rawBody = await req.text();
     const signatureHeader = req.headers.get("x-razorpay-signature") || "";
-    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
-
-    if (!webhookSecret && process.env.NODE_ENV !== "test") {
-      console.error("FATAL: RAZORPAY_WEBHOOK_SECRET is not configured.");
-      return new Response("Webhook secret unconfigured", { status: 500 });
-    }
-
-    const secretToUse = webhookSecret || "PARTSLY_DEV_TEST_WEBHOOK_SECRET_32_CHARS";
 
     if (!signatureHeader) {
       await recordSecurityEvent({
@@ -33,6 +25,15 @@ export async function POST(req: Request) {
       });
       return NextResponse.json({ success: false, message: "Missing signature header" }, { status: 400 });
     }
+
+    const webhookSecret = process.env.RAZORPAY_WEBHOOK_SECRET;
+
+    if (!webhookSecret && process.env.NODE_ENV !== "test") {
+      console.error("FATAL: RAZORPAY_WEBHOOK_SECRET is not configured.");
+      return new Response("Webhook secret unconfigured", { status: 500 });
+    }
+
+    const secretToUse = webhookSecret || "PARTSLY_DEV_TEST_WEBHOOK_SECRET_32_CHARS";
 
     // Cryptographic HMAC-SHA256 signature calculation
     const expectedSignature = crypto
