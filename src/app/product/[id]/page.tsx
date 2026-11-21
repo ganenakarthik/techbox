@@ -24,11 +24,11 @@ export async function generateMetadata({
     };
   }
 
-  // Exact WhatsApp formatting requested:
+  // Format:
   // Title: "[Product Name] - ₹[Price] | Partsly"
-  // Description: "Ships today. GST bill included. 100% Genuine Silicon."
+  // Description: "In stock. Express shipping across India. GST bill included."
   const title = `${product.name} - ₹${product.price} | Partsly`;
-  const description = "Ships today. GST bill included. 100% Genuine Silicon.";
+  const description = "In stock. Express shipping across India. GST bill included.";
   const canonicalUrl = `https://partsly.in/product/${product.id}`;
 
   const imageUrl = product.image

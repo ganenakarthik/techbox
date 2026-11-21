@@ -303,7 +303,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
               <div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>In Stock &bull; Ships today</span>
+                  <span>In Stock &bull; Express Shipping</span>
                 </div>
               </div>
             </div>

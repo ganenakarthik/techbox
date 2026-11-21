@@ -13,7 +13,7 @@ describe("Open Graph & WhatsApp Social Share Metadata", () => {
   describe("Root Storefront Metadata (https://partsly.in)", () => {
     it("has the exact title and description specified for WhatsApp previews", () => {
       expect(rootMetadata.title).toBe("Partsly — All Electronic Components In One Place");
-      expect(rootMetadata.description).toBe("228+ genuine parts. Same day dispatch. GST bill.");
+      expect(rootMetadata.description).toBe("228+ genuine parts. Express shipping across India. GST bill.");
     });
 
     it("specifies absolute canonical and absolute Open Graph image URL", () => {
@@ -39,7 +39,7 @@ describe("Open Graph & WhatsApp Social Share Metadata", () => {
 
       expect(meta.title).toMatch(/ESP32/i);
       expect(meta.title).toMatch(/₹\d+ \| Partsly/);
-      expect(meta.description).toBe("Ships today. GST bill included. 100% Genuine Silicon.");
+      expect(meta.description).toBe("In stock. Express shipping across India. GST bill included.");
 
       // Verify absolute HTTPS canonical URL
       expect(meta.alternates?.canonical).toMatch(/^https:\/\/partsly\.in\/product\//);
@@ -64,7 +64,7 @@ describe("Open Graph & WhatsApp Social Share Metadata", () => {
 
       expect(meta.title).toMatch(/Arduino UNO R3/i);
       expect(meta.title).toMatch(/Partsly/);
-      expect(meta.description).toBe("Ships today. GST bill included. 100% Genuine Silicon.");
+      expect(meta.description).toBe("In stock. Express shipping across India. GST bill included.");
       expect((meta.openGraph as any)?.images[0].url).toMatch(/^https:\/\/partsly\.in\//);
     });
 

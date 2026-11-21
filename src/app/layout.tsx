@@ -41,10 +41,10 @@ export const metadata: Metadata = {
     canonical: "https://partsly.in",
   },
   title: "Partsly — All Electronic Components In One Place",
-  description: "228+ genuine parts. Same day dispatch. GST bill.",
+  description: "228+ genuine parts. Express shipping across India. GST bill.",
   openGraph: {
     title: "Partsly — All Electronic Components In One Place",
-    description: "228+ genuine parts. Same day dispatch. GST bill.",
+    description: "228+ genuine parts. Express shipping across India. GST bill.",
     url: "https://partsly.in",
     siteName: "Partsly",
     locale: "en_IN",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Partsly — All Electronic Components In One Place",
-    description: "228+ genuine parts. Same day dispatch. GST bill.",
+    description: "228+ genuine parts. Express shipping across India. GST bill.",
     images: ["https://partsly.in/og-image.png"],
   },
   icons: {
