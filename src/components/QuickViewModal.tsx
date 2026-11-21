@@ -80,7 +80,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full sm:max-w-2xl max-h-[90vh] sm:max-h-[85vh] bg-white rounded-t-[28px] sm:rounded-3xl border border-[#171717]/10 shadow-[0_24px_60px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-250"
+        className="relative w-full sm:max-w-2xl max-h-[90vh] sm:max-h-[85vh] bg-white rounded-t-[28px] sm:rounded-3xl border border-[#171717]/10 shadow-[0_24px_60px_rgba(0,0,0,0.3)] flex flex-col overflow-hidden animate-in slide-in-from-bottom sm:zoom-in-95 duration-250 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-0"
       >
         {/* Sticky Header with Category & Unobscured Close Button */}
         <div className="flex items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5 border-b border-[#171717]/8 bg-white/95 backdrop-blur-sm sticky top-0 z-30 shrink-0">

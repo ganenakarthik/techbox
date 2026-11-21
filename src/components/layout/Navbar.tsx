@@ -284,11 +284,11 @@ export const Navbar: React.FC = () => {
               </Link>
             )}
 
-            {/* User Account / Profile Pill */}
+            {/* User Account / Profile Pill (Desktop only — on mobile, accessible in bottom floating dock) */}
             {user ? (
               <Link
                 href="/account"
-                className="group flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-1.5 sm:px-2.5 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00]/50 transition-all cursor-pointer shadow-2xs"
+                className="hidden md:flex group items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-1.5 sm:px-2.5 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00]/50 transition-all cursor-pointer shadow-2xs"
                 title="Account Dashboard & Orders"
               >
                 <UserAvatar
@@ -308,7 +308,7 @@ export const Navbar: React.FC = () => {
               <button
                 onClick={() => openAuthModal("login")}
                 aria-label="Sign In to Partsly"
-                className="flex items-center gap-1 sm:gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-full border border-[#FF6A00]/30 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer shadow-2xs"
+                className="hidden md:flex items-center gap-1 sm:gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-full border border-[#FF6A00]/30 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer shadow-2xs"
               >
                 <User className="w-4 h-4 text-[#171717]" />
                 <span className="hidden sm:inline">Sign In</span>
@@ -333,11 +333,11 @@ export const Navbar: React.FC = () => {
               )}
             </Link>
 
-            {/* Cart Capsule Pill */}
+            {/* Cart Capsule Pill (Desktop only — on mobile, accessible in bottom floating dock with instant count badge) */}
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label={`Shopping Cart with ${totalCartCount} items`}
-              className="flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-[#FF6A00] hover:bg-[#E65F00] text-white px-3.5 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
+              className="hidden md:flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-[#FF6A00] hover:bg-[#E65F00] text-white px-3.5 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4 text-white" />
               <span className="hidden sm:inline">Cart</span>
