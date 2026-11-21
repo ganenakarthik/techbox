@@ -21,6 +21,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Mic,
+  MicOff,
 } from "lucide-react";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
@@ -342,20 +343,50 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </div>
           )}
 
-          {/* Voice Error Banner */}
+          {/* Voice Error Banner with Actionable Guidance */}
           {voiceError && !isListening && (
             <div
               data-testid="voice-error-banner"
-              className="mt-2.5 flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-heading text-amber-900 animate-in fade-in duration-200"
+              className="mt-2.5 p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/50 border border-amber-200/80 text-xs font-heading text-amber-950 animate-in fade-in duration-200 shadow-2xs"
             >
-              <span>{voiceError}</span>
-              <button
-                type="button"
-                onClick={clearVoiceError}
-                className="text-amber-700 hover:text-amber-900 p-0.5 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
+              <div className="flex items-start justify-between gap-2">
+                <div className="flex items-start gap-2.5 min-w-0">
+                  <div className="w-6 h-6 rounded-lg bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+                    <MicOff className="w-3.5 h-3.5" />
+                  </div>
+                  <div className="min-w-0 space-y-1">
+                    <p className="font-bold text-[#171717] text-xs">Microphone Permission Needed</p>
+                    <p className="text-[11px] text-[#525252] leading-snug">
+                      Your browser is currently blocking microphone access.
+                      Tap the <strong className="text-[#171717]">🔒 lock icon</strong> (or <strong className="text-[#171717]">AA</strong> on iOS Safari) in the address bar &rarr; set <strong className="text-[#FF6A00]">Microphone to Allow</strong>.
+                    </p>
+                    <div className="flex items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={toggleListening}
+                        className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-white font-extrabold text-[10.5px] hover:bg-[#E65F00] active:scale-95 transition-all cursor-pointer shadow-xs"
+                      >
+                        Try Again
+                      </button>
+                      <button
+                        type="button"
+                        onClick={clearVoiceError}
+                        className="px-2 py-1 rounded-lg bg-white border border-amber-200 text-neutral-600 font-bold text-[10.5px] hover:bg-neutral-50 cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={clearVoiceError}
+                  aria-label="Close error message"
+                  className="text-amber-700 hover:text-amber-950 p-1 rounded-lg hover:bg-amber-100/50 cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           )}
         </div>
