@@ -193,7 +193,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
   }, [product]);
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-20">
+    <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
       {/* Floating Added to Cart Toast */}
       {showToast && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#101010] text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/10 animate-in slide-in-from-bottom duration-300">

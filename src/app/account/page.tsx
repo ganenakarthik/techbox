@@ -161,7 +161,7 @@ export default function AccountPage() {
 
   // 2. Authenticated Customer Dashboard
   return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen pt-4 pb-36 sm:pt-8 sm:pb-20 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="w-full bg-[#FFFFFF] min-h-screen pt-4 pb-mobile-dock md:pt-8 md:pb-20 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-6 sm:space-y-8">
         {/* Header Profile Strip */}
         <div className="border-b border-[#171717]/8 pb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">

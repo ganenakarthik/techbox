@@ -10,7 +10,7 @@ export default function PCBPage() {
   const { addToCart } = useCart();
 
   return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="w-full bg-[#FFFFFF] min-h-screen pt-6 pb-mobile-dock md:py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-10">
         {/* Refined Header */}
         <div className="border-b border-[#171717]/8 pb-6 relative overflow-hidden">

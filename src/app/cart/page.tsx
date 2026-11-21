@@ -486,7 +486,7 @@ export default function CartPage() {
   // MAIN CHECKOUT WORKSPACE
   // =========================================================================
   return (
-    <div className="relative w-full min-h-screen bg-[#FAFAFA] text-[#171717] pb-24 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="relative w-full min-h-screen bg-[#FAFAFA] text-[#171717] pb-mobile-dock md:pb-24 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       {/* Mobile Collapsible Sticky Top Bar */}
       <div className="lg:hidden sticky top-16 z-30 bg-white/95 backdrop-blur-md border-b border-[#171717]/8 px-4 py-2.5 flex items-center justify-between shadow-2xs">
         <button

@@ -247,7 +247,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 autoCapitalize="none"
                 spellCheck="false"
                 enterKeyHint="search"
-                placeholder={isListening ? "Listening... Speak component name (e.g. ESP32, Arduino)..." : "Search 228+ components (e.g. ESP32, Arduino, BME280)..."}
+                placeholder={isListening ? "Listening... Speak component name..." : "Search 228+ components..."}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
@@ -273,7 +273,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                   aria-label={isListening ? "Stop voice search" : "Search components with voice"}
                   data-testid="search-mic-button"
                   title={isListening ? "Listening... Click to stop" : "Search by voice (e.g. 'ESP32')"}
-                  className={`relative p-2 rounded-xl transition-all cursor-pointer ${
+                  className={`relative min-w-[38px] min-h-[38px] p-2 rounded-xl flex items-center justify-center transition-all cursor-pointer ${
                     isListening
                       ? "text-white bg-[#FF6A00] ring-4 ring-[#FF6A00]/30 shadow-md scale-105"
                       : "text-[#737373] hover:text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-95"

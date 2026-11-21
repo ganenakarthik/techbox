@@ -220,7 +220,7 @@ function CatalogContent() {
     (sortBy !== "popular" ? 1 : 0);
 
   return (
-    <div className="w-full bg-[#FFFFFF] min-h-screen text-[#171717] antialiased pb-36 sm:pb-24 font-sans selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="w-full bg-[#FFFFFF] min-h-screen text-[#171717] antialiased pb-mobile-dock md:pb-16 font-sans selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       {/* Toast Notification - Translucent Liquid Glass */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 liquid-glass-panel text-[#171717] px-5 py-3.5 rounded-2xl shadow-[0_16px_36px_rgba(255,106,0,0.2)] flex items-center gap-3 border border-[#FF6A00]/30 animate-in fade-in slide-in-from-bottom duration-300">

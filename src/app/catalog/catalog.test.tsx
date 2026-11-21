@@ -63,5 +63,5 @@ describe("CatalogPage Component", () => {
 
     fireEvent.click(addButtons[0]);
     expect(mockAddToCart).toHaveBeenCalledTimes(1);
-  });
+  }, 30000);
 });

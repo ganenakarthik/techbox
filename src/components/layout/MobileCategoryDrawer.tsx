@@ -221,9 +221,9 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER BODY (SCROLLABLE)                                          */}
+        {/* DRAWER BODY (INDEPENDENTLY SCROLLABLE WITH PADDING CLEARANCE)     */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
+        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-8 space-y-4">
           {/* LEVEL 1: ALL DEPARTMENTS LIST */}
           {activeDepartment === null && (
             <div className="space-y-4 animate-in fade-in duration-200">
@@ -506,7 +506,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER FOOTER (COMPACT, MODERN TRUST ROW)                         */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 px-4 py-3 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2">
+        <div className="relative z-10 px-4 py-3 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
           {/* Operational Evidence Trust Badges */}
           <div className="grid grid-cols-2 gap-2 text-[10.5px] font-heading">
             <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#171717]/8 shadow-2xs">

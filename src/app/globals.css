@@ -78,6 +78,23 @@ button, a, input, select, textarea, [role="button"] {
   --sar: env(safe-area-inset-right, 0px);
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
+
+  /* Mobile Floating Bottom Dock Metrics & Clearance Strategy */
+  --mobile-dock-height: 56px;
+  --mobile-dock-bottom-offset: 1.25rem; /* 20px */
+  --mobile-dock-total-height: calc(var(--mobile-dock-height) + var(--mobile-dock-bottom-offset) + env(safe-area-inset-bottom, 0px));
+  --mobile-dock-clearance: calc(var(--mobile-dock-total-height) + 1.25rem);
+}
+
+/* Universal mobile dock clearance: clears content completely above the floating dock on mobile, reverts to 0 on desktop */
+.pb-mobile-dock {
+  padding-bottom: var(--mobile-dock-clearance);
+}
+
+@media (min-width: 768px) {
+  .pb-mobile-dock {
+    padding-bottom: 0px !important;
+  }
 }
 
 /* Prevent Font Layout Shift (FOUT prevention) */

@@ -25,7 +25,7 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-16 pb-36 sm:pb-14 mt-20 select-none">
+    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-16 pb-mobile-dock md:pb-14 mt-20 select-none">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-12">
         {/* Main Columns Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">

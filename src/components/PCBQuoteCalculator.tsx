@@ -218,16 +218,16 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
   };
 
   return (
-    <div className="space-y-8 font-sans">
-      <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
+    <div className="space-y-6 sm:space-y-8 font-sans">
+      <div className="rounded-3xl border border-[#171717]/8 bg-white p-4 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
         {/* Header Summary */}
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-6 border-b border-[#171717]/8 pb-6">
+        <div className="mb-5 sm:mb-8 flex flex-wrap items-center justify-between gap-4 sm:gap-6 border-b border-[#171717]/8 pb-4 sm:pb-6">
           <div>
             <div className="inline-flex items-center gap-2 rounded-full border border-[#FF6A00]/25 bg-[#FFF0E4] px-3.5 py-1 text-xs font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
               <Cpu className="w-3.5 h-3.5" />
               <span>Instant DRC &amp; Price Engine</span>
             </div>
-            <h2 className="mt-2 text-2xl font-heading font-extrabold tracking-tight text-[#171717]">
+            <h2 className="mt-2 text-xl sm:text-2xl font-heading font-extrabold tracking-tight text-[#171717]">
               Industrial PCB Prototyping Desk
             </h2>
             <p className="mt-1 text-xs text-[#525252] max-w-xl font-sans">
@@ -236,12 +236,12 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
           </div>
 
           {/* Organized Quote Summary */}
-          <div className="rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#FFFDFB] to-[#FFF4EC] p-5 text-right shadow-xs min-w-[260px] space-y-1">
+          <div className="w-full sm:w-auto rounded-2xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#FFFDFB] to-[#FFF4EC] p-4 sm:p-5 text-left sm:text-right shadow-xs min-w-[240px] sm:min-w-[260px] space-y-1">
             <div className="text-[11px] font-heading uppercase tracking-wider text-[#737373] font-bold">Estimated Job Total</div>
-            <div className="text-3xl font-heading font-extrabold text-[#FF6A00] price-scannable">
+            <div className="text-2xl sm:text-3xl font-heading font-extrabold text-[#FF6A00] price-scannable">
               ₹{estimatedPrice.toLocaleString("en-IN")}
             </div>
-            <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
+            <div className="text-[10px] text-[#737373] flex items-center justify-start sm:justify-end gap-1.5 pt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Includes 100% Flying Probe Test &bull; Taxes Included</span>
             </div>
@@ -251,7 +251,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         {/* Configuration Grid */}
         <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {/* Layer Count */}
-          <div>
+          <div id="pcb-layer-count-section" className="scroll-mt-24">
             <label className="mb-2 block text-xs font-heading font-bold uppercase tracking-wider text-[#737373]">
               Layer Count
             </label>
@@ -261,7 +261,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
                   key={l}
                   type="button"
                   onClick={() => setLayers(l)}
-                  className={`rounded-2xl border px-3 py-3 text-xs font-heading font-bold transition-all cursor-pointer ${
+                  className={`min-h-[44px] rounded-2xl border px-3 py-2.5 sm:py-3 text-xs font-heading font-bold transition-all cursor-pointer flex items-center justify-center ${
                     layers === l
                       ? "border-[#FF6A00] bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white shadow-[0_4px_16px_rgba(255,106,0,0.25)]"
                       : "border-[#171717]/10 bg-[#F8F9FA] text-[#171717] hover:bg-neutral-100"
@@ -526,7 +526,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
           </div>
           <button
             onClick={handleAddToCart}
-            className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center gap-2"
+            className="w-full sm:w-auto btn-electric-sweep min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs sm:text-sm font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
             <ShoppingCart className="w-4 h-4" />
             <span>{isAdded ? "✓ Added PCB Job to Cart" : `Add PCB Job to Cart (₹${estimatedPrice.toLocaleString("en-IN")})`}</span>
