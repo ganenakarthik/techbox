@@ -4,6 +4,7 @@ import { GET as getInvoice } from "./[id]/invoice/route";
 import { POST as cancelOrder } from "./[id]/cancel/route";
 import * as neon from "@/lib/neon";
 import { clearRateLimitStore } from "@/lib/rateLimit";
+import { generateGuestTrackingToken } from "@/lib/guestPrivacy";
 
 describe("Guest Order Tracking, Invoicing and Cancellation", () => {
   const mockOrder = {
@@ -40,7 +41,8 @@ describe("Guest Order Tracking, Invoicing and Cancellation", () => {
       const data = await res.json();
       expect(data.success).toBe(true);
       expect(data.order.id).toBe("ORD-99881");
-      expect(data.order.email).toBe("guest@engineering.org");
+      expect(data.order.email).toBe("g••••••@engineering.org");
+      expect(data.isGuestMasked).toBe(true);
     });
 
     it("returns 404 if email does not match order record", async () => {
@@ -69,7 +71,8 @@ describe("Guest Order Tracking, Invoicing and Cancellation", () => {
     it("allows downloading printable invoice with valid matching guest email", async () => {
       vi.spyOn(neon, "getOrderByIdFromDB").mockResolvedValue(mockOrder as any);
 
-      const req = new Request("http://localhost/api/orders/ORD-99881/invoice?email=guest@engineering.org&format=json");
+      const token = generateGuestTrackingToken("ORD-99881", "guest@engineering.org");
+      const req = new Request(`http://localhost/api/orders/ORD-99881/invoice?email=guest@engineering.org&token=${token}&format=json`);
       const res = await getInvoice(req, { params: Promise.resolve({ id: "ORD-99881" }) });
 
       expect(res.status).toBe(200);
@@ -96,7 +99,7 @@ describe("Guest Order Tracking, Invoicing and Cancellation", () => {
       const req = new Request("http://localhost/api/orders/ORD-99881/cancel", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "guest@engineering.org", reason: "Ordered incorrect part" }),
+        body: JSON.stringify({ email: "guest@engineering.org", token: generateGuestTrackingToken("ORD-99881", "guest@engineering.org"), reason: "Ordered incorrect part" }),
       });
 
       const res = await cancelOrder(req, { params: Promise.resolve({ id: "ORD-99881" }) });

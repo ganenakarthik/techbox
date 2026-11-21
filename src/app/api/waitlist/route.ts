@@ -9,7 +9,7 @@ const memoryWaitlist: Array<{ id: string; contact: string; createdAt: string }> 
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `waitlist:${clientIp}`,
       limit: 5,
       windowMs: 10 * 60 * 1000, // 5 requests per 10 minutes per IP

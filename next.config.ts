@@ -2,18 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 import { withSentryConfig } from "@sentry/nextjs/config";
 
-const contentSecurityPolicy = `
-  default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com;
-  style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-  font-src 'self' https://fonts.gstatic.com data:;
-  img-src 'self' data: blob: https:;
-  connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.neon.tech https://*.google.com https://*.ingest.sentry.io https://*.sentry.io;
-  frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
-  frame-ancestors 'none';
-  object-src 'none';
-  base-uri 'self';
-`.replace(/\s{2,}/g, " ").trim();
+// Note: Content-Security-Policy is dynamically generated with per-request
+// cryptographic nonces inside src/middleware.ts. Static assets use sandbox policies.
 
 const nextConfig: NextConfig = {
   outputFileTracingRoot: path.resolve(__dirname),
@@ -51,10 +41,6 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: [
-          {
-            key: "Content-Security-Policy",
-            value: contentSecurityPolicy,
-          },
           {
             key: "Cross-Origin-Opener-Policy",
             value: "same-origin-allow-popups",

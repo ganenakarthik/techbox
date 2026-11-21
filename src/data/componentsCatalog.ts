@@ -11467,7 +11467,24 @@ export const COMPONENTS_CATALOG: ComponentItem[] = [
 ];
 
 export function getProductById(id: string): ComponentItem | undefined {
-  return COMPONENTS_CATALOG.find((p) => p.id === id);
+  if (!id) return undefined;
+  const normalized = id.toLowerCase().trim();
+
+  // 1. Direct ID match
+  const direct = COMPONENTS_CATALOG.find((p) => p.id === id);
+  if (direct) return direct;
+
+  // 2. Case-insensitive or SKU match
+  const bySku = COMPONENTS_CATALOG.find(
+    (p) => p.id.toLowerCase() === normalized || (p.sku && p.sku.toLowerCase() === normalized)
+  );
+  if (bySku) return bySku;
+
+  // 3. Slug / alias match (e.g. "esp32-devkit-v1" matches "prt-007-esp32-devkit-v1-wroom-32")
+  return COMPONENTS_CATALOG.find((p) => {
+    const pSlug = p.id.replace(/^prt-\d+-/, "").toLowerCase();
+    return pSlug === normalized || pSlug.startsWith(normalized) || normalized.includes(pSlug);
+  });
 }
 
 export function calculateTierPrice(item: ComponentItem, quantity: number): number {

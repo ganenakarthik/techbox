@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { getOrderByIdFromDB } from "@/lib/neon";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, getSessionUser } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import {
+  verifyGuestTrackingToken,
+  maskPhoneNumber,
+  maskEmail,
+  maskAddress,
+} from "@/lib/guestPrivacy";
 
 export const dynamic = "force-dynamic";
 
@@ -39,33 +45,56 @@ export async function GET(
       );
     }
 
-    // 2. Authorization: Guest Billing Email OR Active User Session
-    let isAuthorized = false;
-    let actorEmail: string | null = null;
-    let actorId: string | null = null;
+    // 2. Authorization: Session (Owner/Admin) OR Verified Guest Tracking Token
+    const { session, errorResponse } = await requireAuth(request);
+    const isOwner =
+      Boolean(session?.user?.id &&
+      ((order.userId && order.userId === session.user.id) ||
+        (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase())));
+    const isAdmin = Boolean(session?.isAdmin);
 
-    if (guestEmail && order.email && order.email.toLowerCase() === sanitizeInput(guestEmail.trim().toLowerCase())) {
+    let isAuthorized = false;
+    let isGuest = false;
+    let actorEmail: string | null = session?.user?.email || null;
+    let actorId: string | null = session?.user?.id || null;
+
+    if (isOwner || isAdmin) {
       isAuthorized = true;
-      actorEmail = order.email;
-      actorId = "GUEST_VERIFIED";
-    } else {
-      const { session, errorResponse } = await requireAuth(request);
-      if (errorResponse) return errorResponse;
-      actorEmail = session.user.email;
-      actorId = session.user.id;
-      const isOwner =
-        (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
-        (order.userId && order.userId === session.user.id);
-      if (isOwner || session.isAdmin) {
-        isAuthorized = true;
+      isGuest = false;
+    } else if (guestEmail) {
+      // Guest Verification: Requires BOTH matching email AND valid cryptographic tracking token
+      const token = searchParams.get("token") || request.headers.get("x-guest-tracking-token");
+      const cleanGuestEmail = sanitizeInput(guestEmail.trim().toLowerCase());
+
+      if (token && order.email && order.email.toLowerCase() === cleanGuestEmail) {
+        const tokenResult = verifyGuestTrackingToken(token, order.id, order.email);
+        if (tokenResult.valid) {
+          isAuthorized = true;
+          isGuest = true;
+          actorEmail = cleanGuestEmail;
+          actorId = "GUEST_VERIFIED";
+        } else {
+          await recordSecurityEvent({
+            eventType: "INVALID_TRACKING_TOKEN",
+            actorEmail: cleanGuestEmail,
+            actorId: "GUEST_REJECTED",
+            targetUserId: order.userId || null,
+            ip: clientIp,
+            details: `Guest invoice access rejected: ${tokenResult.reason}`,
+            severity: "HIGH",
+            metadata: { orderId, reason: tokenResult.reason },
+          });
+        }
       }
+    } else if (errorResponse) {
+      return errorResponse;
     }
 
     if (!isAuthorized) {
       await recordSecurityEvent({
         eventType: "IDOR_ATTEMPT_BLOCKED",
-        actorEmail: actorEmail,
-        actorId: actorId,
+        actorEmail: actorEmail || guestEmail,
+        actorId: actorId || "UNAUTHORIZED_GUEST",
         targetUserId: order.userId || null,
         ip: clientIp,
         details: `Unauthorized invoice access attempt for order ${orderId}`,
@@ -73,7 +102,7 @@ export async function GET(
         metadata: { orderId },
       });
       return NextResponse.json(
-        { success: false, message: "Unauthorized. You cannot view invoices for other customers." },
+        { success: false, message: "Unauthorized. Valid guest tracking token required." },
         { status: 403 }
       );
     }
@@ -91,6 +120,24 @@ export async function GET(
     const sgstAmount = gstAmount - cgstAmount;
     const shippingFee = order.shippingFee || 0;
     const grandTotal = order.grandTotal;
+
+    // Systematic PII minimization: mask for guests; unmask for authenticated owners/admins
+    const displayCustomerName = isGuest
+      ? (order.customerName
+          ? order.customerName
+              .split(" ")
+              .map((s: string) => (s.length > 1 ? `${s[0]}••••` : s))
+              .join(" ")
+          : "Customer (Guest)")
+      : (order.customerName || "Customer");
+
+    const displayEmail = isGuest ? maskEmail(order.email) : order.email;
+    const displayPhone = isGuest ? maskPhoneNumber(order.phone) : (order.phone || "");
+    const displayAddress = isGuest
+      ? (typeof order.address === "string"
+          ? "•••••••••••••••••••• (Protected for Guest Privacy)"
+          : maskAddress(order.address))
+      : order.address;
 
     const url = new URL(request.url);
     const format = url.searchParams.get("format");
@@ -165,10 +212,10 @@ export async function GET(
     <div class="details-grid">
       <div style="background: #f9fafb; padding: 14px; border-radius: 10px; border: 1px solid #e5e7eb;">
         <strong style="color: #6b7280; font-size: 10px; text-transform: uppercase;">Billed &amp; Shipped To:</strong>
-        <div style="font-weight: 700; margin-top: 4px; font-size: 13px;">${order.customerName || 'Customer'}</div>
-        <div style="color: #4b5563; margin-top: 2px;">${order.address}</div>
-        <div style="margin-top: 4px; color: #4b5563;">Email: ${order.email}</div>
-        ${order.phone ? `<div style="color: #4b5563;">Phone: ${order.phone}</div>` : ''}
+        <div style="font-weight: 700; margin-top: 4px; font-size: 13px;">${displayCustomerName}</div>
+        <div style="color: #4b5563; margin-top: 2px;">${displayAddress}</div>
+        <div style="margin-top: 4px; color: #4b5563;">Email: ${displayEmail}</div>
+        ${displayPhone ? `<div style="color: #4b5563;">Phone: ${displayPhone}</div>` : ''}
       </div>
 
       <div style="background: #f9fafb; padding: 14px; border-radius: 10px; border: 1px solid #e5e7eb;">
@@ -225,10 +272,11 @@ export async function GET(
         invoiceNo,
         invoiceDate,
         orderId: order.id,
-        customerName: order.customerName,
-        email: order.email,
-        phone: order.phone,
-        address: order.address,
+        customerName: displayCustomerName,
+        email: displayEmail,
+        phone: displayPhone,
+        address: displayAddress,
+        isGuestMasked: isGuest,
         subtotal,
         gstAmount,
         cgstAmount,

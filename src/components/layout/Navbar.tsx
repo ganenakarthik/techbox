@@ -91,7 +91,8 @@ export const Navbar: React.FC = () => {
   const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
 
   // Active slot for mobile floating liquid glass dock:
-  // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Cart, 4: Profile
+  // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Profile
+  // (Cart is a separate detached circular floating glass button beside the nav)
   const [activeSlot, setActiveSlot] = useState<number>(0);
   const [prevSlot, setPrevSlot] = useState<number>(0);
   const [isWaterFlowing, setIsWaterFlowing] = useState<boolean>(false);
@@ -118,23 +119,21 @@ export const Navbar: React.FC = () => {
 
   useEffect(() => {
     let newSlot = activeSlot;
-    if (isCartOpen || pathname === "/cart") {
-      newSlot = 3;
-    } else if (pathname === "/") {
+    if (pathname === "/") {
       newSlot = 0;
     } else if (pathname.startsWith("/catalog")) {
       newSlot = 1;
     } else if (pathname.startsWith("/pcb") || pathname.startsWith("/3d-printing") || pathname.startsWith("/build") || pathname.startsWith("/sourcing")) {
       newSlot = 2;
     } else if (pathname.startsWith("/account") || pathname === "/login" || pathname === "/orders") {
-      newSlot = 4;
+      newSlot = 3;
     }
 
     if (newSlot !== activeSlot) {
       triggerWaterFlow(activeSlot, newSlot);
       setActiveSlot(newSlot);
     }
-  }, [pathname, isCartOpen]);
+  }, [pathname]);
 
   const handleSlotSelect = (index: number) => {
     if (index !== activeSlot) {
@@ -143,22 +142,15 @@ export const Navbar: React.FC = () => {
     }
 
     if (index === 0) {
-      setIsCartOpen(false);
       setIsSearchOpen(false);
       if (pathname !== "/") router.push("/");
     } else if (index === 1) {
-      setIsCartOpen(false);
       setIsSearchOpen(false);
       if (!pathname.startsWith("/catalog")) router.push("/catalog");
     } else if (index === 2) {
-      setIsCartOpen(false);
       setIsSearchOpen(false);
       if (!pathname.startsWith("/pcb")) router.push("/pcb");
     } else if (index === 3) {
-      setIsSearchOpen(false);
-      setIsCartOpen(true);
-    } else if (index === 4) {
-      setIsCartOpen(false);
       setIsSearchOpen(false);
       router.push(user ? "/account" : "/login");
     }
@@ -605,189 +597,167 @@ export const Navbar: React.FC = () => {
         </div>
       </header>
 
-      {/* Luminous White Liquid Glass Floating Dock with Dynamic Fluid Water Droplet Lens */}
+      {/* Clean Minimalist Floating Glass Dock: Main Pill + Separate Circular Cart Button (as per ref) */}
       {pathname !== "/cart" && (
-        <nav
-          aria-label="Mobile navigation bar"
-          className="md:hidden fixed bottom-5 inset-x-0 mx-auto w-[340px] max-w-[calc(100vw-28px)] z-50 h-[58px] bg-white/85 backdrop-blur-2xl border border-white/95 rounded-full px-1.5 flex items-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] select-none"
-        >
-          {/* Fluid Water Stream Meniscus (Viscous liquid connecting origin and landing spot) */}
-          {isWaterFlowing && prevSlot !== activeSlot && (
-            <div
-              key={`stream-${prevSlot}-${activeSlot}-${waterRippleKey}`}
-              className="absolute top-[8px] h-[42px] pointer-events-none z-0 animate-liquid-stream"
-              style={{
-                left: `${Math.min(prevSlot, activeSlot) * 20 + 3}%`,
-                width: `${(Math.abs(activeSlot - prevSlot) + 1) * 20 - 6}%`,
-              }}
-            >
-              <div className="w-full h-full rounded-[22px] bg-gradient-to-r from-white/40 via-[#FF6A00]/20 to-white/40 backdrop-blur-lg border border-white/60 shadow-[0_4px_16px_rgba(255,106,0,0.18)]" />
-            </div>
-          )}
-
-          {/* Concentric Water Droplet Ripple Rings on Arrival */}
-          {isWaterFlowing && (
-            <div
-              key={`ripple-${waterRippleKey}`}
-              className="absolute top-1/2 -translate-y-1/2 pointer-events-none z-0"
-              style={{
-                left: `${activeSlot * 20 + 10}%`,
-              }}
-            >
-              <span className="absolute w-[44px] h-[44px] rounded-full border-[1.5px] border-[#FF6A00]/40 animate-water-ripple-1 pointer-events-none" />
-              <span className="absolute w-[62px] h-[62px] rounded-full border border-white/85 animate-water-ripple-2 pointer-events-none" />
-            </div>
-          )}
-
-          {/* Dynamic Sliding Elevated Liquid Glass Droplet Lens (Glides with fluid surface-tension physics) */}
-          <div
-            className="absolute top-0 bottom-0 left-0 w-1/5 pointer-events-none z-0 transition-transform duration-450 ease-[cubic-bezier(0.25,1.4,0.45,1)]"
-            style={{ transform: `translateX(${activeSlot * 100}%)` }}
+        <div className="md:hidden fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] inset-x-0 mx-auto w-fit max-w-[calc(100vw-24px)] z-50 flex items-center justify-center gap-2.5 select-none pointer-events-auto">
+          {/* 1. Main Navigation Liquid Glass Pill (4 Slots: Home, Catalog, Labs, Profile) */}
+          <nav
+            aria-label="Mobile navigation bar"
+            className="relative h-[56px] w-[260px] bg-white/85 backdrop-blur-2xl border border-white/90 rounded-full p-1.5 flex items-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)]"
           >
-            <div
-              className={`relative mx-auto w-[58px] h-[66px] -top-[4px] rounded-[24px] bg-gradient-to-b from-white/95 via-white/90 to-[#FFF3E8]/95 backdrop-blur-3xl border-[1.5px] border-white shadow-[0_12px_28px_rgba(255,106,0,0.24),0_4px_12px_rgba(0,0,0,0.06),inset_0_2px_1.5px_rgba(255,255,255,1),inset_0_-2px_1.5px_rgba(255,106,0,0.15)] overflow-hidden transition-all ${
-                isWaterFlowing
-                  ? waterDirection === "right"
-                    ? "animate-water-flow-right"
-                    : "animate-water-flow-left"
-                  : ""
-              }`}
-            >
-              {/* Internal Caustic Water Wave Refraction sweep */}
+            {/* Unified Inner Coordinate Track (Guarantees 100% pixel symmetry and 0px drift) */}
+            <div className="relative w-full h-full flex items-center">
+              {/* Fluid Water Stream Meniscus */}
+              {isWaterFlowing && prevSlot !== activeSlot && (
+                <div
+                  key={`stream-${prevSlot}-${activeSlot}-${waterRippleKey}`}
+                  className="absolute top-[4px] h-[36px] pointer-events-none z-0 animate-liquid-stream"
+                  style={{
+                    left: `${Math.min(prevSlot, activeSlot) * 25 + 2}%`,
+                    width: `${(Math.abs(activeSlot - prevSlot) + 1) * 25 - 4}%`,
+                  }}
+                >
+                  <div className="w-full h-full rounded-full bg-gradient-to-r from-white/40 via-[#FF6B35]/20 to-white/40 backdrop-blur-lg border border-white/60 shadow-[0_4px_16px_rgba(255,107,53,0.18)]" />
+                </div>
+              )}
+
+              {/* Concentric Water Droplet Ripple Rings on Arrival */}
               {isWaterFlowing && (
                 <div
-                  key={`caustic-${waterRippleKey}`}
-                  className="absolute inset-0 bg-gradient-to-r from-transparent via-white/85 to-transparent pointer-events-none animate-water-caustic"
-                />
-              )}
-
-              {/* Water surface tension curved meniscus light highlights */}
-              <div className="absolute top-1 inset-x-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none shadow-[0_1px_3px_rgba(255,255,255,1)]" />
-              <div className="absolute top-2 left-2 w-2 h-2 rounded-full bg-white/70 blur-[0.5px] pointer-events-none" />
-
-              {/* Bottom liquid amber/orange caustic refraction glow */}
-              <div className="absolute bottom-1 inset-x-2 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#FF6A00]/40 to-transparent pointer-events-none" />
-            </div>
-          </div>
-
-          {/* Slot 0: Home */}
-          <button
-            onClick={() => handleSlotSelect(0)}
-            aria-label="Home"
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <Home
-              className={`transition-all duration-200 ${
-                activeSlot === 0
-                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
-                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
-              }`}
-            />
-            {activeSlot === 0 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Home
-              </span>
-            )}
-          </button>
-
-          {/* Slot 1: Catalog */}
-          <button
-            onClick={() => handleSlotSelect(1)}
-            aria-label="Catalog"
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <LayoutGrid
-              className={`transition-all duration-200 ${
-                activeSlot === 1
-                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
-                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
-              }`}
-            />
-            {activeSlot === 1 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Catalog
-              </span>
-            )}
-          </button>
-
-          {/* Slot 2: Labs (Custom PCB, 3D Print & Build Studio) */}
-          <button
-            onClick={() => handleSlotSelect(2)}
-            aria-label="Rapid Prototyping Labs (PCB & 3D Printing)"
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <Layers
-              className={`transition-all duration-200 ${
-                activeSlot === 2
-                  ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
-                  : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
-              }`}
-            />
-            {activeSlot === 2 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Labs
-              </span>
-            )}
-          </button>
-
-          {/* Slot 3: Cart (Direct Tap & Live Counter) */}
-          <button
-            onClick={() => handleSlotSelect(3)}
-            aria-label={`Shopping cart with ${totalCartCount} items`}
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <div className="relative flex items-center justify-center">
-              <ShoppingBag
-                className={`transition-all duration-200 ${
-                  activeSlot === 3
-                    ? "w-[21px] h-[21px] text-[#FF6A00] stroke-[2.4] scale-105 drop-shadow-[0_2px_8px_rgba(255,106,0,0.35)]"
-                    : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
-                }`}
-              />
-              {totalCartCount > 0 && (
-                <span
-                  key={totalCartCount}
-                  className="absolute -top-1.5 -right-2.5 min-w-[17px] h-[17px] bg-[#FF6A00] text-white text-[9px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(255,106,0,0.7)] animate-cart-bump"
+                  key={`ripple-${waterRippleKey}`}
+                  className="absolute top-1/2 -translate-y-1/2 pointer-events-none z-0"
+                  style={{
+                    left: `${activeSlot * 25 + 12.5}%`,
+                  }}
                 >
-                  {totalCartCount > 99 ? "99+" : totalCartCount}
-                </span>
+                  <span className="absolute w-[44px] h-[44px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[#FF6B35]/40 animate-water-ripple-1 pointer-events-none" />
+                  <span className="absolute w-[60px] h-[60px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/85 animate-water-ripple-2 pointer-events-none" />
+                </div>
               )}
-            </div>
-            {activeSlot === 3 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Cart
-              </span>
-            )}
-          </button>
 
-          {/* Slot 4: Profile */}
-          <button
-            onClick={() => handleSlotSelect(4)}
-            aria-label="Profile and account"
-            className="relative z-10 w-1/5 h-full flex flex-col items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
-          >
-            <div
-              className={`w-[24px] h-[24px] min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
-                activeSlot === 4
-                  ? "ring-2 ring-[#FF6A00] ring-offset-1 ring-offset-white scale-105 shadow-2xs"
-                  : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
-              }`}
-            >
-              <img
-                src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
-                alt={user?.name || "Profile"}
-                className="w-full h-full object-cover block"
-                width={24}
-                height={24}
-              />
+              {/* Dynamic Sliding Elevated Liquid Glass Droplet Lens */}
+              <div
+                className="absolute top-0 bottom-0 left-0 w-1/4 pointer-events-none z-0 transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center"
+                style={{ transform: `translateX(${activeSlot * 100}%)` }}
+              >
+                <div
+                  className={`relative w-[50px] h-[40px] rounded-full bg-gradient-to-b from-[#FFF5ED] via-[#FFF0E6] to-[#FFE6D4] backdrop-blur-3xl border border-[#FF6B35]/35 shadow-[0_4px_14px_rgba(255,107,53,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)] overflow-hidden transition-all`}
+                >
+                  {/* Internal Caustic Water Wave Refraction sweep */}
+                  {isWaterFlowing && (
+                    <div
+                      key={`caustic-${waterRippleKey}`}
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/85 to-transparent pointer-events-none animate-water-caustic"
+                    />
+                  )}
+
+                  {/* Water surface tension curved meniscus light highlights */}
+                  <div className="absolute top-1 inset-x-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none shadow-[0_1px_3px_rgba(255,255,255,1)]" />
+                  <div className="absolute top-1.5 left-2 w-1.5 h-1.5 rounded-full bg-white/80 blur-[0.5px] pointer-events-none" />
+
+                  {/* Bottom liquid orange caustic glow */}
+                  <div className="absolute bottom-1 inset-x-2 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#FF6B35]/40 to-transparent pointer-events-none" />
+                </div>
+              </div>
+
+              {/* Slot 0: Home (No label, active in orange #FF6B35) */}
+              <button
+                onClick={() => handleSlotSelect(0)}
+                aria-label="Home"
+                className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
+              >
+                <Home
+                  className={`transition-all duration-200 ${
+                    activeSlot === 0
+                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
+                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                  }`}
+                />
+              </button>
+
+              {/* Slot 1: Catalog */}
+              <button
+                onClick={() => handleSlotSelect(1)}
+                aria-label="Catalog"
+                className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
+              >
+                <LayoutGrid
+                  className={`transition-all duration-200 ${
+                    activeSlot === 1
+                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
+                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                  }`}
+                />
+              </button>
+
+              {/* Slot 2: Labs */}
+              <button
+                onClick={() => handleSlotSelect(2)}
+                aria-label="Rapid Prototyping Labs (PCB & 3D Printing)"
+                className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
+              >
+                <Layers
+                  className={`transition-all duration-200 ${
+                    activeSlot === 2
+                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
+                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                  }`}
+                />
+              </button>
+
+              {/* Slot 3: Profile */}
+              <button
+                onClick={() => handleSlotSelect(3)}
+                aria-label="Profile and account"
+                className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
+              >
+                <div
+                  className={`w-[24px] h-[24px] min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
+                    activeSlot === 3
+                      ? "ring-2 ring-[#FF6B35] ring-offset-1 ring-offset-white scale-110 shadow-2xs"
+                      : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
+                  }`}
+                >
+                  <img
+                    src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
+                    alt={user?.name || "Profile"}
+                    className="w-full h-full object-cover block"
+                    width={24}
+                    height={24}
+                  />
+                </div>
+              </button>
             </div>
-            {activeSlot === 4 && (
-              <span className="text-[9.5px] font-heading font-extrabold text-[#FF6A00] tracking-wide mt-0.5 leading-none animate-in fade-in zoom-in-95 duration-150">
-                Profile
+          </nav>
+
+          {/* 2. Separate Floating Glass Cart Button (as per ref image) */}
+          <button
+            onClick={() => setIsCartOpen(true)}
+            data-testid="mobile-dock-cart-btn"
+            aria-label={`Shopping cart with ${totalCartCount} items`}
+            className={`relative w-[56px] h-[56px] rounded-full bg-white/85 backdrop-blur-2xl border flex items-center justify-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] active:scale-90 transition-all cursor-pointer ${
+              isCartOpen
+                ? "border-[#FF6B35] ring-2 ring-[#FF6B35]/30 bg-[#FFF5EE]"
+                : "border-white/90 hover:border-[#FF6B35]/40"
+            }`}
+          >
+            <ShoppingCart
+              className={`w-[22px] h-[22px] transition-all duration-200 ${
+                isCartOpen || totalCartCount > 0
+                  ? "text-[#FF6B35] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
+                  : "text-neutral-500 hover:text-neutral-800 stroke-[2]"
+              }`}
+            />
+            {totalCartCount > 0 && (
+              <span
+                key={totalCartCount}
+                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-[#EF4444] text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(239,68,68,0.5)] ring-2 ring-white animate-cart-bump"
+              >
+                {totalCartCount > 99 ? "99+" : totalCartCount}
               </span>
             )}
           </button>
-        </nav>
+        </div>
       )}
 
       {/* Global Modals */}

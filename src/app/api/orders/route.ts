@@ -18,6 +18,7 @@ import { requireAuth, getSessionUser, verifyCheckoutToken } from "@/lib/auth";
 import { verifySignedQuote, isQuoteUsed, markQuoteAsUsed } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { generateGuestTrackingToken, maskOrderForGuest } from "@/lib/guestPrivacy";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -27,7 +28,7 @@ export async function GET(request: Request) {
   // GUEST LOOKUP PATH: Allows tracking with Order ID and matching billing email
   if (orderId && email) {
     const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `guest_order_lookup:${clientIp}`,
       limit: 15,
       windowMs: 5 * 60 * 1000,
@@ -45,7 +46,25 @@ export async function GET(request: Request) {
         { status: 404 }
       );
     }
-    return NextResponse.json({ success: true, order });
+
+    const session = await getSessionUser(request);
+    const isOwnerOrAdmin =
+      session?.isAdmin ||
+      (session?.user?.id && order.userId && session.user.id === order.userId) ||
+      (session?.user?.email && session.user.email.toLowerCase() === cleanEmail);
+
+    if (isOwnerOrAdmin) {
+      return NextResponse.json({ success: true, order, isGuestMasked: false });
+    }
+
+    // Guest response: mask PII and return signed tracking token
+    const trackingToken = generateGuestTrackingToken(order.id, order.email);
+    return NextResponse.json({
+      success: true,
+      order: maskOrderForGuest(order),
+      trackingToken,
+      isGuestMasked: true,
+    });
   }
 
   // SECURITY FIX: Requires active session token
@@ -63,7 +82,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const clientIp = getClientIp(request);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `orders:${clientIp}`,
       limit: 15,
       windowMs: 10 * 60 * 1000, // 15 orders per 10 minutes per IP
@@ -615,9 +634,12 @@ export async function POST(request: Request) {
       }).catch((err) => console.warn("Failed to enqueue payment receipt outbox event:", err));
     }
 
+    const trackingToken = generateGuestTrackingToken(order.id, order.email);
+
     return NextResponse.json({
       success: true,
       order,
+      trackingToken,
       pricingBreakdown: pricing,
     });
   } catch (error: unknown) {

@@ -310,36 +310,30 @@ export default function HomePage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 3. REDESIGNED HERO SECTION: PLATFORM SHOWCASE (NOT A SINGLE RASPI STORE)  */}
+      {/* 3. REDESIGNED HERO SECTION: CLEAN, MINIMAL, 16PX RADIUS, INTER FONT        */}
       {/* ========================================================================= */}
-      <section className="relative w-full bg-white select-none overflow-hidden pt-4 pb-7 sm:pt-7 sm:pb-10 border-b border-[#171717]/6">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+      <section className="relative w-full bg-white select-none overflow-hidden pt-4 pb-8 sm:pt-8 sm:pb-12 border-b border-[#171717]/6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full min-w-0">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center w-full min-w-0">
             {/* Left Column (Platform Value Proposition, Clear Unified CTAs, Trust Guarantees) */}
-            <div className="lg:col-span-7 space-y-3.5 text-left relative z-10 flex flex-col">
-              {/* Authenticity & Dispatch Assurance Tag */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[#C2410C] text-[10px] sm:text-xs font-heading font-extrabold uppercase tracking-wider w-fit">
-                <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
-                <span>India&apos;s Hardware Procurement &amp; Rapid Fabrication Desk</span>
-              </div>
-
+            <div className="lg:col-span-7 space-y-4 text-left relative z-10 flex flex-col font-sans w-full min-w-0">
               {/* Punchy Platform Heading */}
-              <h1 className="font-heading text-[26px] sm:text-4xl lg:text-[46px] font-black text-[#171717] tracking-tight leading-[1.22] sm:leading-[1.16]">
+              <h1 className="font-heading text-2xl sm:text-4xl lg:text-[46px] font-black text-[#171717] tracking-tight leading-[1.2] sm:leading-[1.16] break-words">
                 Electronic Components. <br className="hidden sm:inline" />
-                <span className="text-[#FF6A00]">Engineering, Made On-Demand.</span>
+                <span className="text-[#FF6B35]">Engineering, Made On-Demand.</span>
               </h1>
 
-              {/* Subtitle */}
-              <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-xl font-sans">
-                Source electronic components, procure hardware in bulk, and manufacture custom PCBs and 3D-printed enclosures — all in one place.
+              {/* 1-Line Tagline per Specification */}
+              <p className="text-xs sm:text-sm text-[#525252] font-sans">
+                All electronic components + PCB + 3D printing in one place.
               </p>
 
-              {/* Clear, Non-Competing CTAs */}
-              <div className="pt-1.5 flex items-center gap-2.5 sm:gap-3 flex-wrap">
-                {/* Primary Action: Explore Full Catalog */}
+              {/* Clear Primary Action & Secondary Action */}
+              <div className="pt-1 flex items-center gap-3 flex-wrap">
+                {/* Primary Action: Big Orange Explore 228+ Components CTA */}
                 <Link
                   href="/catalog"
-                  className="flex-1 sm:flex-initial px-6 sm:px-7 py-3 sm:py-3.5 rounded-full bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading font-extrabold text-xs sm:text-sm shadow-[0_4px_16px_rgba(255,106,0,0.3)] hover:shadow-[0_6px_22px_rgba(255,106,0,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-7 py-3.5 rounded-[16px] bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   <span>Explore 228+ Components</span>
@@ -349,180 +343,180 @@ export default function HomePage() {
                 {/* Secondary Action: Rapid Fabrication Labs */}
                 <Link
                   href="/pcb"
-                  className="px-5 sm:px-6 py-3 sm:py-3.5 rounded-full bg-white hover:bg-[#FAF8F5] text-[#171717] hover:text-[#FF6A00] border border-[#171717]/14 hover:border-[#FF6A00]/40 font-heading font-bold text-xs sm:text-sm shadow-2xs hover:shadow-xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-3.5 rounded-[16px] bg-white hover:bg-neutral-50 text-[#171717] hover:text-[#FF6B35] border border-neutral-200 font-sans font-semibold text-xs sm:text-sm shadow-2xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <Layers className="w-4 h-4 text-[#FF6A00]" />
+                  <Layers className="w-4 h-4 text-[#FF6B35]" />
                   <span>Rapid PCB &amp; 3D Labs</span>
                 </Link>
               </div>
 
-              {/* Bulk BOM RFQ Interactive Chip (Never wraps awkwardly on mobile) */}
-              <div className="pt-1">
+              {/* Bulk BOM RFQ Interactive Chip */}
+              <div className="w-full min-w-0">
                 <Link
                   href="/sourcing"
-                  className="group inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6A00]/40 transition-all cursor-pointer shadow-2xs max-w-md w-full sm:w-auto"
+                  className="group inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[16px] bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6B35]/40 transition-all cursor-pointer shadow-2xs max-w-full sm:max-w-md w-full sm:w-auto"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="w-6 h-6 rounded-lg bg-white border border-[#FF6A00]/25 text-[#FF6A00] flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2 min-w-0 flex-1">
+                    <div className="w-6 h-6 rounded-lg bg-white border border-[#FF6B35]/25 text-[#FF6B35] flex items-center justify-center shrink-0">
                       <FileSpreadsheet className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[11px] sm:text-xs font-heading font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                    <span className="text-[11px] sm:text-xs font-sans font-semibold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
                       Have a volume BOM? Upload Excel/CSV for Bulk RFQ
                     </span>
                   </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF6A00] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  <ArrowRight className="w-3.5 h-3.5 text-[#FF6B35] group-hover:translate-x-0.5 transition-transform shrink-0" />
                 </Link>
               </div>
 
-              {/* Grounded Speed & Authenticity Assurances */}
-              <div className="pt-3.5 mt-1 border-t border-[#171717]/8 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] sm:text-xs font-heading font-bold text-[#171717]">
-                <div className="flex items-center gap-1.5" title="Sourced directly from authorized OEM distributors & factory-sealed reels; batch tested.">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>100% Genuine Silicon &bull; OEM Verified</span>
+              {/* 3 Inline Trust Chips with Check Icons */}
+              <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-sans text-[#171717] w-full min-w-0">
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>100% Genuine Silicon</span>
                 </div>
-                <div className="flex items-center gap-1.5" title="Orders placed before 2:00 PM IST dispatched same day with express courier tracking.">
-                  <Truck className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-                  <span>Same-Day Dispatch (Orders before 2 PM IST)</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Same-Day Dispatch</span>
                 </div>
-                <div className="flex items-center gap-1.5" title="Instant B2B GST tax invoice with 18% Input Tax Credit (ITC) for registered businesses.">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>GST Invoicing (18% ITC Input Credit)</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>GST Invoicing</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Zero Single-Product Monopoly) */}
-            <div className="lg:col-span-5 relative z-10">
-              <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5">
-                {/* Pillar 1: Development Boards & MCUs */}
+            {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Tappable Category Cards with "Browse >" Arrow) */}
+            <div className="lg:col-span-5 relative z-10 w-full min-w-0">
+              <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full min-w-0">
+                {/* Pillar 1: Development Boards & MCUs ("28+ Platforms" Category Card) */}
                 <Link
                   href="/catalog?category=Development+Boards"
-                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
                       28+ Platforms
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
                   </div>
-                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/raspberry-pi-4-clean.webp"
                       alt="Development Boards and Microcontrollers"
                       width={110}
                       height={90}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
                       Dev Boards &amp; MCUs
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
                       ESP32, Pi 4, Arduino, STM32
                     </p>
-                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
-                      From ₹149 &bull; Ready to Ship
-                    </div>
                   </div>
                 </Link>
 
-                {/* Pillar 2: Sensors & IoT Modules */}
+                {/* Pillar 2: Sensors & IoT Modules ("Precision IoT" Category Card) */}
                 <Link
                   href="/catalog?category=Sensors"
-                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
                       Precision IoT
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
                   </div>
-                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/bme688-studio.jpg"
                       alt="Sensors and telemetry modules"
                       width={110}
                       height={90}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
                       Sensors &amp; Telemetry
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
                       IMU, Temp, Gas, Optical
                     </p>
-                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
-                      From ₹89 &bull; Ready to Ship
-                    </div>
                   </div>
                 </Link>
 
                 {/* Pillar 3: Custom PCB Fabrication */}
                 <Link
                   href="/pcb"
-                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
                       48–72h Fab
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
                   </div>
-                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/pcb-fab-studio.jpg"
                       alt="Custom PCB Manufacturing"
                       width={110}
                       height={90}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
                       Custom PCB Fab
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
                       1–6 Layers &bull; Instant DRC
                     </p>
-                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
-                      From ₹180 &bull; Upload Gerber
-                    </div>
                   </div>
                 </Link>
 
                 {/* Pillar 4: On-Demand 3D Print Farm */}
                 <Link
                   href="/3d-printing"
-                  className="group relative p-3 sm:p-4 rounded-2xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] hover:bg-[#FFF6EF] border border-[#171717]/8 hover:border-[#FF6A00]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,106,0,0.12)] flex flex-col justify-between cursor-pointer"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#171717]/10 text-[9.5px] sm:text-[10px] font-heading font-extrabold text-[#171717] shadow-2xs">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
                       24–48h Build
                     </span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors" />
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
                   </div>
-                  <div className="w-full h-20 sm:h-24 my-1 flex items-center justify-center p-1">
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/3d-enclosure-studio.jpg"
                       alt="On-Demand 3D Printing Enclosures"
                       width={110}
                       height={90}
-                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300"
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
                     />
                   </div>
-                  <div>
-                    <h3 className="font-heading text-xs sm:text-sm font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
                       3D Print Farm
                     </h3>
-                    <p className="text-[10px] sm:text-[11px] text-[#525252] truncate font-sans">
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
                       PLA+, PETG Enclosures
                     </p>
-                    <div className="mt-1 pt-1 border-t border-[#171717]/6 text-[10px] sm:text-[11px] font-heading font-extrabold text-[#C44D00]">
-                      From ₹99 &bull; Upload STL
-                    </div>
                   </div>
                 </Link>
               </div>

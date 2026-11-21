@@ -5,7 +5,7 @@ import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rate
 
 export async function POST(request: Request) {
   const clientIp = getClientIp(request);
-  const rateLimit = checkRateLimit({
+  const rateLimit = await checkRateLimit({
     key: `rfq_bom:${clientIp}`,
     limit: 15,
     windowMs: 10 * 60 * 1000, // 15 RFQ submissions per 10 minutes per IP

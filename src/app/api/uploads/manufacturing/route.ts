@@ -7,7 +7,7 @@ import { recordSecurityEvent } from "@/lib/security";
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `upload:${clientIp}`,
       limit: 20,
       windowMs: 10 * 60 * 1000, // 20 uploads per 10 minutes per IP

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import React from "react";
+import React, { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Partsly | Scheduled Maintenance & Platform Preview",
@@ -17,5 +17,6 @@ export const metadata: Metadata = {
 };
 
 export default function MaintenanceLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return <Suspense fallback={null}>{children}</Suspense>;
 }
+

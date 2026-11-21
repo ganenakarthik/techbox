@@ -40,29 +40,30 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://partsly.in",
   },
-  title: "Partsly | Hardware Procurement & On-Demand Manufacturing Desk",
-  description: "India's engineering hardware distributor. Factory-direct microcontrollers, ICs, sensors, custom 2/4-layer PCB fabrication, 3D printing STL quotes, and bulk BOM sourcing.",
+  title: "Partsly — All Electronic Components In One Place",
+  description: "228+ genuine parts. Same day dispatch. GST bill.",
   openGraph: {
-    title: "Partsly | Hardware Procurement & On-Demand Manufacturing Desk",
-    description: "Factory-direct silicon, express same-day dispatch, rapid custom PCB fabrication, and on-demand 3D printing for engineers across India.",
+    title: "Partsly — All Electronic Components In One Place",
+    description: "228+ genuine parts. Same day dispatch. GST bill.",
     url: "https://partsly.in",
     siteName: "Partsly",
     locale: "en_IN",
     type: "website",
     images: [
       {
-        url: "/og-image.png",
-        width: 1024,
-        height: 1024,
-        alt: "Partsly Official Monogram Mark",
+        url: "https://partsly.in/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Partsly — All Electronic Components In One Place",
+        type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Partsly | Hardware Procurement Desk",
-    description: "100% Genuine Silicon Guarantee & Rapid Manufacturing for Indian Makers.",
-    images: ["/og-image.png"],
+    title: "Partsly — All Electronic Components In One Place",
+    description: "228+ genuine parts. Same day dispatch. GST bill.",
+    images: ["https://partsly.in/og-image.png"],
   },
   icons: {
     icon: [

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Settings,
   Check,
@@ -12,13 +13,47 @@ import {
   Smile,
   Zap,
   Key,
+  X,
+  FileText,
+  Truck,
+  RotateCcw,
+  Shield,
+  Info,
+  Phone,
+  MapPin,
+  Clock,
+  ExternalLink,
 } from "lucide-react";
 
+type DocKey = "about" | "contact" | "shipping" | "returns" | "privacy" | "terms";
+
 export default function MaintenancePage() {
+  const searchParams = useSearchParams();
   const [passkey, setPasskey] = useState("");
   const [errorMsg, setErrorMsg] = useState("");
   const [isVerifying, setIsVerifying] = useState(false);
   const [showDevModal, setShowDevModal] = useState(false);
+
+  // In-place Statutory & Legal Policy Modal (Prevents store navigation leakage)
+  const [activeDoc, setActiveDoc] = useState<DocKey | null>(null);
+
+  useEffect(() => {
+    const docParam = searchParams.get("doc");
+    if (docParam && ["about", "contact", "shipping", "returns", "privacy", "terms"].includes(docParam)) {
+      setActiveDoc(docParam as DocKey);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setActiveDoc(null);
+        setShowDevModal(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, []);
 
   // VIP Early Access Waitlist state
   const [waitlistContact, setWaitlistContact] = useState("");
@@ -402,31 +437,55 @@ export default function MaintenancePage() {
           <div className="flex-1 h-px bg-gradient-to-l from-transparent via-[#E5E0D8] to-[#E5E0D8]" />
         </div>
 
-        {/* Footer Navigation & Legal Links */}
+        {/* Footer Navigation & Legal Links (In-Place Interactive Reader: Zero Store Leaks) */}
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 text-[11px] text-[#786F64] font-['Space_Grotesk'] font-medium pt-1">
-          <a href="/about" className="hover:text-[#FF6A00] transition-colors">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("about")}
+            className="hover:text-[#FF6A00] transition-colors cursor-pointer"
+          >
             About
-          </a>
+          </button>
           <span>&bull;</span>
-          <a href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-[#111827]">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("contact")}
+            className="hover:text-[#FF6A00] transition-colors font-bold text-[#111827] cursor-pointer"
+          >
             Contact Support
-          </a>
+          </button>
           <span>&bull;</span>
-          <a href="/shipping" className="hover:text-[#FF6A00] transition-colors">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("shipping")}
+            className="hover:text-[#FF6A00] transition-colors cursor-pointer"
+          >
             Shipping Policy
-          </a>
+          </button>
           <span>&bull;</span>
-          <a href="/returns" className="hover:text-[#FF6A00] transition-colors">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("returns")}
+            className="hover:text-[#FF6A00] transition-colors cursor-pointer"
+          >
             Refund &amp; Cancellation
-          </a>
+          </button>
           <span>&bull;</span>
-          <a href="/privacy" className="hover:text-[#FF6A00] transition-colors">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("privacy")}
+            className="hover:text-[#FF6A00] transition-colors cursor-pointer"
+          >
             Privacy Policy
-          </a>
+          </button>
           <span>&bull;</span>
-          <a href="/terms" className="hover:text-[#FF6A00] transition-colors">
+          <button
+            type="button"
+            onClick={() => setActiveDoc("terms")}
+            className="hover:text-[#FF6A00] transition-colors cursor-pointer"
+          >
             Terms
-          </a>
+          </button>
         </div>
 
         {/* Developer Bypass Toggle */}
@@ -445,7 +504,332 @@ export default function MaintenancePage() {
         </div>
       </footer>
 
-      {/* Developer Passkey Modal */}
+      {/* In-Place Statutory Legal Disclosures & Engineering Support Modal */}
+      {activeDoc && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-6 animate-in fade-in duration-200"
+          onClick={() => setActiveDoc(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col border border-neutral-200 shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 sm:px-7 py-4 border-b border-neutral-100 bg-[#FAF7F2]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-[#FF6A00]/10 flex items-center justify-center text-[#FF6A00]">
+                  {activeDoc === "about" && <Info className="w-4 h-4" />}
+                  {activeDoc === "contact" && <Phone className="w-4 h-4" />}
+                  {activeDoc === "shipping" && <Truck className="w-4 h-4" />}
+                  {activeDoc === "returns" && <RotateCcw className="w-4 h-4" />}
+                  {activeDoc === "privacy" && <Shield className="w-4 h-4" />}
+                  {activeDoc === "terms" && <FileText className="w-4 h-4" />}
+                </div>
+                <div>
+                  <h3 className="font-['Space_Grotesk'] font-bold text-base text-[#111827]">
+                    {activeDoc === "about" && "About Partsly"}
+                    {activeDoc === "contact" && "Contact Engineering Support"}
+                    {activeDoc === "shipping" && "Shipping & Delivery Policy"}
+                    {activeDoc === "returns" && "Refund & Cancellation Policy"}
+                    {activeDoc === "privacy" && "Privacy & Data Protection"}
+                    {activeDoc === "terms" && "Commercial Terms of Service"}
+                  </h3>
+                  <p className="text-[11px] text-[#786F64]">
+                    Partsly Technologies Pvt Ltd &bull; Hyderabad, India
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveDoc(null)}
+                className="w-8 h-8 rounded-full bg-neutral-200/60 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center text-sm cursor-pointer transition-colors"
+                title="Close"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Quick Switch Navigation Tabs */}
+            <div className="flex items-center gap-1.5 px-4 sm:px-6 py-2.5 bg-white border-b border-neutral-100 overflow-x-auto text-[11px] font-['Space_Grotesk'] font-semibold text-[#786F64] scrollbar-none">
+              {(
+                [
+                  { id: "about", label: "About" },
+                  { id: "contact", label: "Contact" },
+                  { id: "shipping", label: "Shipping" },
+                  { id: "returns", label: "Refunds" },
+                  { id: "privacy", label: "Privacy" },
+                  { id: "terms", label: "Terms" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveDoc(tab.id)}
+                  className={`px-3 py-1.5 rounded-full whitespace-nowrap transition-colors cursor-pointer ${
+                    activeDoc === tab.id
+                      ? "bg-[#FF6A00] text-white"
+                      : "bg-[#FAF7F2] hover:bg-neutral-100 text-[#786F64]"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Document Body (Scrollable reader) */}
+            <div className="p-5 sm:p-7 overflow-y-auto space-y-4 text-xs sm:text-sm text-[#374151] leading-relaxed">
+              {activeDoc === "about" && (
+                <div className="space-y-4">
+                  <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60">
+                    <p className="font-bold text-[#111827]">
+                      India&apos;s Hardware Procurement &amp; Rapid Fabrication Desk
+                    </p>
+                    <p className="text-xs text-[#786F64] mt-1">
+                      Partsly is built by engineers for engineers, makers, and production hardware teams across India. We eliminate component stockouts, counterfeit chips, and slow prototype iteration.
+                    </p>
+                  </div>
+                  <div className="space-y-2">
+                    <h4 className="font-bold text-xs uppercase tracking-wider text-[#111827] font-['Space_Grotesk']">
+                      Core Operations
+                    </h4>
+                    <ul className="space-y-1.5 list-disc pl-4 text-xs text-[#4B5563]">
+                      <li><strong className="text-[#111827]">100% Genuine Silicon:</strong> Direct procurement from authorized franchised distributors and verified manufacturers. Zero gray market stock.</li>
+                      <li><strong className="text-[#111827]">Same-Day Dispatch:</strong> Orders placed before 2:00 PM IST ship on the exact same business day from our Hyderabad central hub.</li>
+                      <li><strong className="text-[#111827]">GST Input Tax Credit:</strong> Transparent B2B invoicing with full 18% ITC breakdown on every order.</li>
+                      <li><strong className="text-[#111827]">Integrated Lab Services:</strong> Rapid multi-layer PCB prototype manufacturing and precision 3D printing desk under one roof.</li>
+                    </ul>
+                  </div>
+                  <div className="text-[11px] text-[#786F64] border-t border-neutral-100 pt-3">
+                    <strong>Operating Facility:</strong> Partsly Technologies Pvt Ltd, Plot 14, Hi-Tech City Road, Madhapur, Hyderabad, Telangana 500081, India.
+                  </div>
+                </div>
+              )}
+
+              {activeDoc === "contact" && (
+                <div className="space-y-4">
+                  <p className="text-xs text-[#4B5563]">
+                    Our hardware engineering and customer fulfillment desk is ready to assist with orders, BOM sourcing, and technical inquiries.
+                  </p>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
+                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>Email Support</span>
+                      </div>
+                      <p className="font-mono text-xs font-bold text-[#111827]">support@partsly.in</p>
+                      <p className="text-[11px] text-[#786F64]">Orders &amp; Billing: orders@partsly.in</p>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
+                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
+                        <Phone className="w-3.5 h-3.5" />
+                        <span>Hotline / WhatsApp</span>
+                      </div>
+                      <p className="font-mono text-xs font-bold text-[#111827]">+91 70326 35858</p>
+                      <p className="text-[11px] text-[#786F64]">Direct engineering dispatch desk</p>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
+                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
+                        <Clock className="w-3.5 h-3.5" />
+                        <span>Operating Hours</span>
+                      </div>
+                      <p className="text-xs font-bold text-[#111827]">Mon &ndash; Sat: 9:00 AM &ndash; 7:00 PM IST</p>
+                      <p className="text-[11px] text-[#786F64]">Ticket SLA: &lt; 2 hours during business hours</p>
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
+                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Fulfillment Center</span>
+                      </div>
+                      <p className="text-xs font-bold text-[#111827]">Madhapur, Hyderabad</p>
+                      <p className="text-[11px] text-[#786F64]">Plot 14, Hi-Tech City Road, 500081</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {activeDoc === "shipping" && (
+                <div className="space-y-3.5">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      1. Same-Day Dispatch Commitment
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      All in-stock component orders placed before <strong>2:00 PM IST</strong> (Monday through Saturday) are verified, ESD-shielded, and handed over to express courier partners on the same day. Orders placed after 2:00 PM dispatch the next business day.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      2. Express Delivery SLAs
+                    </h4>
+                    <ul className="list-disc pl-4 text-xs text-[#4B5563] space-y-1">
+                      <li><strong>Metro Cities (1&ndash;2 Business Days):</strong> Bengaluru, Hyderabad, Mumbai, Delhi-NCR, Chennai, Pune.</li>
+                      <li><strong>Rest of India (2&ndash;4 Business Days):</strong> Tier-2/Tier-3 cities and regional hardware clusters.</li>
+                    </ul>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      3. Shipping Charges &amp; Free Tier
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Orders totaling <strong>&ge; &#8377;999</strong> receive <strong>FREE Priority Express Shipping</strong>. Orders below &#8377;999 are charged a nominal flat fee of &#8377;60 nationwide.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      4. Anti-Static ESD Protection
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      All microcontrollers, sensitive ICs, and MOSFETs are packaged in metallized shielding anti-static ESD bags with silica gel desiccants to guarantee 100% factory silicon integrity upon arrival.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeDoc === "returns" && (
+                <div className="space-y-3.5">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      1. 7-Day Silicon Replacement Guarantee
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      If any component arrives dead-on-arrival (DOA), mechanically damaged in transit, or defective, contact us within <strong>7 days of delivery</strong> at <span className="font-mono font-bold text-[#111827]">orders@partsly.in</span> with your Order ID and photo/video proof. We will dispatch an immediate replacement or issue a full refund.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      2. Pre-Dispatch Order Cancellation
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Standard catalog orders can be cancelled with a <strong>100% full refund</strong> at any time prior to status moving to &quot;Dispatched&quot;.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      3. Refund Timeline
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Approved refunds are initiated immediately and credited back to the original payment source (UPI, Credit/Debit Card, NetBanking) within <strong>5 to 7 business days</strong> via our Razorpay payment gateway.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      4. Custom Fabrication Exception
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Custom PCB fabrication and custom 3D printing orders cannot be cancelled or refunded once Gerber CAM verification or physical print extrusion has begun, due to custom tooling and material commitment.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeDoc === "privacy" && (
+                <div className="space-y-3.5">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      1. Data Protection Commitment
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Partsly Technologies Pvt Ltd complies strictly with the Digital Personal Data Protection (DPDP) Act 2023 and the Indian Information Technology Act 2000. We collect only essential contact and delivery details to fulfill your orders and GST tax invoices.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      2. CAD &amp; Gerber Confidentiality
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      All customer proprietary files &mdash; including PCB Gerber archives, CAD STEP/STL 3D models, and BOM spreadsheets &mdash; are treated under strict commercial non-disclosure. We never share, sell, or reuse customer hardware designs.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      3. Payment Security &amp; Encryption
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      All payment transactions are processed through Razorpay with 256-bit AES encryption. Partsly does NOT store credit/debit card CVVs, PINs, or net banking passwords.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      4. Zero Third-Party Selling
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      We do not sell, rent, or trade customer contact details or purchase histories to any third-party marketing organizations.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {activeDoc === "terms" && (
+                <div className="space-y-3.5">
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      1. Platform Operator
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      This platform is operated by <strong>Partsly Technologies Pvt Ltd</strong>, Hyderabad, Telangana, India. By accessing our services or placing orders, you agree to these commercial terms.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      2. Commercial Pricing &amp; GST Invoicing
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      All catalog prices are denominated in Indian Rupees (INR) and include GST where specified. A formal Tax Invoice bearing our GSTIN and showing the exact 18% Input Tax Credit (ITC) breakdown is provided with every dispatch.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      3. Component Warranty &amp; Authenticity
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Partsly warrants that all semiconductor ICs, passives, and development boards supplied are 100% authentic and sourced from authorized franchised channels. Warranty covers manufacturing defects under standard operating conditions.
+                    </p>
+                  </div>
+
+                  <div className="space-y-1">
+                    <h4 className="font-bold text-xs text-[#111827] uppercase tracking-wider font-['Space_Grotesk']">
+                      4. Limitation of Liability &amp; Jurisdiction
+                    </h4>
+                    <p className="text-xs text-[#4B5563]">
+                      Components are intended for engineering prototyping, R&amp;D, and commercial electronic assembly. Partsly shall not be liable for damage resulting from over-voltage, reverse polarity, or ESD handling errors. Any legal disputes are subject to the exclusive jurisdiction of courts in Hyderabad, Telangana.
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Modal Footer */}
+            <div className="px-5 sm:px-7 py-3.5 border-t border-neutral-100 bg-[#FAF7F2] flex items-center justify-between">
+              <span className="text-[11px] text-[#786F64]">
+                Need immediate help? Call <span className="font-mono font-bold text-[#111827]">+91 70326 35858</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveDoc(null)}
+                className="px-4 py-1.5 rounded-xl bg-[#FF6A00] hover:bg-[#E05C00] text-white text-xs font-['Space_Grotesk'] font-bold cursor-pointer transition-colors shadow-sm"
+              >
+                Close Document
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showDevModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-200">
           <div className="bg-white rounded-3xl p-6 sm:p-8 max-w-sm w-full border border-neutral-200 shadow-2xl space-y-4">

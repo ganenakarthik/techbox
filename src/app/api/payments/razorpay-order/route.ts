@@ -12,7 +12,7 @@ import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `payment_order:${clientIp}`,
       limit: 20,
       windowMs: 5 * 60 * 1000,

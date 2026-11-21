@@ -43,7 +43,7 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
         {/* Left: Thumbnail + Title + Brand/Stock */}
         <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0 flex-1">
           {/* Product Thumbnail */}
-          <div className="w-10 h-10 sm:w-12 sm:h-12 min-w-[40px] min-h-[40px] sm:min-w-[48px] sm:min-h-[48px] rounded-xl bg-white border border-[#171717]/10 p-1 flex items-center justify-center flex-shrink-0 shadow-2xs overflow-hidden">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 min-w-[40px] min-h-[40px] sm:min-w-[48px] sm:min-h-[48px] rounded-[16px] bg-white border border-[#171717]/10 p-1 flex items-center justify-center flex-shrink-0 shadow-2xs overflow-hidden">
             {product.image ? (
               <img
                 src={product.image}
@@ -59,7 +59,7 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
           {/* Product Name & Brand/Stock Badges */}
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5">
-              <span className="text-[9px] sm:text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] bg-[#FFF0E4] px-1.5 py-0.5 rounded border border-[#FF6A00]/20 flex-shrink-0 truncate max-w-[120px] sm:max-w-none">
+              <span className="text-[9px] sm:text-[10px] font-sans font-extrabold uppercase tracking-wider text-[#FF6B35] bg-[#FFF0E4] px-1.5 py-0.5 rounded border border-[#FF6B35]/20 flex-shrink-0 truncate max-w-[120px] sm:max-w-none">
                 {product.manufacturer}
               </span>
               <span className="hidden sm:inline-flex text-[10px] font-mono font-medium text-[#737373]">
@@ -67,11 +67,11 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
               </span>
             </div>
 
-            <h3 className="text-xs sm:text-sm font-heading font-black text-[#171717] truncate leading-tight">
+            <h3 className="text-xs sm:text-sm font-sans font-bold text-[#171717] truncate leading-tight">
               {product.name}
             </h3>
 
-            <div className="flex items-center gap-2 text-[10px] font-heading font-bold mt-0.5">
+            <div className="flex items-center gap-2 text-[10px] font-sans font-bold mt-0.5">
               {isInStock ? (
                 <span className="text-emerald-700 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
@@ -84,39 +84,42 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
           </div>
         </div>
 
-        {/* Right: Price + Quantity Stepper + Add to Cart CTA */}
+        {/* Right: Price + Shipping Note + Quantity Stepper + Add to Cart CTA */}
         <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-          {/* Price */}
+          {/* Price & Free Shipping Note */}
           <div className="text-right">
-            <div className="font-heading font-black text-sm sm:text-lg md:text-xl text-[#FF6A00] tabular-nums leading-none">
-              ₹{(product.price * qty).toLocaleString("en-IN")}
+            <div className="flex items-baseline justify-end gap-1.5">
+              <span className="font-sans font-black text-sm sm:text-lg md:text-xl text-[#FF6B35] tabular-nums leading-none">
+                ₹{(product.price * qty).toLocaleString("en-IN")}
+              </span>
+              <span className="hidden sm:inline text-[11px] text-neutral-500 font-sans">
+                &bull; {product.price * qty >= 999 ? "Free shipping" : "Free shipping over ₹999"}
+              </span>
             </div>
-            {qty > 1 && (
-              <div className="text-[9px] sm:text-[10px] text-[#737373] font-mono mt-0.5">
-                ₹{product.price.toLocaleString("en-IN")} ea
-              </div>
-            )}
+            <div className="text-[9px] sm:text-[10px] text-[#737373] font-mono mt-0.5">
+              {qty > 1 ? `₹${product.price.toLocaleString("en-IN")} ea` : (product.price * qty >= 999 ? "Free shipping unlocked" : "Free shipping over ₹999")}
+            </div>
           </div>
 
           {/* Compact Quantity Stepper */}
-          <div className="flex items-center bg-[#FAF8F5] rounded-full border border-[#171717]/10 p-0.5 sm:p-1 shadow-inner">
+          <div className="flex items-center bg-[#FAF8F5] rounded-[16px] border border-[#171717]/10 p-0.5 sm:p-1 shadow-inner">
             <button
               type="button"
               onClick={() => onQtyChange(Math.max(1, qty - 1))}
               disabled={!isInStock || qty <= 1}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-40 font-heading font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-90"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6B35] disabled:opacity-40 font-sans font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-90"
               aria-label="Decrease quantity"
             >
               −
             </button>
-            <span className="w-6 sm:w-8 text-center font-heading font-extrabold text-xs sm:text-sm text-[#171717] tabular-nums inline-flex items-center justify-center">
+            <span className="w-6 sm:w-8 text-center font-sans font-bold text-xs sm:text-sm text-[#171717] tabular-nums inline-flex items-center justify-center">
               <RollingNumber value={qty} />
             </span>
             <button
               type="button"
               onClick={() => onQtyChange(Math.min(maxQty, qty + 1))}
               disabled={!isInStock || qty >= maxQty}
-              className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6A00] disabled:opacity-40 font-heading font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-90"
+              className="w-6 h-6 sm:w-7 sm:h-7 rounded-xl bg-white text-[#171717] hover:bg-[#FFF0E4] hover:text-[#FF6B35] disabled:opacity-40 font-sans font-extrabold text-xs flex items-center justify-center transition-all cursor-pointer shadow-2xs active:scale-90"
               aria-label="Increase quantity"
             >
               +
@@ -129,11 +132,11 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
             data-testid="sticky-add-to-cart"
             onClick={onAddToCart}
             disabled={!isInStock}
-            className={`px-3 sm:px-5 py-2 sm:py-2.5 rounded-xl font-heading text-xs sm:text-sm font-extrabold transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 ${
+            className={`px-4 sm:px-6 py-2.5 sm:py-3 rounded-[16px] font-sans text-xs sm:text-sm font-bold transition-all duration-200 flex items-center gap-1.5 cursor-pointer shadow-sm active:scale-95 ${
               isAdded
                 ? "bg-emerald-600 text-white shadow-emerald-500/30 animate-btn-success"
                 : isInStock
-                ? "bg-[#FF6A00] hover:bg-[#E65F00] text-white shadow-[0_4px_16px_rgba(255,106,0,0.3)] hover:shadow-[0_6px_20px_rgba(255,106,0,0.4)]"
+                ? "bg-[#FF6B35] hover:bg-[#E55A27] text-white shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_20px_rgba(255,107,53,0.4)]"
                 : "bg-[#E2E8F0] text-[#94A3B8] cursor-not-allowed"
             }`}
             title={isInStock ? `Add ${qty} × ${product.name} to cart` : "Out of stock"}

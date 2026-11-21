@@ -23,6 +23,7 @@ import {
   renderOrderPaidHtml,
 } from "@/lib/email";
 import { processOutboxBatch } from "@/lib/outboxWorker";
+import * as rateLimit from "@/lib/rateLimit";
 import { POST as createRazorpayOrder } from "@/app/api/payments/razorpay-order/route";
 import { POST as expireUnpaidPOST } from "@/app/api/orders/expire-unpaid/route";
 import { POST as handleRazorpayWebhook } from "@/app/api/webhooks/razorpay/route";
@@ -53,6 +54,14 @@ describe("Partsly — Production Hardening Implementation Directive Suite", () =
         (process.env as any).NODE_ENV = "production";
         delete process.env.RAZORPAY_KEY_ID;
         delete process.env.RAZORPAY_KEY_SECRET;
+        vi.spyOn(rateLimit, "checkRateLimit").mockResolvedValue({
+          success: true,
+          allowed: true,
+          limit: 100,
+          remaining: 99,
+          resetMs: 60000,
+          source: "memory",
+        });
 
         const req = new Request("http://localhost:3000/api/payments/razorpay-order", {
           method: "POST",

@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
 import { getOrderByIdFromDB, cancelOrderInDB, createRefundInDB, createOutboxEventInDB } from "@/lib/neon";
-import { requireAuth } from "@/lib/auth";
+import { requireAuth, getSessionUser } from "@/lib/auth";
 import { getClientIp, checkRateLimit, createRateLimitResponse } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
+import { verifyGuestTrackingToken, revokeGuestTrackingToken } from "@/lib/guestPrivacy";
 
 export async function POST(
   request: Request,
   props: { params: Promise<{ id: string }> }
 ) {
   const clientIp = getClientIp(request);
-  const rateLimit = checkRateLimit({
+  const rateLimit = await checkRateLimit({
     key: `cancel_order:${clientIp}`,
     limit: 10,
     windowMs: 5 * 60 * 1000,
@@ -51,16 +52,34 @@ export async function POST(
       );
     }
 
-    // 2. IDOR Prevention & Verification: Owner, Admin, or Matching Guest Billing Email
+    // 2. IDOR Prevention & Verification: Owner, Admin, or Matching Guest with Cryptographic Token
     let isOwner = false;
     let actorEmail: string | null = null;
     let actorId: string | null = null;
     let isAdmin = false;
 
+    const guestToken =
+      body.token ||
+      new URL(request.url).searchParams.get("token") ||
+      request.headers.get("x-guest-tracking-token");
+
     if (guestEmail && order.email && order.email.toLowerCase() === guestEmail) {
-      isOwner = true;
-      actorEmail = order.email;
-      actorId = "GUEST_VERIFIED";
+      if (guestToken && verifyGuestTrackingToken(guestToken, order.id, order.email).valid) {
+        isOwner = true;
+        actorEmail = order.email;
+        actorId = "GUEST_VERIFIED";
+      } else {
+        await recordSecurityEvent({
+          eventType: "INVALID_TRACKING_TOKEN",
+          actorEmail: guestEmail,
+          actorId: "GUEST_CANCELLATION_REJECTED",
+          targetUserId: order.userId || null,
+          ip: clientIp,
+          details: "Guest cancellation rejected: Missing or invalid cryptographic tracking token",
+          severity: "HIGH",
+          metadata: { orderId },
+        });
+      }
     } else {
       const { session, errorResponse } = await requireAuth(request);
       if (errorResponse) return errorResponse;
@@ -69,6 +88,7 @@ export async function POST(
       isAdmin = !!session.isAdmin;
       isOwner =
         (order.email && session.user.email && order.email.toLowerCase() === session.user.email.toLowerCase()) ||
+        (order.userId && order.userId === session.user.id) ||
         session.isAdmin;
     }
 
@@ -159,6 +179,9 @@ export async function POST(
       severity: "LOW",
       metadata: { orderId, reason },
     });
+
+    // Revoke guest tracking token upon cancellation to prevent post-cancellation replay
+    revokeGuestTrackingToken(order.id, "Order cancelled");
 
     return NextResponse.json({
       success: true,

@@ -8,7 +8,7 @@ import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `rex:${clientIp}`,
       limit: 25,
       windowMs: 60 * 1000, // 25 queries per minute per IP

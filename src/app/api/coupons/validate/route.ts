@@ -62,7 +62,7 @@ const DEFAULT_COUPONS: Record<string, CouponRule> = {
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `coupon_validate:${clientIp}`,
       limit: 15,
       windowMs: 5 * 60 * 1000,

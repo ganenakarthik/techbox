@@ -7,7 +7,7 @@ import { checkRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   try {
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `login:${clientIp}`,
       limit: 10,
       windowMs: 5 * 60 * 1000, // 10 attempts per 5 minutes per IP
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     }
 
     // Account-level Brute Force Rate Limiting (Stops targeted password attacks)
-    const accountRateLimit = checkRateLimit({
+    const accountRateLimit = await checkRateLimit({
       key: `login_account:${identifier}`,
       limit: 5,
       windowMs: 5 * 60 * 1000, // 5 attempts per account per 5 minutes

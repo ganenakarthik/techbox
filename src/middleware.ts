@@ -1,7 +1,58 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSignedBypassToken, verifySignedBypassToken } from "@/lib/bypass";
 
+export function generateCspWithNonce(): { nonce: string; csp: string } {
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  const nonce = btoa(String.fromCharCode(...bytes));
+  const isDev = process.env.NODE_ENV === "development";
+  const scriptSrc = isDev
+    ? `'self' 'unsafe-eval' 'nonce-${nonce}' https://checkout.razorpay.com https://accounts.google.com`
+    : `'self' 'nonce-${nonce}' https://checkout.razorpay.com https://accounts.google.com`;
+
+  const csp = `
+    default-src 'self';
+    script-src ${scriptSrc};
+    style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+    font-src 'self' https://fonts.gstatic.com data:;
+    img-src 'self' data: blob: https:;
+    connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.neon.tech https://*.google.com https://*.ingest.sentry.io https://*.sentry.io;
+    frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
+    frame-ancestors 'none';
+    object-src 'none';
+    base-uri 'self';
+  `.replace(/\s{2,}/g, " ").trim();
+
+  return { nonce, csp };
+}
+
 export async function middleware(req: NextRequest) {
+  const { nonce, csp } = generateCspWithNonce();
+  const requestHeaders = new Headers(req.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", csp);
+
+  const createNext = () => {
+    const res = NextResponse.next({
+      request: {
+        headers: requestHeaders,
+      },
+    });
+    res.headers.set("Content-Security-Policy", csp);
+    res.headers.set("x-nonce", nonce);
+    return res;
+  };
+
+  const applyCsp = (res: NextResponse) => {
+    res.headers.set("Content-Security-Policy", csp);
+    res.headers.set("x-nonce", nonce);
+    return res;
+  };
+
   const { pathname, searchParams } = req.nextUrl;
 
   // 0. Re-lock / Exit Preview (?lock=true or ?logout=true)
@@ -11,7 +62,7 @@ export async function middleware(req: NextRequest) {
     url.searchParams.delete("lock");
     url.searchParams.delete("logout");
     url.pathname = "/maintenance";
-    const response = NextResponse.redirect(url);
+    const response = applyCsp(NextResponse.redirect(url));
     response.cookies.set("partsly_dev_bypass", "", {
       path: "/",
       maxAge: 0,
@@ -40,7 +91,7 @@ export async function middleware(req: NextRequest) {
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");
     url.pathname = "/";
-    const response = NextResponse.redirect(url);
+    const response = applyCsp(NextResponse.redirect(url));
     const signedToken = await createSignedBypassToken();
     response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
@@ -54,7 +105,7 @@ export async function middleware(req: NextRequest) {
 
   // 1.5 Service legacy URL redirects (/services/pcb -> /pcb, /services/3d-printing -> /3d-printing)
   if (pathname === "/services/pcb" || pathname === "/services/pcb/") {
-    return NextResponse.redirect(new URL("/pcb", req.url), 301);
+    return applyCsp(NextResponse.redirect(new URL("/pcb", req.url), 301));
   }
   if (
     pathname === "/services/3d-printing" ||
@@ -62,10 +113,10 @@ export async function middleware(req: NextRequest) {
     pathname === "/services/3dprinting" ||
     pathname === "/services/3dprinting/"
   ) {
-    return NextResponse.redirect(new URL("/3d-printing", req.url), 301);
+    return applyCsp(NextResponse.redirect(new URL("/3d-printing", req.url), 301));
   }
   if (pathname === "/services/sourcing" || pathname === "/services/sourcing/") {
-    return NextResponse.redirect(new URL("/sourcing", req.url), 301);
+    return applyCsp(NextResponse.redirect(new URL("/sourcing", req.url), 301));
   }
   if (
     pathname === "/services/build" ||
@@ -73,47 +124,14 @@ export async function middleware(req: NextRequest) {
     pathname === "/services" ||
     pathname === "/services/"
   ) {
-    return NextResponse.redirect(new URL("/build", req.url), 301);
+    return applyCsp(NextResponse.redirect(new URL("/build", req.url), 301));
   }
 
-  // 2. Public legal, compliance, service, and asset paths that MUST ALWAYS remain publicly accessible
-  // Essential so customers, payment gateway reviewers (Razorpay/PayU) and search engines can inspect services & disclosures
-  const isPublicLegalOrAsset =
-    pathname === "/build" ||
-    pathname.startsWith("/build/") ||
-    pathname === "/pcb" ||
-    pathname.startsWith("/pcb/") ||
-    pathname === "/3d-printing" ||
-    pathname.startsWith("/3d-printing/") ||
-    pathname === "/sourcing" ||
-    pathname.startsWith("/sourcing/") ||
-    pathname === "/catalog" ||
-    pathname.startsWith("/catalog/") ||
-    pathname.startsWith("/product/") ||
-    pathname === "/orders" ||
-    pathname.startsWith("/orders/") ||
-    pathname === "/projects" ||
-    pathname.startsWith("/projects/") ||
-    pathname === "/privacy" ||
-    pathname.startsWith("/privacy/") ||
-    pathname === "/terms" ||
-    pathname.startsWith("/terms/") ||
-    pathname === "/returns" ||
-    pathname.startsWith("/returns/") ||
-    pathname === "/shipping" ||
-    pathname.startsWith("/shipping/") ||
-    pathname === "/contact" ||
-    pathname.startsWith("/contact/") ||
-    pathname === "/about" ||
-    pathname.startsWith("/about/") ||
+  // 2. Technical System Assets & Webhooks that must always pass through
+  const isSystemAssetOrWebhook =
     pathname.startsWith("/_next") ||
-    pathname === "/api/health" ||
-    pathname.startsWith("/api/bypass") ||
-    pathname.startsWith("/api/auth") ||
-    pathname.startsWith("/api/webhooks") ||
-    pathname.startsWith("/api/cron") ||
-    pathname === "/api/orders/expire-unpaid" ||
-    pathname.startsWith("/api/waitlist") ||
+    pathname.startsWith("/brand") ||
+    pathname.startsWith("/products") ||
     pathname === "/favicon.ico" ||
     pathname === "/favicon.png" ||
     pathname === "/apple-touch-icon.png" ||
@@ -122,17 +140,20 @@ export async function middleware(req: NextRequest) {
     pathname === "/pa-logo.png" ||
     pathname === "/og-image.png" ||
     pathname === "/hero-team.jpg" ||
-    pathname.startsWith("/brand") ||
-    pathname.startsWith("/products") ||
     pathname === "/robots.txt" ||
-    pathname === "/sitemap.xml";
+    pathname === "/sitemap.xml" ||
+    pathname === "/api/health" ||
+    pathname.startsWith("/api/bypass") ||
+    pathname.startsWith("/api/webhooks") ||
+    pathname.startsWith("/api/cron") ||
+    pathname === "/api/orders/expire-unpaid";
 
-  if (isPublicLegalOrAsset) {
-    return NextResponse.next();
+  if (isSystemAssetOrWebhook) {
+    return createNext();
   }
 
-  // 3. Maintenance Mode Gate (Fail-safe enforcement)
-  // In production, the site is closed (maintenance on) by default if MAINTENANCE_MODE is missing.
+  // 3. Maintenance Mode Gate (Fail-safe lockdown enforcement)
+  // In production, the site is closed (maintenance on) by default if MAINTENANCE_MODE is missing/unset.
   // It opens to the public ONLY when MAINTENANCE_MODE is explicitly set to "false".
   // In development and test environments, it remains open unless MAINTENANCE_MODE is explicitly "true".
   const isMaintenanceActive =
@@ -140,32 +161,65 @@ export async function middleware(req: NextRequest) {
       ? process.env.MAINTENANCE_MODE !== "false"
       : process.env.MAINTENANCE_MODE === "true";
 
-  if (!isMaintenanceActive) {
-    return NextResponse.next();
+  if (isMaintenanceActive) {
+    // 3a. Staff Bypass Verification (Cookie with cryptographic HMAC-SHA256 signature or authenticated session)
+    const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
+    const sessionCookie = req.cookies.get("partsly_session")?.value;
+    const isBypassValid = devBypassCookie ? await verifySignedBypassToken(devBypassCookie) : false;
+
+    if (isBypassValid || sessionCookie) {
+      return createNext();
+    }
+
+    // 3b. Serve maintenance page itself with 503 + noindex
+    if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
+      const response = createNext();
+      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+      response.headers.set("Retry-After", "86400");
+      return response;
+    }
+
+    // 3c. Social Preview Crawler Passthrough (WhatsApp, Twitter/X, Telegram, LinkedIn, Slack)
+    // Allows social crawlers to inspect <head> Open Graph meta tags so shared link previews render rich cards
+    const userAgent = (req.headers.get("user-agent") || "").toLowerCase();
+    const isSocialCrawler =
+      userAgent.includes("facebookexternalhit") ||
+      userAgent.includes("whatsapp") ||
+      userAgent.includes("twitterbot") ||
+      userAgent.includes("telegrambot") ||
+      userAgent.includes("linkedinbot") ||
+      userAgent.includes("slackbot");
+
+    if (isSocialCrawler && (pathname === "/" || pathname.startsWith("/product/"))) {
+      return createNext();
+    }
+
+    // 3d. Statutory Legal Disclosures & Support Desk (Strictly rendered within isolated maintenance sandbox)
+    // Preserves requested URL for payment gateway reviewers (Razorpay/PayU) while preventing store shell leakage
+    const isStatutoryLegalOnly =
+      pathname === "/privacy" ||
+      pathname === "/terms" ||
+      pathname === "/returns" ||
+      pathname === "/shipping" ||
+      pathname === "/contact" ||
+      pathname === "/about";
+
+    if (isStatutoryLegalOnly) {
+      const rewriteUrl = req.nextUrl.clone();
+      rewriteUrl.pathname = "/maintenance";
+      rewriteUrl.searchParams.set("doc", pathname.replace("/", ""));
+      return applyCsp(NextResponse.rewrite(rewriteUrl));
+    }
+
+    // 3d. COMPLETE STORE LOCKDOWN: Redirect all unauthenticated public visitors
+    // Covers /catalog, /product/*, /cart, /pcb, /3d-printing, /orders, /sourcing, /build, etc.
+    const maintenanceUrl = req.nextUrl.clone();
+    maintenanceUrl.pathname = "/maintenance";
+    return applyCsp(NextResponse.redirect(maintenanceUrl));
   }
 
-  // 4. When maintenance mode is active, allow staff with valid bypass cookie or verified session
-  const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
-  const sessionCookie = req.cookies.get("partsly_session")?.value;
-
-  const isBypassValid = devBypassCookie ? await verifySignedBypassToken(devBypassCookie) : false;
-
-  if (isBypassValid || sessionCookie) {
-    return NextResponse.next();
-  }
-
-  // If already navigating to /maintenance explicitly, serve with 503 + noindex
-  if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
-    const response = NextResponse.next();
-    response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-    response.headers.set("Retry-After", "86400");
-    return response;
-  }
-
-  // 4. Default: Redirect all unauthenticated public visitors to /maintenance
-  const maintenanceUrl = req.nextUrl.clone();
-  maintenanceUrl.pathname = "/maintenance";
-  return NextResponse.redirect(maintenanceUrl);
+  // 4. Normal Public Store Mode (When MAINTENANCE_MODE === "false")
+  return createNext();
 }
 
 export const config = {

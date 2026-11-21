@@ -76,7 +76,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200 select-none overflow-y-auto"
+      className="fixed inset-0 z-[150] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-md animate-in fade-in duration-200 select-none overflow-y-auto"
     >
       <div
         onClick={(e) => e.stopPropagation()}

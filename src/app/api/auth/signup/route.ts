@@ -8,7 +8,7 @@ import { sendEmailVerificationEmail } from "@/lib/email";
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   try {
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `signup:${clientIp}`,
       limit: 5,
       windowMs: 10 * 60 * 1000, // 5 signups per 10 minutes per IP

@@ -7,7 +7,7 @@ export async function POST(req: Request) {
   const clientIp = getClientIp(req);
 
   try {
-    const rateLimit = checkRateLimit({
+    const rateLimit = await checkRateLimit({
       key: `reset-pw:${clientIp}`,
       limit: 10,
       windowMs: 15 * 60 * 1000,

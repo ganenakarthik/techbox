@@ -31,9 +31,15 @@ export const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* 1. Brand Column (Col 4) */}
           <div className="lg:col-span-4 space-y-4">
-            <Link href="/" className="inline-flex select-none">
-              <PartslyLogo />
-            </Link>
+            <div className="flex flex-col items-start gap-3">
+              <Link href="/" className="inline-flex select-none">
+                <PartslyLogo />
+              </Link>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[16px] bg-white border border-[#E5E7EB] text-[12px] font-sans text-[#525252] shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35]" />
+                <span>India&apos;s Hardware Procurement &amp; Rapid Fabrication Desk</span>
+              </div>
+            </div>
 
             <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-sm font-sans">
               India&apos;s dedicated engineering hardware marketplace. Maker-grade microcontrollers, essential sensors, precision motors, rapid custom PCB fabrication, and tracked courier dispatch across India.

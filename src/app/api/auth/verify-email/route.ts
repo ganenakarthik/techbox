@@ -6,7 +6,7 @@ import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rate
 async function handleVerification(req: Request, token: string) {
   const clientIp = getClientIp(req);
 
-  const rateLimit = checkRateLimit({
+  const rateLimit = await checkRateLimit({
     key: `verify-email:${clientIp}`,
     limit: 15,
     windowMs: 15 * 60 * 1000,
