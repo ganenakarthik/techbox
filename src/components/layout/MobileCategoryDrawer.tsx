@@ -180,13 +180,13 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
       role="dialog"
       aria-label="Mobile Navigation Drawer"
       onClick={onClose}
-      className="fixed inset-0 z-50 flex justify-start bg-black/50 backdrop-blur-xs select-none animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex justify-start bg-black/65 backdrop-blur-sm select-none animate-in fade-in duration-200"
     >
       {/* Sliding Drawer Container */}
       <div
         data-testid="mobile-category-drawer-panel"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[85vw] max-w-[340px] h-full bg-white flex flex-col justify-between border-r border-[#171717]/10 shadow-[0_0_50px_rgba(0,0,0,0.18)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
+        className="relative w-[88vw] max-w-[360px] h-[100dvh] bg-white flex flex-col justify-between border-r border-[#171717]/10 shadow-[0_0_50px_rgba(0,0,0,0.22)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
       >
         {/* Soft Ambient Glow Halo at top */}
         <div className="pointer-events-none absolute -top-8 left-0 right-0 h-32 bg-gradient-to-b from-[#FFF0E4] to-transparent opacity-80" />
@@ -223,7 +223,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER BODY (SCROLLABLE)                                          */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex-1 overflow-y-auto px-4 py-4 space-y-4">
+        <div className="relative z-10 flex-1 overflow-y-auto no-scrollbar px-4 py-4 space-y-4">
           {/* LEVEL 1: ALL DEPARTMENTS LIST */}
           {activeDepartment === null && (
             <div className="space-y-4 animate-in fade-in duration-200">

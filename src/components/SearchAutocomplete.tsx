@@ -4,10 +4,11 @@ import React, { useState, useEffect, useRef, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import { Search, X, Check, ShoppingCart, ArrowRight, Sparkles, Cpu, Clock, History } from "lucide-react";
+import { Search, X, Check, ShoppingCart, ArrowRight, Sparkles, Cpu, Clock, History, Mic } from "lucide-react";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { searchComponents } from "@/lib/search";
 import { useCart } from "@/context/CartContext";
+import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
 const TRENDING_SEARCHES = [
   "ESP32",
@@ -52,6 +53,21 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+
+  // Voice Search Hook for quick speech queries
+  const {
+    isListening,
+    errorMessage: voiceError,
+    toggleListening,
+  } = useVoiceSearch({
+    onResult: (transcript) => {
+      setQuery(transcript);
+      saveRecentSearch(transcript);
+      setSelectedIndex(-1);
+      setIsOpen(true);
+      inputRef.current?.focus();
+    },
+  });
 
   // Load recent searches from localStorage
   useEffect(() => {
@@ -284,6 +300,21 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             <span>K</span>
           </div>
         )}
+
+        {/* Voice Search (Mic) Button */}
+        <button
+          type="button"
+          onClick={toggleListening}
+          aria-label={isListening ? "Stop voice search" : "Search components with voice"}
+          title={isListening ? "Listening... Click to stop" : "Search by voice (e.g. 'ESP32')"}
+          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all cursor-pointer flex-shrink-0 ${
+            isListening
+              ? "text-[#FF6A00] bg-[#FFF0E4] ring-2 ring-[#FF6A00] animate-pulse"
+              : "text-[#737373] hover:text-[#FF6A00] hover:bg-[#FFF0E4]"
+          }`}
+        >
+          <Mic className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isListening ? "animate-bounce" : ""}`} />
+        </button>
 
         {/* Action Button */}
         <button

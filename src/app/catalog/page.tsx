@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, Suspense } from "react";
+import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
@@ -11,7 +11,19 @@ import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 import { decodeHtmlEntities } from "@/lib/sanitize";
-import { Eye, ShoppingCart, Check, SlidersHorizontal, LayoutGrid, List, PackageOpen, Zap } from "lucide-react";
+import {
+  Eye,
+  ShoppingCart,
+  Check,
+  SlidersHorizontal,
+  LayoutGrid,
+  List,
+  PackageOpen,
+  Zap,
+  ChevronDown,
+  ArrowUpDown,
+  Sparkles,
+} from "lucide-react";
 
 const CATEGORIES_LIST = [
   "All Categories",
@@ -40,6 +52,13 @@ const BRANDS_LIST = [
   "Maxim Integrated",
 ];
 
+const SORT_OPTIONS = [
+  { value: "popular", label: "Featured / Most Popular" },
+  { value: "price-asc", label: "Price: Low to High" },
+  { value: "price-desc", label: "Price: High to Low" },
+  { value: "rating", label: "Highest Customer Rating" },
+];
+
 function CatalogContent() {
   const searchParams = useSearchParams();
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
@@ -62,11 +81,33 @@ function CatalogContent() {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("popular");
+  const [isSortOpen, setIsSortOpen] = useState(false);
+  const sortRef = useRef<HTMLDivElement>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
+
+  // Click outside and Escape dismiss listener for sort popover
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (sortRef.current && !sortRef.current.contains(e.target as Node)) {
+        setIsSortOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsSortOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
 
   // Sync with searchParams if URL changes
   useEffect(() => {
@@ -470,18 +511,63 @@ function CatalogContent() {
 
               {/* Sort Dropdown & View Mode */}
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2 text-xs font-heading">
+                {/* Custom Elegant Sort Dropdown Popover */}
+                <div ref={sortRef} className="relative flex items-center gap-2 text-xs font-heading">
                   <span className="text-[#737373] hidden sm:inline">Sort by:</span>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => setSortBy(e.target.value)}
-                    className="border border-[#171717]/10 rounded-xl px-3 py-2 text-xs font-heading font-semibold text-[#171717] bg-white focus:outline-none focus:border-[#FF6A00] cursor-pointer shadow-2xs"
+                  <button
+                    type="button"
+                    onClick={() => setIsSortOpen((prev) => !prev)}
+                    aria-haspopup="listbox"
+                    aria-expanded={isSortOpen}
+                    data-testid="catalog-sort-button"
+                    className={`flex items-center gap-2 border rounded-xl px-3 py-2 text-xs font-heading font-semibold text-[#171717] bg-white transition-all cursor-pointer shadow-2xs ${
+                      isSortOpen
+                        ? "border-[#FF6A00] ring-2 ring-[#FF6A00]/20 bg-[#FFFBF8]"
+                        : "border-[#171717]/10 hover:border-[#FF6A00]/40"
+                    }`}
                   >
-                    <option value="popular">Featured / Most Popular</option>
-                    <option value="price-asc">Price: Low to High</option>
-                    <option value="price-desc">Price: High to Low</option>
-                    <option value="rating">Highest Customer Rating</option>
-                  </select>
+                    <span>
+                      {SORT_OPTIONS.find((opt) => opt.value === sortBy)?.label || "Featured / Most Popular"}
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[#737373] transition-transform duration-200 ${
+                        isSortOpen ? "rotate-180 text-[#FF6A00]" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {isSortOpen && (
+                    <div
+                      role="listbox"
+                      className="absolute right-0 top-full mt-1.5 w-56 sm:w-60 z-30 bg-white rounded-2xl border border-[#171717]/10 shadow-[0_12px_32px_rgba(0,0,0,0.14)] p-1.5 animate-in fade-in zoom-in-95 duration-150"
+                    >
+                      {SORT_OPTIONS.map((opt) => {
+                        const isSelected = sortBy === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => {
+                              setSortBy(opt.value);
+                              setIsSortOpen(false);
+                            }}
+                            className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-heading transition-all text-left cursor-pointer ${
+                              isSelected
+                                ? "bg-[#FFF0E4] text-[#FF6A00] font-bold"
+                                : "text-[#171717] hover:bg-[#F8F9FA] font-medium"
+                            }`}
+                          >
+                            <span>{opt.label}</span>
+                            {isSelected && (
+                              <Check className="w-4 h-4 text-[#FF6A00] stroke-[2.5] flex-shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
 
                 {/* View Mode Toggle */}

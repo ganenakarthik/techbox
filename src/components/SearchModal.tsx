@@ -20,7 +20,9 @@ import {
   Factory,
   ArrowLeft,
   ArrowRight,
+  Mic,
 } from "lucide-react";
+import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -57,6 +59,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
+
+  // Web Speech Voice Search Hook
+  const {
+    isListening,
+    errorMessage: voiceError,
+    toggleListening,
+    clearError: clearVoiceError,
+  } = useVoiceSearch({
+    onResult: (transcript) => {
+      setQuery(transcript);
+      saveRecentSearch(transcript);
+      setSelectedIndex(-1);
+      inputRef.current?.focus();
+    },
+  });
 
   // Load and save recent searches
   useEffect(() => {
@@ -236,10 +253,26 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                   setSelectedIndex(-1);
                 }}
                 onKeyDown={handleInputKeyDown}
-                className="w-full rounded-2xl border border-[#FF6A00]/25 bg-[#FFFBF8] pl-10 sm:pl-12 pr-20 sm:pr-24 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)] font-sans font-medium transition-all"
+                className="w-full rounded-2xl border border-[#FF6A00]/25 bg-[#FFFBF8] pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)] font-sans font-medium transition-all"
               />
 
-              <div className="absolute right-2.5 flex items-center gap-1">
+              <div className="absolute right-2 sm:right-2.5 flex items-center gap-0.5 sm:gap-1">
+                {/* Voice Search (Mic) Button */}
+                <button
+                  type="button"
+                  onClick={toggleListening}
+                  aria-label={isListening ? "Stop voice search" : "Search components with voice"}
+                  data-testid="search-mic-button"
+                  title={isListening ? "Listening... Click to stop" : "Search by voice (e.g. 'ESP32')"}
+                  className={`p-1.5 sm:p-2 rounded-xl transition-all cursor-pointer ${
+                    isListening
+                      ? "text-[#FF6A00] bg-[#FFF0E4] ring-2 ring-[#FF6A00] animate-pulse shadow-xs"
+                      : "text-[#737373] hover:text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-95"
+                  }`}
+                >
+                  <Mic className={`w-4 h-4 sm:w-4.5 sm:h-4.5 ${isListening ? "animate-bounce" : ""}`} />
+                </button>
+
                 {query && (
                   <button
                     type="button"
@@ -269,6 +302,48 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
               </div>
             </div>
           </form>
+
+          {/* Voice Listening Live Status Pill */}
+          {isListening && (
+            <div
+              data-testid="voice-listening-banner"
+              className="mt-2.5 flex items-center justify-between px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFF0E4] to-[#FFFBF8] border border-[#FF6A00]/30 shadow-2xs animate-in fade-in duration-200"
+            >
+              <div className="flex items-center gap-2">
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6A00] opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF6A00]"></span>
+                </span>
+                <span className="text-xs font-heading font-bold text-[#FF6A00]">
+                  Listening... Speak component name (e.g. &ldquo;ESP32&rdquo;, &ldquo;Arduino&rdquo;, &ldquo;BME280&rdquo;)
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={toggleListening}
+                className="text-[11px] font-heading font-extrabold text-[#737373] hover:text-[#FF6A00] px-2 py-0.5 rounded-md hover:bg-white cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
+
+          {/* Voice Error Banner */}
+          {voiceError && !isListening && (
+            <div
+              data-testid="voice-error-banner"
+              className="mt-2.5 flex items-center justify-between px-3.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-heading text-amber-900 animate-in fade-in duration-200"
+            >
+              <span>{voiceError}</span>
+              <button
+                type="button"
+                onClick={clearVoiceError}
+                className="text-amber-700 hover:text-amber-900 p-0.5 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Scrollable Content: Live Suggestions OR Recent & Popular (Independent Scroll + Keyboard Safe Bottom Padding) */}

@@ -137,4 +137,28 @@ describe("SearchModal Component", () => {
     expect(scrollArea.className).toContain("min-h-0");
     expect(scrollArea.className).toContain("pb-32");
   });
+
+  it("renders microphone voice search button and activates listening on tap", () => {
+    class MockSpeechRecognition {
+      onstart: (() => void) | null = null;
+      start() {
+        if (this.onstart) this.onstart();
+      }
+      stop() {}
+      abort() {}
+    }
+    (window as any).webkitSpeechRecognition = MockSpeechRecognition;
+
+    render(<SearchModal isOpen={true} onClose={vi.fn()} />);
+
+    const micBtn = screen.getByTestId("search-mic-button");
+    expect(micBtn).toBeDefined();
+
+    fireEvent.click(micBtn);
+
+    expect(screen.getByTestId("voice-listening-banner")).toBeDefined();
+    expect(screen.getByText(/Listening... Speak component name/i)).toBeDefined();
+
+    delete (window as any).webkitSpeechRecognition;
+  });
 });
