@@ -194,7 +194,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER HEADER                                                     */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex items-center justify-between px-4 py-3.5 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
+        <div className="relative z-10 flex items-center justify-between px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
           {activeDepartment ? (
             <button
               onClick={() => setActiveDepartment(null)}

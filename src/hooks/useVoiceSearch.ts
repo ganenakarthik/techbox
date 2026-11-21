@@ -36,7 +36,8 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
     setIsListening(false);
   }, []);
 
-  const startListening = useCallback(async () => {
+  // Synchronous start execution - CRITICAL FOR iOS SAFARI / WebKit user gesture compliance
+  const startListening = useCallback(() => {
     setErrorMessage(null);
     if (typeof window === "undefined") return;
 
@@ -44,11 +45,11 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
       (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      setErrorMessage("Voice search is not supported by your browser. Please type your search query.");
+      setErrorMessage("Voice search is not supported by your browser. Please type to search.");
       return;
     }
 
-    // Stop any existing instance
+    // Abort any lingering instance
     if (recognitionRef.current) {
       try {
         recognitionRef.current.abort();
@@ -56,35 +57,20 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
       recognitionRef.current = null;
     }
 
-    // Request microphone permission if getUserMedia is available to ensure prompt displays
-    if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        // Immediately release stream since SpeechRecognition handles audio capture
-        stream.getTracks().forEach((track) => track.stop());
-      } catch (micErr: any) {
-        if (micErr?.name === "NotAllowedError" || micErr?.name === "PermissionDeniedError") {
-          setIsListening(false);
-          setErrorMessage("Microphone access was blocked. Tap the lock icon in your browser address bar to allow microphone.");
-          return;
-        }
-      }
-    }
-
     try {
       const recognition = new SpeechRecognition();
       recognitionRef.current = recognition;
       recognition.continuous = false;
-      recognition.interimResults = true; // Enables live real-time transcription feedback as user speaks
+      recognition.interimResults = true; // Live streaming speech feedback
 
-      // Determine robust language: prefer explicit lang, then user's browser language, default to en-US
-      const preferredLang =
-        lang || (typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-US");
-      recognition.lang = preferredLang;
+      // Universal language support across iOS, Android, macOS, Windows
+      const userLang = lang || (typeof navigator !== "undefined" && navigator.language ? navigator.language : "en-US");
+      recognition.lang = userLang;
 
       recognition.onstart = () => {
         setIsListening(true);
-        // Safety timeout: automatically stop listening after 10 seconds of silence
+        // Safety timeout of 10s
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(() => {
           stopListening();
         }, 10000);
@@ -99,7 +85,6 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
         if (trimmed) {
           onResult(trimmed);
         }
-        // If final or single-shot result, conclude listening
         if (event.results?.[0]?.isFinal !== false) {
           stopListening();
         }
@@ -107,24 +92,23 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
 
       recognition.onerror = (event: any) => {
         stopListening();
-        const errType = event.error;
-        if (errType === "not-allowed" || errType === "service-not-allowed") {
-          setErrorMessage("Microphone access was denied. Please allow microphone permissions in browser settings.");
-        } else if (errType === "no-speech") {
+        const err = event.error;
+        if (err === "not-allowed" || err === "service-not-allowed") {
+          setErrorMessage("Microphone access was denied. Please allow microphone permissions in your browser or device settings.");
+        } else if (err === "no-speech") {
           setErrorMessage("No speech detected. Please speak clearly into your microphone.");
-        } else if (errType === "network") {
-          setErrorMessage("Network issue with speech recognition. Please check your connection or type to search.");
-        } else if (errType === "language-not-supported") {
-          // Fallback to standard en-US if locale not supported
+        } else if (err === "network") {
+          setErrorMessage("Network issue with speech service. Please type to search.");
+        } else if (err === "language-not-supported") {
           try {
             recognition.lang = "en-US";
             recognition.start();
             return;
           } catch (_) {
-            setErrorMessage("Language not supported by voice service. Please type your search.");
+            setErrorMessage("Speech language not supported. Please type to search.");
           }
         } else {
-          setErrorMessage("Voice recognition error. Please try again or type your search.");
+          setErrorMessage("Voice recognition error. Please try again or type to search.");
         }
       };
 
@@ -132,10 +116,11 @@ export function useVoiceSearch({ onResult, lang }: UseVoiceSearchOptions) {
         stopListening();
       };
 
+      // Must be called synchronously within the user tap event stack
       recognition.start();
     } catch (err: any) {
       stopListening();
-      setErrorMessage("Unable to activate microphone. Please check browser settings or permissions.");
+      setErrorMessage("Unable to access microphone. Please ensure microphone permissions are granted.");
     }
   }, [lang, onResult, stopListening]);
 

@@ -216,7 +216,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
       <div className="relative w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] sm:max-w-2xl bg-white sm:rounded-[28px] border-0 sm:border-2 sm:border-[#FF6A00]/30 shadow-none sm:shadow-[0_24px_70px_rgba(255,106,0,0.22)] flex flex-col overflow-hidden animate-in zoom-in-95 duration-150">
         
         {/* Sticky Search Header (Never scrolls away) */}
-        <div className="sticky top-0 z-20 shrink-0 bg-white border-b border-[#FF6A00]/15 p-3 sm:p-5 shadow-xs">
+        <div className="sticky top-0 z-20 shrink-0 bg-white border-b border-[#FF6A00]/15 px-3 sm:px-5 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 sm:py-5 shadow-xs">
           <form
             onSubmit={(e) => {
               e.preventDefault();
