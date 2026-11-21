@@ -22,6 +22,7 @@ import {
   Check,
   Sparkles,
   ShoppingCart,
+  Shield,
 } from "lucide-react";
 
 export default function AccountPage() {
@@ -187,7 +188,17 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 self-start md:self-auto">
+          <div className="flex items-center gap-2.5 self-start md:self-auto flex-wrap">
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                className="px-4 py-2 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-700 hover:to-rose-700 text-white text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs flex items-center gap-1.5"
+                title="Executive Control Panel"
+              >
+                <Shield className="w-3.5 h-3.5" />
+                <span>Admin Console</span>
+              </Link>
+            )}
             <Link
               href="/catalog"
               className="px-4 py-2 rounded-xl border border-[#171717]/10 hover:border-[#FF6A00]/30 bg-white text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-all shadow-2xs"

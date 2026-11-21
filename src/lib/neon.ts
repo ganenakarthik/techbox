@@ -1145,6 +1145,35 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
 }
 
 /**
+ * Update User Role in DB (e.g. promoting to admin)
+ */
+export async function setUserRoleInDB(email: string, role: "admin" | "customer"): Promise<boolean> {
+  const target = email.trim().toLowerCase();
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("UPDATE users SET role = $1 WHERE LOWER(email) = $2", [role, target]);
+    } catch (err) {
+      console.warn("Neon DB setUserRole pool error:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      await sql`UPDATE users SET role = ${role} WHERE LOWER(email) = ${target}`;
+    } catch (err) {
+      console.warn("Neon DB setUserRole sql error:", err);
+    }
+  }
+
+  const memUser = inMemoryUsers.find((u) => u.email.toLowerCase() === target);
+  if (memUser) {
+    memUser.role = role;
+  }
+  return true;
+}
+
+/**
  * Query products from DB or fallback catalog
  */
 

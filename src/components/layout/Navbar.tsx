@@ -18,6 +18,7 @@ import {
   CheckCircle2,
   Home,
   ShieldCheck,
+  Shield,
   Radio,
   Tv,
   Wrench,
@@ -263,6 +264,18 @@ export const Navbar: React.FC = () => {
             >
               <Search className="w-4.5 h-4.5 text-neutral-900 stroke-[2.2]" />
             </button>
+
+            {/* Staff Admin Portal Pill */}
+            {user?.role === "admin" && (
+              <Link
+                href="/admin"
+                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs"
+                title="Executive Control Panel"
+              >
+                <Shield className="w-3.5 h-3.5 text-red-600" />
+                <span>Admin</span>
+              </Link>
+            )}
 
             {/* Orders Tracker Pill (Shown only for authenticated users) */}
             {user && (

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { getUserByEmailFromDB, createUserInDB } from "@/lib/neon";
+import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB } from "@/lib/neon";
 import { createSessionToken } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
@@ -121,24 +121,33 @@ export async function GET(req: NextRequest) {
       throw new Error("No email provided by Google account");
     }
 
-    // 3. Find or Create User in Neon DB
+    // 3. Find or Create User in Neon DB with Admin Role Verification
+    const configuredAdminEmails = (process.env.ADMIN_EMAILS || "admin@partsly.in,ganenakartiks7@gmail.com")
+      .split(",")
+      .map((e) => e.trim().toLowerCase());
+    const isDesignatedAdmin = configuredAdminEmails.includes(email);
+
     let user = await getUserByEmailFromDB(email);
     if (!user) {
       user = await createUserInDB({
         name,
         email,
-        role: "customer",
+        role: isDesignatedAdmin ? "admin" : "customer",
         passwordHash: "GOOGLE_OAUTH_ACCOUNT",
       });
       await recordSecurityEvent({
         eventType: "AUTH_SIGNUP",
         actorEmail: email,
         actorId: user.id,
-        details: "User created via Google OAuth",
+        details: isDesignatedAdmin ? "Executive Admin created via Google OAuth" : "User created via Google OAuth",
         severity: "LOW",
         ip: clientIp,
       });
     } else {
+      if (isDesignatedAdmin && user.role !== "admin") {
+        await setUserRoleInDB(email, "admin");
+        user.role = "admin";
+      }
       await recordSecurityEvent({
         eventType: "AUTH_LOGIN_SUCCESS",
         actorEmail: email,
