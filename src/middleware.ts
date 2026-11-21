@@ -11,8 +11,8 @@ export function generateCspWithNonce(): { nonce: string; csp: string } {
   const nonce = btoa(String.fromCharCode(...bytes));
   const isDev = process.env.NODE_ENV === "development";
   const scriptSrc = isDev
-    ? `'self' 'unsafe-eval' 'nonce-${nonce}' https://checkout.razorpay.com https://accounts.google.com`
-    : `'self' 'nonce-${nonce}' https://checkout.razorpay.com https://accounts.google.com`;
+    ? `'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com`
+    : `'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com`;
 
   const csp = `
     default-src 'self';
