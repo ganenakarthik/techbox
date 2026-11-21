@@ -99,7 +99,6 @@ export const Navbar: React.FC = () => {
   const [isWaterFlowing, setIsWaterFlowing] = useState<boolean>(false);
   const [waterDirection, setWaterDirection] = useState<"right" | "left" | "none">("none");
   const [waterRippleKey, setWaterRippleKey] = useState<number>(0);
-  const [routeTransitioning, setRouteTransitioning] = useState<boolean>(false);
 
   const triggerWaterFlow = (fromSlot: number, toSlot: number) => {
     if (fromSlot !== toSlot) {
@@ -107,13 +106,10 @@ export const Navbar: React.FC = () => {
       setWaterDirection(toSlot > fromSlot ? "right" : "left");
       setIsWaterFlowing(true);
       setWaterRippleKey((k) => k + 1);
-      setRouteTransitioning(true);
 
-      const waterTimer = setTimeout(() => setIsWaterFlowing(false), 550);
-      const routeTimer = setTimeout(() => setRouteTransitioning(false), 700);
+      const waterTimer = setTimeout(() => setIsWaterFlowing(false), 350);
       return () => {
         clearTimeout(waterTimer);
-        clearTimeout(routeTimer);
       };
     }
   };
@@ -137,10 +133,9 @@ export const Navbar: React.FC = () => {
   }, [pathname]);
 
   const handleSlotSelect = (index: number) => {
-    if (index !== activeSlot) {
-      triggerWaterFlow(activeSlot, index);
-      setActiveSlot(index);
-    }
+    if (index === activeSlot) return;
+    triggerWaterFlow(activeSlot, index);
+    setActiveSlot(index);
 
     if (index === 0) {
       setIsSearchOpen(false);
@@ -195,16 +190,6 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      {/* Liquid Water Route Flow Stream (Tactile fluid stream when changing tabs & routes) */}
-      {routeTransitioning && (
-        <div
-          aria-hidden="true"
-          className="fixed top-0 inset-x-0 h-[3.5px] z-[120] pointer-events-none overflow-hidden"
-        >
-          <div className="h-full bg-gradient-to-r from-[#FF8C36] via-[#FF6A00] to-[#FFA86B] rounded-r-full shadow-[0_0_14px_rgba(255,106,0,0.85),0_0_4px_rgba(255,255,255,0.9)] animate-liquid-top-progress" />
-        </div>
-      )}
-
       {/* Staff Preview Banner with 1-Click Relock */}
       {isDevBypass && (
         <div className="w-full bg-[#171717] text-white text-[11px] py-1 px-4 sm:px-6 flex items-center justify-between z-50 border-b border-amber-500/30">
@@ -630,7 +615,7 @@ export const Navbar: React.FC = () => {
                     width: `${(Math.abs(activeSlot - prevSlot) + 1) * 25 - 4}%`,
                   }}
                 >
-                  <div className="w-full h-full rounded-full bg-gradient-to-r from-white/30 via-[#FF6B35]/15 to-white/30 backdrop-blur-md border border-white/50 shadow-[0_4px_16px_rgba(255,107,53,0.12)]" />
+                  <div className="w-full h-full rounded-full bg-gradient-to-r from-white/40 via-[#FF6B35]/20 to-white/40 border border-white/60 shadow-[0_4px_16px_rgba(255,107,53,0.12)]" />
                 </div>
               )}
 

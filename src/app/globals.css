@@ -38,6 +38,20 @@
   font-family: var(--font-family-sans);
 }
 
+html {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+  text-size-adjust: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  overscroll-behavior-y: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 /* Prevent Font Layout Shift (FOUT prevention) */
 @supports (font-display: swap) {
   * {
@@ -313,50 +327,53 @@ body {
   border-color: rgba(255, 106, 0, 0.45);
 }
 
-/* True Optical Liquid Glassmorphism (Physical specular highlights, real refraction & saturation) */
+/* True Optical Liquid Glassmorphism (Hardware Accelerated, Zero Jitter, Optically Lightweight) */
 .real-liquid-glass {
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(24px) saturate(190%) contrast(102%);
-  -webkit-backdrop-filter: blur(24px) saturate(190%) contrast(102%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow: 
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 0.95),
     inset 0 -1px 1px 0 rgba(0, 0, 0, 0.03),
-    0 16px 36px -6px rgba(0, 0, 0, 0.10),
-    0 4px 12px -2px rgba(0, 0, 0, 0.04);
+    0 12px 28px -4px rgba(0, 0, 0, 0.08),
+    0 4px 10px -2px rgba(0, 0, 0, 0.03);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
 }
 
 .real-liquid-glass-lens {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85) 0%, rgba(255, 246, 239, 0.70) 100%);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid rgba(255, 107, 53, 0.28);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 246, 239, 0.82) 100%);
+  border: 1px solid rgba(255, 107, 53, 0.3);
   box-shadow: 
     0 4px 14px -2px rgba(255, 107, 53, 0.18),
     inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 1px 0 rgba(255, 107, 53, 0.08);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Selective Liquid Glass Panel with Specular Reflection */
 .liquid-glass-panel {
-  background: rgba(255, 255, 255, 0.9);
-  backdrop-filter: blur(16px) saturate(180%);
-  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid rgba(255, 106, 0, 0.18);
   box-shadow: 0 8px 32px -4px rgba(255, 106, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Liquid Glass Navbar & Search Elements */
 .liquid-glass-navbar {
-  background: rgba(255, 255, 255, 0.62) !important;
-  backdrop-filter: blur(28px) saturate(210%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(210%) !important;
+  background: rgba(255, 255, 255, 0.86) !important;
+  backdrop-filter: blur(12px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(160%) !important;
   border-bottom: 1px solid rgba(255, 106, 0, 0.16) !important;
   box-shadow: 
     inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    0 4px 24px -2px rgba(255, 106, 0, 0.08),
-    0 12px 36px -8px rgba(0, 0, 0, 0.04);
+    0 4px 20px -2px rgba(255, 106, 0, 0.06),
+    0 8px 24px -8px rgba(0, 0, 0, 0.03);
   position: relative;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Ambient Orange Laser Refraction on Navbar Bottom Edge */
@@ -376,15 +393,15 @@ body {
     transparent 100%
   );
   pointer-events: none;
-  filter: drop-shadow(0 0 6px rgba(255, 106, 0, 0.45));
 }
 
 .liquid-glass-subrail {
-  background: rgba(255, 255, 255, 0.58) !important;
-  backdrop-filter: blur(24px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(10px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%) !important;
   border-bottom: 1px solid rgba(23, 23, 23, 0.06);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 12px rgba(255, 106, 0, 0.03);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 10px rgba(255, 106, 0, 0.02);
+  transform: translate3d(0, 0, 0);
 }
 
 .liquid-glass-search {
@@ -767,16 +784,14 @@ body {
 @keyframes pageEntrance {
   0% {
     opacity: 0;
-    transform: translateY(6px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .page-enter {
-  animation: pageEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: pageEntrance 0.18s ease-out;
 }
 
 @keyframes shimmerWave {
