@@ -261,9 +261,6 @@ export default function LoginPage() {
               </button>
             </div>
           )}
-              Register
-            </button>
-          </div>
 
           {/* Error & Success Feedback Banners */}
           {errorMsg && (
