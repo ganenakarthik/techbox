@@ -19,10 +19,10 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
     }
   });
 
-  describe("1. Strict Maintenance Lockdown (Incognito Public Visitor Blocking)", () => {
+  describe("1. Strict Maintenance Lockdown (When MAINTENANCE_MODE = 'true')", () => {
     beforeEach(() => {
       (process.env as any).NODE_ENV = "production";
-      delete process.env.MAINTENANCE_MODE; // Default production state: maintenance active
+      process.env.MAINTENANCE_MODE = "true"; // Maintenance mode explicitly activated
     });
 
     const storeRoutes = [
@@ -123,6 +123,14 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
         expect(location).toBeNull();
         expect(res.headers.get("Content-Security-Policy")).toBeDefined();
       }
+    });
+
+    it("redirects lingering /maintenance requests directly to the homepage when maintenance is OFF", async () => {
+      const req = new NextRequest("https://partsly.in/maintenance");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(307);
+      expect(res.headers.get("location")).toBe("https://partsly.in/");
     });
 
     it("allows WhatsApp and social media scrapers to inspect homepage and product meta tags", async () => {

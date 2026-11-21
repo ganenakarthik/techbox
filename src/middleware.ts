@@ -152,14 +152,17 @@ export async function middleware(req: NextRequest) {
     return createNext();
   }
 
-  // 3. Maintenance Mode Gate (Fail-safe lockdown enforcement)
-  // In production, the site is closed (maintenance on) by default if MAINTENANCE_MODE is missing/unset.
-  // It opens to the public ONLY when MAINTENANCE_MODE is explicitly set to "false".
-  // In development and test environments, it remains open unless MAINTENANCE_MODE is explicitly "true".
-  const isMaintenanceActive =
-    process.env.NODE_ENV === "production"
-      ? process.env.MAINTENANCE_MODE !== "false"
-      : process.env.MAINTENANCE_MODE === "true";
+  // 3. Maintenance Mode Gate
+  // Maintenance mode is ACTIVE ONLY when explicitly enabled via MAINTENANCE_MODE="true".
+  // By default, the full store is completely open to the public without maintenance screens.
+  const isMaintenanceActive = process.env.MAINTENANCE_MODE === "true";
+
+  // When maintenance mode is OFF, automatically redirect any /maintenance requests to homepage
+  if (!isMaintenanceActive && (pathname === "/maintenance" || pathname.startsWith("/maintenance/"))) {
+    const homeUrl = req.nextUrl.clone();
+    homeUrl.pathname = "/";
+    return applyCsp(NextResponse.redirect(homeUrl, 307));
+  }
 
   if (isMaintenanceActive) {
     // 3a. Staff Bypass Verification (Cookie with cryptographic HMAC-SHA256 signature or authenticated session)
