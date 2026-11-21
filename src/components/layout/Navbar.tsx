@@ -603,7 +603,7 @@ export const Navbar: React.FC = () => {
           {/* 1. Main Navigation Liquid Glass Pill (4 Slots: Home, Catalog, Labs, Profile) */}
           <nav
             aria-label="Mobile navigation bar"
-            className="relative h-[56px] w-[260px] bg-white/85 backdrop-blur-2xl border border-white/90 rounded-full p-1.5 flex items-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)]"
+            className="relative h-[56px] w-[260px] real-liquid-glass rounded-full p-1.5 flex items-center"
           >
             {/* Unified Inner Coordinate Track (Guarantees 100% pixel symmetry and 0px drift) */}
             <div className="relative w-full h-full flex items-center">
@@ -617,7 +617,7 @@ export const Navbar: React.FC = () => {
                     width: `${(Math.abs(activeSlot - prevSlot) + 1) * 25 - 4}%`,
                   }}
                 >
-                  <div className="w-full h-full rounded-full bg-gradient-to-r from-white/40 via-[#FF6B35]/20 to-white/40 backdrop-blur-lg border border-white/60 shadow-[0_4px_16px_rgba(255,107,53,0.18)]" />
+                  <div className="w-full h-full rounded-full bg-gradient-to-r from-white/30 via-[#FF6B35]/15 to-white/30 backdrop-blur-md border border-white/50 shadow-[0_4px_16px_rgba(255,107,53,0.12)]" />
                 </div>
               )}
 
@@ -630,8 +630,8 @@ export const Navbar: React.FC = () => {
                     left: `${activeSlot * 25 + 12.5}%`,
                   }}
                 >
-                  <span className="absolute w-[44px] h-[44px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[#FF6B35]/40 animate-water-ripple-1 pointer-events-none" />
-                  <span className="absolute w-[60px] h-[60px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/85 animate-water-ripple-2 pointer-events-none" />
+                  <span className="absolute w-[44px] h-[44px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-[#FF6B35]/35 animate-water-ripple-1 pointer-events-none" />
+                  <span className="absolute w-[58px] h-[58px] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/70 animate-water-ripple-2 pointer-events-none" />
                 </div>
               )}
 
@@ -640,23 +640,21 @@ export const Navbar: React.FC = () => {
                 className="absolute top-0 bottom-0 left-0 w-1/4 pointer-events-none z-0 transition-transform duration-350 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-center"
                 style={{ transform: `translateX(${activeSlot * 100}%)` }}
               >
-                <div
-                  className={`relative w-[50px] h-[40px] rounded-full bg-gradient-to-b from-[#FFF5ED] via-[#FFF0E6] to-[#FFE6D4] backdrop-blur-3xl border border-[#FF6B35]/35 shadow-[0_4px_14px_rgba(255,107,53,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)] overflow-hidden transition-all`}
-                >
+                <div className="relative w-[48px] h-[40px] rounded-full real-liquid-glass-lens overflow-hidden transition-all">
                   {/* Internal Caustic Water Wave Refraction sweep */}
                   {isWaterFlowing && (
                     <div
                       key={`caustic-${waterRippleKey}`}
-                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/85 to-transparent pointer-events-none animate-water-caustic"
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none animate-water-caustic"
                     />
                   )}
 
-                  {/* Water surface tension curved meniscus light highlights */}
-                  <div className="absolute top-1 inset-x-2 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none shadow-[0_1px_3px_rgba(255,255,255,1)]" />
-                  <div className="absolute top-1.5 left-2 w-1.5 h-1.5 rounded-full bg-white/80 blur-[0.5px] pointer-events-none" />
+                  {/* Surface specular reflection glint */}
+                  <div className="absolute top-1 inset-x-2.5 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-transparent pointer-events-none shadow-[0_1px_2px_rgba(255,255,255,1)]" />
+                  <div className="absolute top-1.5 left-2.5 w-1.5 h-1.5 rounded-full bg-white/90 blur-[0.3px] pointer-events-none" />
 
-                  {/* Bottom liquid orange caustic glow */}
-                  <div className="absolute bottom-1 inset-x-2 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-[#FF6B35]/40 to-transparent pointer-events-none" />
+                  {/* Gentle warm bottom caustic reflection */}
+                  <div className="absolute bottom-1 inset-x-2.5 h-[1px] rounded-full bg-gradient-to-r from-transparent via-[#FF6B35]/30 to-transparent pointer-events-none" />
                 </div>
               </div>
 
@@ -669,8 +667,8 @@ export const Navbar: React.FC = () => {
                 <Home
                   className={`transition-all duration-200 ${
                     activeSlot === 0
-                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
-                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                      ? "w-[21px] h-[21px] text-[#FF6B35] stroke-[2.3] scale-105 drop-shadow-[0_2px_8px_rgba(255,107,53,0.3)]"
+                      : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[1.9]"
                   }`}
                 />
               </button>
@@ -684,8 +682,8 @@ export const Navbar: React.FC = () => {
                 <LayoutGrid
                   className={`transition-all duration-200 ${
                     activeSlot === 1
-                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
-                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                      ? "w-[21px] h-[21px] text-[#FF6B35] stroke-[2.3] scale-105 drop-shadow-[0_2px_8px_rgba(255,107,53,0.3)]"
+                      : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[1.9]"
                   }`}
                 />
               </button>
@@ -699,8 +697,8 @@ export const Navbar: React.FC = () => {
                 <Layers
                   className={`transition-all duration-200 ${
                     activeSlot === 2
-                      ? "w-[22px] h-[22px] text-[#FF6B35] stroke-[2.4] scale-110 drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
-                      : "w-[22px] h-[22px] text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                      ? "w-[21px] h-[21px] text-[#FF6B35] stroke-[2.3] scale-105 drop-shadow-[0_2px_8px_rgba(255,107,53,0.3)]"
+                      : "w-[21px] h-[21px] text-neutral-500 hover:text-neutral-800 stroke-[1.9]"
                   }`}
                 />
               </button>
@@ -712,9 +710,9 @@ export const Navbar: React.FC = () => {
                 className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
               >
                 <div
-                  className={`w-[24px] h-[24px] min-w-[24px] min-h-[24px] max-w-[24px] max-h-[24px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
+                  className={`w-[25px] h-[25px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
                     activeSlot === 3
-                      ? "ring-2 ring-[#FF6B35] ring-offset-1 ring-offset-white scale-110 shadow-2xs"
+                      ? "ring-2 ring-[#FF6B35] shadow-[0_2px_8px_rgba(255,107,53,0.35)] scale-105"
                       : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
                   }`}
                 >
@@ -722,8 +720,8 @@ export const Navbar: React.FC = () => {
                     src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
                     alt={user?.name || "Profile"}
                     className="w-full h-full object-cover block"
-                    width={24}
-                    height={24}
+                    width={25}
+                    height={25}
                   />
                 </div>
               </button>
@@ -735,23 +733,23 @@ export const Navbar: React.FC = () => {
             onClick={() => setIsCartOpen(true)}
             data-testid="mobile-dock-cart-btn"
             aria-label={`Shopping cart with ${totalCartCount} items`}
-            className={`relative w-[56px] h-[56px] rounded-full bg-white/85 backdrop-blur-2xl border flex items-center justify-center shadow-[0_16px_40px_rgba(0,0,0,0.08),0_2px_10px_rgba(0,0,0,0.03),inset_0_1px_1px_rgba(255,255,255,1)] active:scale-90 transition-all cursor-pointer ${
+            className={`relative w-[56px] h-[56px] rounded-full real-liquid-glass flex items-center justify-center active:scale-92 transition-all cursor-pointer ${
               isCartOpen
-                ? "border-[#FF6B35] ring-2 ring-[#FF6B35]/30 bg-[#FFF5EE]"
-                : "border-white/90 hover:border-[#FF6B35]/40"
+                ? "border-[#FF6B35]/50 shadow-[0_16px_36px_-6px_rgba(255,107,53,0.22),inset_0_1.5px_1px_rgba(255,255,255,1)]"
+                : "hover:border-[#FF6B35]/30"
             }`}
           >
             <ShoppingCart
-              className={`w-[22px] h-[22px] transition-all duration-200 ${
+              className={`w-[21px] h-[21px] transition-all duration-200 ${
                 isCartOpen || totalCartCount > 0
-                  ? "text-[#FF6B35] stroke-[2.4] drop-shadow-[0_2px_8px_rgba(255,107,53,0.35)]"
-                  : "text-neutral-500 hover:text-neutral-800 stroke-[2]"
+                  ? "text-[#FF6B35] stroke-[2.3] drop-shadow-[0_2px_8px_rgba(255,107,53,0.3)]"
+                  : "text-neutral-500 hover:text-neutral-800 stroke-[1.9]"
               }`}
             />
             {totalCartCount > 0 && (
               <span
                 key={totalCartCount}
-                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-[#EF4444] text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(239,68,68,0.5)] ring-2 ring-white animate-cart-bump"
+                className="absolute -top-1 -right-1 min-w-[20px] h-[20px] bg-[#EF4444] text-white text-[10px] font-black rounded-full flex items-center justify-center px-1 shadow-[0_2px_8px_rgba(239,68,68,0.5)] ring-2 ring-white/95 animate-cart-bump"
               >
                 {totalCartCount > 99 ? "99+" : totalCartCount}
               </span>
