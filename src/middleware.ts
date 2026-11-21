@@ -55,6 +55,43 @@ export async function middleware(req: NextRequest) {
 
   const { pathname, searchParams } = req.nextUrl;
 
+  // 00. Source Code & Information Disclosure Defense (CWE-538, CWE-540, CWE-200)
+  // Strictly blocks public probing of .git, .env, .svn, .hg, .vscode, credentials, and configuration files
+  const lowercasePath = pathname.toLowerCase();
+  const isSensitiveProbe =
+    lowercasePath === "/.git" ||
+    lowercasePath.startsWith("/.git/") ||
+    lowercasePath.includes("/.git/") ||
+    lowercasePath.endsWith("/.git") ||
+    lowercasePath === "/.env" ||
+    lowercasePath.startsWith("/.env") ||
+    lowercasePath.includes("/.env") ||
+    lowercasePath === "/.svn" ||
+    lowercasePath.startsWith("/.svn/") ||
+    lowercasePath === "/.hg" ||
+    lowercasePath.startsWith("/.hg/") ||
+    lowercasePath === "/.bzr" ||
+    lowercasePath.startsWith("/.bzr/") ||
+    lowercasePath === "/.ds_store" ||
+    lowercasePath.endsWith("/.ds_store") ||
+    lowercasePath.startsWith("/.vscode/") ||
+    lowercasePath.startsWith("/.idea/") ||
+    lowercasePath === "/package.json" ||
+    lowercasePath === "/package-lock.json" ||
+    lowercasePath === "/tsconfig.json" ||
+    lowercasePath.startsWith("/next.config");
+
+  if (isSensitiveProbe) {
+    return new NextResponse("404 Not Found", {
+      status: 404,
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
   // 0. Re-lock / Exit Preview (?lock=true or ?logout=true)
   const isLockRequested = searchParams.get("lock") === "true" || searchParams.get("logout") === "true";
   if (isLockRequested) {
@@ -228,8 +265,9 @@ export async function middleware(req: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except static files, favicon, etc.
+     * Match all request paths except Next static chunks and favicon,
+     * ensuring sensitive dotfile probes (.git, .env, etc.) are ALWAYS inspected and blocked.
      */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico).*)",
   ],
 };

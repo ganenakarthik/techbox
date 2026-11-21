@@ -158,4 +158,41 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
       }
     });
   });
+
+  describe("3. Information Disclosure & Source Code Leakage Protection (CWE-538, CWE-540)", () => {
+    const sensitivePaths = [
+      "/.git",
+      "/.git/",
+      "/.git/config",
+      "/.git/HEAD",
+      "/.git/index",
+      "/.git/objects/abc",
+      "/.env",
+      "/.env.local",
+      "/.env.production",
+      "/.env.backup",
+      "/.svn",
+      "/.svn/entries",
+      "/.hg",
+      "/.bzr",
+      "/.DS_Store",
+      "/.vscode/settings.json",
+      "/.idea/workspace.xml",
+      "/package.json",
+      "/package-lock.json",
+      "/tsconfig.json",
+      "/next.config.ts",
+    ];
+
+    sensitivePaths.forEach((path) => {
+      it(`strictly rejects public probing of '${path}' with 404 Not Found and noindex`, async () => {
+        const req = new NextRequest(`https://partsly.in${path}`);
+        const res = await middleware(req);
+
+        expect(res.status).toBe(404);
+        expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
+        expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+      });
+    });
+  });
 });

@@ -23,6 +23,9 @@ export default function robots(): MetadataRoute.Robots {
           "/terms",
         ],
         disallow: [
+          "/.git",
+          "/.git/*",
+          "/.env*",
           "/admin",
           "/admin/*",
           "/api/*",
@@ -65,6 +68,9 @@ export default function robots(): MetadataRoute.Robots {
           "/terms",
         ],
         disallow: [
+          "/.git",
+          "/.git/*",
+          "/.env*",
           "/admin",
           "/admin/*",
           "/api/*",
