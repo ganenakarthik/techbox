@@ -11,6 +11,7 @@ import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 import { decodeHtmlEntities } from "@/lib/sanitize";
+import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import {
   Eye,
   ShoppingCart,
@@ -86,6 +87,7 @@ function CatalogContent() {
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
 
@@ -175,9 +177,9 @@ function CatalogContent() {
       quantity: 1,
     });
     setAddedCardId(product.id);
+    setToastProduct(product);
     setToastMessage(`Added "${product.name}" to cart!`);
     setTimeout(() => setAddedCardId(null), 1800);
-    setTimeout(() => setToastMessage(null), 2500);
   };
 
   const handleBuyNow = (product: ComponentItem) => {
@@ -221,24 +223,17 @@ function CatalogContent() {
 
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen text-[#171717] antialiased pb-mobile-dock md:pb-16 font-sans selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
-      {/* Toast Notification - Translucent Liquid Glass */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 liquid-glass-panel text-[#171717] px-5 py-3.5 rounded-2xl shadow-[0_16px_36px_rgba(255,106,0,0.2)] flex items-center gap-3 border border-[#FF6A00]/30 animate-in fade-in slide-in-from-bottom duration-300">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center shadow-xs">
-            <Check className="w-4 h-4" />
-          </div>
-          <div>
-            <span className="text-xs font-heading font-bold text-[#171717] block">{toastMessage}</span>
-            <span className="text-[10px] text-[#525252]">Ready for instant Hyderabad dispatch</span>
-          </div>
-          <button
-            onClick={() => setIsCartOpen(true)}
-            className="text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#FF8A24] underline ml-2 cursor-pointer transition-colors"
-          >
-            Open Cart &rarr;
-          </button>
-        </div>
-      )}
+      {/* Premium Liquid Glass Toast Notification */}
+      <AddToCartToast
+        isOpen={Boolean(toastProduct || toastMessage)}
+        product={toastProduct}
+        message={toastMessage}
+        onClose={() => {
+          setToastProduct(null);
+          setToastMessage(null);
+        }}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
 
       {/* Top Breadcrumb & Status Ribbon */}
       <div className="border-b border-[#171717]/8 bg-[#F8F9FA]/80 backdrop-blur-md py-3.5">

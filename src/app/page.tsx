@@ -33,6 +33,7 @@ import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
+import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import dynamic from "next/dynamic";
 const QuickViewModal = dynamic(() => import("@/components/QuickViewModal").then((m) => m.QuickViewModal), { ssr: false });
 
@@ -108,15 +109,16 @@ const FEATURED_CATEGORIES = [
 export default function HomePage() {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
 
   const handleAddToCart = (product: ComponentItem) => {
     addToCart(product);
     setAddedCardId(product.id);
+    setToastProduct(product);
     setToastMessage(`Added "${product.name}" to cart`);
     setTimeout(() => setAddedCardId(null), 1800);
-    setTimeout(() => setToastMessage(null), 3200);
   };
 
   const dealProducts = COMPONENTS_CATALOG.filter(
@@ -292,22 +294,17 @@ export default function HomePage() {
 
   return (
     <div className="relative min-h-screen bg-white text-[#171717] overflow-x-clip selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
-      {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 animate-in slide-in-from-bottom-5 duration-200">
-          <div className="flex items-center gap-3 liquid-glass-panel text-[#171717] px-5 py-3.5 rounded-2xl shadow-[0_12px_40px_rgba(255,106,0,0.22)] border border-[#FF6A00]/30">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF6A00] pulse-status shadow-[0_0_8px_#FF6A00]" />
-            <span className="font-heading text-xs sm:text-sm font-bold">{toastMessage}</span>
-            <button
-              onClick={() => setIsCartOpen(true)}
-              aria-label="Open cart drawer"
-              className="ml-2 px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-xs font-heading font-semibold transition-all shadow-xs active:scale-95 cursor-pointer"
-            >
-              Open Cart &rarr;
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Premium Liquid Glass Toast Notification */}
+      <AddToCartToast
+        isOpen={Boolean(toastProduct || toastMessage)}
+        product={toastProduct}
+        message={toastMessage}
+        onClose={() => {
+          setToastProduct(null);
+          setToastMessage(null);
+        }}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
 
       {/* ========================================================================= */}
       {/* 3. REDESIGNED HERO SECTION: CLEAN, MINIMAL, 16PX RADIUS, INTER FONT        */}

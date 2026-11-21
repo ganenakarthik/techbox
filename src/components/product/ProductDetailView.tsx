@@ -15,6 +15,7 @@ import {
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
+import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
@@ -194,22 +195,19 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
-      {/* Floating Added to Cart Toast */}
-      {showToast && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-[#101010] text-white px-5 py-3 rounded-2xl shadow-2xl border border-white/10 animate-in slide-in-from-bottom duration-300">
-          <CheckCircle2 className="w-5 h-5 text-[#ff6a00]" />
-          <div>
-            <p className="font-['Space_Grotesk'] text-xs font-bold">Added {product.name} (x{qty}) to Cart!</p>
-            <p className="text-[11px] text-[#8e95a5]">Total in Cart: ₹{(product.price * qty).toFixed(0)}</p>
-          </div>
-          <button
-            onClick={() => setIsCartOpen(true)}
-            className="text-[11px] text-[#ff6a00] font-bold underline ml-2"
-          >
-            Checkout
-          </button>
-        </div>
-      )}
+      {/* Premium Liquid Glass Toast Notification */}
+      <AddToCartToast
+        isOpen={showToast}
+        product={{
+          id: product.id,
+          name: product.name,
+          price: currentUnitPrice * qty,
+          image: product.image,
+          specs: activePackage.label,
+        }}
+        onClose={() => setShowToast(false)}
+        onOpenCart={() => setIsCartOpen(true)}
+      />
 
       {/* Main Content Container */}
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 pb-12 w-full">
