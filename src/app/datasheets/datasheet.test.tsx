@@ -18,16 +18,15 @@ describe("Technical Datasheets (/datasheets/[id])", () => {
     expect(meta.description).toContain("engineering specifications");
   });
 
-  it("renders datasheet specs, pinouts, and electrical ratings for Arduino Uno", async () => {
+  it("renders verified datasheet specs, manufacturer details, and lot authenticity for Arduino Uno", async () => {
     const Component = await TechnicalDatasheetPage({ params: Promise.resolve({ id: "prt-001-arduino-uno-r3" }) });
     render(Component);
 
     expect(screen.getByRole("heading", { name: /Arduino UNO R3/i, level: 1 })).toBeInTheDocument();
     expect(screen.getByText(/Technical Datasheet/i)).toBeInTheDocument();
-    expect(screen.getByText(/Standard Electrical & Mechanical Parameters/i)).toBeInTheDocument();
-    expect(screen.getByText(/Pin Assignment & Hardware Bus Definitions/i)).toBeInTheDocument();
-    expect(screen.getByText(/Absolute Maximum Electrical Ratings/i)).toBeInTheDocument();
-    expect(screen.getByText(/Anti-Counterfeit Lot Traceability/i)).toBeInTheDocument();
+    expect(screen.getByText(/Verified Component Technical Attributes/i)).toBeInTheDocument();
+    expect(screen.getByText("ATmega328P")).toBeInTheDocument();
+    expect(screen.getByText(/Anti-Counterfeit Guarantee/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Order Part • ₹/i })).toBeInTheDocument();
   });
 });

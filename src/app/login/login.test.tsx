@@ -29,6 +29,8 @@ describe("LoginPage Security Containment", () => {
       signup: mockSignup,
       logout: vi.fn(),
       updateAvatar: vi.fn(),
+      sessionExpiredMessage: null,
+      triggerSessionExpired: vi.fn(),
     });
   });
 

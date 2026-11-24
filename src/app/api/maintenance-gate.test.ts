@@ -112,7 +112,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
     });
 
     it("opens site in production by default when MAINTENANCE_MODE is missing", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
       delete process.env.MAINTENANCE_MODE;
 
       const req = new NextRequest("http://localhost:3000/", {
@@ -123,7 +123,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
     });
 
     it("fails safe in production: closes site if MAINTENANCE_MODE is 'true'", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
       process.env.MAINTENANCE_MODE = "true";
 
       const req = new NextRequest("http://localhost:3000/", {
@@ -135,7 +135,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
     });
 
     it("opens site in production ONLY when MAINTENANCE_MODE is exactly 'false'", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
       process.env.MAINTENANCE_MODE = "false";
 
       const req = new NextRequest("http://localhost:3000/", {

@@ -56,7 +56,6 @@ describe("10,000-Worker Enterprise Concurrency & End-to-End System Audit", () =>
           grandTotal: Math.round(item.price * 1.18),
           status: "PENDING_PAYMENT",
           paymentMethod: "RAZORPAY",
-          createdAt: new Date().toISOString(),
           utrNumber: "UNPAID",
         });
       });
@@ -86,7 +85,6 @@ describe("10,000-Worker Enterprise Concurrency & End-to-End System Audit", () =>
         grandTotal: 824,
         status: "PENDING_PAYMENT",
         paymentMethod: "RAZORPAY",
-        createdAt: new Date().toISOString(),
         utrNumber: "UNPAID",
       });
 

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
   checkRateLimit,
   checkRateLimitSync,
@@ -152,12 +152,12 @@ describe("Distributed Rate Limiter & Trusted IP Extraction", () => {
     const originalEnv = process.env.NODE_ENV;
 
     afterEach(() => {
-      process.env.NODE_ENV = originalEnv;
+      (process.env as any).NODE_ENV = originalEnv;
       resetRedisClientForTesting(null);
     });
 
     it("FAILS CLOSED in production when Upstash Redis credentials are missing", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
       delete process.env.UPSTASH_REDIS_REST_URL;
       delete process.env.UPSTASH_REDIS_REST_TOKEN;
       delete process.env.KV_REST_API_URL;
@@ -172,7 +172,7 @@ describe("Distributed Rate Limiter & Trusted IP Extraction", () => {
     });
 
     it("FAILS CLOSED in production when Redis throws connection timeout", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
 
       const mockTimeoutRedis = {
         eval: vi.fn().mockRejectedValue(new Error("Connection timed out after 3000ms (ETIMEDOUT)")),
@@ -188,7 +188,7 @@ describe("Distributed Rate Limiter & Trusted IP Extraction", () => {
     });
 
     it("FAILS CLOSED in production when Redis authentication fails (401 Unauthorized)", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
 
       const mockAuthFailRedis = {
         eval: vi.fn().mockRejectedValue(new Error("Upstash REST API: 401 Unauthorized - Invalid token")),
@@ -204,7 +204,7 @@ describe("Distributed Rate Limiter & Trusted IP Extraction", () => {
     });
 
     it("recovers successfully when Redis connection is restored", async () => {
-      process.env.NODE_ENV = "production";
+      (process.env as any).NODE_ENV = "production";
 
       // First call fails with outage
       const mockOutage = {
@@ -230,7 +230,7 @@ describe("Distributed Rate Limiter & Trusted IP Extraction", () => {
     });
 
     it("permits local in-memory fallback ONLY in non-production environments", async () => {
-      process.env.NODE_ENV = "development";
+      (process.env as any).NODE_ENV = "development";
       resetRedisClientForTesting(null);
 
       const res = await checkRateLimit({ key: "dev-fallback", limit: 3, windowMs: 60000 });

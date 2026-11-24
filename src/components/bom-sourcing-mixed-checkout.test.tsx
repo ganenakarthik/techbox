@@ -29,7 +29,7 @@ describe("BOM Sourcing - Add Entire BOM with Mixed Catalog & Custom Lines", () =
   beforeEach(() => {
     process.env.RAZORPAY_KEY_ID = "rzp_test_mixed_bom_123";
     process.env.RAZORPAY_KEY_SECRET = mockKeySecret;
-    process.env.NODE_ENV = "test";
+    (process.env as any).NODE_ENV = "test";
 
     inMemoryOrders.length = 0;
     Object.keys(inMemoryOrderIntents).forEach((k) => delete inMemoryOrderIntents[k]);

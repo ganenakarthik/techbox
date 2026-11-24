@@ -197,6 +197,7 @@ export default function CartPage() {
         address: fullAddress,
         items: cart,
         couponCode: promoCode,
+        idempotencyKey: paymentDetails.razorpayOrderId || undefined,
         paymentMethod: paymentDetails.paymentMethod,
         paymentId: paymentDetails.paymentId,
         razorpayOrderId: paymentDetails.razorpayOrderId,

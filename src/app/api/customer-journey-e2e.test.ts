@@ -51,7 +51,7 @@ describe("Customer End-to-End Journey (Signup -> Login -> Search -> Cart -> Chec
     process.env.RAZORPAY_KEY_ID = mockKeyId;
     process.env.RAZORPAY_KEY_SECRET = mockKeySecret;
     process.env.RAZORPAY_WEBHOOK_SECRET = mockWebhookSecret;
-    process.env.NODE_ENV = "test";
+    (process.env as any).NODE_ENV = "test";
 
     // Clean all in-memory database tables
     inMemoryUsers.length = 0;

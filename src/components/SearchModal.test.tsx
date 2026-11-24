@@ -32,7 +32,7 @@ describe("SearchModal Component", () => {
   it("renders search input, recent searches, and popular departments when opened with empty query", () => {
     render(<SearchModal isOpen={true} onClose={vi.fn()} />);
 
-    expect(screen.getByPlaceholderText(/Search 228\+ components/i)).toBeDefined();
+    expect(screen.getByPlaceholderText(/Search components/i)).toBeDefined();
     expect(screen.getByText("Recent Searches")).toBeDefined();
     expect(screen.getByText("Popular Departments")).toBeDefined();
     expect(screen.getByText("Dev Boards")).toBeDefined();
@@ -41,7 +41,7 @@ describe("SearchModal Component", () => {
 
   it("executes live search and displays matching products when query is typed", () => {
     render(<SearchModal isOpen={true} onClose={vi.fn()} />);
-    const input = screen.getByPlaceholderText(/Search 228\+ components/i);
+    const input = screen.getByPlaceholderText(/Search components/i);
 
     fireEvent.change(input, { target: { value: "ESP32" } });
 
@@ -53,7 +53,7 @@ describe("SearchModal Component", () => {
 
   it("clears search query and resets to recent searches when clear button is clicked", () => {
     render(<SearchModal isOpen={true} onClose={vi.fn()} />);
-    const input = screen.getByPlaceholderText(/Search 228\+ components/i) as HTMLInputElement;
+    const input = screen.getByPlaceholderText(/Search components/i) as HTMLInputElement;
 
     fireEvent.change(input, { target: { value: "Arduino" } });
     expect(input.value).toBe("Arduino");
@@ -68,7 +68,7 @@ describe("SearchModal Component", () => {
   it("submits search form and navigates to catalog with query parameter", () => {
     const onClose = vi.fn();
     render(<SearchModal isOpen={true} onClose={onClose} />);
-    const input = screen.getByPlaceholderText(/Search 228\+ components/i);
+    const input = screen.getByPlaceholderText(/Search components/i);
 
     fireEvent.change(input, { target: { value: "Raspberry Pi" } });
     fireEvent.submit(input.closest("form")!);
@@ -107,7 +107,7 @@ describe("SearchModal Component", () => {
 
   it("displays empty results state with suggestions when query does not match any items", () => {
     render(<SearchModal isOpen={true} onClose={vi.fn()} />);
-    const input = screen.getByPlaceholderText(/Search 228\+ components/i);
+    const input = screen.getByPlaceholderText(/Search components/i);
 
     fireEvent.change(input, { target: { value: "NonExistentComponentXYZ999" } });
 
@@ -118,7 +118,7 @@ describe("SearchModal Component", () => {
 
   it("supports quick add to cart from search suggestion item", () => {
     render(<SearchModal isOpen={true} onClose={vi.fn()} />);
-    const input = screen.getByPlaceholderText(/Search 228\+ components/i);
+    const input = screen.getByPlaceholderText(/Search components/i);
 
     fireEvent.change(input, { target: { value: "ESP32" } });
 

@@ -9,18 +9,39 @@ import { usePathname } from "next/navigation";
 export const Footer: React.FC = () => {
   const pathname = usePathname();
   const [emailSub, setEmailSub] = useState("");
-  const [subMessage, setSubMessage] = useState(false);
+  const [subMessage, setSubMessage] = useState<string | null>(null);
+  const [subError, setSubError] = useState<string | null>(null);
+  const [isSubscribing, setIsSubscribing] = useState(false);
 
   if (pathname === "/maintenance") {
     return null;
   }
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (emailSub.trim()) {
-      setSubMessage(true);
-      setEmailSub("");
-      setTimeout(() => setSubMessage(false), 3000);
+    setSubMessage(null);
+    setSubError(null);
+    if (!emailSub.trim()) return;
+
+    setIsSubscribing(true);
+    try {
+      const res = await fetch("/api/newsletter", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: emailSub.trim() }),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSubMessage(data.message || "Subscribed to Partsly Component Dispatch!");
+        setEmailSub("");
+        setTimeout(() => setSubMessage(null), 4000);
+      } else {
+        setSubError(data.error || "Unable to subscribe at this moment.");
+      }
+    } catch {
+      setSubError("Network error. Please try again later.");
+    } finally {
+      setIsSubscribing(false);
     }
   };
 
@@ -215,20 +236,33 @@ export const Footer: React.FC = () => {
                 </div>
                 <button
                   type="submit"
-                  className="btn-light-sweep w-full py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white rounded-2xl text-xs font-heading font-extrabold transition-all shadow-[0_4px_16px_rgba(255,106,0,0.25)] cursor-pointer flex items-center justify-center gap-1.5"
+                  disabled={isSubscribing}
+                  className="btn-light-sweep w-full py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white rounded-2xl text-xs font-heading font-extrabold transition-all shadow-[0_4px_16px_rgba(255,106,0,0.25)] cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
-                  <span>Subscribe to Dispatch</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {isSubscribing ? (
+                    <span>Subscribing...</span>
+                  ) : (
+                    <>
+                      <span>Subscribe to Dispatch</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </>
+                  )}
                 </button>
                 <p className="text-[10px] text-[#525252] font-sans leading-tight pt-1">
-                  We’ll only use your email for updates, unsubscribe anytime.
+                  We’ll only use your email for component updates, unsubscribe anytime.
                 </p>
               </form>
 
               {subMessage && (
-                <p className="text-xs text-emerald-700 font-bold font-heading flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4" />
-                  <span>Subscribed! Unsubscribe anytime with 1-click.</span>
+                <p className="text-xs text-emerald-700 font-bold font-heading flex items-center gap-1 animate-in fade-in">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{subMessage}</span>
+                </p>
+              )}
+
+              {subError && (
+                <p className="text-xs text-rose-600 font-medium font-heading animate-in fade-in">
+                  <span>{subError}</span>
                 </p>
               )}
             </div>

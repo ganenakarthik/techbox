@@ -274,8 +274,10 @@ export async function POST(request: Request) {
     let gatewayPaymentId: string | null = null;
     let gatewayOrderId: string | null = null;
 
+    const rawIdempotencyKey = body.idempotencyKey || request.headers.get("x-idempotency-key") || null;
     if (isCOD) {
       initialStatus = "COD_PENDING";
+      gatewayOrderId = rawIdempotencyKey ? sanitizeInput(String(rawIdempotencyKey)) : (body.gatewayOrderId ? sanitizeInput(String(body.gatewayOrderId)) : null);
     } else {
       gatewayOrderId = body.razorpayOrderId || body.gatewayOrderId || null;
       const rawPaymentId = body.paymentId || body.razorpayPaymentId || null;

@@ -29,7 +29,7 @@ describe("Razorpay Integration End-to-End Test Suite", () => {
     process.env.RAZORPAY_KEY_ID = mockKeyId;
     process.env.RAZORPAY_KEY_SECRET = mockKeySecret;
     process.env.RAZORPAY_WEBHOOK_SECRET = mockWebhookSecret;
-    process.env.NODE_ENV = "test";
+    (process.env as any).NODE_ENV = "test";
 
     // Clean in-memory stores
     inMemoryOrders.length = 0;
@@ -520,7 +520,6 @@ describe("Razorpay Integration End-to-End Test Suite", () => {
       });
 
       inMemoryOrderIntents[gwOrderId] = {
-        id: "intent_fail_01",
         gatewayOrderId: gwOrderId,
         userId: "usr-fail",
         items: initialOrder.items,

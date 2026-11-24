@@ -22,7 +22,7 @@ describe("Real-Time Inventory Tracking & Order Status Lifecycle", () => {
 
   beforeEach(async () => {
     process.env = { ...originalEnv };
-    process.env.NODE_ENV = "test";
+    (process.env as any).NODE_ENV = "test";
     inMemoryOrders.length = 0;
     clearRateLimitStore();
 

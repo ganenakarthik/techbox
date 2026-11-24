@@ -43,7 +43,7 @@ export interface DBOrder {
   email: string;
   phone?: string | null;
   address: string;
-  items: Array<{ id: string; name: string; price: number; quantity: number; sku?: string; hsnCode?: string }>;
+  items: Array<{ id: string; name: string; price: number; quantity: number; sku?: string; hsnCode?: string; quoteId?: string }>;
   subtotal: number;
   discountAmount?: number;
   couponCode?: string | null;
@@ -97,6 +97,15 @@ export interface DBSupportTicket {
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
   createdAt: string;
   updatedAt?: string;
+}
+
+export interface DBNewsletterSubscriber {
+  id: string;
+  email: string;
+  source: string;
+  ip?: string | null;
+  status: "SUBSCRIBED" | "UNSUBSCRIBED";
+  createdAt: string;
 }
 
 export const VALID_ORDER_STATUSES: ReadonlySet<DBOrder["status"]> = new Set<DBOrder["status"]>([
@@ -432,6 +441,7 @@ export const inMemoryOrders: DBOrder[] = [
 
 export const inMemoryRFQs: DBRFQ[] = [];
 export const inMemorySupportTickets: DBSupportTicket[] = [];
+export const inMemoryNewsletterSubscribers: DBNewsletterSubscriber[] = [];
 
 export const inMemoryAddresses: UserAddress[] = [
   {
@@ -1342,7 +1352,7 @@ const inMemoryOrderCreationLocks = new Map<string, Promise<DBOrder>>();
  * and complete order_items relational insertion.
  */
 export async function createOrderInDB(
-  orderData: Omit<DBOrder, "id" | "status" | "createdAt"> & {
+  orderData: Omit<DBOrder, "id" | "status" | "createdAt" | "gstAmount" | "shippingFee"> & {
     id?: string;
     status?: DBOrder["status"];
     userId?: string | null;
@@ -1350,7 +1360,10 @@ export async function createOrderInDB(
     gatewayOrderId?: string | null;
     discountAmount?: number;
     couponCode?: string | null;
+    gstAmount?: number;
+    shippingFee?: number;
     grandTotalPaise?: number;
+    createdAt?: string;
   }
 ): Promise<DBOrder> {
   if (orderData.gatewayOrderId) {
@@ -1602,6 +1615,12 @@ export async function createOrderInDB(
     } else if (process.env.NODE_ENV === "production") {
       // FAIL-HARD: Never fall back to transient memory in production!
       throw new Error("Database connection unavailable in production. Cannot place order.");
+    }
+
+    // In-memory idempotency / duplicate submission protection
+    if (newOrder.gatewayOrderId) {
+      const existingInMem = inMemoryOrders.find((o) => o.gatewayOrderId === newOrder.gatewayOrderId);
+      if (existingInMem) return existingInMem;
     }
 
     // In-memory paymentId uniqueness guard
@@ -5362,9 +5381,16 @@ export async function createSupportTicketInDB(data: {
           ticket.updatedAt,
         ]
       );
+      inMemorySupportTickets.unshift(ticket);
+      return { success: true, ticket };
     } catch (err: any) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error(`Database connection error in production: ${err?.message || "Failed to persist ticket"}`);
+      }
       console.warn("Neon pool ticket insertion fallback to in-memory:", err?.message);
     }
+  } else if (process.env.NODE_ENV === "production") {
+    throw new Error("Database connection unavailable in production. Cannot create support ticket.");
   }
 
   inMemorySupportTickets.unshift(ticket);
@@ -5413,9 +5439,12 @@ export async function getSupportTicketsFromDB(filters?: {
         createdAt: typeof r.created_at === "object" ? r.created_at.toISOString() : r.created_at,
         updatedAt: typeof r.updated_at === "object" ? r.updated_at.toISOString() : r.updated_at,
       }));
-    } catch (_) {
-      // Fallback to inMemorySupportTickets
+    } catch (err: any) {
+      if (process.env.NODE_ENV === "production") throw err;
+      console.warn("Neon pool ticket retrieval fallback to in-memory:", err?.message);
     }
+  } else if (process.env.NODE_ENV === "production") {
+    throw new Error("Database connection unavailable in production. Cannot retrieve support tickets.");
   }
 
   let results = [...inMemorySupportTickets];
@@ -5426,4 +5455,59 @@ export async function getSupportTicketsFromDB(filters?: {
     results = results.filter((t) => t.orderId === filters.orderId!.trim());
   }
   return results;
+}
+
+/**
+ * Record a verified newsletter dispatch subscriber in DB or in-memory fallback.
+ */
+export async function createNewsletterSubscriberInDB(data: {
+  email: string;
+  source?: string;
+  ip?: string;
+}): Promise<{ success: boolean; alreadySubscribed?: boolean; error?: string }> {
+  const email = data.email.trim().toLowerCase();
+  const id = `sub_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+  const now = new Date().toISOString();
+
+  if (pool) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+          id TEXT PRIMARY KEY,
+          email TEXT NOT NULL UNIQUE,
+          source TEXT NOT NULL DEFAULT 'FOOTER',
+          ip TEXT,
+          status TEXT NOT NULL DEFAULT 'SUBSCRIBED',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await pool.query(
+        `INSERT INTO newsletter_subscribers (id, email, source, ip, status, created_at)
+         VALUES ($1, $2, $3, $4, 'SUBSCRIBED', $5)
+         ON CONFLICT (email) DO NOTHING`,
+        [id, email, data.source || "FOOTER", data.ip || null, now]
+      );
+      return { success: true };
+    } catch (err: any) {
+      if (process.env.NODE_ENV === "production") {
+        throw new Error(`Database connection error in production: ${err?.message || "Failed to save subscriber"}`);
+      }
+      console.warn("Neon pool subscriber fallback to in-memory:", err?.message);
+    }
+  } else if (process.env.NODE_ENV === "production") {
+    throw new Error("Database connection unavailable in production. Cannot subscribe to newsletter.");
+  }
+
+  const existing = inMemoryNewsletterSubscribers.find((s) => s.email === email);
+  if (!existing) {
+    inMemoryNewsletterSubscribers.push({
+      id,
+      email,
+      source: data.source || "FOOTER",
+      ip: data.ip || null,
+      status: "SUBSCRIBED",
+      createdAt: now,
+    });
+  }
+  return { success: true, alreadySubscribed: Boolean(existing) };
 }

@@ -62,6 +62,7 @@ describe("Partsly Security Hardening & Vulnerability Remediation Suite", () => {
         city: "Hyderabad",
         state: "Telangana",
         pincode: "500081",
+        addressType: "HOME",
         isDefault: true,
         createdAt: new Date().toISOString(),
       });
