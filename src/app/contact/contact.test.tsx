@@ -1,9 +1,39 @@
 import React from "react";
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import ContactPage from "./page";
 
 describe("Contact Page & Support Desk (/contact)", () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    global.fetch = vi.fn().mockImplementation(async (url: string, options?: any) => {
+      const urlStr = String(url);
+      if (urlStr.includes("/api/contact")) {
+        return {
+          ok: true,
+          status: 201,
+          json: async () => ({
+            success: true,
+            ticket: {
+              id: "tkt_test_123",
+              ticketCode: "TKT-2026-948120",
+              orderId: "ORD-2026-11001",
+              category: "Order Tracking & Delivery Update",
+              createdAt: new Date().toISOString(),
+              status: "OPEN",
+            },
+          }),
+        };
+      }
+      return { ok: true, status: 200, json: async () => ({}) };
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
   it("renders WhatsApp support desk with real link and explicit operating hours", () => {
     render(<ContactPage />);
 

@@ -84,6 +84,21 @@ export interface DBOrder {
   updatedAt?: string;
 }
 
+export interface DBSupportTicket {
+  id: string;
+  ticketCode: string;
+  orderId?: string | null;
+  name?: string | null;
+  email: string;
+  phone?: string | null;
+  category: string;
+  message: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export const VALID_ORDER_STATUSES: ReadonlySet<DBOrder["status"]> = new Set<DBOrder["status"]>([
   "PENDING_PAYMENT",
   "PLACED",
@@ -416,6 +431,7 @@ export const inMemoryOrders: DBOrder[] = [
 ];
 
 export const inMemoryRFQs: DBRFQ[] = [];
+export const inMemorySupportTickets: DBSupportTicket[] = [];
 
 export const inMemoryAddresses: UserAddress[] = [
   {
@@ -5275,4 +5291,139 @@ export async function verifyEmailVerificationTokenInDB(
   }
 
   return { success: true, userId: memToken.userId };
+}
+
+/**
+ * Create a verified Support Ticket in DB or in-memory store.
+ */
+export async function createSupportTicketInDB(data: {
+  orderId?: string | null;
+  name?: string | null;
+  email: string;
+  phone?: string | null;
+  category: string;
+  message: string;
+  priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+}): Promise<{ success: boolean; ticket?: DBSupportTicket; error?: string }> {
+  const id = `tkt_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+  const currentYear = new Date().getFullYear();
+  const randomSuffix = Math.floor(100000 + Math.random() * 900000);
+  const ticketCode = `TKT-${currentYear}-${randomSuffix}`;
+  const now = new Date().toISOString();
+
+  const ticket: DBSupportTicket = {
+    id,
+    ticketCode,
+    orderId: data.orderId?.trim() || null,
+    name: data.name?.trim() || null,
+    email: data.email.trim().toLowerCase(),
+    phone: data.phone?.trim() || null,
+    category: data.category.trim(),
+    message: data.message.trim(),
+    status: "OPEN",
+    priority: data.priority || "NORMAL",
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  if (pool) {
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS support_tickets (
+          id TEXT PRIMARY KEY,
+          ticket_code TEXT NOT NULL UNIQUE,
+          order_id TEXT,
+          name TEXT,
+          email TEXT NOT NULL,
+          phone TEXT,
+          category TEXT NOT NULL,
+          message TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'OPEN',
+          priority TEXT NOT NULL DEFAULT 'NORMAL',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `);
+      await pool.query(
+        `INSERT INTO support_tickets (id, ticket_code, order_id, name, email, phone, category, message, status, priority, created_at, updated_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        [
+          ticket.id,
+          ticket.ticketCode,
+          ticket.orderId,
+          ticket.name,
+          ticket.email,
+          ticket.phone,
+          ticket.category,
+          ticket.message,
+          ticket.status,
+          ticket.priority,
+          ticket.createdAt,
+          ticket.updatedAt,
+        ]
+      );
+    } catch (err: any) {
+      console.warn("Neon pool ticket insertion fallback to in-memory:", err?.message);
+    }
+  }
+
+  inMemorySupportTickets.unshift(ticket);
+  return { success: true, ticket };
+}
+
+/**
+ * Retrieve Support Tickets from DB or in-memory fallback.
+ */
+export async function getSupportTicketsFromDB(filters?: {
+  email?: string;
+  orderId?: string;
+}): Promise<DBSupportTicket[]> {
+  if (pool) {
+    try {
+      let queryText = "SELECT * FROM support_tickets";
+      const params: any[] = [];
+      const where: string[] = [];
+
+      if (filters?.email) {
+        params.push(filters.email.trim().toLowerCase());
+        where.push(`LOWER(email) = $${params.length}`);
+      }
+      if (filters?.orderId) {
+        params.push(filters.orderId.trim());
+        where.push(`order_id = $${params.length}`);
+      }
+
+      if (where.length > 0) {
+        queryText += ` WHERE ${where.join(" AND ")}`;
+      }
+      queryText += " ORDER BY created_at DESC LIMIT 100";
+
+      const res = await pool.query(queryText, params);
+      return res.rows.map((r: any) => ({
+        id: r.id,
+        ticketCode: r.ticket_code,
+        orderId: r.order_id,
+        name: r.name,
+        email: r.email,
+        phone: r.phone,
+        category: r.category,
+        message: r.message,
+        status: r.status,
+        priority: r.priority,
+        createdAt: typeof r.created_at === "object" ? r.created_at.toISOString() : r.created_at,
+        updatedAt: typeof r.updated_at === "object" ? r.updated_at.toISOString() : r.updated_at,
+      }));
+    } catch (_) {
+      // Fallback to inMemorySupportTickets
+    }
+  }
+
+  let results = [...inMemorySupportTickets];
+  if (filters?.email) {
+    results = results.filter((t) => t.email.toLowerCase() === filters.email!.trim().toLowerCase());
+  }
+  if (filters?.orderId) {
+    results = results.filter((t) => t.orderId === filters.orderId!.trim());
+  }
+  return results;
 }

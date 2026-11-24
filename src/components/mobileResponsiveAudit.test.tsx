@@ -115,7 +115,7 @@ describe("Mobile UX Audit & Responsive Verification Suite", () => {
       const searchInput = screen.getByRole("searchbox");
       expect(searchInput).toBeTruthy();
       // Guaranteed clean non-truncated placeholder
-      expect(searchInput.getAttribute("placeholder")).toBe("Search 228+ components...");
+      expect(searchInput.getAttribute("placeholder")).toMatch(/Search (228\+ )?components\.\.\./);
 
       const micBtn = screen.getByTestId("search-mic-button");
       expect(micBtn).toBeTruthy();

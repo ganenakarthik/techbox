@@ -489,12 +489,13 @@ function CatalogContent() {
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   <span>Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ""}</span>
                 </button>
-                <div className="text-xs font-heading text-[#525252]">
+                <div className="text-[11px] sm:text-xs font-heading text-[#525252] min-w-0 truncate">
                   Showing <strong className="text-[#171717] font-extrabold">{filtered.length}</strong> of{" "}
-                  <strong className="text-[#171717] font-extrabold">{productsList.length}</strong> components
+                  <strong className="text-[#171717] font-extrabold">{productsList.length}</strong>
+                  <span className="hidden xs:inline"> components</span>
                   {filtered.length < productsList.length && (
-                    <span className="text-[#737373] ml-1">
-                      ({productsList.length - filtered.length} {productsList.length - filtered.length === 1 ? "part" : "parts"} hidden by filters
+                    <span className="text-[#737373] ml-1 hidden sm:inline">
+                      ({productsList.length - filtered.length} {productsList.length - filtered.length === 1 ? "part" : "parts"} hidden
                       {maxPrice < 30000 ? ` · price &le; ₹${maxPrice.toLocaleString("en-IN")}` : ""})
                     </span>
                   )}

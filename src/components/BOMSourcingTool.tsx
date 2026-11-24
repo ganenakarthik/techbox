@@ -850,10 +850,7 @@ export const BOMSourcingTool: React.FC = () => {
       (it) => !it.catalogMatch || (it.catalogMatch.inStockCount ?? 0) <= 0 || it.stockStatus !== "IN_STOCK"
     );
 
-    // Reset previous items so no stale counts remain
-    clearCart();
-
-    // 3. Add ONLY verified in-stock catalog items to cart
+    // 3. Add ONLY verified in-stock catalog items to cart (merges into cart without wiping existing items)
     verifiedInStock.forEach((item) => {
       if (item.catalogMatch) {
         addToCart(
@@ -903,12 +900,9 @@ export const BOMSourcingTool: React.FC = () => {
     setTimeout(() => setAddedMatchedToast(false), 4000);
   };
 
-  // Add ONLY verified in-stock catalog items to cart (wipes stale test items)
+  // Add ONLY verified in-stock catalog items to cart (merges into cart without wiping existing items)
   const handleAddInStockToCart = () => {
     if (matchedItems.length === 0) return;
-
-    // Reset previous items so no old corrupted counts remain
-    clearCart();
 
     matchedItems.forEach((item) => {
       if (item.catalogMatch) {
@@ -931,10 +925,9 @@ export const BOMSourcingTool: React.FC = () => {
     setTimeout(() => setAddedMatchedToast(false), 3500);
   };
 
-  // Add VERIFIED CORE PROTOTYPE items to cart (Strictly adds ONLY catalog components, never phantom lines)
+  // Add VERIFIED CORE PROTOTYPE items to cart (merges into cart without wiping existing items)
   const handleAddCorePrototypeToCart = () => {
     if (verifiedCoreItems.length === 0) return;
-    clearCart();
 
     verifiedCoreItems.forEach((item) => {
       if (item.catalogMatch) {

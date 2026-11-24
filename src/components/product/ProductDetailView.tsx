@@ -617,15 +617,13 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                       <p className="text-[11px] text-neutral-500 font-sans">Official pinouts, voltage tolerances, and mechanical dimensions</p>
                     </div>
                   </div>
-                  <a
-                    href={product.datasheetUrl && !product.datasheetUrl.includes("docs.partsly.in") ? product.datasheetUrl : `https://www.google.com/search?q=${encodeURIComponent((product.manufacturer || "") + " " + product.name + " " + (product.sku || "") + " technical datasheet pdf")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2 rounded-[16px] bg-white hover:bg-neutral-50 text-[#171717] border border-neutral-200 text-xs font-sans font-semibold flex items-center gap-1.5 shadow-2xs hover:border-[#FF6B35] hover:text-[#FF6B35] transition-colors"
+                  <Link
+                    href={`/datasheets/${product.id}`}
+                    className="px-4 py-2 rounded-[16px] bg-white hover:bg-[#FFF0E4] text-[#171717] border border-neutral-200 text-xs font-sans font-semibold flex items-center gap-1.5 shadow-2xs hover:border-[#FF6B35] hover:text-[#FF6B35] transition-colors"
                   >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>Download PDF</span>
-                  </a>
+                    <FileText className="w-3.5 h-3.5 text-[#FF6B35]" />
+                    <span>View Datasheet Specs</span>
+                  </Link>
                 </div>
               </div>
             )}
@@ -665,15 +663,13 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                     <p className="text-[11px] text-[#5e5e64]">Pin definitions, operating voltages, electrical characteristics, and mechanical dimensions.</p>
                   </div>
                 </div>
-                <a
-                  href={product.datasheetUrl && !product.datasheetUrl.includes("docs.partsly.in") ? product.datasheetUrl : `https://www.google.com/search?q=${encodeURIComponent((product.manufacturer || "") + " " + product.name + " " + (product.sku || "") + " technical datasheet pdf")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer"
+                <Link
+                  href={`/datasheets/${product.id}`}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer shadow-xs"
                 >
-                  <Download className="w-3.5 h-3.5" />
-                  <span>Open Official Datasheet PDF</span>
-                </a>
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Open Interactive Technical Datasheet</span>
+                </Link>
               </div>
             )}
 

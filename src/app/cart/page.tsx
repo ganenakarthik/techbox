@@ -133,6 +133,13 @@ export default function CartPage() {
     }
   };
 
+  // Fallback to gateway if cart total exceeds COD threshold (₹1,500)
+  useEffect(() => {
+    if (grandTotal > 1500 && paymentMethod === "cod") {
+      setPaymentMethod("gateway");
+    }
+  }, [grandTotal, paymentMethod]);
+
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const freeShippingThreshold = 1000;
   const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
@@ -933,24 +940,37 @@ export default function CartPage() {
 
                   <button
                     type="button"
-                    onClick={() => setPaymentMethod("cod")}
-                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-start gap-2 border text-left ${
-                      paymentMethod === "cod"
-                        ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20"
-                        : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717]"
+                    disabled={grandTotal > 1500}
+                    onClick={() => {
+                      if (grandTotal <= 1500) {
+                        setPaymentMethod("cod");
+                      }
+                    }}
+                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all flex flex-col items-start gap-2 border text-left ${
+                      grandTotal > 1500
+                        ? "bg-neutral-100/70 border-neutral-200 text-neutral-400 cursor-not-allowed opacity-60"
+                        : paymentMethod === "cod"
+                        ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20 cursor-pointer"
+                        : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717] cursor-pointer"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
-                        <Banknote className="w-5 h-5 text-neutral-600" />
-                        <span>Cash on Delivery (COD)</span>
+                        <Banknote className={`w-5 h-5 ${grandTotal > 1500 ? "text-neutral-400" : "text-neutral-600"}`} />
+                        <span className={grandTotal > 1500 ? "text-neutral-500 line-through decoration-neutral-300" : ""}>Cash on Delivery (COD)</span>
                       </span>
-                      <span className="text-[10px] bg-neutral-200 text-neutral-800 px-2 py-0.5 rounded-full font-bold">
-                        Up to ₹1,500
+                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                        grandTotal > 1500
+                          ? "bg-amber-100 text-amber-800 border border-amber-200"
+                          : "bg-neutral-200 text-neutral-800"
+                      }`}>
+                        {grandTotal > 1500 ? "Unavailable (> ₹1,500)" : "Up to ₹1,500"}
                       </span>
                     </div>
                     <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
-                      Pay via Cash or UPI QR upon receiving the parcel from the delivery courier at your doorstep.
+                      {grandTotal > 1500
+                        ? "Cash on Delivery is limited to orders up to ₹1,500 for transit security. Please select Razorpay Gateway."
+                        : "Pay via Cash or UPI QR upon receiving the parcel from the delivery courier at your doorstep."}
                     </p>
                   </button>
                 </div>

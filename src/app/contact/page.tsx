@@ -34,7 +34,7 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
 
-  const handleSubmitTicket = (e: React.FormEvent) => {
+  const handleSubmitTicket = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
 
@@ -48,16 +48,35 @@ export default function ContactPage() {
     }
 
     setIsSubmitting(true);
-    setTimeout(() => {
-      const generatedId = `TKT-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
-      setSubmittedTicket({
-        ticketId: generatedId,
-        orderId: orderId.trim() || "General Inquiry",
-        category,
-        createdAt: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: orderId.trim() || undefined,
+          email: email.trim(),
+          category,
+          message: message.trim(),
+        }),
       });
+
+      const data = await res.json();
+      if (res.ok && data.success && data.ticket) {
+        setSubmittedTicket({
+          ticketId: data.ticket.ticketCode,
+          orderId: data.ticket.orderId || "General Inquiry",
+          category: data.ticket.category,
+          createdAt: new Date(data.ticket.createdAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        });
+        setMessage("");
+      } else {
+        setFormError(data.error || "Failed to submit support ticket. Please try again or reach out on WhatsApp.");
+      }
+    } catch {
+      setFormError("Network error while connecting to support desk. Please try again.");
+    } finally {
       setIsSubmitting(false);
-    }, 600);
+    }
   };
 
   return (

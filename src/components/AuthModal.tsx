@@ -42,6 +42,16 @@ export function AuthModal() {
     setSuccessMsg("");
   }, [authModalMode, isAuthModalOpen]);
 
+  // Keyboard Escape listener to dismiss modal
+  useEffect(() => {
+    if (!isAuthModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") closeAuthModal();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isAuthModalOpen, closeAuthModal]);
+
   if (!isAuthModalOpen) return null;
 
   const isPhoneNumber = /^[0-9+\s-]{6,15}$/.test(identifier.trim());
@@ -115,7 +125,8 @@ export function AuthModal() {
         {/* Close Button */}
         <button
           onClick={closeAuthModal}
-          className="absolute top-5 right-5 w-8 h-8 rounded-full bg-[#F8F9FA] hover:bg-[#FFF0E4] text-[#525252] hover:text-[#FF6A00] border border-[#171717]/8 transition-all flex items-center justify-center cursor-pointer shadow-2xs group"
+          data-testid="auth-modal-close-button"
+          className="absolute top-5 right-5 z-20 w-8 h-8 rounded-full bg-[#F8F9FA] hover:bg-[#FFF0E4] text-[#525252] hover:text-[#FF6A00] border border-[#171717]/8 transition-all flex items-center justify-center cursor-pointer shadow-2xs group"
           aria-label="Close"
         >
           <X className="w-4 h-4 group-hover:scale-110 transition-transform" />

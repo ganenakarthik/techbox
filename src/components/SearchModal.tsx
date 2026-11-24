@@ -247,14 +247,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 autoCapitalize="none"
                 spellCheck="false"
                 enterKeyHint="search"
-                placeholder={isListening ? "Listening... Speak component name..." : "Search 228+ components..."}
+                placeholder={isListening ? "Listening... Speak component name" : "Search components..."}
                 value={query}
                 onChange={(e) => {
                   setQuery(e.target.value);
                   setSelectedIndex(-1);
                 }}
                 onKeyDown={handleInputKeyDown}
-                className={`w-full rounded-2xl border bg-[#FFFBF8] pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] font-sans font-medium transition-all ${
+                className={`w-full rounded-2xl border bg-[#FFFBF8] pl-10 sm:pl-12 pr-14 sm:pr-24 py-3 sm:py-3.5 text-sm sm:text-base text-[#171717] placeholder:text-[#94A3B8] font-sans font-medium transition-all ${
                   isListening
                     ? "border-[#FF6A00] ring-4 ring-[#FF6A00]/25 shadow-[0_4px_24px_rgba(255,106,0,0.22)]"
                     : "border-[#FF6A00]/25 focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:outline-none focus:shadow-[0_4px_20px_rgba(255,106,0,0.14)]"
