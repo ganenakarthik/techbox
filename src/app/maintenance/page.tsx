@@ -19,8 +19,6 @@ import {
   RotateCcw,
   Shield,
   Info,
-  Phone,
-  MapPin,
   Clock,
   ExternalLink,
 } from "lucide-react";
@@ -519,7 +517,7 @@ export default function MaintenancePage() {
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-[#FF6A00]/10 flex items-center justify-center text-[#FF6A00]">
                   {activeDoc === "about" && <Info className="w-4 h-4" />}
-                  {activeDoc === "contact" && <Phone className="w-4 h-4" />}
+                  {activeDoc === "contact" && <Mail className="w-4 h-4" />}
                   {activeDoc === "shipping" && <Truck className="w-4 h-4" />}
                   {activeDoc === "returns" && <RotateCcw className="w-4 h-4" />}
                   {activeDoc === "privacy" && <Shield className="w-4 h-4" />}
@@ -601,7 +599,7 @@ export default function MaintenancePage() {
                     </ul>
                   </div>
                   <div className="text-[11px] text-[#786F64] border-t border-neutral-100 pt-3">
-                    <strong>Operating Facility:</strong> Partsly Technologies Pvt Ltd, Plot 14, Hi-Tech City Road, Madhapur, Hyderabad, Telangana 500081, India.
+                    <strong>Operating Facility:</strong> Partsly Technologies Pvt Ltd, Hyderabad, Telangana, India.
                   </div>
                 </div>
               )}
@@ -624,28 +622,11 @@ export default function MaintenancePage() {
 
                     <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
                       <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
-                        <Phone className="w-3.5 h-3.5" />
-                        <span>Hotline / WhatsApp</span>
-                      </div>
-                      <p className="font-mono text-xs font-bold text-[#111827]">+91 70326 35858</p>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
                         <Clock className="w-3.5 h-3.5" />
                         <span>Operating Hours</span>
                       </div>
                       <p className="text-xs font-bold text-[#111827]">Mon &ndash; Sat: 9:00 AM &ndash; 7:00 PM IST</p>
                       <p className="text-[11px] text-[#786F64]">Ticket SLA: &lt; 2 hours during business hours</p>
-                    </div>
-
-                    <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
-                      <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>Fulfillment Center</span>
-                      </div>
-                      <p className="text-xs font-bold text-[#111827]">Madhapur, Hyderabad</p>
-                      <p className="text-[11px] text-[#786F64]">Plot 14, Hi-Tech City Road, 500081</p>
                     </div>
                   </div>
                 </div>
@@ -816,7 +797,7 @@ export default function MaintenancePage() {
             {/* Modal Footer */}
             <div className="px-5 sm:px-7 py-3.5 border-t border-neutral-100 bg-[#FAF7F2] flex items-center justify-between">
               <span className="text-[11px] text-[#786F64]">
-                Need immediate help? Call <span className="font-mono font-bold text-[#111827]">+91 70326 35858</span>
+                Need immediate help? Reach out at <a href="mailto:support@partsly.in" className="font-mono font-bold text-[#111827] hover:text-[#FF6A00] underline">support@partsly.in</a>
               </span>
               <button
                 type="button"
