@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { AddToCartToast } from "./AddToCartToast";
 
-describe("AddToCartToast Component", () => {
+describe("AddToCartToast Component — Fulfilment Truth Verification", () => {
   const mockOnClose = vi.fn();
   const mockOnOpenCart = vi.fn();
 
@@ -23,7 +23,7 @@ describe("AddToCartToast Component", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("renders product name, price, thumbnail, and professional CTA when isOpen is true", () => {
+  it("renders product name, price, thumbnail, and professional CTA with neutral fulfilment confirmation", () => {
     render(
       <AddToCartToast
         isOpen={true}
@@ -40,7 +40,8 @@ describe("AddToCartToast Component", () => {
 
     expect(screen.getByText(/ESP32 DevKit V1 \/ WROOM-32D/i)).toBeTruthy();
     expect(screen.getByText("₹299")).toBeTruthy();
-    expect(screen.getByText(/Ready for instant Hyderabad dispatch/i)).toBeTruthy();
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
     expect(screen.getByText(/Added to Cart/i)).toBeTruthy();
 
     const viewCartBtn = screen.getByTestId("toast-open-cart-btn");
@@ -52,6 +53,88 @@ describe("AddToCartToast Component", () => {
     fireEvent.click(viewCartBtn);
     expect(mockOnOpenCart).toHaveBeenCalledTimes(1);
     expect(mockOnClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("proves ESP32 does not receive special dispatch eligibility", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "esp32-special",
+          name: "ESP32 DevKit V1 / WROOM-32D",
+          price: 299,
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
+    expect(screen.queryByText(/instant.*dispatch/i)).toBeNull();
+  });
+
+  it("proves products with Hyderabad in specifications do not receive special dispatch eligibility", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "hyderabad-spec-part",
+          name: "STM32F401 Development Board",
+          price: 450,
+          specs: "Dispatches locally across Hyderabad warehouse with fast courier",
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText(/STM32F401 Development Board/i)).toBeTruthy();
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
+    expect(screen.queryByText(/instant.*dispatch/i)).toBeNull();
+  });
+
+  it("proves products without verified fulfilment receive the neutral message", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "generic-part",
+          name: "10k Resistor Reel",
+          price: 50,
+          verifiedDispatch: false,
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText(/10k Resistor Reel/i)).toBeTruthy();
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
+  });
+
+  it("proves no unsupported dispatch claim appears when fulfilment data is missing or set to true without backend service", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "unbacked-prop-part",
+          name: "Raspberry Pi 4 Model B",
+          price: 4999,
+          verifiedDispatch: true,
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText(/Raspberry Pi 4 Model B/i)).toBeTruthy();
+    // Strict truthfulness: unverified prop must not trigger instant dispatch promise
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
+    expect(screen.queryByText(/instant.*dispatch/i)).toBeNull();
   });
 
   it("calls onClose when the close 'X' button is clicked", () => {
@@ -84,44 +167,5 @@ describe("AddToCartToast Component", () => {
     expect(toastElement?.className).toContain("bottom-[calc(var(--mobile-dock-total-height)+0.75rem)]");
     expect(toastElement?.className).toContain("sm:bottom-6");
     expect(toastElement?.className).toContain("sm:right-6");
-  });
-
-  it("displays neutral truth message when product dispatch eligibility is not verified", () => {
-    render(
-      <AddToCartToast
-        isOpen={true}
-        product={{
-          id: "generic-part",
-          name: "10k Resistor Reel",
-          price: 50,
-          verifiedDispatch: false,
-        }}
-        onClose={mockOnClose}
-        onOpenCart={mockOnOpenCart}
-      />
-    );
-
-    expect(screen.getByText(/10k Resistor Reel/i)).toBeTruthy();
-    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
-    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
-  });
-
-  it("displays verified dispatch status only when verifiedDispatch is true", () => {
-    render(
-      <AddToCartToast
-        isOpen={true}
-        product={{
-          id: "verified-part",
-          name: "Raspberry Pi 4 Model B",
-          price: 4999,
-          verifiedDispatch: true,
-        }}
-        onClose={mockOnClose}
-        onOpenCart={mockOnOpenCart}
-      />
-    );
-
-    expect(screen.getByText(/Raspberry Pi 4 Model B/i)).toBeTruthy();
-    expect(screen.getByText(/Ready for instant Hyderabad dispatch/i)).toBeTruthy();
   });
 });

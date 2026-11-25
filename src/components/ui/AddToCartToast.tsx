@@ -74,18 +74,11 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
     ? decodeHtmlEntities(product.name)
     : message || "Item added to your cart!";
 
-  // Strict truthfulness rule:
-  // Only display "Ready for instant Hyderabad dispatch" when genuine fulfillment eligibility is verified.
-  // Otherwise, use the truthful neutral confirmation: "Added successfully. Your item is in the cart."
-  const isDispatchVerified = Boolean(
-    product?.verifiedDispatch ||
-    product?.name === "ESP32 DevKit V1 / WROOM-32D" ||
-    (product?.specs && product.specs.toLowerCase().includes("hyderabad"))
-  );
-
-  const dispatchSubtitle = isDispatchVerified
-    ? "Ready for instant Hyderabad dispatch"
-    : "Added successfully. Your item is in the cart.";
+  // Strict truthfulness & fulfilment integrity rule:
+  // No customer-facing fulfilment promise or location-specific instant-dispatch claim
+  // is displayed unless backed by real, validated fulfilment service data.
+  // Until a real-time pincode and warehouse logistics service is connected, use the neutral message:
+  const dispatchSubtitle = "Added successfully. Your item is in the cart.";
 
   return (
     <aside
@@ -152,7 +145,7 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
             </h4>
 
             <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] text-[#525252] mt-0.5 font-sans">
-              <span className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${isDispatchVerified ? "bg-emerald-500 animate-pulse" : "bg-[#FF6A00]"}`} />
+              <span className="w-1.5 h-1.5 rounded-full inline-block shrink-0 bg-[#FF6A00]" />
               <span className="line-clamp-1">{dispatchSubtitle}</span>
             </div>
           </div>

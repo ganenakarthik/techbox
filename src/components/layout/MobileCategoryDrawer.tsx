@@ -735,7 +735,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER FOOTER: TRUST & DISPATCH ASSURANCE                         */}
+        {/* DRAWER FOOTER: TRUST & COMPONENT ASSURANCE                        */}
         {/* ----------------------------------------------------------------- */}
         <div className="relative z-10 px-4 py-3 border-t border-white/15 bg-black/15 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0">
           <div className="grid grid-cols-2 gap-2 text-[10.5px] font-heading">
@@ -747,17 +747,17 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               </div>
             </div>
             <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white/10 border border-white/15">
-              <Truck className="w-4 h-4 text-white shrink-0" />
+              <Box className="w-4 h-4 text-white shrink-0" />
               <div className="min-w-0">
-                <span className="text-white font-extrabold block text-[10px] truncate">Same-Day Dispatch by 2 PM IST</span>
-                <span className="text-[9px] text-white/70 block truncate">Across India</span>
+                <span className="text-white font-extrabold block text-[10px] truncate">ESD Safe Handling</span>
+                <span className="text-[9px] text-white/70 block truncate">Antistatic Protection</span>
               </div>
             </div>
           </div>
 
           <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[9.5px] text-white/70 font-mono">
             <span>Partsly Hardware Procurement</span>
-            <span>Rapid Labs &bull; In-Stock</span>
+            <span>Verified Components</span>
           </div>
         </div>
 

@@ -36,9 +36,27 @@ describe("MobileCategoryDrawer", () => {
     expect(screen.getByText("Business Solutions")).toBeDefined();
     expect(screen.getByText("GST Invoiced")).toBeDefined();
 
-    // Verify operational evidence in footer
+    // Verify operational evidence in footer: truthful component handling, no unsupported dispatch claim
     expect(screen.getByText("100% Genuine Silicon")).toBeDefined();
-    expect(screen.getByText("Same-Day Dispatch by 2 PM IST")).toBeDefined();
+    expect(screen.getByText("ESD Safe Handling")).toBeDefined();
+    expect(screen.queryByText(/Same-Day Dispatch/i)).toBeNull();
+    expect(screen.queryByText(/by 2 PM/i)).toBeNull();
+  });
+
+  it("proves drawer footer displays truthful component handling and never displays unsupported 2 PM dispatch promise", () => {
+    render(<MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />);
+
+    // Truthful component protection
+    expect(screen.getByText("100% Genuine Silicon")).toBeDefined();
+    expect(screen.getByText("ESD Safe Handling")).toBeDefined();
+    expect(screen.getByText("Antistatic Protection")).toBeDefined();
+    expect(screen.getByText("Partsly Hardware Procurement")).toBeDefined();
+    expect(screen.getByText("Verified Components")).toBeDefined();
+
+    // Strict truthfulness: unverified dispatch claims must NEVER appear in drawer
+    expect(screen.queryByText(/Same-Day Dispatch/i)).toBeNull();
+    expect(screen.queryByText(/by 2 PM/i)).toBeNull();
+    expect(screen.queryByText(/Across India/i)).toBeNull();
   });
 
   it("navigates into Electronic Components department and displays categories", () => {
