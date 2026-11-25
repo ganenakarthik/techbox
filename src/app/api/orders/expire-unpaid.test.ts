@@ -106,7 +106,7 @@ describe("Task 4: Unpaid Order Expiry Automation", () => {
       paymentMethod: "RAZORPAY",
       paymentStatus: "PENDING",
       status: "PENDING_PAYMENT",
-      inventoryStatus: "ALLOCATED",
+      inventoryStatus: "COMMITTED",
       createdAt: oldDate,
       updatedAt: oldDate,
     };

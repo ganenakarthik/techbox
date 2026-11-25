@@ -5033,21 +5033,23 @@ export async function expireUnpaidOrdersInDB(
   const cutoff = Date.now() - olderThanMinutes * 60 * 1000;
   for (const order of inMemoryOrders) {
     if (order.status === "PENDING_PAYMENT" && new Date(order.createdAt).getTime() < cutoff) {
+      if (order.inventoryStatus === "COMMITTED" || order.inventoryStatus === "DEDUCTED") {
+        if (Array.isArray(order.items)) {
+          for (const item of order.items) {
+            const prodId = (item as any).productId || (item as any).id;
+            const qty = Number(item.quantity) || 1;
+            if (prodId) {
+              const current = inMemoryProductStock.get(prodId) ?? 10;
+              inMemoryProductStock.set(prodId, current + qty);
+            }
+          }
+        }
+      }
       order.status = "CANCELLED";
       order.fulfillmentStatus = "CANCELLED";
       order.inventoryStatus = "RELEASED";
       order.cancellationReason = "Automatic expiry: payment not completed within 15 minutes";
       order.updatedAt = new Date().toISOString();
-      if (Array.isArray(order.items)) {
-        for (const item of order.items) {
-          const prodId = (item as any).productId || (item as any).id;
-          const qty = Number(item.quantity) || 1;
-          if (prodId) {
-            const current = inMemoryProductStock.get(prodId) ?? 10;
-            inMemoryProductStock.set(prodId, current + qty);
-          }
-        }
-      }
       expiredOrderIds.push(order.id);
     }
   }
