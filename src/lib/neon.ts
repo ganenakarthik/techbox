@@ -55,6 +55,7 @@ export interface DBOrder {
   paymentId?: string;
   gatewayOrderId?: string | null;
   gatewayPaymentId?: string | null;
+  idempotencyKey?: string | null;
   utrNumber?: string;
   status:
     | "PENDING_PAYMENT"
@@ -311,6 +312,7 @@ export function mapDBRowToOrder(raw: unknown): DBOrder {
   const couponCode = parseNullableString(r.coupon_code, r.couponCode);
   const gatewayOrderId = parseNullableString(r.gateway_order_id, r.gatewayOrderId);
   const gatewayPaymentId = parseNullableString(r.gateway_payment_id, r.gatewayPaymentId);
+  const idempotencyKey = parseNullableString(r.idempotency_key, r.idempotencyKey);
   const paymentMethod = parseOptionalString(r.payment_method, r.paymentMethod);
   const paymentId = parseOptionalString(r.payment_id, r.paymentId);
   const utrNumber = parseOptionalString(r.utr_number, r.utrNumber);
@@ -348,6 +350,7 @@ export function mapDBRowToOrder(raw: unknown): DBOrder {
     paymentId,
     gatewayOrderId,
     gatewayPaymentId,
+    idempotencyKey,
     utrNumber,
     status,
     paymentStatus,
@@ -670,6 +673,7 @@ export async function ensureDatabaseSchema() {
         ADD COLUMN IF NOT EXISTS grand_total_paise BIGINT,
         ADD COLUMN IF NOT EXISTS gateway_order_id VARCHAR(128),
         ADD COLUMN IF NOT EXISTS gateway_payment_id VARCHAR(128),
+        ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(128),
         ADD COLUMN IF NOT EXISTS tracking_number VARCHAR(64),
         ADD COLUMN IF NOT EXISTS courier_partner VARCHAR(64);
     `.catch(() => {});
@@ -712,6 +716,17 @@ export async function ensureDatabaseSchema() {
     } catch (err: any) {
       console.error("[CRITICAL DATABASE MIGRATION ERROR] Failed to create unique index uq_orders_gateway_payment_id:", err?.message || err);
       throw new Error(`Database migration failed: uq_orders_gateway_payment_id index creation failed. Existing duplicate gateway_payment_id records may be present. Run reconciliation before proceeding.`);
+    }
+
+    try {
+      await sql`
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_orders_idempotency_key 
+        ON orders (idempotency_key) 
+        WHERE idempotency_key IS NOT NULL;
+      `;
+    } catch (err: any) {
+      console.error("[CRITICAL DATABASE MIGRATION ERROR] Failed to create unique index uq_orders_idempotency_key:", err?.message || err);
+      throw new Error(`Database migration failed: uq_orders_idempotency_key index creation failed. Run reconciliation before proceeding.`);
     }
 
     // 5.3 Order Intents Table (Authoritative Server-Side Intent & Price Binding with 30-Min Expiry)
@@ -1358,6 +1373,7 @@ export async function createOrderInDB(
     userId?: string | null;
     phone?: string | null;
     gatewayOrderId?: string | null;
+    idempotencyKey?: string | null;
     discountAmount?: number;
     couponCode?: string | null;
     gstAmount?: number;
@@ -1366,8 +1382,9 @@ export async function createOrderInDB(
     createdAt?: string;
   }
 ): Promise<DBOrder> {
-  if (orderData.gatewayOrderId) {
-    const activeLock = inMemoryOrderCreationLocks.get(orderData.gatewayOrderId);
+  const lockKey = orderData.idempotencyKey || orderData.gatewayOrderId || null;
+  if (lockKey) {
+    const activeLock = inMemoryOrderCreationLocks.get(lockKey);
     if (activeLock) {
       return activeLock;
     }
@@ -1386,10 +1403,10 @@ export async function createOrderInDB(
     const orderId = orderData.id || `ORD-${Date.now()}${Math.floor(100 + Math.random() * 900)}`;
     const grandTotalPaise = orderData.grandTotalPaise || Math.round(orderData.grandTotal * 100);
 
-    // Idempotency guard: If an order already exists for this gatewayOrderId, return it immediately
+    // Idempotency guard: If an order already exists for this idempotencyKey or gatewayOrderId, return it immediately
     // Prevents duplicate order creation and duplicate stock deductions on retries or double submissions
-    if (orderData.gatewayOrderId) {
-      const existing = await getOrderByGatewayOrderIdFromDB(orderData.gatewayOrderId);
+    if (lockKey) {
+      const existing = await getOrderByIdempotencyKeyFromDB(lockKey);
       if (existing) {
         return existing;
       }
@@ -1410,18 +1427,18 @@ export async function createOrderInDB(
       try {
         await client.query("BEGIN");
 
-        // 0. Concurrency & Idempotency Lock: If gatewayOrderId is supplied, acquire transaction-scoped advisory lock
-        if (newOrder.gatewayOrderId) {
-          await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [newOrder.gatewayOrderId]);
+        // 0. Concurrency & Idempotency Lock: If lockKey is supplied, acquire transaction-scoped advisory lock
+        if (lockKey) {
+          await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [lockKey]);
           
           // Authoritative duplicate check inside locked transaction boundary
           const existingOrderRes = await client.query(
-            `SELECT * FROM orders WHERE gateway_order_id = $1 LIMIT 1`,
-            [newOrder.gatewayOrderId]
+            `SELECT * FROM orders WHERE (idempotency_key IS NOT NULL AND idempotency_key = $1) OR (gateway_order_id IS NOT NULL AND gateway_order_id = $1) LIMIT 1`,
+            [lockKey]
           );
           if (existingOrderRes.rowCount && existingOrderRes.rowCount > 0) {
             await client.query("COMMIT");
-            return existingOrderRes.rows[0] as unknown as DBOrder;
+            return mapDBRowToOrder(existingOrderRes.rows[0]);
           }
         }
 
@@ -1547,11 +1564,11 @@ export async function createOrderInDB(
           `INSERT INTO orders (
             id, user_id, customer_name, email, phone, address, items,
             subtotal, discount_amount, coupon_code, gst_amount, shipping_fee,
-            grand_total, grand_total_paise, gateway_order_id, payment_method, status, created_at, updated_at
+            grand_total, grand_total_paise, gateway_order_id, idempotency_key, payment_method, status, created_at, updated_at
           ) VALUES (
             $1, $2, $3, $4, $5, $6, $7,
             $8, $9, $10, $11, $12,
-            $13, $14, $15, $16, $17, now(), now()
+            $13, $14, $15, $16, $17, $18, now(), now()
           )`,
           [
             orderId,
@@ -1569,6 +1586,7 @@ export async function createOrderInDB(
             newOrder.grandTotal,
             grandTotalPaise,
             newOrder.gatewayOrderId || null,
+            newOrder.idempotencyKey || null,
             newOrder.paymentMethod || "RAZORPAY",
             newOrder.status,
           ]
@@ -1603,9 +1621,9 @@ export async function createOrderInDB(
         if (err?.code === "23505" && (err?.constraint?.includes("gateway_payment_id") || err?.message?.includes("gateway_payment_id"))) {
           throw new Error(`Payment ID '${newOrder.gatewayPaymentId}' has already been redeemed in another order.`);
         }
-        // If unique constraint violation on gateway_order_id, return existing order safely
-        if (err?.code === "23505" && newOrder.gatewayOrderId) {
-          const existingAfterConflict = await getOrderByGatewayOrderIdFromDB(newOrder.gatewayOrderId);
+        // If unique constraint violation on idempotency_key or gateway_order_id, return existing order safely
+        if (err?.code === "23505" && lockKey) {
+          const existingAfterConflict = await getOrderByIdempotencyKeyFromDB(lockKey);
           if (existingAfterConflict) return existingAfterConflict;
         }
         throw err;
@@ -1618,8 +1636,10 @@ export async function createOrderInDB(
     }
 
     // In-memory idempotency / duplicate submission protection
-    if (newOrder.gatewayOrderId) {
-      const existingInMem = inMemoryOrders.find((o) => o.gatewayOrderId === newOrder.gatewayOrderId);
+    if (lockKey) {
+      const existingInMem = inMemoryOrders.find(
+        (o) => (o.idempotencyKey && o.idempotencyKey === lockKey) || (o.gatewayOrderId && o.gatewayOrderId === lockKey)
+      );
       if (existingInMem) return existingInMem;
     }
 
@@ -1832,6 +1852,41 @@ export async function getOrderByGatewayOrderIdFromDB(gatewayOrderId: string): Pr
   }
 
   const found = inMemoryOrders.find((o) => o.gatewayOrderId === gatewayOrderId);
+  return found ? mapDBRowToOrder(found) : null;
+}
+
+export async function getOrderByIdempotencyKeyFromDB(key: string): Promise<DBOrder | null> {
+  if (!key) return null;
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      const res = await client.query(
+        `SELECT * FROM orders WHERE (idempotency_key IS NOT NULL AND idempotency_key = $1) OR (gateway_order_id IS NOT NULL AND gateway_order_id = $1) LIMIT 1`,
+        [key]
+      );
+      if (res.rowCount && res.rowCount > 0) return mapDBRowToOrder(res.rows[0]);
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getOrderByIdempotencyKey pool fallback:", err);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      const rows = (await (sql as any).query(
+        `SELECT * FROM orders WHERE (idempotency_key IS NOT NULL AND idempotency_key = $1) OR (gateway_order_id IS NOT NULL AND gateway_order_id = $1) LIMIT 1`,
+        [key]
+      )) as unknown[];
+      if (rows && rows.length > 0) return mapDBRowToOrder(rows[0]);
+      return null;
+    } catch (err) {
+      console.warn("Neon DB getOrderByIdempotencyKey sql fallback:", err);
+    }
+  }
+
+  const found = inMemoryOrders.find(
+    (o) => (o.idempotencyKey && o.idempotencyKey === key) || (o.gatewayOrderId && o.gatewayOrderId === key)
+  );
   return found ? mapDBRowToOrder(found) : null;
 }
 
@@ -3188,6 +3243,9 @@ export async function updateOrderStatusInDB(
       const res = await client.query(queryText, params);
       const isUpdated = ((res.rowCount ?? res.rows.length) > 0);
       if (isUpdated) {
+        if (status === "REJECTED" || status === "CANCELLED") {
+          await restoreOrderStockInDB(orderId).catch(() => {});
+        }
         // Keep in-memory cache synchronized if present
         const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
         if (memoryOrder) {
@@ -3215,6 +3273,9 @@ export async function updateOrderStatusInDB(
         : await (sql as any)(queryText, params)) as unknown[];
       const isUpdated = Array.isArray(rows) && rows.length > 0;
       if (isUpdated) {
+        if (status === "REJECTED" || status === "CANCELLED") {
+          await restoreOrderStockInDB(orderId).catch(() => {});
+        }
         const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
         if (memoryOrder) {
           memoryOrder.status = status;
@@ -3238,6 +3299,9 @@ export async function updateOrderStatusInDB(
   const memoryOrder = inMemoryOrders.find((o) => o.id === orderId);
   if (memoryOrder) {
     memoryOrder.status = status;
+    if (status === "REJECTED" || status === "CANCELLED") {
+      await restoreOrderStockInDB(orderId).catch(() => {});
+    }
     if (fulfillment && Object.prototype.hasOwnProperty.call(fulfillment, "trackingNumber") && fulfillment.trackingNumber !== undefined) {
       memoryOrder.trackingNumber = fulfillment.trackingNumber?.trim() || undefined;
     }

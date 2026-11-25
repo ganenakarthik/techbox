@@ -611,6 +611,7 @@ export async function POST(request: Request) {
       paymentMethod: isCOD ? "COD" : "RAZORPAY",
       gatewayOrderId,
       gatewayPaymentId,
+      idempotencyKey: rawIdempotencyKey ? sanitizeInput(String(rawIdempotencyKey)) : null,
       status: initialStatus,
     });
 

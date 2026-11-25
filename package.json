@@ -9,7 +9,9 @@
     "test": "vitest run --pool=threads",
     "test:watch": "vitest",
     "test:integration:postgres": "vitest run src/app/api/admin/phase-4-1b-postgres.integration.test.ts --pool=threads",
-    "seed:products": "node --experimental-strip-types scripts/seed-products.mjs"
+    "seed:products": "node --experimental-strip-types scripts/seed-products.mjs",
+    "db:migrate": "node scripts/migrate.mjs",
+    "db:verify": "node scripts/db-verify.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1163.0",

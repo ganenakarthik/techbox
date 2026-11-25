@@ -756,8 +756,10 @@ describe("Phase 4.1C-A: Neon Tagged-Template SQL Driver Verification (Controlled
 
     const mockNeonSql = {
       query: async (queryText: string, params: any[]) => {
-        capturedQuery = queryText;
-        capturedParams = params;
+        if (queryText.startsWith("UPDATE orders")) {
+          capturedQuery = queryText;
+          capturedParams = params;
+        }
         return [{ id: mockOrderId, status: "CANCELLED" }];
       },
     };

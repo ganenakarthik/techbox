@@ -18,9 +18,11 @@ export async function GET() {
   }
 
   const totalDurationMs = Date.now() - startTime;
+  const isProduction = process.env.NODE_ENV === "production";
+  const overallStatus = dbStatus === "error" || (isProduction && dbStatus !== "connected") ? "degraded" : "healthy";
 
   return NextResponse.json({
-    status: dbStatus === "error" ? "degraded" : "healthy",
+    status: overallStatus,
     timestamp: new Date().toISOString(),
     uptimeSeconds: Math.floor(process.uptime ? process.uptime() : 0),
     services: {
