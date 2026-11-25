@@ -4221,7 +4221,7 @@ export interface DBOutboxEvent {
 
 export interface DBRefund {
   id: string;
-  orderId: string;
+  orderId?: string | null;
   gatewayPaymentId: string;
   gatewayRefundId?: string | null;
   idempotencyKey: string;
@@ -4610,7 +4610,7 @@ export async function updateRefundStatusInDB(
              gateway_refund_id = COALESCE($3, gateway_refund_id),
              error_description = $4,
              updated_at = now()
-         WHERE id = $1`,
+         WHERE id = $1 OR gateway_refund_id = $3 OR gateway_payment_id = $1`,
         [refundId, status, gatewayRefundId || null, errorDescription || null]
       );
       if (res.rowCount && res.rowCount > 0) return true;
@@ -4621,7 +4621,7 @@ export async function updateRefundStatusInDB(
     }
   }
 
-  const memRefund = inMemoryRefunds.find((r) => r.id === refundId);
+  const memRefund = inMemoryRefunds.find((r) => r.id === refundId || (gatewayRefundId && r.gatewayRefundId === gatewayRefundId));
   if (memRefund) {
     memRefund.status = status;
     if (gatewayRefundId) memRefund.gatewayRefundId = gatewayRefundId;
@@ -4633,27 +4633,338 @@ export async function updateRefundStatusInDB(
 }
 
 /**
+ * 6b. Process Refund Webhook Transaction in PostgreSQL
+ * Guaranteed atomic, idempotent, durable processing of refund.processed and refund.failed events.
+ */
+export async function processRefundWebhookInDB(params: {
+  eventId: string;
+  eventType: "refund.processed" | "refund.failed" | string;
+  paymentId: string;
+  gatewayRefundId?: string;
+  amountPaise?: number;
+  currency?: string;
+  errorDescription?: string;
+  reason?: string;
+}): Promise<{
+  success: boolean;
+  alreadyProcessed?: boolean;
+  refundId?: string;
+  orderId?: string;
+  orderStatus?: string;
+  refundStatus: "PROCESSED" | "FAILED" | "PENDING";
+  message?: string;
+  outOfOrder?: boolean;
+  unlinkedPayment?: boolean;
+}> {
+  const normCurrency = (params.currency || "INR").trim().toUpperCase();
+  if (normCurrency !== "INR") {
+    throw new Error(`Currency mismatch: expected INR, received ${params.currency}`);
+  }
+
+  const targetStatus: "PROCESSED" | "FAILED" = params.eventType === "refund.processed" ? "PROCESSED" : "FAILED";
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN;");
+
+      // 1. Webhook deduplication via webhook_events table
+      const evtRes = await client.query(
+        `SELECT status FROM webhook_events WHERE event_id = $1 FOR UPDATE`,
+        [params.eventId]
+      );
+      if (evtRes.rowCount && evtRes.rowCount > 0 && evtRes.rows[0].status === "PROCESSED") {
+        await client.query("COMMIT;");
+        return {
+          success: true,
+          alreadyProcessed: true,
+          refundStatus: targetStatus,
+          message: "Webhook event already processed (idempotent).",
+        };
+      }
+
+      await client.query(
+        `INSERT INTO webhook_events (event_id, event_type, payment_id, status, created_at)
+         VALUES ($1, $2, $3, 'PROCESSING', now())
+         ON CONFLICT (event_id) DO UPDATE SET status = 'PROCESSING'`,
+        [params.eventId, params.eventType, params.paymentId]
+      );
+
+      // 2. Advisory locks for concurrency serialization
+      if (params.paymentId) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [params.paymentId]);
+      }
+      if (params.gatewayRefundId) {
+        await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [params.gatewayRefundId]);
+      }
+
+      // 3. Search for existing local refund record
+      let refundRow = null;
+      if (params.gatewayRefundId) {
+        const rRes = await client.query(
+          `SELECT id, order_id, gateway_payment_id, gateway_refund_id, amount_paise, currency, status 
+           FROM refunds 
+           WHERE gateway_refund_id = $1 
+           FOR UPDATE`,
+          [params.gatewayRefundId]
+        );
+        if (rRes.rowCount && rRes.rowCount > 0) refundRow = rRes.rows[0];
+      }
+      if (!refundRow && params.paymentId) {
+        const rRes = await client.query(
+          `SELECT id, order_id, gateway_payment_id, gateway_refund_id, amount_paise, currency, status 
+           FROM refunds 
+           WHERE gateway_payment_id = $1 AND status = 'PENDING'
+           ORDER BY created_at DESC 
+           LIMIT 1 
+           FOR UPDATE`,
+          [params.paymentId]
+        );
+        if (rRes.rowCount && rRes.rowCount > 0) refundRow = rRes.rows[0];
+      }
+
+      let activeOrderId = refundRow?.order_id || null;
+      let finalRefundId = refundRow?.id;
+
+      if (refundRow) {
+        // Out-of-order event check: If refund is already PROCESSED, ignore late refund.failed
+        if (refundRow.status === "PROCESSED") {
+          await client.query(
+            `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+            [params.eventId]
+          );
+          await client.query("COMMIT;");
+          return {
+            success: true,
+            alreadyProcessed: true,
+            outOfOrder: targetStatus === "FAILED",
+            refundId: refundRow.id,
+            orderId: activeOrderId || undefined,
+            refundStatus: "PROCESSED",
+            message: targetStatus === "FAILED" 
+              ? "Out-of-order refund.failed ignored; refund already PROCESSED"
+              : "Refund already PROCESSED (idempotent)",
+          };
+        }
+
+        // Amount validation if provided
+        if (params.amountPaise !== undefined && params.amountPaise > 0 && Number(refundRow.amount_paise) !== Number(params.amountPaise)) {
+          console.warn(`Refund amount difference: local has ${refundRow.amount_paise}, gateway reports ${params.amountPaise}`);
+        }
+
+        // Update refund row
+        await client.query(
+          `UPDATE refunds
+           SET status = $1,
+               gateway_refund_id = COALESCE($2, gateway_refund_id),
+               gateway_event_id = $3,
+               error_description = $4,
+               updated_at = now()
+           WHERE id = $5`,
+          [targetStatus, params.gatewayRefundId || null, params.eventId, params.errorDescription || null, refundRow.id]
+        );
+      } else {
+        // 4. Safe recovery when webhook arrives before local refund record exists
+        let orderRow = null;
+        if (params.paymentId) {
+          const oRes = await client.query(
+            `SELECT id, grand_total_paise, status, payment_status 
+             FROM orders 
+             WHERE gateway_payment_id = $1 
+             FOR UPDATE`,
+            [params.paymentId]
+          );
+          if (oRes.rowCount && oRes.rowCount > 0) orderRow = oRes.rows[0];
+        }
+
+        activeOrderId = orderRow?.id || null;
+        finalRefundId = `rfnd_${Date.now()}_${Math.floor(1000 + Math.random() * 9000)}`;
+        const refundAmt = params.amountPaise || (orderRow ? Number(orderRow.grand_total_paise) : 0);
+
+        if (orderRow && params.amountPaise && Number(params.amountPaise) > Number(orderRow.grand_total_paise)) {
+          await client.query("ROLLBACK;");
+          throw new Error(`Refund amount (${params.amountPaise} paise) exceeds order grand total (${orderRow.grand_total_paise} paise)`);
+        }
+
+        await client.query(
+          `INSERT INTO refunds (
+            id, order_id, gateway_payment_id, gateway_refund_id, gateway_event_id,
+            amount_paise, currency, status, error_description, created_at, updated_at
+          ) VALUES (
+            $1, $2, $3, $4, $5, $6, 'INR', $7, $8, now(), now()
+          )
+          ON CONFLICT (gateway_refund_id) DO UPDATE SET
+            status = EXCLUDED.status,
+            error_description = EXCLUDED.error_description,
+            updated_at = now()`,
+          [
+            finalRefundId,
+            activeOrderId,
+            params.paymentId,
+            params.gatewayRefundId || null,
+            params.eventId,
+            refundAmt > 0 ? refundAmt : 1,
+            targetStatus,
+            params.errorDescription || null,
+          ]
+        );
+      }
+
+      // 5. Update linked order status if order exists
+      let updatedOrderStatus = undefined;
+      if (activeOrderId) {
+        const oCheck = await client.query(
+          `SELECT id, grand_total_paise, status, payment_status FROM orders WHERE id = $1 FOR UPDATE`,
+          [activeOrderId]
+        );
+        if (oCheck.rowCount && oCheck.rowCount > 0) {
+          const ord = oCheck.rows[0];
+          const refundAmt = params.amountPaise || Number(ord.grand_total_paise);
+          const isFullRefund = refundAmt >= Number(ord.grand_total_paise);
+
+          if (targetStatus === "PROCESSED") {
+            const newPaymentStatus = isFullRefund ? "REFUNDED" : "PARTIALLY_REFUNDED";
+            const newOrderStatus = isFullRefund && ord.status !== "DELIVERED" ? "CANCELLED" : ord.status;
+            await client.query(
+              `UPDATE orders
+               SET refund_status = 'SUCCEEDED',
+                   payment_status = $1,
+                   status = $2,
+                   updated_at = now()
+               WHERE id = $3`,
+              [newPaymentStatus, newOrderStatus, activeOrderId]
+            );
+            updatedOrderStatus = newOrderStatus;
+          } else {
+            await client.query(
+              `UPDATE orders
+               SET refund_status = 'FAILED',
+                   updated_at = now()
+               WHERE id = $1`,
+              [activeOrderId]
+            );
+          }
+        }
+      }
+
+      // 6. Complete webhook_events
+      await client.query(
+        `UPDATE webhook_events SET status = 'PROCESSED', processed_at = now() WHERE event_id = $1`,
+        [params.eventId]
+      );
+
+      await client.query("COMMIT;");
+
+      return {
+        success: true,
+        refundId: finalRefundId,
+        orderId: activeOrderId || undefined,
+        orderStatus: updatedOrderStatus,
+        refundStatus: targetStatus,
+        unlinkedPayment: !activeOrderId,
+      };
+    } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  // In-Memory Fallback
+  const existingEvt = inMemoryWebhookEventsMap.get(params.eventId);
+  if (existingEvt && existingEvt.status === "PROCESSED") {
+    return {
+      success: true,
+      alreadyProcessed: true,
+      refundStatus: targetStatus,
+      message: "Webhook event already processed (idempotent in-memory).",
+    };
+  }
+
+  let memRefund: DBRefund | undefined = params.gatewayRefundId
+    ? inMemoryRefunds.find((r) => r.gatewayRefundId === params.gatewayRefundId)
+    : inMemoryRefunds.find((r) => r.gatewayPaymentId === params.paymentId && r.status === "PENDING");
+
+  if (!memRefund && params.paymentId) {
+    memRefund = inMemoryRefunds.find((r) => r.gatewayPaymentId === params.paymentId);
+  }
+
+  const now = new Date().toISOString();
+  if (memRefund) {
+    if (memRefund.status === "PROCESSED") {
+      return {
+        success: true,
+        alreadyProcessed: true,
+        outOfOrder: targetStatus === "FAILED",
+        refundId: memRefund.id,
+        orderId: memRefund.orderId || undefined,
+        refundStatus: "PROCESSED",
+      };
+    }
+    memRefund.status = targetStatus;
+    if (params.gatewayRefundId) memRefund.gatewayRefundId = params.gatewayRefundId;
+    memRefund.errorDescription = params.errorDescription || null;
+    memRefund.updatedAt = now;
+  } else {
+    const ord = inMemoryOrders.find((o) => o.gatewayPaymentId === params.paymentId);
+    const amount: number = params.amountPaise ?? (ord?.grandTotalPaise ?? 100);
+    const newRefund: DBRefund = {
+      id: `rfnd_mem_${Date.now()}`,
+      orderId: ord ? ord.id : null,
+      gatewayPaymentId: params.paymentId,
+      gatewayRefundId: params.gatewayRefundId || null,
+      idempotencyKey: `idemp_mem_${Date.now()}`,
+      amountPaise: amount,
+      currency: "INR",
+      status: targetStatus,
+      errorDescription: params.errorDescription || null,
+      createdAt: now,
+      updatedAt: now,
+    };
+    inMemoryRefunds.push(newRefund);
+    memRefund = newRefund;
+    if (ord && targetStatus === "PROCESSED") {
+      ord.refundStatus = "SUCCEEDED";
+      ord.paymentStatus = "REFUNDED";
+    }
+  }
+
+  return {
+    success: true,
+    refundId: memRefund.id,
+    orderId: memRefund.orderId || undefined,
+    refundStatus: targetStatus,
+  };
+}
+
+/**
  * 7. Safe Expiry and Inventory Release for Abandoned Unpaid Orders
  * Finds orders stuck in PENDING_PAYMENT older than threshold (default 15 mins),
  * returns stock to products and ledger atomically, sets order status to CANCELLED and inventory_status to RELEASED.
  */
 export async function expireUnpaidOrdersInDB(
-  olderThanMinutes: number = 15
+  olderThanMinutes: number = 15,
+  batchLimit: number = 50
 ): Promise<{ expiredCount: number; expiredOrderIds: string[] }> {
   const expiredOrderIds: string[] = [];
 
   if (pool) {
     const client = await pool.connect();
     try {
-      await client.query("BEGIN");
+      await client.query("BEGIN;");
 
       const selectRes = await client.query(
         `SELECT id, items, coupon_code, inventory_status 
          FROM orders 
          WHERE status = 'PENDING_PAYMENT' 
+           AND (payment_status IS NULL OR payment_status NOT IN ('CAPTURED', 'REFUNDED'))
+           AND status NOT IN ('PAID', 'PROCESSING', 'PACKING', 'DISPATCHED', 'DELIVERED')
            AND created_at < (now() - ($1 || ' minutes')::INTERVAL)
-         FOR UPDATE`,
-        [olderThanMinutes]
+         ORDER BY created_at ASC
+         LIMIT $2
+         FOR UPDATE SKIP LOCKED`,
+        [olderThanMinutes, batchLimit]
       );
 
       for (const ord of selectRes.rows) {
@@ -4727,6 +5038,16 @@ export async function expireUnpaidOrdersInDB(
       order.inventoryStatus = "RELEASED";
       order.cancellationReason = "Automatic expiry: payment not completed within 15 minutes";
       order.updatedAt = new Date().toISOString();
+      if (Array.isArray(order.items)) {
+        for (const item of order.items) {
+          const prodId = (item as any).productId || (item as any).id;
+          const qty = Number(item.quantity) || 1;
+          if (prodId) {
+            const current = inMemoryProductStock.get(prodId) ?? 10;
+            inMemoryProductStock.set(prodId, current + qty);
+          }
+        }
+      }
       expiredOrderIds.push(order.id);
     }
   }

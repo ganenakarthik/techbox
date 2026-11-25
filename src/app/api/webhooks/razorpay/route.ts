@@ -3,8 +3,7 @@ import { NextResponse } from "next/server";
 import { 
   executeWebhookOrderTransactionInDB,
   createOutboxEventInDB,
-  inMemoryRefunds,
-  updateRefundStatusInDB
+  processRefundWebhookInDB
 } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
 import { getClientIp } from "@/lib/rateLimit";
@@ -122,41 +121,41 @@ export async function POST(req: Request) {
         correlationId: gatewayOrderId || paymentId,
         metadata: { paymentId, gatewayOrderId, eventId, errorDescription: paymentEntity?.error_description },
       });
-    } else if (eventType === "refund.processed") {
+    } else if (eventType === "refund.processed" || eventType === "refund.failed") {
       const refundEntity = event?.payload?.refund?.entity;
       const refundGatewayId = refundEntity?.id;
-      if (paymentId) {
-        const memRef = inMemoryRefunds.find((r) => r.gatewayPaymentId === paymentId);
-        if (memRef) {
-          await updateRefundStatusInDB(memRef.id, "PROCESSED", refundGatewayId);
-        }
-      }
-      await recordSecurityEvent({
-        eventType: "ORDER_STATUS_MUTATION",
-        actorEmail: null,
-        ip: clientIp,
-        details: `Refund processed for Payment [${paymentId}]`,
-        severity: "LOW",
-        correlationId: paymentId,
-        metadata: { paymentId, eventId, refundGatewayId },
+      const refundAmount = refundEntity?.amount !== undefined ? Number(refundEntity.amount) : undefined;
+      const refundCurrency = refundEntity?.currency || currency;
+      const errorDesc = refundEntity?.error_description || (eventType === "refund.failed" ? "Gateway refund processing failed" : undefined);
+
+      const refundResult = await processRefundWebhookInDB({
+        eventId,
+        eventType,
+        paymentId,
+        gatewayRefundId: refundGatewayId,
+        amountPaise: refundAmount,
+        currency: refundCurrency,
+        errorDescription: errorDesc,
+        reason: refundEntity?.notes?.reason || undefined,
       });
-    } else if (eventType === "refund.failed") {
-      const refundEntity = event?.payload?.refund?.entity;
-      const errorDesc = refundEntity?.error_description || "Gateway refund processing failed";
-      if (paymentId) {
-        const memRef = inMemoryRefunds.find((r) => r.gatewayPaymentId === paymentId);
-        if (memRef) {
-          await updateRefundStatusInDB(memRef.id, "FAILED", refundEntity?.id, errorDesc);
-        }
-      }
+
       await recordSecurityEvent({
         eventType: "ORDER_STATUS_MUTATION",
         actorEmail: null,
         ip: clientIp,
-        details: `Refund failed for Payment [${paymentId}]: ${errorDesc}`,
-        severity: "HIGH",
+        details: `Refund ${eventType === "refund.processed" ? "processed" : "failed"} for Payment [${paymentId}], Refund [${refundGatewayId || "N/A"}]`,
+        severity: eventType === "refund.failed" ? "HIGH" : "LOW",
         correlationId: paymentId,
-        metadata: { paymentId, eventId, errorDesc },
+        metadata: { paymentId, eventId, refundGatewayId, refundStatus: refundResult.refundStatus, orderId: refundResult.orderId },
+      });
+
+      return NextResponse.json({
+        success: true,
+        received: true,
+        eventId,
+        refundId: refundResult.refundId,
+        orderId: refundResult.orderId,
+        refundStatus: refundResult.refundStatus,
       });
     }
 

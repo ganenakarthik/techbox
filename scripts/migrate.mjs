@@ -3,6 +3,7 @@ import pg from "pg";
 import * as dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 
 // Load environment variables
 const envLocalPath = path.resolve(process.cwd(), ".env.local");
@@ -57,6 +58,12 @@ async function createDbClient(url) {
   };
 }
 
+export function computeFileChecksum(content) {
+  // Normalize Windows CRLF to LF so checksum is consistent across OS platforms
+  const normalized = content.replace(/\r\n/g, "\n");
+  return crypto.createHash("sha256").update(normalized, "utf-8").digest("hex");
+}
+
 async function runMigrations() {
   console.log("\x1b[36m========================================================\x1b[0m");
   console.log("\x1b[36m  PARTSLY DATABASE MIGRATION ENGINE & RELEASE RUNNER    \x1b[0m");
@@ -70,18 +77,23 @@ async function runMigrations() {
     await db.acquireLock();
     console.log("\x1b[32m✔ Migration lock acquired.\x1b[0m\n");
 
-    // 1. Ensure schema_migrations table exists
+    // 1. Ensure schema_migrations table exists with checksum column
     await db.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         version VARCHAR(128) PRIMARY KEY,
+        checksum VARCHAR(64),
         applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `);
+    await db.query(`
+      ALTER TABLE schema_migrations 
+      ADD COLUMN IF NOT EXISTS checksum VARCHAR(64);
+    `);
 
-    // 2. Query already applied migrations
-    const appliedRes = await db.query("SELECT version FROM schema_migrations ORDER BY version;");
+    // 2. Query already applied migrations and checksums
+    const appliedRes = await db.query("SELECT version, checksum FROM schema_migrations ORDER BY version;");
     const appliedRows = appliedRes.rows || appliedRes;
-    const appliedSet = new Set((appliedRows || []).map((r) => r.version));
+    const appliedMap = new Map((appliedRows || []).map((r) => [r.version, r.checksum]));
 
     // 3. Read migration files and sort numerically
     const migrationsDir = path.resolve(process.cwd(), "src/lib/db/migrations");
@@ -103,22 +115,37 @@ async function runMigrations() {
 
     let appliedCount = 0;
     for (const file of migrationFiles) {
-      if (appliedSet.has(file)) {
-        console.log(`  \x1b[32m✔ [ALREADY APPLIED]\x1b[0m ${file}`);
+      const filePath = path.join(migrationsDir, file);
+      const sqlContent = fs.readFileSync(filePath, "utf-8");
+      const currentChecksum = computeFileChecksum(sqlContent);
+
+      if (appliedMap.has(file)) {
+        const storedChecksum = appliedMap.get(file);
+
+        if (storedChecksum) {
+          if (storedChecksum !== currentChecksum) {
+            const errMsg = `CRITICAL INTEGRITY FAILURE: Checksum mismatch for already applied migration "${file}". Stored checksum: ${storedChecksum}, Current file checksum: ${currentChecksum}. Migration files must be immutable once applied.`;
+            console.error(`\x1b[31m[FAILED]\x1b[0m ${errMsg}`);
+            throw new Error(errMsg);
+          }
+          console.log(`  \x1b[32m✔ [ALREADY APPLIED & VERIFIED]\x1b[0m ${file} (${currentChecksum.substring(0, 12)}...)`);
+        } else {
+          // Graceful backfill for legacy rows applied before checksum tracking
+          await db.query("UPDATE schema_migrations SET checksum = $1 WHERE version = $2;", [currentChecksum, file]);
+          console.log(`  \x1b[33m✔ [CHECKSUM BACKFILLED]\x1b[0m ${file} (${currentChecksum.substring(0, 12)}...)`);
+        }
         continue;
       }
 
       console.log(`  \x1b[33m⚡ [APPLYING]\x1b[0m ${file}...`);
-      const filePath = path.join(migrationsDir, file);
-      const sqlContent = fs.readFileSync(filePath, "utf-8");
 
       // Execute migration and record history atomically inside a transaction
       try {
         await db.query("BEGIN;");
         await db.query(sqlContent);
-        await db.query("INSERT INTO schema_migrations (version) VALUES ($1);", [file]);
+        await db.query("INSERT INTO schema_migrations (version, checksum) VALUES ($1, $2);", [file, currentChecksum]);
         await db.query("COMMIT;");
-        console.log(`  \x1b[32m✔ [SUCCESS]\x1b[0m Applied ${file}`);
+        console.log(`  \x1b[32m✔ [SUCCESS]\x1b[0m Applied ${file} (${currentChecksum.substring(0, 12)}...)`);
         appliedCount++;
       } catch (migrationErr) {
         await db.query("ROLLBACK;").catch(() => {});
@@ -137,4 +164,11 @@ async function runMigrations() {
   }
 }
 
-runMigrations();
+// Only execute directly when invoked via CLI, not when imported as a module in tests
+if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"))) {
+  runMigrations();
+} else if (process.argv[1] && process.argv[1].endsWith("migrate.mjs")) {
+  runMigrations();
+}
+
+export { runMigrations };

@@ -49,7 +49,22 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const result = await expireUnpaidOrdersInDB(15);
+    const url = new URL(req.url);
+    const batchParam = url.searchParams.get("batch");
+    const batchLimit = batchParam ? Math.min(100, Math.max(1, parseInt(batchParam, 10))) : 50;
+
+    const result = await expireUnpaidOrdersInDB(15, batchLimit);
+
+    if (result.expiredCount > 0) {
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: null,
+        ip: clientIp,
+        details: `Expired ${result.expiredCount} unpaid abandoned order(s): ${result.expiredOrderIds.join(", ")}`,
+        severity: "LOW",
+        metadata: { expiredCount: result.expiredCount, orderIds: result.expiredOrderIds },
+      }).catch(() => {});
+    }
 
     return NextResponse.json({
       success: true,
@@ -60,4 +75,11 @@ export async function POST(req: Request) {
     console.error("Expire unpaid orders cron error:", error);
     return NextResponse.json({ error: error?.message || "Internal server error" }, { status: 500 });
   }
+}
+
+/**
+ * Support Vercel Cron GET invocation with same timing-safe bearer token authentication
+ */
+export async function GET(req: Request) {
+  return POST(req);
 }
