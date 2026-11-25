@@ -151,14 +151,14 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
               {displayTitle}
             </h4>
 
-            <div className="flex items-center gap-1.5 text-[10.5px] text-[#525252] mt-0.5 font-sans">
+            <div className="flex items-center gap-1.5 text-[10px] sm:text-[10.5px] text-[#525252] mt-0.5 font-sans">
               <span className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${isDispatchVerified ? "bg-emerald-500 animate-pulse" : "bg-[#FF6A00]"}`} />
-              <span className="truncate">{dispatchSubtitle}</span>
+              <span className="line-clamp-1">{dispatchSubtitle}</span>
             </div>
           </div>
 
           {/* Right Action Section: Primary CTA + Dismiss X */}
-          <div className="flex items-center gap-1.5 shrink-0 pl-1">
+          <div className="flex items-center gap-1 shrink-0">
             <button
               type="button"
               onClick={() => {
@@ -166,7 +166,7 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
                 onOpenCart();
               }}
               data-testid="toast-open-cart-btn"
-              className="btn-electric-sweep px-3 py-2 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-xs font-heading font-extrabold shadow-sm hover:shadow-[0_4px_16px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+              className="btn-electric-sweep px-2.5 py-1.5 sm:px-3 sm:py-2 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white text-[11px] sm:text-xs font-heading font-extrabold shadow-sm hover:shadow-[0_4px_16px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
             >
               <ShoppingBag className="w-3.5 h-3.5" />
               <span className="whitespace-nowrap">View Cart</span>
