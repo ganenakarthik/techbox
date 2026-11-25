@@ -184,6 +184,16 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
         'prod_test_esp32', 'esp32-devkit', 'ESP32 DevKit V1', 'Microcontrollers', 'Espressif', 'SKU-ESP32-V1', 349.00, 450.00, 10, 'In Stock', 'WiFi+BLE SoC', 'Development board', '/esp32.jpg'
       )
     `);
+
+    // Insert baseline test users to satisfy order_intents foreign keys
+    await client1.query(`
+      INSERT INTO users (id, name, email, password_hash) VALUES
+        ('usr_guest_01', 'Anand Kumar', 'anand@partsly.in', 'hash'),
+        ('usr_exp', 'Expired User', 'expired@partsly.in', 'hash'),
+        ('usr_conc', 'Concurrent User', 'conc@partsly.in', 'hash'),
+        ('usr_snap', 'Snapshot Buyer', 'buyer@partsly.in', 'hash')
+      ON CONFLICT (id) DO NOTHING;
+    `).catch(() => {});
   });
 
   // 1. Concurrent payment ID submission
@@ -894,9 +904,9 @@ describe("Phase 3.1: Real PostgreSQL Integration Suite (2+ Independent Connectio
     // Seed intent with full product snapshot
     await client1.query(
       `INSERT INTO order_intents (
-        gateway_order_id, user_id, customer_name, email, phone, address, items, subtotal, grand_total, grand_total_paise, currency, status
+        gateway_order_id, user_id, customer_name, email, phone, address, items, subtotal, grand_total, grand_total_paise, currency, status, expires_at
       ) VALUES (
-        $1, 'usr_snap', 'Snapshot Buyer', 'buyer@partsly.in', '9876543210', 'Bengaluru, India', $2, 698.00, 698.00, 69800, 'INR', 'CREATED'
+        $1, 'usr_snap', 'Snapshot Buyer', 'buyer@partsly.in', '9876543210', 'Bengaluru, India', $2, 698.00, 698.00, 69800, 'INR', 'CREATED', now() + interval '30 minutes'
       )`,
       [gwOrder, JSON.stringify(snapshotItems)]
     );

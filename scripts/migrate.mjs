@@ -38,7 +38,7 @@ async function createDbClient(url) {
     const sql = neon(url);
     return {
       type: "neon",
-      query: async (text, params) => (sql as any)(text, params),
+      query: async (text, params) => sql(text, params),
       acquireLock: async () => {},
       releaseLock: async () => {},
       close: async () => {},

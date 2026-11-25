@@ -43,29 +43,33 @@ BEGIN
       );
   END IF;
 
-  -- Cart Isolation Policy
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE tablename = 'user_carts' AND policyname = 'user_carts_tenant_isolation'
-  ) THEN
-    CREATE POLICY user_carts_tenant_isolation ON user_carts
-      FOR ALL
-      USING (
-        user_id = NULLIF(current_setting('app.current_user_id', true), '')
-        OR current_setting('app.is_admin', true) = 'true'
-        OR current_user = 'postgres'
-      );
+  -- Cart Isolation Policy (applied dynamically if table exists)
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'user_carts') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_policies WHERE tablename = 'user_carts' AND policyname = 'user_carts_tenant_isolation'
+    ) THEN
+      EXECUTE 'CREATE POLICY user_carts_tenant_isolation ON user_carts
+        FOR ALL
+        USING (
+          user_id = NULLIF(current_setting(''app.current_user_id'', true), '''')
+          OR current_setting(''app.is_admin'', true) = ''true''
+          OR current_user = ''postgres''
+        )';
+    END IF;
   END IF;
 
-  -- Manufacturing Uploads Isolation Policy
-  IF NOT EXISTS (
-    SELECT 1 FROM pg_policies WHERE tablename = 'manufacturing_uploads' AND policyname = 'manufacturing_uploads_tenant_isolation'
-  ) THEN
-    CREATE POLICY manufacturing_uploads_tenant_isolation ON manufacturing_uploads
-      FOR ALL
-      USING (
-        user_id = NULLIF(current_setting('app.current_user_id', true), '')
-        OR current_setting('app.is_admin', true) = 'true'
-        OR current_user = 'postgres'
-      );
+  -- Manufacturing Uploads Isolation Policy (applied dynamically if table exists)
+  IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'manufacturing_uploads') THEN
+    IF NOT EXISTS (
+      SELECT 1 FROM pg_policies WHERE tablename = 'manufacturing_uploads' AND policyname = 'manufacturing_uploads_tenant_isolation'
+    ) THEN
+      EXECUTE 'CREATE POLICY manufacturing_uploads_tenant_isolation ON manufacturing_uploads
+        FOR ALL
+        USING (
+          user_id = NULLIF(current_setting(''app.current_user_id'', true), '''')
+          OR current_setting(''app.is_admin'', true) = ''true''
+          OR current_user = ''postgres''
+        )';
+    END IF;
   END IF;
 END $$;
