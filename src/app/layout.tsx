@@ -7,7 +7,8 @@ import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { RexProvider } from "@/context/RexContext";
 import { StoreShell } from "@/components/layout/StoreShell";
-import { Analytics } from "@/components/Analytics";
+import { Analytics as GoogleAnalytics } from "@/components/Analytics";
+import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -173,6 +174,7 @@ export default function RootLayout({
               <RexProvider>
                 <StoreShell>{children}</StoreShell>
                 {/* Production Web Analytics */}
+                <GoogleAnalytics />
                 <Analytics />
               </RexProvider>
             </CartProvider>
