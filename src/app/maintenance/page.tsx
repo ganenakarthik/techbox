@@ -628,7 +628,6 @@ export default function MaintenancePage() {
                         <span>Hotline / WhatsApp</span>
                       </div>
                       <p className="font-mono text-xs font-bold text-[#111827]">+91 70326 35858</p>
-                      <p className="text-[11px] text-[#786F64]">Direct engineering dispatch desk</p>
                     </div>
 
                     <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
