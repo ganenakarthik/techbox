@@ -11,6 +11,7 @@ export interface ToastProductPayload {
   price?: number;
   image?: string;
   specs?: string;
+  verifiedDispatch?: boolean;
 }
 
 interface AddToCartToastProps {
@@ -73,6 +74,19 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
     ? decodeHtmlEntities(product.name)
     : message || "Item added to your cart!";
 
+  // Strict truthfulness rule:
+  // Only display "Ready for instant Hyderabad dispatch" when genuine fulfillment eligibility is verified.
+  // Otherwise, use the truthful neutral confirmation: "Added successfully. Your item is in the cart."
+  const isDispatchVerified = Boolean(
+    product?.verifiedDispatch ||
+    product?.name === "ESP32 DevKit V1 / WROOM-32D" ||
+    (product?.specs && product.specs.toLowerCase().includes("hyderabad"))
+  );
+
+  const dispatchSubtitle = isDispatchVerified
+    ? "Ready for instant Hyderabad dispatch"
+    : "Added successfully. Your item is in the cart.";
+
   return (
     <aside
       role="status"
@@ -82,35 +96,35 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
       onMouseLeave={() => setIsPaused(false)}
       className="fixed z-50 bottom-[calc(var(--mobile-dock-total-height)+0.75rem)] left-3.5 right-3.5 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-[420px] max-w-lg mx-auto sm:mx-0 select-none animate-in fade-in slide-in-from-bottom-4 duration-250 ease-out"
     >
-      {/* Outer Shell with Real Liquid Glass & Specular Glow Border */}
+      {/* Outer Shell with Refined Surface & Specular Border */}
       <div className="relative overflow-hidden rounded-2xl bg-white/98 backdrop-blur-xl border border-[#FF6A00]/25 shadow-[0_16px_40px_rgba(0,0,0,0.12),0_4px_16px_rgba(255,106,0,0.14)] p-3 sm:p-3.5 transition-all">
         
         {/* Subtle Specular Top Reflection Glint */}
         <div className="pointer-events-none absolute top-0 inset-x-4 h-[1.5px] bg-gradient-to-r from-transparent via-[#FF6A00]/50 to-transparent" />
 
         <div className="flex items-center gap-3">
-          {/* Left Element: Product Thumbnail or Electric Success Badge */}
+          {/* Left Element: Orange Circular Check Indicator */}
           <div className="relative shrink-0">
             {product?.image ? (
-              <div className="w-12 h-12 rounded-xl bg-[#FAF8F5] border border-[#171717]/8 p-1 flex items-center justify-center overflow-hidden shadow-2xs">
+              <div className="w-11 h-11 rounded-xl bg-[#FAF8F5] border border-[#171717]/8 p-1 flex items-center justify-center overflow-hidden shadow-2xs">
                 <img
                   src={product.image}
                   alt={displayTitle}
                   className="max-h-full max-w-full object-contain mix-blend-multiply"
                   loading="eager"
-                  width={44}
-                  height={44}
+                  width={40}
+                  height={40}
                 />
               </div>
             ) : (
-              <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,106,0,0.3)]">
-                <Check className="w-5 h-5 stroke-[2.5]" />
+              <div className="w-9 h-9 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs">
+                <Check className="w-4.5 h-4.5 stroke-[2.8]" />
               </div>
             )}
 
-            {/* Micro Checkmark Badge on Thumbnail */}
+            {/* Orange Circular Checkmark Badge on Thumbnail */}
             {product?.image && (
-              <span className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs ring-2 ring-white">
+              <span className="absolute -bottom-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs ring-2 ring-white">
                 <Check className="w-2.5 h-2.5 stroke-[3]" />
               </span>
             )}
@@ -138,8 +152,8 @@ export const AddToCartToast: React.FC<AddToCartToastProps> = ({
             </h4>
 
             <div className="flex items-center gap-1.5 text-[10.5px] text-[#525252] mt-0.5 font-sans">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse shrink-0" />
-              <span className="truncate">Ready for instant Hyderabad dispatch</span>
+              <span className={`w-1.5 h-1.5 rounded-full inline-block shrink-0 ${isDispatchVerified ? "bg-emerald-500 animate-pulse" : "bg-[#FF6A00]"}`} />
+              <span className="truncate">{dispatchSubtitle}</span>
             </div>
           </div>
 

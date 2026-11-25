@@ -85,4 +85,43 @@ describe("AddToCartToast Component", () => {
     expect(toastElement?.className).toContain("sm:bottom-6");
     expect(toastElement?.className).toContain("sm:right-6");
   });
+
+  it("displays neutral truth message when product dispatch eligibility is not verified", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "generic-part",
+          name: "10k Resistor Reel",
+          price: 50,
+          verifiedDispatch: false,
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText(/10k Resistor Reel/i)).toBeTruthy();
+    expect(screen.getByText("Added successfully. Your item is in the cart.")).toBeTruthy();
+    expect(screen.queryByText(/Ready for instant Hyderabad dispatch/i)).toBeNull();
+  });
+
+  it("displays verified dispatch status only when verifiedDispatch is true", () => {
+    render(
+      <AddToCartToast
+        isOpen={true}
+        product={{
+          id: "verified-part",
+          name: "Raspberry Pi 4 Model B",
+          price: 4999,
+          verifiedDispatch: true,
+        }}
+        onClose={mockOnClose}
+        onOpenCart={mockOnOpenCart}
+      />
+    );
+
+    expect(screen.getByText(/Raspberry Pi 4 Model B/i)).toBeTruthy();
+    expect(screen.getByText(/Ready for instant Hyderabad dispatch/i)).toBeTruthy();
+  });
 });

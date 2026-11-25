@@ -161,4 +161,38 @@ describe("SearchModal Component", () => {
 
     delete (window as any).webkitSpeechRecognition;
   });
+
+  it("renders non-intrusive voice error notice and never blocks typed search when mic permission is denied", () => {
+    class MockDeniedSpeechRecognition {
+      onerror: ((e: { error: string }) => void) | null = null;
+      start() {
+        if (this.onerror) {
+          this.onerror({ error: "not-allowed" });
+        }
+      }
+      stop() {}
+      abort() {}
+    }
+    (window as any).webkitSpeechRecognition = MockDeniedSpeechRecognition;
+
+    render(<SearchModal isOpen={true} onClose={vi.fn()} />);
+
+    // Click microphone to attempt voice search
+    const micBtn = screen.getByTestId("search-mic-button");
+    fireEvent.click(micBtn);
+
+    // Verify non-intrusive error notice is rendered
+    expect(screen.getByTestId("voice-error-banner")).toBeDefined();
+    expect(
+      screen.getByText(/Microphone access was denied. Please allow microphone permissions./i)
+    ).toBeDefined();
+
+    // Verify typed search continues to work smoothly without obstruction
+    const input = screen.getByPlaceholderText(/Search components/i) as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "ESP32" } });
+    expect(input.value).toBe("ESP32");
+    expect(screen.getByTestId("search-matches-count")).toBeDefined();
+
+    delete (window as any).webkitSpeechRecognition;
+  });
 });

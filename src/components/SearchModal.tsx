@@ -322,7 +322,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
           {isListening && (
             <div
               data-testid="voice-listening-banner"
-              className="mt-2.5 flex items-center justify-between px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#FFF0E4] to-[#FFFBF8] border border-[#FF6A00]/30 shadow-2xs animate-in fade-in duration-200"
+              className="mt-2.5 flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#FFF4EC] border border-[#FF6A00]/30 shadow-2xs animate-in fade-in duration-150"
             >
               <div className="flex items-center gap-2">
                 <span className="relative flex h-2.5 w-2.5">
@@ -330,7 +330,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#FF6A00]"></span>
                 </span>
                 <span className="text-xs font-heading font-bold text-[#FF6A00]">
-                  Listening... Speak component name (e.g. &ldquo;ESP32&rdquo;, &ldquo;Arduino&rdquo;, &ldquo;BME280&rdquo;)
+                  Listening... Speak component name (e.g. &ldquo;ESP32&rdquo;, &ldquo;Arduino&rdquo;)
                 </span>
               </div>
               <button
@@ -343,62 +343,38 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
             </div>
           )}
 
-          {/* Voice Error Banner with Actionable Guidance */}
+          {/* Voice Error Non-Intrusive Inline Notice (Compact & Dismissible) */}
           {voiceError && !isListening && (
             <div
               data-testid="voice-error-banner"
-              className="mt-2.5 p-3 rounded-2xl bg-gradient-to-r from-amber-50 to-orange-50/50 border border-amber-200/80 text-xs font-heading text-amber-950 animate-in fade-in duration-200 shadow-2xs"
+              className="mt-2.5 px-3 py-2 rounded-xl bg-[#FFF9F5] border border-[#FF6A00]/25 text-xs text-[#171717] flex items-center justify-between gap-2 shadow-2xs animate-in fade-in duration-150"
             >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-amber-100 border border-amber-300 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <MicOff className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="min-w-0 space-y-1">
-                    <p className="font-bold text-[#171717] text-xs">Microphone Permission Needed</p>
-                    <p className="text-[11px] text-[#525252] leading-snug">
-                      Your browser is currently blocking microphone access.
-                      Tap the <strong className="text-[#171717]">🔒 lock icon</strong> (or <strong className="text-[#171717]">AA</strong> on iOS Safari) in the address bar &rarr; set <strong className="text-[#FF6A00]">Microphone to Allow</strong>.
-                    </p>
-                    <div className="flex items-center gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={toggleListening}
-                        className="px-2.5 py-1 rounded-lg bg-[#FF6A00] text-white font-extrabold text-[10.5px] hover:bg-[#E65F00] active:scale-95 transition-all cursor-pointer shadow-xs"
-                      >
-                        Try Again
-                      </button>
-                      <button
-                        type="button"
-                        onClick={clearVoiceError}
-                        className="px-2 py-1 rounded-lg bg-white border border-amber-200 text-neutral-600 font-bold text-[10.5px] hover:bg-neutral-50 cursor-pointer"
-                      >
-                        Dismiss
-                      </button>
-                    </div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={clearVoiceError}
-                  aria-label="Close error message"
-                  className="text-amber-700 hover:text-amber-950 p-1 rounded-lg hover:bg-amber-100/50 cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+              <div className="flex items-center gap-2 min-w-0">
+                <MicOff className="w-4 h-4 text-[#FF6A00] shrink-0" />
+                <span className="text-xs font-sans text-[#404040] truncate">
+                  Microphone access was denied. Please allow microphone permissions.
+                </span>
               </div>
+              <button
+                type="button"
+                onClick={clearVoiceError}
+                aria-label="Close error message"
+                className="text-[#737373] hover:text-[#171717] p-1 rounded-md hover:bg-[#FFF0E4] cursor-pointer shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
         </div>
 
-        {/* Scrollable Content: Live Suggestions OR Recent & Popular (Independent Scroll + Keyboard Safe Bottom Padding) */}
+        {/* Scrollable Content: Live Suggestions OR Recent & Popular */}
         <div
           ref={resultsContainerRef}
           data-testid="search-scroll-area"
           className="flex-1 min-h-0 overflow-y-auto overscroll-contain touch-pan-y p-4 sm:p-5 space-y-6 pb-32 sm:pb-8"
         >
           {query.trim() === "" ? (
-            /* When Query is Empty: Recent Searches & Popular Categories */
+            /* When Query is Empty: Recent Searches & Popular Departments */
             <div className="space-y-6">
               {/* Recent Searches */}
               {recentSearches.length > 0 && (
@@ -425,7 +401,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                           setQuery(term);
                           handleExecuteSearch(term);
                         }}
-                        className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/8 hover:border-[#FF6A00]/30 text-xs font-heading font-semibold text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
+                        className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6A00]/40 text-xs font-heading font-semibold text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs active:scale-95"
                       >
                         <Search className="w-3 h-3 text-[#94A3B8] group-hover:text-[#FF6A00]" />
                         <span>{term}</span>
@@ -433,10 +409,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                           onClick={(e) => removeRecentSearch(term, e)}
                           aria-label={`Remove recent search ${term}`}
                           data-testid={`remove-recent-${term}`}
-                          className="ml-1 text-[#94A3B8] hover:text-[#FF6A00] cursor-pointer"
+                          className="ml-1 text-[#94A3B8] hover:text-[#FF6A00] p-0.5 rounded-full hover:bg-black/5 cursor-pointer"
                           title="Remove item"
                         >
-                          &times;
+                          <X className="w-3 h-3 stroke-[2.5]" />
                         </button>
                       </div>
                     ))}
@@ -444,23 +420,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                 </div>
               )}
 
-              {/* Popular Departments */}
+              {/* Popular Departments (2-col mobile, 3-col desktop) */}
               <div className="space-y-2.5">
                 <span className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#737373] flex items-center gap-1.5">
                   <Flame className="w-3.5 h-3.5 text-[#FF6A00]" />
                   <span>Popular Departments</span>
                 </span>
 
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {POPULAR_CATEGORIES.map((cat) => {
                     const IconComp = CATEGORY_ICON_MAP[cat.icon] || Cpu;
                     return (
                       <button
                         key={cat.category}
                         onClick={() => handleCategoryClick(cat.category)}
-                        className="group flex items-center gap-2.5 p-3 rounded-2xl bg-[#FFFBF8] hover:bg-white border border-[#FF6A00]/15 hover:border-[#FF6A00]/40 transition-all hover:shadow-[0_4px_16px_rgba(255,106,0,0.14)] text-left cursor-pointer"
+                        className="group flex items-center gap-2.5 p-3 rounded-2xl bg-[#FFFBF8] hover:bg-white border border-[#FF6A00]/15 hover:border-[#FF6A00]/40 transition-all hover:shadow-[0_4px_16px_rgba(255,106,0,0.12)] text-left cursor-pointer active:scale-[0.98]"
                       >
-                        <div className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs">
+                        <div className="w-8.5 h-8.5 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs shrink-0">
                           <IconComp className="w-4 h-4" />
                         </div>
                         <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">

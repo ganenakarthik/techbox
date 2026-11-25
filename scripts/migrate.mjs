@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import pg from "pg";
 import * as dotenv from "dotenv";
 import fs from "fs";
 import path from "path";
@@ -14,7 +15,13 @@ if (fs.existsSync(envLocalPath)) {
 }
 
 // Prefer direct/unpooled connection for DDL migrations
-const dbUrl = process.argv[2] || process.env.DIRECT_URL || process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || process.env.NEON_DATABASE_URL;
+const dbUrl =
+  process.argv[2] ||
+  process.env.DIRECT_URL ||
+  process.env.DATABASE_URL_UNPOOLED ||
+  process.env.DATABASE_URL ||
+  process.env.TEST_DATABASE_URL ||
+  process.env.NEON_DATABASE_URL;
 
 if (!dbUrl) {
   console.error("\x1b[31m[ERROR] No DATABASE_URL or DIRECT_URL provided for migration runner.\x1b[0m");
@@ -22,27 +29,61 @@ if (!dbUrl) {
   process.exit(1);
 }
 
-const sql = neon(dbUrl);
+// Determine driver: use standard pg.Client for standard TCP postgresql:// URLs
+// or neon() for serverless HTTP endpoints
+const isNeonHttp = dbUrl.includes("neon.tech") && !dbUrl.includes("localhost") && !dbUrl.includes("127.0.0.1");
+
+async function createDbClient(url) {
+  if (isNeonHttp) {
+    const sql = neon(url);
+    return {
+      type: "neon",
+      query: async (text, params) => (sql as any)(text, params),
+      acquireLock: async () => {},
+      releaseLock: async () => {},
+      close: async () => {},
+    };
+  }
+
+  const client = new pg.Client({ connectionString: url });
+  await client.connect();
+  return {
+    type: "pg",
+    client,
+    query: async (text, params) => client.query(text, params),
+    acquireLock: async () => client.query("SELECT pg_advisory_lock(982347101);"),
+    releaseLock: async () => client.query("SELECT pg_advisory_unlock(982347101);"),
+    close: async () => client.end(),
+  };
+}
 
 async function runMigrations() {
   console.log("\x1b[36m========================================================\x1b[0m");
   console.log("\x1b[36m  PARTSLY DATABASE MIGRATION ENGINE & RELEASE RUNNER    \x1b[0m");
   console.log("\x1b[36m========================================================\x1b[0m\n");
 
+  const db = await createDbClient(dbUrl);
+
   try {
+    // 0. Mutual Exclusion Lock: Prevent concurrent migration runner executions
+    console.log("Acquiring migration advisory lock...");
+    await db.acquireLock();
+    console.log("\x1b[32m✔ Migration lock acquired.\x1b[0m\n");
+
     // 1. Ensure schema_migrations table exists
-    await sql`
+    await db.query(`
       CREATE TABLE IF NOT EXISTS schema_migrations (
         version VARCHAR(128) PRIMARY KEY,
         applied_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
-    `;
+    `);
 
     // 2. Query already applied migrations
-    const appliedRows = await sql`SELECT version FROM schema_migrations ORDER BY version;`;
-    const appliedSet = new Set(appliedRows.map((r) => r.version));
+    const appliedRes = await db.query("SELECT version FROM schema_migrations ORDER BY version;");
+    const appliedRows = appliedRes.rows || appliedRes;
+    const appliedSet = new Set((appliedRows || []).map((r) => r.version));
 
-    // 3. Read migration files
+    // 3. Read migration files and sort numerically
     const migrationsDir = path.resolve(process.cwd(), "src/lib/db/migrations");
     if (!fs.existsSync(migrationsDir)) {
       console.error("\x1b[31m[ERROR] Migrations directory not found:\x1b[0m", migrationsDir);
@@ -52,7 +93,11 @@ async function runMigrations() {
     const migrationFiles = fs
       .readdirSync(migrationsDir)
       .filter((f) => f.endsWith(".sql"))
-      .sort();
+      .sort((a, b) => {
+        const numA = parseInt(a.split("_")[0], 10) || 0;
+        const numB = parseInt(b.split("_")[0], 10) || 0;
+        return numA - numB;
+      });
 
     console.log(`Discovered ${migrationFiles.length} migration file(s) in repository.\n`);
 
@@ -67,19 +112,28 @@ async function runMigrations() {
       const filePath = path.join(migrationsDir, file);
       const sqlContent = fs.readFileSync(filePath, "utf-8");
 
-      // Execute migration script
-      await (sql as any)(sqlContent);
-
-      // Record applied version
-      await sql`INSERT INTO schema_migrations (version) VALUES (${file});`;
-      console.log(`  \x1b[32m✔ [SUCCESS]\x1b[0m Applied ${file}`);
-      appliedCount++;
+      // Execute migration and record history atomically inside a transaction
+      try {
+        await db.query("BEGIN;");
+        await db.query(sqlContent);
+        await db.query("INSERT INTO schema_migrations (version) VALUES ($1);", [file]);
+        await db.query("COMMIT;");
+        console.log(`  \x1b[32m✔ [SUCCESS]\x1b[0m Applied ${file}`);
+        appliedCount++;
+      } catch (migrationErr) {
+        await db.query("ROLLBACK;").catch(() => {});
+        console.error(`\x1b[31m[FAILED]\x1b[0m Migration ${file} failed and was rolled back.`);
+        throw migrationErr;
+      }
     }
 
     console.log(`\n\x1b[32mMigration release check complete: ${appliedCount} newly applied, ${migrationFiles.length} total active.\x1b[0m\n`);
   } catch (err) {
-    console.error("\x1b[31m[CRITICAL MIGRATION ERROR]\x1b[0m", err);
+    console.error("\x1b[31m[CRITICAL MIGRATION ERROR]\x1b[0m", err.message || err);
     process.exit(1);
+  } finally {
+    await db.releaseLock().catch(() => {});
+    await db.close().catch(() => {});
   }
 }
 

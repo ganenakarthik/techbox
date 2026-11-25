@@ -2,6 +2,8 @@ import React from "react";
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MobileCategoryDrawer } from "./MobileCategoryDrawer";
+import { AuthContext } from "@/context/AuthContext";
+import { CartContext } from "@/context/CartContext";
 
 // Mock RexContext
 vi.mock("@/context/RexContext", () => ({
@@ -132,5 +134,90 @@ describe("MobileCategoryDrawer", () => {
     // Click Development Boards link
     fireEvent.click(screen.getByText("Development Boards"));
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("renders guest state with 'Welcome, Maker' and Sign In action when unauthenticated", () => {
+    render(<MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />);
+
+    expect(screen.getByText("Welcome, Maker")).toBeDefined();
+    expect(screen.getByText("Sign In / Register")).toBeDefined();
+  });
+
+  it("renders authenticated profile with user name and verified role/email when user is logged in", () => {
+    const mockUser = {
+      id: "usr-123",
+      name: "Karthik Ganena",
+      email: "karthik@partsly.in",
+      role: "admin" as const,
+      avatar: "https://example.com/avatar.jpg",
+    };
+
+    render(
+      <AuthContext.Provider
+        value={{
+          user: mockUser,
+          isAdmin: true,
+          token: "valid-token",
+          isLoading: false,
+          isAuthModalOpen: false,
+          authModalMode: "login",
+          sessionExpiredMessage: null,
+          openAuthModal: vi.fn(),
+          closeAuthModal: vi.fn(),
+          triggerSessionExpired: vi.fn(),
+          login: vi.fn(),
+          signup: vi.fn(),
+          logout: vi.fn(),
+          updateAvatar: vi.fn(),
+        }}
+      >
+        <MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />
+      </AuthContext.Provider>
+    );
+
+    expect(screen.getByText("Karthik Ganena")).toBeDefined();
+    expect(screen.getByText("Admin / Operations")).toBeDefined();
+  });
+
+  it("renders cart count and wishlist count badges from CartContext", () => {
+    render(
+      <CartContext.Provider
+        value={{
+          cart: [
+            { id: "p1", name: "ESP32", price: 299, quantity: 2, specs: "v1", image: "" },
+            { id: "p2", name: "Arduino Uno", price: 549, quantity: 1, specs: "r3", image: "" },
+          ],
+          wishlist: ["p1", "p2", "p3"],
+          pincode: "500001",
+          setPincode: vi.fn(),
+          couponCode: "",
+          promoCode: "",
+          discountPercentage: 0,
+          applyCoupon: vi.fn(),
+          applyPromoCode: vi.fn(),
+          addToCart: vi.fn(),
+          removeFromCart: vi.fn(),
+          updateQuantity: vi.fn(),
+          setQuantity: vi.fn(),
+          toggleWishlist: vi.fn(),
+          isWishlisted: vi.fn(),
+          clearCart: vi.fn(),
+          isCartOpen: false,
+          setIsCartOpen: vi.fn(),
+          subtotal: 1147,
+          discountAmount: 0,
+          gstAmount: 206,
+          shippingFee: 0,
+          grandTotal: 1353,
+        }}
+      >
+        <MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />
+      </CartContext.Provider>
+    );
+
+    // Cart total quantity is 2 + 1 = 3, Wishlist is 3 items
+    const countBadges = screen.getAllByText("3");
+    expect(countBadges.length).toBe(2);
+    expect(screen.getByText("Favourites")).toBeDefined();
   });
 });

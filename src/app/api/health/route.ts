@@ -30,6 +30,7 @@ export async function GET() {
         api: "operational",
         database: {
           status: dbStatus,
+          provider: "Neon PostgreSQL",
           latencyMs: dbLatencyMs,
         },
       },

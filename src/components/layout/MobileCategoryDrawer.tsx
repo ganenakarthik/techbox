@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   X,
   ChevronLeft,
@@ -20,8 +21,31 @@ import {
   ShieldCheck,
   Zap,
   Building2,
+  Home,
+  ShoppingBag,
+  User,
+  Settings,
+  LogIn,
 } from "lucide-react";
-import { PartslyLogo } from "@/components/ui/PartslyLogo";
+import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+
+function useSafeAuth() {
+  try {
+    return useAuth();
+  } catch {
+    return { user: null, openAuthModal: () => {} };
+  }
+}
+
+function useSafeCart() {
+  try {
+    return useCart();
+  } catch {
+    return { cart: [], wishlist: [], setIsCartOpen: () => {} };
+  }
+}
 
 interface MobileCategoryDrawerProps {
   isOpen: boolean;
@@ -42,8 +66,8 @@ const SILICON_CATEGORIES: CategoryItem[] = [
   {
     name: "All Electronic Components",
     href: "/catalog",
-    desc: "Browse all 228 hardware SKUs",
-    count: 228,
+    desc: `Browse all ${COMPONENTS_CATALOG.length} hardware SKUs`,
+    count: COMPONENTS_CATALOG.length,
     icon: Cpu,
   },
   {
@@ -140,7 +164,19 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
   isOpen,
   onClose,
 }) => {
+  const rawPathname = usePathname();
+  const pathname = rawPathname || "";
+  const auth = useSafeAuth();
+  const user = auth?.user || null;
+  const openAuthModal = auth?.openAuthModal || (() => {});
+  const cartCtx = useSafeCart();
+  const cart = cartCtx?.cart || [];
+  const wishlist = cartCtx?.wishlist || [];
+  const setIsCartOpen = cartCtx?.setIsCartOpen || (() => {});
   const [activeDepartment, setActiveDepartment] = useState<DepartmentId>(null);
+
+  const cartCount = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const wishlistCount = wishlist.length;
 
   // Reset drill-down state on close
   useEffect(() => {
@@ -173,6 +209,11 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
 
   if (!isOpen) return null;
 
+  const isRouteActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
+
   return (
     <div
       data-testid="mobile-category-drawer-backdrop"
@@ -182,242 +223,432 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
       onClick={onClose}
       className="fixed inset-0 z-50 flex justify-start bg-black/75 backdrop-blur-md select-none animate-in fade-in duration-200"
     >
-      {/* Sliding Drawer Container */}
+      {/* Sliding Drawer Container with Signature Partsly Orange Canvas */}
       <div
         data-testid="mobile-category-drawer-panel"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[90vw] sm:w-[380px] max-w-[400px] h-[100dvh] bg-white flex flex-col justify-between border-r border-[#171717]/10 shadow-[0_0_60px_rgba(0,0,0,0.28)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
+        className="relative w-[88vw] sm:w-[380px] max-w-[390px] h-[100dvh] bg-gradient-to-b from-[#FF5B00] via-[#FF6200] to-[#E65200] text-white flex flex-col justify-between border-r border-white/20 shadow-[0_0_60px_rgba(0,0,0,0.4)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
       >
-        {/* Soft Ambient Glow Halo at top */}
-        <div className="pointer-events-none absolute -top-8 left-0 right-0 h-32 bg-gradient-to-b from-[#FFF0E4] to-transparent opacity-80" />
+        {/* Soft Ambient Inner Glow */}
+        <div className="pointer-events-none absolute -top-12 -left-12 w-64 h-64 bg-white/10 rounded-full blur-3xl" />
+        <div className="pointer-events-none absolute bottom-0 right-0 w-64 h-64 bg-black/10 rounded-full blur-3xl" />
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER HEADER                                                     */}
+        {/* DRAWER HEADER: REAL AUTHENTICATED PROFILE OR CLEAN GUEST STATE   */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex items-center justify-between px-4 pt-[max(0.875rem,env(safe-area-inset-top))] pb-3.5 border-b border-[#171717]/8 bg-white/95 backdrop-blur-md">
-          {activeDepartment ? (
+        <div className="relative z-10 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 border-b border-white/15 bg-black/10 backdrop-blur-md">
+          <div className="flex items-center justify-between gap-3">
+            {activeDepartment ? (
+              <button
+                onClick={() => setActiveDepartment(null)}
+                data-testid="drawer-back-button"
+                className="flex items-center gap-1.5 text-xs font-heading font-extrabold text-white hover:text-white/80 px-2.5 py-1.5 -ml-2 rounded-xl bg-white/10 hover:bg-white/20 transition-all cursor-pointer active:scale-95"
+              >
+                <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
+                <span>All Departments</span>
+              </button>
+            ) : user ? (
+              /* Authenticated User Profile */
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="relative shrink-0">
+                  {user.avatar ? (
+                    <img
+                      src={user.avatar}
+                      alt={user.name}
+                      className="w-11 h-11 rounded-full object-cover ring-2 ring-white/60 shadow-md"
+                    />
+                  ) : (
+                    <div className="w-11 h-11 rounded-full bg-white text-[#FF5B00] font-heading font-black text-lg flex items-center justify-center ring-2 ring-white/60 shadow-md">
+                      {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                    </div>
+                  )}
+                  <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#FF5B00]" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-heading font-black text-sm text-white truncate leading-tight">
+                    {user.name}
+                  </h3>
+                  <p className="text-[11px] text-white/80 font-sans truncate">
+                    {user.role === "admin" ? "Admin / Operations" : user.email}
+                  </p>
+                </div>
+              </div>
+            ) : (
+              /* Guest User State */
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-white/15 border border-white/25 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <User className="w-5 h-5 text-white" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-heading font-black text-sm text-white truncate leading-tight">
+                    Welcome, Maker
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      openAuthModal("login");
+                    }}
+                    className="mt-0.5 text-[11px] text-white/90 hover:text-white font-heading font-bold flex items-center gap-1 cursor-pointer transition-colors underline underline-offset-2"
+                  >
+                    <LogIn className="w-3 h-3" />
+                    <span>Sign In / Register</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Close Button */}
             <button
-              onClick={() => setActiveDepartment(null)}
-              data-testid="drawer-back-button"
-              className="flex items-center gap-1.5 text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#E65F00] px-2 py-1 -ml-2 rounded-lg hover:bg-[#FFF0E4] transition-colors cursor-pointer active:scale-95"
+              onClick={onClose}
+              data-testid="drawer-close-button"
+              aria-label="Close menu"
+              className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             >
-              <ChevronLeft className="w-4 h-4 stroke-[2.5]" />
-              <span>All Departments</span>
+              <X className="w-4 h-4 stroke-[2.5]" />
             </button>
-          ) : (
-            <div className="flex items-center gap-2">
-              <PartslyLogo />
-            </div>
-          )}
-
-          <button
-            onClick={onClose}
-            data-testid="drawer-close-button"
-            aria-label="Close menu"
-            className="w-8 h-8 rounded-full bg-[#171717]/5 hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-[#737373] flex items-center justify-center transition-colors cursor-pointer active:scale-90"
-          >
-            <X className="w-4 h-4 stroke-[2.5]" />
-          </button>
+          </div>
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER BODY (INDEPENDENTLY SCROLLABLE WITH PADDING CLEARANCE)     */}
+        {/* DRAWER BODY: INDEPENDENTLY SCROLLABLE, ZERO OVERLAP              */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-3.5 pb-8 space-y-4">
-          {/* LEVEL 1: ALL DEPARTMENTS LIST */}
+        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-8 space-y-5">
+          {/* LEVEL 1: MAIN NAVIGATION & DEPARTMENTS */}
           {activeDepartment === null && (
-            <div className="space-y-4 animate-in fade-in duration-200">
-              <div className="space-y-1">
-                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
-                  Hardware Departments
-                </span>
-                <p className="text-xs text-[#171717] font-heading font-bold">
-                  Select a department to explore components &amp; labs
-                </p>
-              </div>
-
-              {/* Department 1 Card: Silicon & Microelectronics */}
-              <button
-                onClick={() => setActiveDepartment("silicon")}
-                data-testid="dept-silicon-trigger"
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-br from-[#FFFBF8] to-[#FFF4EC] border border-[#FF6A00]/25 hover:border-[#FF6A00] transition-all text-left group shadow-2xs hover:shadow-sm cursor-pointer active:scale-[0.99]"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                    <Cpu className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <h4 className="font-heading font-extrabold text-sm text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                        Electronic Components
-                      </h4>
-                    </div>
-                    <p className="text-[11px] text-[#737373] truncate">
-                      Dev Boards, Sensors, Microcontrollers
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-[#FF6A00]/20">
-                    228 SKUs
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF6A00] transition-colors" />
-                </div>
-              </button>
-
-              {/* Department 2 Card: Engineering Services */}
-              <button
-                onClick={() => setActiveDepartment("labs")}
-                data-testid="dept-labs-trigger"
-                className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-br from-[#FFFBF8] to-[#FFF4EC] border border-[#FF6A00]/25 hover:border-[#FF6A00] transition-all text-left group shadow-2xs hover:shadow-sm cursor-pointer active:scale-[0.99]"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
-                    <Layers className="w-5 h-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 mb-0.5">
-                      <h4 className="font-heading font-extrabold text-sm text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                        Engineering Services
-                      </h4>
-                    </div>
-                    <p className="text-[11px] text-[#737373] truncate">
-                      PCB Fab, 3D Print, BOM Sourcing, Project Guides
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-center gap-1.5 flex-shrink-0">
-                  <span className="px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-[#FF6A00]/20">
-                    4 Services
-                  </span>
-                  <ChevronRight className="w-4 h-4 text-[#737373] group-hover:text-[#FF6A00] transition-colors" />
-                </div>
-              </button>
-
-              {/* Quick Shortcuts Section (Primary Navigation) */}
-              <div className="pt-2 border-t border-[#171717]/8 space-y-1.5">
-                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#737373] px-1">
-                  Quick Access
+            <div className="space-y-5 animate-in fade-in duration-200">
+              
+              {/* SECTION A: PROFILE & SHOPPING (Inspired by reference Image 2) */}
+              <div className="space-y-1.5">
+                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white/75 px-2">
+                  Profile &amp; Orders
                 </span>
                 <div className="space-y-1">
+                  {/* Cart / Basket */}
                   <Link
-                    href="/catalog"
-                    onClick={onClose}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
+                    href="/cart"
+                    onClick={() => {
+                      onClose();
+                      setIsCartOpen(true);
+                    }}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/cart")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Cpu className="w-4 h-4 text-[#FF6A00]" />
-                      <span>Browse All 228 Components</span>
+                    <div className="flex items-center gap-3">
+                      <ShoppingBag className={`w-4.5 h-4.5 ${isRouteActive("/cart") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">My Basket</span>
                     </div>
-                    <span className="text-[10px] text-[#737373] font-mono">Catalog &rarr;</span>
+                    {cartCount > 0 ? (
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-black ${
+                        isRouteActive("/cart") ? "bg-[#FF5B00] text-white" : "bg-white text-[#FF5B00]"
+                      }`}>
+                        {cartCount}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-white/60 font-mono">0</span>
+                    )}
                   </Link>
 
-                  <Link
-                    href="/sourcing"
-                    onClick={onClose}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <FileSpreadsheet className="w-4 h-4 text-[#FF6A00]" />
-                      <span>BOM Sourcing &amp; Procurement</span>
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[9px] font-extrabold border border-[#FF6A00]/25">
-                      Instant Match
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/projects"
-                    onClick={onClose}
-                    className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors text-left cursor-pointer"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Sparkles className="w-4 h-4 text-[#FF6A00]" />
-                      <span>Hardware Project Recipes</span>
-                    </div>
-                    <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[9px] font-extrabold border border-[#FF6A00]/25">
-                      Guides
-                    </span>
-                  </Link>
-
-                  <Link
-                    href="/orders"
-                    onClick={onClose}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Truck className="w-4 h-4 text-[#737373]" />
-                      <span>Track Orders &amp; Dispatch</span>
-                    </div>
-                    <span className="text-[10px] text-[#737373]">&rarr;</span>
-                  </Link>
-
+                  {/* Favourites / Saved Components */}
                   <Link
                     href="/catalog?wishlist=true"
                     onClick={onClose}
-                    className="flex items-center justify-between px-3 py-2.5 rounded-xl hover:bg-[#FFF0E4]/60 text-xs font-heading font-bold text-[#171717] hover:text-[#FF6A00] transition-colors"
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      pathname.includes("wishlist=true")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
                   >
-                    <div className="flex items-center gap-2.5">
-                      <Heart className="w-4 h-4 text-[#737373]" />
-                      <span>Saved Components</span>
+                    <div className="flex items-center gap-3">
+                      <Heart className={`w-4.5 h-4.5 ${pathname.includes("wishlist=true") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <div>
+                        <span className="text-xs font-heading font-bold block">Favourites</span>
+                        <span className="text-[10px] text-white/75 block">Saved Components</span>
+                      </div>
                     </div>
-                    <span className="text-[10px] text-[#737373]">&rarr;</span>
+                    {wishlistCount > 0 ? (
+                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-black ${
+                        pathname.includes("wishlist=true") ? "bg-[#FF5B00] text-white" : "bg-white text-[#FF5B00]"
+                      }`}>
+                        {wishlistCount}
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-white/60 font-mono">0</span>
+                    )}
+                  </Link>
+
+                  {/* My Orders / Track Orders & Dispatch */}
+                  <Link
+                    href="/orders"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/orders")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Truck className={`w-4.5 h-4.5 ${isRouteActive("/orders") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Track Orders &amp; Dispatch</span>
+                    </div>
+                    <span className="text-[11px] text-white/70">&rarr;</span>
+                  </Link>
+
+                  {/* Edit Profile / Account / GSTIN */}
+                  <Link
+                    href="/account"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/account")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Settings className={`w-4.5 h-4.5 ${isRouteActive("/account") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Edit Profile &amp; GSTIN</span>
+                    </div>
+                    <span className="text-[11px] text-white/70">&rarr;</span>
                   </Link>
                 </div>
               </div>
 
-              {/* Dedicated Business & Institutional Solutions Entry Point - 100% Partsly Signature Theme */}
-              <div className="pt-2 border-t border-[#171717]/8 space-y-2">
-                <div className="p-3.5 rounded-2xl bg-gradient-to-br from-[#FFFBF8] via-[#FFF5ED] to-[#FFEBDD] border border-[#FF6A00]/25 shadow-2xs space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <div className="w-5 h-5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center">
-                        <Building2 className="w-3.5 h-3.5" />
-                      </div>
-                      <span className="text-[10.5px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00]">
-                        Business Solutions
-                      </span>
+              {/* SECTION B: QUICK ACCESS & MENU (Inspired by reference Image 2) */}
+              <div className="space-y-1.5 pt-3 border-t border-white/15">
+                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white/75 px-2">
+                  Quick Access &amp; Menu
+                </span>
+                <div className="space-y-1">
+                  {/* Home */}
+                  <Link
+                    href="/"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Home className={`w-4.5 h-4.5 ${isRouteActive("/") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Home</span>
                     </div>
-                    <span className="text-[9px] font-mono text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                      GST Invoiced
+                  </Link>
+
+                  {/* Catalog - Derived real count from COMPONENTS_CATALOG */}
+                  <Link
+                    href="/catalog"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/catalog") && !pathname.includes("wishlist=true")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Cpu className={`w-4.5 h-4.5 ${isRouteActive("/catalog") && !pathname.includes("wishlist=true") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Browse All 228 Components</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-black border border-white/25">
+                      {COMPONENTS_CATALOG.length} Parts
                     </span>
-                  </div>
-                  <p className="text-[11px] text-[#525252] leading-snug font-sans">
-                    Automated BOM matching, volume price breaks &amp; institutional procurement for labs &amp; OEMs.
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 pt-1">
-                    <Link
-                      href="/sourcing"
-                      onClick={onClose}
-                      className="text-center py-2 px-2.5 rounded-xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-[11px] font-heading font-extrabold shadow-xs hover:opacity-95 active:scale-95 transition-all"
-                    >
-                      Upload BOM &rarr;
-                    </Link>
-                    <Link
-                      href="/account"
-                      onClick={onClose}
-                      className="text-center py-2 px-2.5 rounded-xl bg-white border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[11px] font-heading font-extrabold text-[#171717] hover:text-[#FF6A00] shadow-2xs active:scale-95 transition-all"
-                    >
-                      GSTIN Profile
-                    </Link>
-                  </div>
+                  </Link>
+
+                  {/* Custom PCB Fabrication */}
+                  <Link
+                    href="/pcb"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/pcb")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Layers className={`w-4.5 h-4.5 ${isRouteActive("/pcb") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Custom PCB Fabrication</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-heading font-bold">
+                      Live DRC
+                    </span>
+                  </Link>
+
+                  {/* Rapid 3D Printing */}
+                  <Link
+                    href="/3d-printing"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/3d-printing")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Box className={`w-4.5 h-4.5 ${isRouteActive("/3d-printing") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Rapid 3D Printing</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-heading font-bold">
+                      Rapid
+                    </span>
+                  </Link>
+
+                  {/* Enterprise BOM Sourcing */}
+                  <Link
+                    href="/sourcing"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/sourcing")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <FileSpreadsheet className={`w-4.5 h-4.5 ${isRouteActive("/sourcing") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">BOM Sourcing &amp; Procurement</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-heading font-bold">
+                      Volume
+                    </span>
+                  </Link>
+
+                  {/* Hardware Project Recipes */}
+                  <Link
+                    href="/projects"
+                    onClick={onClose}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
+                      isRouteActive("/projects")
+                        ? "bg-white text-[#FF5B00] font-black shadow-md"
+                        : "text-white hover:bg-white/15 active:scale-[0.99]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <Sparkles className={`w-4.5 h-4.5 ${isRouteActive("/projects") ? "text-[#FF5B00]" : "text-white"}`} />
+                      <span className="text-xs font-heading font-bold">Hardware Project Recipes</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9.5px] font-heading font-bold">
+                      Guides
+                    </span>
+                  </Link>
                 </div>
               </div>
+
+              {/* SECTION C: DEPARTMENTS DRILL-DOWN (Preserves Full Functional Architecture) */}
+              <div className="space-y-2 pt-3 border-t border-white/15">
+                <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white/75 px-2">
+                  Hardware Departments
+                </span>
+
+                {/* Department 1: Electronic Components */}
+                <button
+                  type="button"
+                  onClick={() => setActiveDepartment("silicon")}
+                  data-testid="dept-silicon-trigger"
+                  className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 transition-all text-left group shadow-xs cursor-pointer active:scale-[0.99]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white text-[#FF5B00] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                      <Cpu className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-heading font-extrabold text-xs text-white group-hover:text-white transition-colors">
+                        Electronic Components
+                      </h4>
+                      <p className="text-[10.5px] text-white/80 truncate">
+                        Dev Boards, Sensors, Microcontrollers
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-extrabold border border-white/30">
+                      228 SKUs
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </button>
+
+                {/* Department 2: Engineering Services */}
+                <button
+                  type="button"
+                  onClick={() => setActiveDepartment("labs")}
+                  data-testid="dept-labs-trigger"
+                  className="w-full flex items-center justify-between p-3 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 transition-all text-left group shadow-xs cursor-pointer active:scale-[0.99]"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-9 h-9 rounded-xl bg-white text-[#FF5B00] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                      <Layers className="w-5 h-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-heading font-extrabold text-xs text-white group-hover:text-white transition-colors">
+                        Engineering Services
+                      </h4>
+                      <p className="text-[10.5px] text-white/80 truncate">
+                        PCB Fab, 3D Print, BOM Sourcing, Project Guides
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-extrabold border border-white/30">
+                      4 Services
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </button>
+              </div>
+
+              {/* SECTION D: DEDICATED BUSINESS & INSTITUTIONAL SOLUTIONS */}
+              <div className="p-3.5 rounded-2xl bg-white/15 border border-white/25 shadow-xs space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-md bg-white text-[#FF5B00] flex items-center justify-center">
+                      <Building2 className="w-3.5 h-3.5" />
+                    </div>
+                    <span className="text-[10.5px] font-heading font-extrabold uppercase tracking-wider text-white">
+                      Business Solutions
+                    </span>
+                  </div>
+                  <span className="text-[9px] font-mono text-white font-bold bg-white/20 px-2 py-0.5 rounded-full border border-white/30">
+                    GST Invoiced
+                  </span>
+                </div>
+                <p className="text-[11px] text-white/90 leading-snug font-sans">
+                  Automated BOM matching, volume price breaks &amp; institutional procurement for labs &amp; OEMs.
+                </p>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Link
+                    href="/sourcing"
+                    onClick={onClose}
+                    className="text-center py-2 px-2.5 rounded-xl bg-white text-[#FF5B00] text-[11px] font-heading font-black shadow-xs hover:bg-white/90 active:scale-95 transition-all"
+                  >
+                    Upload BOM &rarr;
+                  </Link>
+                  <Link
+                    href="/account"
+                    onClick={onClose}
+                    className="text-center py-2 px-2.5 rounded-xl bg-white/15 border border-white/30 hover:bg-white/25 text-[11px] font-heading font-extrabold text-white shadow-xs active:scale-95 transition-all"
+                  >
+                    GSTIN Profile
+                  </Link>
+                </div>
+              </div>
+
             </div>
           )}
 
-          {/* LEVEL 2: ELECTRONICS DEPARTMENT CATEGORIES */}
+          {/* LEVEL 2: ELECTRONICS DEPARTMENT CATEGORIES DRILLDOWN */}
           {activeDepartment === "silicon" && (
             <div className="space-y-3 animate-in fade-in duration-200">
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/25">
-                <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] block mb-0.5">
+              <div className="p-3 rounded-2xl bg-white/15 border border-white/25">
+                <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider text-white/80 block mb-0.5">
                   Department
                 </span>
-                <h3 className="font-heading font-extrabold text-sm text-[#171717]">
+                <h3 className="font-heading font-extrabold text-sm text-white">
                   Electronic Components
                 </h3>
-                <p className="text-[11px] text-[#737373]">
-                  228 Verified Hardware SKUs in stock for express dispatch
+                <p className="text-[11px] text-white/85">
+                  {COMPONENTS_CATALOG.length} Verified Hardware SKUs in stock for express dispatch
                 </p>
               </div>
 
@@ -429,22 +660,22 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       key={cat.name}
                       href={cat.href}
                       onClick={onClose}
-                      className="flex items-center justify-between p-2.5 rounded-xl hover:bg-[#FFF4EC] border border-transparent hover:border-[#FF6A00]/20 transition-all group cursor-pointer"
+                      className="flex items-center justify-between p-2.5 rounded-xl hover:bg-white/15 border border-transparent hover:border-white/20 transition-all group cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#F8F9FA] group-hover:bg-[#FFF0E4] border border-[#171717]/8 group-hover:border-[#FF6A00]/30 text-[#737373] group-hover:text-[#FF6A00] flex items-center justify-center flex-shrink-0 transition-colors">
+                        <div className="w-8 h-8 rounded-lg bg-white/15 group-hover:bg-white text-white group-hover:text-[#FF5B00] flex items-center justify-center shrink-0 transition-colors">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <h5 className="font-heading font-bold text-xs text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                          <h5 className="font-heading font-bold text-xs text-white transition-colors truncate">
                             {cat.name}
                           </h5>
-                          <p className="text-[10px] text-[#737373] truncate">
+                          <p className="text-[10px] text-white/75 truncate">
                             {cat.desc}
                           </p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#171717]/5 text-[#737373] group-hover:bg-[#FFF0E4] group-hover:text-[#FF6A00] text-[10px] font-heading font-bold transition-colors flex-shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-bold transition-colors shrink-0">
                         {cat.count}
                       </span>
                     </Link>
@@ -454,17 +685,17 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
             </div>
           )}
 
-          {/* LEVEL 2: ENGINEERING SERVICES */}
+          {/* LEVEL 2: ENGINEERING SERVICES DRILLDOWN */}
           {activeDepartment === "labs" && (
             <div className="space-y-3 animate-in fade-in duration-200">
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/25">
-                <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] block mb-0.5">
+              <div className="p-3 rounded-2xl bg-white/15 border border-white/25">
+                <span className="text-[9px] font-heading font-extrabold uppercase tracking-wider text-white/80 block mb-0.5">
                   Department
                 </span>
-                <h3 className="font-heading font-extrabold text-sm text-[#171717]">
+                <h3 className="font-heading font-extrabold text-sm text-white">
                   Engineering Services
                 </h3>
-                <p className="text-[11px] text-[#737373]">
+                <p className="text-[11px] text-white/85">
                   Rapid PCB fabrication, 3D printing &amp; enterprise sourcing
                 </p>
               </div>
@@ -477,22 +708,22 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       key={lab.name}
                       href={lab.href}
                       onClick={onClose}
-                      className="flex items-center justify-between p-3 rounded-xl hover:bg-[#FFF4EC] border border-transparent hover:border-[#FF6A00]/20 transition-all group cursor-pointer"
+                      className="flex items-center justify-between p-3 rounded-xl hover:bg-white/15 border border-transparent hover:border-white/20 transition-all group cursor-pointer"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-lg bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center flex-shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-white text-[#FF5B00] flex items-center justify-center shrink-0">
                           <Icon className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <h5 className="font-heading font-bold text-xs text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                          <h5 className="font-heading font-bold text-xs text-white transition-colors truncate">
                             {lab.name}
                           </h5>
-                          <p className="text-[10px] text-[#737373] truncate">
+                          <p className="text-[10px] text-white/75 truncate">
                             {lab.desc}
                           </p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] text-[9px] font-heading font-extrabold border border-[#FF6A00]/25 flex-shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[9px] font-heading font-extrabold border border-white/30 shrink-0">
                         {lab.badge}
                       </span>
                     </Link>
@@ -504,33 +735,32 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         </div>
 
         {/* ----------------------------------------------------------------- */}
-        {/* DRAWER FOOTER (COMPACT, MODERN TRUST ROW)                         */}
+        {/* DRAWER FOOTER: TRUST & DISPATCH ASSURANCE                         */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 px-4 py-3 border-t border-[#171717]/8 bg-[#FFFBF8] pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
-          {/* Operational Evidence Trust Badges */}
+        <div className="relative z-10 px-4 py-3 border-t border-white/15 bg-black/15 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0">
           <div className="grid grid-cols-2 gap-2 text-[10.5px] font-heading">
-            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#171717]/8 shadow-2xs">
-              <ShieldCheck className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white/10 border border-white/15">
+              <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
               <div className="min-w-0">
-                <span className="text-[#171717] font-extrabold block text-[10px] truncate">100% Genuine Silicon</span>
-                <span className="text-[9px] text-[#737373] block truncate">Lot Traceability</span>
+                <span className="text-white font-extrabold block text-[10px] truncate">100% Genuine Silicon</span>
+                <span className="text-[9px] text-white/70 block truncate">Lot Traceability</span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-[#171717]/8 shadow-2xs">
-              <Truck className="w-4 h-4 text-[#FF6A00] flex-shrink-0" />
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white/10 border border-white/15">
+              <Truck className="w-4 h-4 text-white shrink-0" />
               <div className="min-w-0">
-                <span className="text-[#171717] font-extrabold block text-[10px] truncate">Same-Day Dispatch by 2 PM IST</span>
-                <span className="text-[9px] text-[#737373] block truncate">Across India</span>
+                <span className="text-white font-extrabold block text-[10px] truncate">Same-Day Dispatch by 2 PM IST</span>
+                <span className="text-[9px] text-white/70 block truncate">Across India</span>
               </div>
             </div>
           </div>
 
-          {/* Hybrid Platform Positioning */}
-          <div className="pt-1.5 border-t border-[#171717]/6 flex items-center justify-between text-[9.5px] text-[#737373] font-mono">
+          <div className="pt-1 border-t border-white/10 flex items-center justify-between text-[9.5px] text-white/70 font-mono">
             <span>Partsly Hardware Procurement</span>
             <span>Rapid Labs &bull; In-Stock</span>
           </div>
         </div>
+
       </div>
     </div>
   );
