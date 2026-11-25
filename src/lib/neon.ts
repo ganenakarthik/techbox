@@ -3209,6 +3209,16 @@ export async function updateOrderStatusInDB(
     throw new Error(`Cannot update order: invalid order status '${status}'`);
   }
 
+  // Terminal state protection: Cancelled/Refunded orders cannot be transitioned to fulfillment
+  const existingOrder = await getOrderByIdFromDB(orderId);
+  if (existingOrder) {
+    if (existingOrder.status === "CANCELLED" || existingOrder.status === "REFUNDED") {
+      if (status !== existingOrder.status) {
+        throw new Error(`Invalid state transition: order '${orderId}' is ${existingOrder.status} and cannot be transitioned to '${status}'.`);
+      }
+    }
+  }
+
   // Build parameterized SET clause with hardcoded column identifiers
   const setClauses: string[] = ["status = $1", "updated_at = now()"];
   const params: (string | number | boolean | null)[] = [status];

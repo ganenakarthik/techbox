@@ -19,6 +19,8 @@ import {
   getOrderByIdempotencyKeyFromDB,
 } from "@/lib/neon";
 import { GET as healthGet } from "@/app/api/health/route";
+import { GET as liveGet } from "@/app/api/health/live/route";
+import { GET as readyGet } from "@/app/api/health/ready/route";
 
 describe("PHASE 3: DISTRIBUTED SYSTEMS & PRODUCTION DEPLOYMENT AUDIT", () => {
   beforeEach(() => {
@@ -288,6 +290,28 @@ describe("PHASE 3: DISTRIBUTED SYSTEMS & PRODUCTION DEPLOYMENT AUDIT", () => {
       // Remaining stock must be exactly 0 (never negative, zero overselling)
       expect(getInMemoryProductStock(testSku)).toBe(0);
     });
+
+    it("Terminal State Transition Guard: CANCELLED orders cannot be transitioned to DELIVERED", async () => {
+      setInMemoryProductStock(testSku, 5);
+      const order = await createOrderInDB({
+        customerName: "Terminal State Test",
+        email: "terminal@test.com",
+        address: "Kolkata",
+        paymentMethod: "COD",
+        items: [{ id: testSku, name: "ESP32", price: 349, quantity: 1 }],
+        subtotal: 349,
+        grandTotal: 349,
+        status: "COD_PENDING",
+      });
+
+      // Cancel the order
+      await cancelOrderInDB(order.id, "Customer cancellation");
+
+      // Attempt to mark the cancelled order as DELIVERED -> MUST throw an error
+      await expect(
+        updateOrderStatusInDB(order.id, "DELIVERED")
+      ).rejects.toThrow(/cannot be transitioned/i);
+    });
   });
 
   // =========================================================================
@@ -301,6 +325,28 @@ describe("PHASE 3: DISTRIBUTED SYSTEMS & PRODUCTION DEPLOYMENT AUDIT", () => {
       const data = await res.json();
       expect(data.services.api).toBe("operational");
       expect(data.version).toContain("production");
+    });
+
+    it("/api/health/live reports process liveness", async () => {
+      const res = await liveGet();
+      expect(res.status).toBe(200);
+      const data = await res.json();
+      expect(data.status).toBe("alive");
+      expect(typeof data.uptimeSeconds).toBe("number");
+    });
+
+    it("/api/health/ready returns 503 Service Unavailable in production when database is unconfigured", async () => {
+      const origEnv = process.env.NODE_ENV;
+      try {
+        (process.env as any).NODE_ENV = "production";
+        const res = await readyGet();
+        // Without real database pool in test environment, readiness in production MUST return 503
+        expect(res.status).toBe(503);
+        const data = await res.json();
+        expect(data.status).toBe("not_ready");
+      } finally {
+        (process.env as any).NODE_ENV = origEnv;
+      }
     });
   });
 });

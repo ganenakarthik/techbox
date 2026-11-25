@@ -21,19 +21,21 @@ export async function GET() {
   const isProduction = process.env.NODE_ENV === "production";
   const overallStatus = dbStatus === "error" || (isProduction && dbStatus !== "connected") ? "degraded" : "healthy";
 
-  return NextResponse.json({
-    status: overallStatus,
-    timestamp: new Date().toISOString(),
-    uptimeSeconds: Math.floor(process.uptime ? process.uptime() : 0),
-    services: {
-      api: "operational",
-      database: {
-        status: dbStatus,
-        latencyMs: dbLatencyMs,
-        provider: "Neon PostgreSQL",
+  return NextResponse.json(
+    {
+      status: overallStatus,
+      timestamp: new Date().toISOString(),
+      uptimeSeconds: Math.floor(process.uptime ? process.uptime() : 0),
+      services: {
+        api: "operational",
+        database: {
+          status: dbStatus,
+          latencyMs: dbLatencyMs,
+        },
       },
+      latencyMs: totalDurationMs,
+      version: "2.0.0-production",
     },
-    latencyMs: totalDurationMs,
-    version: "2.0.0-production",
-  });
+    { status: overallStatus === "healthy" ? 200 : 503 }
+  );
 }
