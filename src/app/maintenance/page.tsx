@@ -533,7 +533,7 @@ export default function MaintenancePage() {
                     {activeDoc === "terms" && "Commercial Terms of Service"}
                   </h3>
                   <p className="text-[11px] text-[#786F64]">
-                    Partsly Technologies Pvt Ltd &bull; Hyderabad, India
+                    Partsly Technologies &bull; Hyderabad, India
                   </p>
                 </div>
               </div>
@@ -599,7 +599,7 @@ export default function MaintenancePage() {
                     </ul>
                   </div>
                   <div className="text-[11px] text-[#786F64] border-t border-neutral-100 pt-3">
-                    <strong>Operating Facility:</strong> Partsly Technologies Pvt Ltd, Hyderabad, Telangana, India.
+                    <strong>Operating Facility:</strong> Partsly Technologies, Hyderabad, Telangana, India.
                   </div>
                 </div>
               )}
@@ -720,7 +720,7 @@ export default function MaintenancePage() {
                       1. Data Protection Commitment
                     </h4>
                     <p className="text-xs text-[#4B5563]">
-                      Partsly Technologies Pvt Ltd complies strictly with the Digital Personal Data Protection (DPDP) Act 2023 and the Indian Information Technology Act 2000. We collect only essential contact and delivery details to fulfill your orders and GST tax invoices.
+                      Partsly Technologies complies strictly with the Digital Personal Data Protection (DPDP) Act 2023 and the Indian Information Technology Act 2000. We collect only essential contact and delivery details to fulfill your orders and GST tax invoices.
                     </p>
                   </div>
 
@@ -760,7 +760,7 @@ export default function MaintenancePage() {
                       1. Platform Operator
                     </h4>
                     <p className="text-xs text-[#4B5563]">
-                      This platform is operated by <strong>Partsly Technologies Pvt Ltd</strong>, Hyderabad, Telangana, India. By accessing our services or placing orders, you agree to these commercial terms.
+                      This platform is operated by <strong>Partsly Technologies</strong>, Hyderabad, Telangana, India. By accessing our services or placing orders, you agree to these commercial terms.
                     </p>
                   </div>
 

@@ -70,7 +70,7 @@ export default function ContactPage() {
         });
         setMessage("");
       } else {
-        setFormError(data.error || "Failed to submit support ticket. Please try again or reach out on WhatsApp.");
+        setFormError(data.error || "Failed to submit support ticket. Please try again or reach out via email.");
       }
     } catch {
       setFormError("Network error while connecting to support desk. Please try again.");
@@ -173,7 +173,7 @@ export default function ContactPage() {
                 <p className="text-xs text-[#737373] mt-1 font-sans">Central inventory staging, ESD packaging, and dispatch lab.</p>
               </div>
               <div className="pt-1 space-y-1 text-xs text-[#525252] font-sans leading-relaxed">
-                <p className="font-semibold text-[#171717]">Partsly Technologies Pvt Ltd</p>
+                <p className="font-semibold text-[#171717]">Partsly Technologies</p>
                 <p>Hyderabad, Telangana, India</p>
                 <p className="text-[11px] text-[#737373]">Note: Online order dispatch only; walk-in retail counter unavailable.</p>
               </div>
