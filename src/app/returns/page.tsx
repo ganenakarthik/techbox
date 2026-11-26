@@ -92,7 +92,7 @@ export default function ReturnsPage() {
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
               <span className="font-bold text-[var(--accent)] block">Step 2: Technical Review</span>
               <p className="text-[var(--muted)]">
-                Our Hyderabad hardware test engineers verify the issue within 4 business hours to ensure it is not a driver or wiring configuration mismatch.
+                Our Hyderabad hardware test engineers review the submission to determine whether it is a driver, wiring configuration, or defective hardware issue.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">

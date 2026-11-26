@@ -73,7 +73,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      message: "Project RFQ successfully submitted to Partsly Build Desk. An itemized engineering proposal will be sent within 4 business hours.",
+      message: "Project RFQ successfully submitted to Partsly Build Desk. An itemized engineering proposal will be sent following engineering review.",
       rfq,
     });
   } catch (error: unknown) {

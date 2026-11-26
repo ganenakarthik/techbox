@@ -1542,7 +1542,7 @@ export const BOMSourcingTool: React.FC = () => {
               </div>
               <p className="text-[11px] leading-relaxed">
                 We have registered your quotation with price-lock validity until <strong>{expirationDate}</strong>. Our
-                hardware procurement engineer will email the formal quotation to your address within 4 business hours.
+                hardware procurement engineer will email the formal quotation to your address following engineering review.
               </p>
             </div>
           ) : (
