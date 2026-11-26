@@ -1246,7 +1246,7 @@ export default function BuildPage() {
                   ) : (
                     <>
                       <Send className="w-4 h-4" />
-                      <span>Submit RFQ &bull; Guaranteed 4-Hour Proposal TAT</span>
+                      <span>Submit RFQ for Engineering Review</span>
                     </>
                   )}
                 </button>

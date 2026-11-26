@@ -124,7 +124,7 @@ export default function ContactPage() {
             </div>
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans flex items-center gap-1.5">
               <Clock className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-              <span>Response TAT: Within 24 business hours (Mon–Sat)</span>
+              <span>Inquiries are reviewed in the order received</span>
             </div>
           </div>
 
@@ -156,9 +156,9 @@ export default function ContactPage() {
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans space-y-0.5">
               <div className="flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-                <span className="font-medium text-[#171717]">Desk Hours: 9:00 AM – 7:00 PM IST (Mon–Sat)</span>
+                <span className="font-medium text-[#171717]">Digital Helpdesk Portal</span>
               </div>
-              <p className="pl-5 text-[10px]">Expected Ticket Response: &lt; 2 business hours</p>
+              <p className="pl-5 text-[10px]">Submit an enquiry with your order ID for faster triage.</p>
             </div>
           </div>
 
@@ -199,7 +199,7 @@ export default function ContactPage() {
               </p>
             </div>
             <div className="text-[11px] font-heading font-bold text-[#FF6A00] bg-[#FFF0E4] px-3 py-1 rounded-full border border-[#FF6A00]/20">
-              Guaranteed 24-Hour TAT
+              Tracked Support Ticket
             </div>
           </div>
 
@@ -222,8 +222,8 @@ export default function ContactPage() {
                   <span className="font-medium text-[#171717]">{submittedTicket.category}</span>
                 </div>
                 <div className="bg-white/80 p-2.5 rounded-xl border border-emerald-200/50">
-                  <span className="text-[#737373] block text-[10px]">Response SLA</span>
-                  <span className="font-medium text-emerald-700">Within 24 Hours</span>
+                  <span className="text-[#737373] block text-[10px]">Inquiry Status</span>
+                  <span className="font-medium text-emerald-700">Queued for Review</span>
                 </div>
               </div>
               <button
@@ -305,7 +305,7 @@ export default function ContactPage() {
 
               <div className="flex items-center justify-between pt-2">
                 <span className="text-[11px] text-[#737373] font-sans">
-                  Support Operating Hours: Monday – Saturday (9 AM – 6 PM IST)
+                  All customer inquiries are logged and assigned to engineering support.
                 </span>
                 <button
                   type="submit"

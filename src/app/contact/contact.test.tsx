@@ -34,12 +34,12 @@ describe("Contact Page & Support Desk (/contact)", () => {
     global.fetch = originalFetch;
     vi.restoreAllMocks();
   });
-  it("renders Digital Helpdesk with real response SLA and ticket submission link", () => {
+  it("renders Digital Helpdesk with ticket submission link and inquiry routing", () => {
     render(<ContactPage />);
 
     expect(screen.getByText("Digital Helpdesk")).toBeDefined();
-    expect(screen.getByText(/Desk Hours: 9:00 AM – 7:00 PM IST/i)).toBeDefined();
-    expect(screen.getByText(/Expected Ticket Response: < 2 business hours/i)).toBeDefined();
+    expect(screen.getByText(/Digital Helpdesk Portal/i)).toBeDefined();
+    expect(screen.getByText(/Submit an enquiry with your order ID for faster triage/i)).toBeDefined();
 
     const ticketLink = screen.getByRole("link", { name: /Submit Ticket Below/i });
     expect(ticketLink).toBeDefined();
@@ -54,11 +54,11 @@ describe("Contact Page & Support Desk (/contact)", () => {
     expect(screen.queryByText(/70326/i)).toBeNull();
   });
 
-  it("renders Email Support Desk with 24 business hours SLA", () => {
+  it("renders Email Support Desk with neutral inquiry review notice", () => {
     render(<ContactPage />);
 
     expect(screen.getByText("Email Support Desk")).toBeDefined();
-    expect(screen.getByText(/Response TAT: Within 24 business hours/i)).toBeDefined();
+    expect(screen.getByText(/Inquiries are reviewed in the order received/i)).toBeDefined();
     expect(screen.getByText("support@partsly.in")).toBeDefined();
   });
 

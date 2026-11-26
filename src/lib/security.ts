@@ -41,7 +41,9 @@ export type SecurityEventType =
   | "AUTH_PASSWORD_RESET_SUCCESS"
   | "AUTH_PASSWORD_RESET_FAILED"
   | "AUTH_EMAIL_VERIFIED"
-  | "AUTH_EMAIL_VERIFY_FAILED";
+  | "AUTH_EMAIL_VERIFY_FAILED"
+  | "SUPPORT_TICKET_STATUS_UPDATED"
+  | "SUPPORT_TICKET_NOTIFICATION_RETRY";
 
 export interface SecurityEventInput {
   eventType: SecurityEventType;

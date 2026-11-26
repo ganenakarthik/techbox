@@ -623,10 +623,10 @@ export default function MaintenancePage() {
                     <div className="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5E0D8]/60 space-y-1">
                       <div className="flex items-center gap-1.5 text-[#FF6A00] font-bold text-xs">
                         <Clock className="w-3.5 h-3.5" />
-                        <span>Operating Hours</span>
+                        <span>Support Desk</span>
                       </div>
-                      <p className="text-xs font-bold text-[#111827]">Mon &ndash; Sat: 9:00 AM &ndash; 7:00 PM IST</p>
-                      <p className="text-[11px] text-[#786F64]">Ticket SLA: &lt; 2 hours during business hours</p>
+                      <p className="text-xs font-bold text-[#111827]">Online Inquiry Intake</p>
+                      <p className="text-[11px] text-[#786F64]">Inquiries are reviewed during standard working days</p>
                     </div>
                   </div>
                 </div>

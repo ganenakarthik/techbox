@@ -184,6 +184,13 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   message TEXT NOT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
   priority VARCHAR(32) NOT NULL DEFAULT 'NORMAL' CHECK (priority IN ('LOW', 'NORMAL', 'HIGH', 'URGENT')),
+  idempotency_hash VARCHAR(64),
+  status_notes TEXT,
+  resolved_at TIMESTAMPTZ,
+  notification_status VARCHAR(32) NOT NULL DEFAULT 'PENDING' CHECK (notification_status IN ('PENDING', 'QUEUED', 'NOT_CONFIGURED', 'SENT', 'FAILED')),
+  notification_attempts INT NOT NULL DEFAULT 0,
+  notification_error TEXT,
+  notified_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -191,6 +198,8 @@ CREATE TABLE IF NOT EXISTS support_tickets (
 CREATE INDEX IF NOT EXISTS idx_support_tickets_email ON support_tickets(LOWER(email));
 CREATE INDEX IF NOT EXISTS idx_support_tickets_code ON support_tickets(ticket_code);
 CREATE INDEX IF NOT EXISTS idx_support_tickets_order ON support_tickets(order_id);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_idempotency ON support_tickets(idempotency_hash);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_notification ON support_tickets(notification_status);
 
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   id VARCHAR(64) PRIMARY KEY,

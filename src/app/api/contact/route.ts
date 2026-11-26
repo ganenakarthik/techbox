@@ -1,6 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createSupportTicketInDB, getSupportTicketsFromDB } from "@/lib/neon";
+import {
+  createSupportTicketInDB,
+  getSupportTicketsFromDB,
+  getSupportTicketByIdFromDB,
+  updateSupportTicketStatusInDB,
+} from "@/lib/neon";
 import { requireAdmin } from "@/lib/auth";
+import { recordSecurityEvent } from "@/lib/security";
 import { getClientIp, checkRateLimit, createRateLimitResponse } from "@/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
@@ -110,7 +116,7 @@ export async function POST(req: NextRequest) {
     const sanitizedCategory = sanitizeInput(category).slice(0, 100);
     const sanitizedMessage = sanitizeInput(message).slice(0, 3000);
 
-    // 4. Persistence in Database (with Production Fail-Hard)
+    // 4. Persistence in Database (with Idempotency & Duplicate Check)
     const result = await createSupportTicketInDB({
       orderId: sanitizedOrderId,
       name: sanitizedName,
@@ -128,9 +134,11 @@ export async function POST(req: NextRequest) {
     }
 
     // 5. Safe Response (Never leak internal DB IDs or PII)
+    const statusCode = result.duplicate ? 200 : 201;
     return NextResponse.json(
       {
         success: true,
+        duplicate: Boolean(result.duplicate),
         ticket: {
           ticketCode: result.ticket.ticketCode,
           orderId: result.ticket.orderId || "General Inquiry",
@@ -139,7 +147,7 @@ export async function POST(req: NextRequest) {
           status: result.ticket.status,
         },
       },
-      { status: 201 }
+      { status: statusCode }
     );
   } catch (error: any) {
     console.error("Support ticket API error:", error?.message || error);
@@ -152,7 +160,7 @@ export async function POST(req: NextRequest) {
 
 /**
  * GET /api/contact - Strictly restricted to verified administrators.
- * Prevents unauthenticated scraping or PII exposure of customer support inquiries.
+ * Supports pagination, single ticket lookup, search, and status filtering.
  */
 export async function GET(req: NextRequest) {
   // 1. Mandatory Administrator Authentication Check
@@ -163,23 +171,113 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
+    const id = searchParams.get("id");
+    if (id) {
+      const ticket = await getSupportTicketByIdFromDB(id);
+      if (!ticket) {
+        return NextResponse.json({ success: false, message: "Ticket not found" }, { status: 404 });
+      }
+      return NextResponse.json({ success: true, ticket });
+    }
+
     const email = searchParams.get("email");
     const orderId = searchParams.get("orderId");
+    const status = searchParams.get("status");
+    const search = searchParams.get("search");
+    const page = parseInt(searchParams.get("page") || "1", 10);
+    const limit = parseInt(searchParams.get("limit") || "20", 10);
 
-    const tickets = await getSupportTicketsFromDB({
+    const result = await getSupportTicketsFromDB({
       email: email || undefined,
       orderId: orderId || undefined,
+      status: status || undefined,
+      search: search || undefined,
+      page,
+      limit,
     });
 
     return NextResponse.json({
       success: true,
-      count: tickets.length,
-      tickets,
+      count: result.tickets.length,
+      total: result.total,
+      page: result.page,
+      limit: result.limit,
+      totalPages: result.totalPages,
+      tickets: result.tickets,
     });
   } catch (error: any) {
     console.error("Admin support tickets retrieval error:", error?.message || error);
     return NextResponse.json(
       { success: false, error: "Unable to retrieve support tickets." },
+      { status: 500 }
+    );
+  }
+}
+
+/**
+ * PATCH /api/contact - Strictly restricted to verified administrators.
+ * Updates ticket status, priority, and internal notes with audit logging.
+ */
+export async function PATCH(req: NextRequest) {
+  const { session, errorResponse } = await requireAdmin(req);
+  if (errorResponse) {
+    return errorResponse;
+  }
+
+  try {
+    const body = await req.json().catch(() => ({}));
+    const { ticketId, status, priority, notes } = body;
+
+    if (!ticketId || typeof ticketId !== "string" || !ticketId.trim()) {
+      return NextResponse.json(
+        { success: false, message: "ticketId is required" },
+        { status: 400 }
+      );
+    }
+
+    if (!status || typeof status !== "string") {
+      return NextResponse.json(
+        { success: false, message: "status is required" },
+        { status: 400 }
+      );
+    }
+
+    const result = await updateSupportTicketStatusInDB({
+      ticketId,
+      status: status.toUpperCase() as any,
+      priority: priority ? priority.toUpperCase() : undefined,
+      notes: typeof notes === "string" ? sanitizeInput(notes) : undefined,
+      actorEmail: session.user.email,
+    });
+
+    if (!result.success || !result.ticket) {
+      return NextResponse.json(
+        { success: false, message: result.error || "Failed to update support ticket" },
+        { status: result.error?.includes("not found") ? 404 : 400 }
+      );
+    }
+
+    // Record security audit trail
+    await recordSecurityEvent({
+      eventType: "SUPPORT_TICKET_STATUS_UPDATED",
+      severity: "LOW",
+      actorEmail: session.user.email,
+      details: JSON.stringify({
+        ticketId: result.ticket.id,
+        ticketCode: result.ticket.ticketCode,
+        newStatus: result.ticket.status,
+        newPriority: result.ticket.priority,
+      }),
+    });
+
+    return NextResponse.json({
+      success: true,
+      ticket: result.ticket,
+    });
+  } catch (error: any) {
+    console.error("Support ticket status update error:", error?.message || error);
+    return NextResponse.json(
+      { success: false, message: "An unexpected error occurred while updating the ticket." },
       { status: 500 }
     );
   }

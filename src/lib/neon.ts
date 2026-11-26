@@ -155,6 +155,13 @@ export interface DBSupportTicket {
   message: string;
   status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+  idempotencyHash?: string | null;
+  statusNotes?: string | null;
+  resolvedAt?: string | null;
+  notificationStatus: "PENDING" | "QUEUED" | "NOT_CONFIGURED" | "SENT" | "FAILED";
+  notificationAttempts: number;
+  notificationError?: string | null;
+  notifiedAt?: string | null;
   createdAt: string;
   updatedAt?: string;
 }
@@ -5814,7 +5821,53 @@ export async function verifyEmailVerificationTokenInDB(
 }
 
 /**
+ * Row mapper for DBSupportTicket
+ */
+function mapDBRowToSupportTicket(r: any): DBSupportTicket {
+  return {
+    id: r.id,
+    ticketCode: r.ticket_code,
+    orderId: r.order_id || null,
+    name: r.name || null,
+    email: r.email,
+    phone: r.phone || null,
+    category: r.category,
+    message: r.message,
+    status: r.status,
+    priority: r.priority,
+    idempotencyHash: r.idempotency_hash || null,
+    statusNotes: r.status_notes || null,
+    resolvedAt: r.resolved_at ? (typeof r.resolved_at === "object" ? r.resolved_at.toISOString() : r.resolved_at) : null,
+    notificationStatus: r.notification_status || "PENDING",
+    notificationAttempts: Number(r.notification_attempts || 0),
+    notificationError: r.notification_error || null,
+    notifiedAt: r.notified_at ? (typeof r.notified_at === "object" ? r.notified_at.toISOString() : r.notified_at) : null,
+    createdAt: typeof r.created_at === "object" ? r.created_at.toISOString() : r.created_at,
+    updatedAt: typeof r.updated_at === "object" ? r.updated_at.toISOString() : r.updated_at,
+  };
+}
+
+export interface GetSupportTicketsFilter {
+  email?: string;
+  orderId?: string;
+  ticketCode?: string;
+  search?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface GetSupportTicketsResult {
+  tickets: DBSupportTicket[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
+/**
  * Create a verified Support Ticket in DB or in-memory store.
+ * Supports duplicate submission detection via 10-minute idempotency hash window.
  */
 export async function createSupportTicketInDB(data: {
   orderId?: string | null;
@@ -5824,49 +5877,74 @@ export async function createSupportTicketInDB(data: {
   category: string;
   message: string;
   priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-}): Promise<{ success: boolean; ticket?: DBSupportTicket; error?: string }> {
+}): Promise<{ success: boolean; ticket?: DBSupportTicket; duplicate?: boolean; error?: string }> {
+  const cleanEmail = data.email.trim().toLowerCase();
+  const cleanOrder = data.orderId?.trim() || null;
+  const cleanMsg = data.message.trim();
+  const idempotencyHash = crypto
+    .createHash("sha256")
+    .update(`${cleanEmail}:${cleanOrder || ""}:${cleanMsg.toLowerCase()}`)
+    .digest("hex");
+
   const id = `tkt_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
   const currentYear = new Date().getFullYear();
   const randomSuffix = Math.floor(100000 + Math.random() * 900000);
   const ticketCode = `TKT-${currentYear}-${randomSuffix}`;
   const now = new Date().toISOString();
 
+  // Check notification provider configuration
+  const hasResend = Boolean(
+    process.env.RESEND_API_KEY &&
+    !process.env.RESEND_API_KEY.includes("placeholder") &&
+    process.env.NODE_ENV !== "test"
+  );
+  const initialNotificationStatus = hasResend ? "PENDING" : "NOT_CONFIGURED";
+  const initialNotificationError = hasResend
+    ? null
+    : "Email provider (RESEND_API_KEY) not configured; notification preserved for future dispatch";
+
   const ticket: DBSupportTicket = {
     id,
     ticketCode,
-    orderId: data.orderId?.trim() || null,
+    orderId: cleanOrder,
     name: data.name?.trim() || null,
-    email: data.email.trim().toLowerCase(),
+    email: cleanEmail,
     phone: data.phone?.trim() || null,
     category: data.category.trim(),
-    message: data.message.trim(),
+    message: cleanMsg,
     status: "OPEN",
     priority: data.priority || "NORMAL",
+    idempotencyHash,
+    statusNotes: null,
+    resolvedAt: null,
+    notificationStatus: initialNotificationStatus,
+    notificationAttempts: 0,
+    notificationError: initialNotificationError,
+    notifiedAt: null,
     createdAt: now,
     updatedAt: now,
   };
 
   if (pool) {
     try {
-      await pool.query(`
-        CREATE TABLE IF NOT EXISTS support_tickets (
-          id TEXT PRIMARY KEY,
-          ticket_code TEXT NOT NULL UNIQUE,
-          order_id TEXT,
-          name TEXT,
-          email TEXT NOT NULL,
-          phone TEXT,
-          category TEXT NOT NULL,
-          message TEXT NOT NULL,
-          status TEXT NOT NULL DEFAULT 'OPEN',
-          priority TEXT NOT NULL DEFAULT 'NORMAL',
-          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )
-      `);
+      // 1. Check for duplicate submission within 10-minute window
+      const dupRes = await pool.query(
+        `SELECT * FROM support_tickets
+         WHERE idempotency_hash = $1
+           AND created_at >= NOW() - INTERVAL '10 minutes'
+         ORDER BY created_at DESC LIMIT 1`,
+        [idempotencyHash]
+      );
+      if (dupRes.rows.length > 0) {
+        return { success: true, ticket: mapDBRowToSupportTicket(dupRes.rows[0]), duplicate: true };
+      }
+
       await pool.query(
-        `INSERT INTO support_tickets (id, ticket_code, order_id, name, email, phone, category, message, status, priority, created_at, updated_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+        `INSERT INTO support_tickets (
+          id, ticket_code, order_id, name, email, phone, category, message,
+          status, priority, idempotency_hash, notification_status, notification_attempts,
+          notification_error, created_at, updated_at
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)`,
         [
           ticket.id,
           ticket.ticketCode,
@@ -5878,6 +5956,10 @@ export async function createSupportTicketInDB(data: {
           ticket.message,
           ticket.status,
           ticket.priority,
+          ticket.idempotencyHash,
+          ticket.notificationStatus,
+          ticket.notificationAttempts,
+          ticket.notificationError,
           ticket.createdAt,
           ticket.updatedAt,
         ]
@@ -5894,20 +5976,32 @@ export async function createSupportTicketInDB(data: {
     throw new Error("Database connection unavailable in production. Cannot create support ticket.");
   }
 
+  // In-memory duplicate check (10 minutes)
+  const existingDup = inMemorySupportTickets.find(
+    (t) =>
+      t.idempotencyHash === idempotencyHash &&
+      Date.now() - new Date(t.createdAt).getTime() < 10 * 60 * 1000
+  );
+  if (existingDup) {
+    return { success: true, ticket: existingDup, duplicate: true };
+  }
+
   inMemorySupportTickets.unshift(ticket);
   return { success: true, ticket };
 }
 
 /**
- * Retrieve Support Tickets from DB or in-memory fallback.
+ * Retrieve Support Tickets from DB or in-memory fallback with search, status filtering, and pagination.
  */
-export async function getSupportTicketsFromDB(filters?: {
-  email?: string;
-  orderId?: string;
-}): Promise<DBSupportTicket[]> {
+export async function getSupportTicketsFromDB(
+  filters?: GetSupportTicketsFilter
+): Promise<GetSupportTicketsResult> {
+  const page = Math.max(1, Number(filters?.page) || 1);
+  const limit = Math.min(100, Math.max(1, Number(filters?.limit) || 20));
+  const offset = (page - 1) * limit;
+
   if (pool) {
     try {
-      let queryText = "SELECT * FROM support_tickets";
       const params: any[] = [];
       const where: string[] = [];
 
@@ -5919,27 +6013,39 @@ export async function getSupportTicketsFromDB(filters?: {
         params.push(filters.orderId.trim());
         where.push(`order_id = $${params.length}`);
       }
-
-      if (where.length > 0) {
-        queryText += ` WHERE ${where.join(" AND ")}`;
+      if (filters?.ticketCode) {
+        params.push(filters.ticketCode.trim().toUpperCase());
+        where.push(`UPPER(ticket_code) = $${params.length}`);
       }
-      queryText += " ORDER BY created_at DESC LIMIT 100";
+      if (filters?.status && filters.status !== "ALL") {
+        params.push(filters.status.trim().toUpperCase());
+        where.push(`status = $${params.length}`);
+      }
+      if (filters?.search) {
+        params.push(`%${filters.search.trim().toLowerCase()}%`);
+        const searchIdx = params.length;
+        where.push(`(LOWER(ticket_code) LIKE $${searchIdx} OR LOWER(email) LIKE $${searchIdx} OR LOWER(COALESCE(name, '')) LIKE $${searchIdx})`);
+      }
 
-      const res = await pool.query(queryText, params);
-      return res.rows.map((r: any) => ({
-        id: r.id,
-        ticketCode: r.ticket_code,
-        orderId: r.order_id,
-        name: r.name,
-        email: r.email,
-        phone: r.phone,
-        category: r.category,
-        message: r.message,
-        status: r.status,
-        priority: r.priority,
-        createdAt: typeof r.created_at === "object" ? r.created_at.toISOString() : r.created_at,
-        updatedAt: typeof r.updated_at === "object" ? r.updated_at.toISOString() : r.updated_at,
-      }));
+      const whereClause = where.length > 0 ? ` WHERE ${where.join(" AND ")}` : "";
+
+      // 1. Total count query
+      const countRes = await pool.query(`SELECT COUNT(*) as total FROM support_tickets${whereClause}`, params);
+      const total = parseInt(countRes.rows[0]?.total || "0", 10);
+
+      // 2. Paginated rows query
+      const pagedParams = [...params, limit, offset];
+      const queryText = `SELECT * FROM support_tickets${whereClause} ORDER BY created_at DESC LIMIT $${pagedParams.length - 1} OFFSET $${pagedParams.length}`;
+      const res = await pool.query(queryText, pagedParams);
+
+      const tickets = res.rows.map(mapDBRowToSupportTicket);
+      return {
+        tickets,
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit) || 1,
+      };
     } catch (err: any) {
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket retrieval fallback to in-memory:", err?.message);
@@ -5955,7 +6061,229 @@ export async function getSupportTicketsFromDB(filters?: {
   if (filters?.orderId) {
     results = results.filter((t) => t.orderId === filters.orderId!.trim());
   }
-  return results;
+  if (filters?.ticketCode) {
+    results = results.filter((t) => t.ticketCode.toUpperCase() === filters.ticketCode!.trim().toUpperCase());
+  }
+  if (filters?.status && filters.status !== "ALL") {
+    results = results.filter((t) => t.status === filters.status!.trim().toUpperCase());
+  }
+  if (filters?.search) {
+    const q = filters.search.trim().toLowerCase();
+    results = results.filter(
+      (t) =>
+        t.ticketCode.toLowerCase().includes(q) ||
+        t.email.toLowerCase().includes(q) ||
+        (t.name && t.name.toLowerCase().includes(q))
+    );
+  }
+
+  const total = results.length;
+  const paginated = results.slice(offset, offset + limit);
+
+  return {
+    tickets: paginated,
+    total,
+    page,
+    limit,
+    totalPages: Math.ceil(total / limit) || 1,
+  };
+}
+
+/**
+ * Retrieve a single support ticket by internal ID or ticket code.
+ */
+export async function getSupportTicketByIdFromDB(idOrCode: string): Promise<DBSupportTicket | null> {
+  const clean = idOrCode.trim();
+  if (pool) {
+    try {
+      const res = await pool.query(
+        `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) LIMIT 1`,
+        [clean]
+      );
+      if (res.rows.length > 0) {
+        return mapDBRowToSupportTicket(res.rows[0]);
+      }
+      return null;
+    } catch (err: any) {
+      if (process.env.NODE_ENV === "production") throw err;
+      console.warn("Neon pool ticket lookup fallback to in-memory:", err?.message);
+    }
+  }
+  return inMemorySupportTickets.find((t) => t.id === clean || t.ticketCode.toUpperCase() === clean.toUpperCase()) || null;
+}
+
+/**
+ * Update support ticket status, priority, and admin notes with audit trail.
+ */
+export async function updateSupportTicketStatusInDB(data: {
+  ticketId: string;
+  status: "OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED";
+  priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+  notes?: string;
+  actorEmail?: string;
+}): Promise<{ success: boolean; ticket?: DBSupportTicket; error?: string }> {
+  const validStatuses = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
+  if (!validStatuses.includes(data.status)) {
+    return { success: false, error: `Invalid status '${data.status}'. Allowed: ${validStatuses.join(", ")}` };
+  }
+  if (data.priority) {
+    const validPriorities = ["LOW", "NORMAL", "HIGH", "URGENT"];
+    if (!validPriorities.includes(data.priority)) {
+      return { success: false, error: `Invalid priority '${data.priority}'. Allowed: ${validPriorities.join(", ")}` };
+    }
+  }
+
+  const cleanId = data.ticketId.trim();
+  const now = new Date().toISOString();
+  const isTerminal = data.status === "RESOLVED" || data.status === "CLOSED";
+
+  if (pool) {
+    try {
+      const checkRes = await pool.query(
+        `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) LIMIT 1`,
+        [cleanId]
+      );
+      if (checkRes.rows.length === 0) {
+        return { success: false, error: "Support ticket not found" };
+      }
+
+      const existing = checkRes.rows[0];
+      const newPriority = data.priority || existing.priority;
+      const newNotes = data.notes !== undefined ? data.notes.trim() : existing.status_notes;
+      const resolvedAt = isTerminal ? (existing.resolved_at || now) : null;
+
+      const updateRes = await pool.query(
+        `UPDATE support_tickets
+         SET status = $1, priority = $2, status_notes = $3, resolved_at = $4, updated_at = NOW()
+         WHERE id = $5
+         RETURNING *`,
+        [data.status, newPriority, newNotes, resolvedAt, existing.id]
+      );
+
+      const updated = mapDBRowToSupportTicket(updateRes.rows[0]);
+      const memIdx = inMemorySupportTickets.findIndex((t) => t.id === existing.id);
+      if (memIdx !== -1) {
+        inMemorySupportTickets[memIdx] = updated;
+      }
+
+      return { success: true, ticket: updated };
+    } catch (err: any) {
+      if (process.env.NODE_ENV === "production") throw err;
+      console.warn("Neon pool ticket update fallback to in-memory:", err?.message);
+    }
+  }
+
+  const memIdx = inMemorySupportTickets.findIndex(
+    (t) => t.id === cleanId || t.ticketCode.toUpperCase() === cleanId.toUpperCase()
+  );
+  if (memIdx === -1) {
+    return { success: false, error: "Support ticket not found" };
+  }
+
+  const t = inMemorySupportTickets[memIdx];
+  t.status = data.status;
+  if (data.priority) t.priority = data.priority;
+  if (data.notes !== undefined) t.statusNotes = data.notes.trim();
+  t.updatedAt = now;
+  if (isTerminal && !t.resolvedAt) {
+    t.resolvedAt = now;
+  }
+  return { success: true, ticket: t };
+}
+
+/**
+ * Idempotent retry helper for support ticket notification delivery.
+ * Accurately reports NOT_CONFIGURED when Resend is unavailable without falsely claiming sent.
+ */
+export async function retryTicketNotificationInDB(
+  ticketId: string
+): Promise<{ success: boolean; reason?: string; ticket?: DBSupportTicket; error?: string }> {
+  const ticket = await getSupportTicketByIdFromDB(ticketId);
+  if (!ticket) {
+    return { success: false, error: "Support ticket not found" };
+  }
+
+  const hasResend = Boolean(
+    process.env.RESEND_API_KEY &&
+    !process.env.RESEND_API_KEY.includes("placeholder") &&
+    process.env.NODE_ENV !== "test"
+  );
+
+  const attempts = (ticket.notificationAttempts || 0) + 1;
+  const now = new Date().toISOString();
+
+  if (!hasResend) {
+    const notConfiguredError = "Email provider (RESEND_API_KEY) not configured; notification preserved for future dispatch";
+    if (pool) {
+      try {
+        await pool.query(
+          `UPDATE support_tickets
+           SET notification_attempts = $1, notification_status = 'NOT_CONFIGURED', notification_error = $2, updated_at = NOW()
+           WHERE id = $3`,
+          [attempts, notConfiguredError, ticket.id]
+        );
+      } catch (err: any) {
+        console.warn("Pool notification retry error:", err?.message);
+      }
+    }
+    ticket.notificationAttempts = attempts;
+    ticket.notificationStatus = "NOT_CONFIGURED";
+    ticket.notificationError = notConfiguredError;
+    ticket.updatedAt = now;
+
+    return {
+      success: false,
+      reason: "NOT_CONFIGURED",
+      ticket,
+    };
+  }
+
+  try {
+    const { getEmailProvider } = await import("@/lib/email");
+    const provider = getEmailProvider();
+    const sendRes = await provider.sendEmail({
+      to: ticket.email,
+      subject: `[${ticket.ticketCode}] Support Enquiry Received`,
+      html: `<p>Your support enquiry <strong>${ticket.ticketCode}</strong> has been received and is queued for engineering review.</p>`,
+      idempotencyKey: `notif_${ticket.id}_attempt_${attempts}`,
+    });
+
+    const newStatus = sendRes.success ? "SENT" : "FAILED";
+    const newError = sendRes.error || null;
+    const notifiedAt = sendRes.success ? now : null;
+
+    if (pool) {
+      await pool.query(
+        `UPDATE support_tickets
+         SET notification_attempts = $1, notification_status = $2, notification_error = $3, notified_at = $4, updated_at = NOW()
+         WHERE id = $5`,
+        [attempts, newStatus, newError, notifiedAt, ticket.id]
+      );
+    }
+
+    ticket.notificationAttempts = attempts;
+    ticket.notificationStatus = newStatus as any;
+    ticket.notificationError = newError;
+    ticket.notifiedAt = notifiedAt;
+    ticket.updatedAt = now;
+
+    return { success: sendRes.success, reason: newStatus, ticket };
+  } catch (err: any) {
+    const errText = err?.message || "Notification dispatch exception";
+    if (pool) {
+      await pool.query(
+        `UPDATE support_tickets
+         SET notification_attempts = $1, notification_status = 'FAILED', notification_error = $2, updated_at = NOW()
+         WHERE id = $3`,
+        [attempts, errText, ticket.id]
+      );
+    }
+    ticket.notificationAttempts = attempts;
+    ticket.notificationStatus = "FAILED";
+    ticket.notificationError = errText;
+    ticket.updatedAt = now;
+    return { success: false, reason: "FAILED", ticket, error: errText };
+  }
 }
 
 /**

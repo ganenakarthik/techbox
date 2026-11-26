@@ -177,7 +177,7 @@ describe("Partsly Build Studio (/build)", { timeout: 25000 }, () => {
     });
 
     // Submit RFQ Form
-    const submitBtn = screen.getByRole("button", { name: /Submit RFQ • Guaranteed 4-Hour Proposal TAT/i });
+    const submitBtn = screen.getByRole("button", { name: /Submit RFQ for Engineering Review/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {

@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 import { SecurityLog } from "@/lib/security";
-import { DBOrder, DBUser } from "@/lib/neon";
+import { DBOrder, DBUser, DBSupportTicket } from "@/lib/neon";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 import {
   ShieldAlert,
@@ -28,15 +28,37 @@ import {
   UserCheck,
   User,
   Download,
+  MessageSquare,
+  ChevronLeft,
+  ChevronRight,
+  AlertCircle,
+  Tag,
+  Mail,
+  FileText,
 } from "lucide-react";
 
 export default function AdminPage() {
   const { user, isAdmin, openAuthModal } = useAuth();
-  const [activeTab, setActiveTab] = useState<"orders" | "catalog" | "users" | "security">("orders");
+  const [activeTab, setActiveTab] = useState<"orders" | "catalog" | "users" | "security" | "tickets">("orders");
 
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [logs, setLogs] = useState<SecurityLog[]>([]);
   const [usersList, setUsersList] = useState<Partial<DBUser>[]>([]);
+
+  // Support Tickets State
+  const [tickets, setTickets] = useState<DBSupportTicket[]>([]);
+  const [ticketsTotal, setTicketsTotal] = useState(0);
+  const [ticketsPage, setTicketsPage] = useState(1);
+  const [ticketsTotalPages, setTicketsTotalPages] = useState(1);
+  const [ticketStatusFilter, setTicketStatusFilter] = useState("ALL");
+  const [ticketSearchQuery, setTicketSearchQuery] = useState("");
+  const [selectedTicket, setSelectedTicket] = useState<DBSupportTicket | null>(null);
+  const [ticketStatusUpdate, setTicketStatusUpdate] = useState<"OPEN" | "IN_PROGRESS" | "RESOLVED" | "CLOSED">("OPEN");
+  const [ticketPriorityUpdate, setTicketPriorityUpdate] = useState<"LOW" | "NORMAL" | "HIGH" | "URGENT">("NORMAL");
+  const [ticketNotesUpdate, setTicketNotesUpdate] = useState("");
+  const [isUpdatingTicket, setIsUpdatingTicket] = useState(false);
+  const [ticketActionMsg, setTicketActionMsg] = useState("");
+  const [isRetryingNotification, setIsRetryingNotification] = useState(false);
 
   const [isLoading, setIsLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
@@ -56,6 +78,91 @@ export default function AdminPage() {
   const [newProdCategory, setNewProdCategory] = useState("Development Boards");
   const [newProdStock, setNewProdStock] = useState("50");
   const [catalogMsg, setCatalogMsg] = useState("");
+
+  const fetchTickets = async (
+    page = ticketsPage,
+    status = ticketStatusFilter,
+    search = ticketSearchQuery
+  ) => {
+    if (!isAdmin || !user) return;
+    try {
+      const params = new URLSearchParams();
+      params.set("page", String(page));
+      params.set("limit", "15");
+      if (status !== "ALL") params.set("status", status);
+      if (search.trim()) params.set("search", search.trim());
+
+      const res = await fetch(`/api/contact?${params.toString()}`);
+      const data = await res.json();
+      if (data.success && data.tickets) {
+        setTickets(data.tickets);
+        setTicketsTotal(data.total !== undefined ? data.total : data.tickets.length);
+        setTicketsPage(data.page || 1);
+        setTicketsTotalPages(data.totalPages || 1);
+      }
+    } catch (err) {
+      console.error("Failed to fetch tickets:", err);
+    }
+  };
+
+  const handleUpdateTicketStatus = async () => {
+    if (!selectedTicket || isUpdatingTicket) return;
+    setIsUpdatingTicket(true);
+    setTicketActionMsg("");
+
+    try {
+      const res = await fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ticketId: selectedTicket.id,
+          status: ticketStatusUpdate,
+          priority: ticketPriorityUpdate,
+          notes: ticketNotesUpdate,
+        }),
+      });
+      const data = await res.json();
+      if (data.success && data.ticket) {
+        setSelectedTicket(data.ticket);
+        setTicketActionMsg("Ticket updated successfully!");
+        await fetchTickets();
+      } else {
+        setTicketActionMsg(data.message || "Failed to update ticket.");
+      }
+    } catch (err) {
+      setTicketActionMsg("Network error updating ticket.");
+    } finally {
+      setIsUpdatingTicket(false);
+    }
+  };
+
+  const handleRetryTicketNotification = async (ticketId: string) => {
+    if (isRetryingNotification) return;
+    setIsRetryingNotification(true);
+    setTicketActionMsg("");
+
+    try {
+      const res = await fetch("/api/contact/retry-notification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ticketId }),
+      });
+      const data = await res.json();
+      if (data.ticket) {
+        setSelectedTicket(data.ticket);
+      }
+      if (data.success) {
+        setTicketActionMsg("Notification dispatched successfully!");
+      } else {
+        setTicketActionMsg(`Notification status: ${data.notificationStatus || data.reason || "Preserved"}`);
+      }
+      await fetchTickets();
+    } catch (err) {
+      setTicketActionMsg("Error retrying notification.");
+    } finally {
+      setIsRetryingNotification(false);
+    }
+  };
 
   const fetchAdminData = async () => {
     if (!isAdmin || !user) return;
@@ -83,6 +190,7 @@ export default function AdminPage() {
       } else if (logsData.usersList) {
         setUsersList(logsData.usersList);
       }
+      await fetchTickets(1, "ALL", "");
     } catch (err) {
       console.error("Failed to fetch admin data:", err);
     } finally {
@@ -366,6 +474,20 @@ export default function AdminPage() {
           >
             <Shield className="w-4 h-4" />
             <span>Security Audit Trail ({logs.length})</span>
+          </button>
+          <button
+            onClick={() => {
+              setActiveTab("tickets");
+              fetchTickets(1, ticketStatusFilter, ticketSearchQuery);
+            }}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "tickets"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <MessageSquare className="w-4 h-4" />
+            <span>Support Enquiries ({ticketsTotal})</span>
           </button>
         </div>
 
@@ -812,6 +934,226 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* TAB 5: SUPPORT TICKETS & ENQUIRIES */}
+        {activeTab === "tickets" && (
+          <div className="space-y-5">
+            {/* Filter and Search Controls */}
+            <div className="flex flex-wrap items-center justify-between gap-4 bg-white p-5 rounded-3xl border border-[#171717]/8 shadow-2xs">
+              <div className="flex flex-wrap items-center gap-1.5 text-xs font-heading font-bold">
+                <span className="text-[#737373] mr-2">Filter:</span>
+                {(["ALL", "OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const).map((status) => (
+                  <button
+                    key={status}
+                    onClick={() => {
+                      setTicketStatusFilter(status);
+                      fetchTickets(1, status, ticketSearchQuery);
+                    }}
+                    className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
+                      ticketStatusFilter === status
+                        ? "bg-[#171717] text-white"
+                        : "bg-[#F8F9FA] text-[#737373] hover:text-[#171717] hover:bg-neutral-100"
+                    }`}
+                  >
+                    {status.replace("_", " ")}
+                  </button>
+                ))}
+              </div>
+
+              {/* Search Form */}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  fetchTickets(1, ticketStatusFilter, ticketSearchQuery);
+                }}
+                className="flex items-center gap-2"
+              >
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-[#737373] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={ticketSearchQuery}
+                    onChange={(e) => setTicketSearchQuery(e.target.value)}
+                    placeholder="Search Code or Email..."
+                    className="pl-8 pr-3 py-1.5 rounded-xl border border-[#171717]/10 bg-[#F8F9FA] text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none w-48 sm:w-64"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-3 py-1.5 rounded-xl bg-[#FF6A00] text-white text-xs font-heading font-bold hover:bg-[#E05C00] transition-colors cursor-pointer"
+                >
+                  Search
+                </button>
+                {ticketSearchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTicketSearchQuery("");
+                      fetchTickets(1, ticketStatusFilter, "");
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl border border-[#171717]/10 text-xs text-[#737373] hover:text-[#171717] cursor-pointer"
+                  >
+                    Clear
+                  </button>
+                )}
+              </form>
+            </div>
+
+            {/* Tickets Table */}
+            <div className="rounded-3xl border border-[#171717]/8 bg-white overflow-hidden shadow-2xs">
+              <div className="p-5 border-b border-[#171717]/8 flex items-center justify-between">
+                <div>
+                  <h2 className="text-lg font-heading font-extrabold text-[#171717]">Customer Enquiries Desk</h2>
+                  <p className="text-xs text-[#737373] font-sans mt-0.5">
+                    Showing {tickets.length} of {ticketsTotal} inquiries (Page {ticketsPage} of {ticketsTotalPages})
+                  </p>
+                </div>
+                <button
+                  onClick={() => fetchTickets(ticketsPage, ticketStatusFilter, ticketSearchQuery)}
+                  className="p-2 rounded-xl border border-[#171717]/10 text-[#737373] hover:text-[#171717] hover:bg-[#F8F9FA] transition-colors cursor-pointer"
+                  title="Refresh tickets"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              </div>
+
+              {tickets.length === 0 ? (
+                <div className="p-12 text-center text-xs text-[#737373] space-y-2">
+                  <Inbox className="w-8 h-8 text-[#FF6A00] mx-auto opacity-40" />
+                  <p className="font-heading font-bold text-sm text-[#171717]">No Support Enquiries Found</p>
+                  <p>No customer support inquiries match the current filter or search criteria.</p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs font-sans">
+                    <thead className="bg-[#FAF9F6] border-b border-[#171717]/8 text-[#737373] font-heading font-bold uppercase tracking-wider text-[10px]">
+                      <tr>
+                        <th className="py-3 px-4">Ticket Code</th>
+                        <th className="py-3 px-4">Customer</th>
+                        <th className="py-3 px-4">Category / Order</th>
+                        <th className="py-3 px-4">Status</th>
+                        <th className="py-3 px-4">Priority</th>
+                        <th className="py-3 px-4">Notification</th>
+                        <th className="py-3 px-4">Created</th>
+                        <th className="py-3 px-4 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#171717]/6">
+                      {tickets.map((t) => (
+                        <tr key={t.id} className="hover:bg-[#FAF9F6]/60 transition-colors">
+                          <td className="py-3.5 px-4 font-mono font-bold text-[#171717]">
+                            {t.ticketCode}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <div className="font-semibold text-[#171717]">{t.name || "Customer"}</div>
+                            <div className="font-mono text-[11px] text-[#737373]">{t.email}</div>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className="font-medium text-[#171717]">{t.category}</span>
+                            {t.orderId && (
+                              <div className="font-mono text-[10px] text-[#FF6A00]">{t.orderId}</div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold uppercase ${
+                                t.status === "OPEN"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : t.status === "IN_PROGRESS"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : t.status === "RESOLVED"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : "bg-neutral-100 text-neutral-700"
+                              }`}
+                            >
+                              {t.status.replace("_", " ")}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold uppercase ${
+                                t.priority === "URGENT" || t.priority === "HIGH"
+                                  ? "bg-red-100 text-red-800"
+                                  : t.priority === "LOW"
+                                  ? "bg-neutral-100 text-neutral-600"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {t.priority}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-heading font-bold uppercase ${
+                                t.notificationStatus === "SENT"
+                                  ? "bg-emerald-100 text-emerald-800"
+                                  : t.notificationStatus === "FAILED"
+                                  ? "bg-red-100 text-red-800"
+                                  : t.notificationStatus === "NOT_CONFIGURED"
+                                  ? "bg-slate-100 text-slate-700"
+                                  : "bg-amber-100 text-amber-800"
+                              }`}
+                              title={t.notificationError || undefined}
+                            >
+                              {t.notificationStatus.replace("_", " ")}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-4 text-[#737373] text-[11px] whitespace-nowrap">
+                            {new Date(t.createdAt).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </td>
+                          <td className="py-3.5 px-4 text-right">
+                            <button
+                              onClick={() => {
+                                setSelectedTicket(t);
+                                setTicketStatusUpdate(t.status);
+                                setTicketPriorityUpdate(t.priority);
+                                setTicketNotesUpdate(t.statusNotes || "");
+                                setTicketActionMsg("");
+                              }}
+                              className="px-3 py-1 rounded-xl bg-[#FAF7F2] border border-[#E5E0D8] hover:bg-[#FFF0E4] hover:border-[#FF6A00]/30 text-[#171717] font-heading font-bold text-[11px] transition-colors cursor-pointer"
+                            >
+                              Manage &rarr;
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Pagination Controls */}
+              {ticketsTotalPages > 1 && (
+                <div className="p-4 border-t border-[#171717]/8 flex items-center justify-between text-xs font-sans">
+                  <button
+                    disabled={ticketsPage <= 1}
+                    onClick={() => fetchTickets(ticketsPage - 1, ticketStatusFilter, ticketSearchQuery)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#171717]/10 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#F8F9FA] cursor-pointer"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Previous</span>
+                  </button>
+                  <span className="text-[#737373]">
+                    Page <strong>{ticketsPage}</strong> of <strong>{ticketsTotalPages}</strong>
+                  </span>
+                  <button
+                    disabled={ticketsPage >= ticketsTotalPages}
+                    onClick={() => fetchTickets(ticketsPage + 1, ticketStatusFilter, ticketSearchQuery)}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[#171717]/10 disabled:opacity-30 disabled:cursor-not-allowed hover:bg-[#F8F9FA] cursor-pointer"
+                  >
+                    <span>Next</span>
+                    <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+
         {/* =========================================================================
             WAREHOUSE DISPATCH & AWB GENERATION MODAL
            ========================================================================= */}
@@ -919,6 +1261,166 @@ export default function AdminPage() {
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        )}
+
+        {/* =========================================================================
+            TICKET DETAIL & STATUS UPDATE MODAL
+           ========================================================================= */}
+        {selectedTicket && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
+            <div className="relative w-full max-w-xl rounded-3xl border border-[#171717]/10 bg-white p-6 sm:p-8 shadow-2xl space-y-5 animate-in fade-in duration-150">
+              <div className="flex items-center justify-between border-b border-[#171717]/8 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
+                    <MessageSquare className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-heading font-extrabold text-[#171717] text-base">
+                      {selectedTicket.ticketCode}
+                    </h3>
+                    <p className="text-xs text-[#737373]">
+                      Submitted by {selectedTicket.name || "Customer"} ({selectedTicket.email})
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setSelectedTicket(null);
+                    setTicketActionMsg("");
+                  }}
+                  className="rounded-xl border border-neutral-200 p-2 text-neutral-500 hover:text-black hover:border-black text-xs font-bold cursor-pointer"
+                >
+                  &times;
+                </button>
+              </div>
+
+              {ticketActionMsg && (
+                <div className="p-3 rounded-xl bg-[#FFF0E4] border border-[#FF6A00]/30 text-xs text-[#FF6A00] font-heading font-bold">
+                  {ticketActionMsg}
+                </div>
+              )}
+
+              {/* Ticket Metadata Overview */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs font-sans bg-[#F8F9FA] p-3.5 rounded-2xl border border-[#171717]/6">
+                <div>
+                  <span className="text-[#737373] block text-[10px] uppercase font-heading font-bold">Category</span>
+                  <span className="font-semibold text-[#171717]">{selectedTicket.category}</span>
+                </div>
+                <div>
+                  <span className="text-[#737373] block text-[10px] uppercase font-heading font-bold">Order ID</span>
+                  <span className="font-mono text-[#171717]">{selectedTicket.orderId || "N/A"}</span>
+                </div>
+                <div>
+                  <span className="text-[#737373] block text-[10px] uppercase font-heading font-bold">Current Status</span>
+                  <span className="font-semibold text-[#171717]">{selectedTicket.status}</span>
+                </div>
+                <div>
+                  <span className="text-[#737373] block text-[10px] uppercase font-heading font-bold">Notification</span>
+                  <span className="font-semibold text-[#171717]">{selectedTicket.notificationStatus}</span>
+                </div>
+              </div>
+
+              {/* Customer Inquiry Message */}
+              <div className="space-y-1.5">
+                <label className="text-xs font-heading font-bold text-[#171717] block">
+                  Customer Inquiry Message
+                </label>
+                <div className="p-3.5 rounded-2xl bg-[#FAF9F6] border border-[#171717]/8 text-xs font-sans text-[#171717] leading-relaxed whitespace-pre-wrap max-h-40 overflow-y-auto">
+                  {selectedTicket.message}
+                </div>
+              </div>
+
+              {/* Notification Telemetry */}
+              <div className="p-3 rounded-2xl bg-[#F8F9FA] border border-[#171717]/6 text-[11px] font-sans flex items-center justify-between">
+                <div>
+                  <span className="text-[#737373]">Notification Attempts: </span>
+                  <strong className="text-[#171717]">{selectedTicket.notificationAttempts || 0}</strong>
+                  {selectedTicket.notificationError && (
+                    <span className="text-amber-700 block text-[10px] mt-0.5">{selectedTicket.notificationError}</span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  disabled={isRetryingNotification}
+                  onClick={() => handleRetryTicketNotification(selectedTicket.id)}
+                  className="px-3 py-1.5 rounded-xl border border-[#171717]/10 bg-white hover:bg-neutral-50 text-xs font-heading font-bold text-[#171717] transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isRetryingNotification ? "Retrying..." : "Retry Notification"}
+                </button>
+              </div>
+
+              {/* Update Controls */}
+              <div className="space-y-3 pt-2 border-t border-[#171717]/8">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-xs font-heading font-bold text-[#171717] block mb-1">
+                      Update Status
+                    </label>
+                    <select
+                      value={ticketStatusUpdate}
+                      onChange={(e) => setTicketStatusUpdate(e.target.value as any)}
+                      className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2 text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none"
+                    >
+                      <option value="OPEN">OPEN (Awaiting Review)</option>
+                      <option value="IN_PROGRESS">IN PROGRESS (Assigned)</option>
+                      <option value="RESOLVED">RESOLVED (Completed)</option>
+                      <option value="CLOSED">CLOSED (Archived)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-heading font-bold text-[#171717] block mb-1">
+                      Update Priority
+                    </label>
+                    <select
+                      value={ticketPriorityUpdate}
+                      onChange={(e) => setTicketPriorityUpdate(e.target.value as any)}
+                      className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2 text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none"
+                    >
+                      <option value="LOW">LOW</option>
+                      <option value="NORMAL">NORMAL</option>
+                      <option value="HIGH">HIGH</option>
+                      <option value="URGENT">URGENT</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-xs font-heading font-bold text-[#171717] block mb-1">
+                    Internal Engineering / Admin Notes
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={ticketNotesUpdate}
+                    onChange={(e) => setTicketNotesUpdate(e.target.value)}
+                    placeholder="Add triage notes or resolution details..."
+                    className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] p-3 text-xs font-sans text-[#171717] focus:border-[#FF6A00] focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              {/* Modal Actions */}
+              <div className="flex items-center justify-end gap-3 pt-3 border-t border-[#171717]/8">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedTicket(null);
+                    setTicketActionMsg("");
+                  }}
+                  className="rounded-2xl border border-[#171717]/10 px-5 py-2.5 font-heading text-xs font-bold text-[#737373] hover:text-[#171717] transition-all cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={isUpdatingTicket}
+                  onClick={handleUpdateTicketStatus}
+                  className="rounded-2xl bg-[#FF6A00] px-6 py-2.5 font-heading text-xs font-extrabold text-white hover:opacity-90 transition-all shadow-md cursor-pointer disabled:opacity-50"
+                >
+                  {isUpdatingTicket ? "Updating..." : "Commit Status Update"}
+                </button>
+              </div>
             </div>
           </div>
         )}
