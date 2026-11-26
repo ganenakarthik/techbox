@@ -34,23 +34,24 @@ describe("Contact Page & Support Desk (/contact)", () => {
     global.fetch = originalFetch;
     vi.restoreAllMocks();
   });
-  it("renders WhatsApp support desk with real link and explicit operating hours", () => {
+  it("renders Digital Helpdesk with real response SLA and ticket submission link", () => {
     render(<ContactPage />);
 
-    expect(screen.getByText("WhatsApp Support Desk")).toBeDefined();
-    expect(screen.getByText(/Support Hours: 9:00 AM – 6:00 PM IST/i)).toBeDefined();
-    expect(screen.getByText(/Expected Chat Response: Within 2–4 business hours/i)).toBeDefined();
+    expect(screen.getByText("Digital Helpdesk")).toBeDefined();
+    expect(screen.getByText(/Desk Hours: 9:00 AM – 7:00 PM IST/i)).toBeDefined();
+    expect(screen.getByText(/Expected Ticket Response: < 2 business hours/i)).toBeDefined();
 
-    const waLink = screen.getByRole("link", { name: /Chat on WhatsApp/i });
-    expect(waLink).toBeDefined();
-    expect(waLink.getAttribute("href")).toContain("https://wa.me/917032635858");
+    const ticketLink = screen.getByRole("link", { name: /Submit Ticket Below/i });
+    expect(ticketLink).toBeDefined();
+    expect(ticketLink.getAttribute("href")).toBe("#ticket-form");
   });
 
-  it("does not render any misleading 'hotline' or telephone voice assistance claims", () => {
+  it("does not render any misleading 'hotline' or unverified personal phone claims", () => {
     render(<ContactPage />);
 
     expect(screen.queryByText(/Direct Support Hotline/i)).toBeNull();
     expect(screen.queryByText(/voice telephone assistance/i)).toBeNull();
+    expect(screen.queryByText(/70326/i)).toBeNull();
   });
 
   it("renders Email Support Desk with 24 business hours SLA", () => {

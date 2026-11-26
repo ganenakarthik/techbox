@@ -128,40 +128,37 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* Card 2: WhatsApp Support Desk (Direct Link & Real Hours) */}
+          {/* Card 2: Digital Ticket & Inquiries Desk */}
           <div className="bg-white rounded-3xl border border-[#171717]/8 p-6 shadow-2xs space-y-4 flex flex-col justify-between">
             <div className="space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center border border-emerald-200/60 shadow-xs">
-                <MessageSquare className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-2xl bg-[#FF6A00]/10 text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20 shadow-xs">
+                <Send className="w-6 h-6" />
               </div>
               <div>
-                <h3 className="font-heading font-extrabold text-base text-[#171717]">WhatsApp Support Desk</h3>
+                <h3 className="font-heading font-extrabold text-base text-[#171717]">Digital Helpdesk</h3>
                 <p className="text-xs text-[#737373] mt-1 font-sans">
-                  Direct WhatsApp chat assistance for order updates, pinout guidance, and AWB consignment lookups.
+                  Direct digital ticket support for order tracking, component datasheets, and custom BOM inquiries.
                 </p>
               </div>
               <div className="space-y-2 pt-1">
                 <a
-                  href="https://wa.me/917032635858?text=Hi%20Partsly%20Support%2C%20I%20have%20an%20inquiry%20regarding%20my%20hardware%20order."
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-xs font-bold transition-all shadow-xs"
+                  href="#ticket-form"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#171717] hover:bg-neutral-800 text-white font-heading text-xs font-bold transition-all shadow-xs"
                 >
-                  <MessageSquare className="w-3.5 h-3.5" />
-                  <span>+91 70326 35858 (Chat on WhatsApp)</span>
-                  <ExternalLink className="w-3 h-3 ml-0.5 opacity-80" />
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Submit Ticket Below</span>
                 </a>
                 <p className="text-[11px] text-[#737373] font-sans">
-                  Dedicated digital chat desk. Voice telephone lines reserved for enterprise accounts.
+                  Directly dispatched to hardware engineers and logistics specialists.
                 </p>
               </div>
             </div>
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans space-y-0.5">
               <div className="flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                <span className="font-medium text-[#171717]">Support Hours: 9:00 AM – 6:00 PM IST (Mon–Sat)</span>
+                <Clock className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
+                <span className="font-medium text-[#171717]">Desk Hours: 9:00 AM – 7:00 PM IST (Mon–Sat)</span>
               </div>
-              <p className="pl-5 text-[10px]">Expected Chat Response: Within 2–4 business hours</p>
+              <p className="pl-5 text-[10px]">Expected Ticket Response: &lt; 2 business hours</p>
             </div>
           </div>
 
@@ -176,21 +173,21 @@ export default function ContactPage() {
                 <p className="text-xs text-[#737373] mt-1 font-sans">Central inventory staging, ESD packaging, and dispatch lab.</p>
               </div>
               <div className="pt-1 space-y-1 text-xs text-[#525252] font-sans leading-relaxed">
-                <p className="font-semibold text-[#171717]">Partsly Technologies</p>
-                <p>Madhapur, Hyderabad, Telangana – 500081, India</p>
+                <p className="font-semibold text-[#171717]">Partsly Technologies Pvt Ltd</p>
+                <p>Hyderabad, Telangana, India</p>
                 <p className="text-[11px] text-[#737373]">Note: Online order dispatch only; walk-in retail counter unavailable.</p>
               </div>
             </div>
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>Daily Dispatch Cutoff: 4:00 PM IST</span>
+              <span>Same-Day Dispatch Cutoff: 2:00 PM IST</span>
             </div>
           </div>
 
         </div>
 
         {/* Order-Specific Support Ticket Submission Form */}
-        <div className="bg-white rounded-3xl border border-[#171717]/8 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div id="ticket-form" className="bg-white rounded-3xl border border-[#171717]/8 p-6 sm:p-8 shadow-2xs space-y-6 scroll-mt-24">
           <div className="flex items-center justify-between flex-wrap gap-4 border-b border-[#171717]/8 pb-4">
             <div>
               <h2 className="text-lg font-heading font-extrabold text-[#171717] flex items-center gap-2">

@@ -249,7 +249,7 @@ export function renderOrderConfirmationHtml(order: DBOrder): string {
 
       <!-- Footer -->
       <div style="background: #F9FAFB; padding: 20px 32px; font-size: 11px; color: #9CA3AF; text-align: center; border-top: 1px solid #E5E7EB;">
-        Partsly Technologies &bull; Madhapur, Hyderabad, Telangana - 500081<br>
+        Partsly Technologies &bull; Hyderabad, Telangana, India<br>
         Track package: <a href="https://partsly.in/orders" style="color: #FF6A00; text-decoration: none;">partsly.in/orders</a>
       </div>
     </div>

@@ -198,7 +198,7 @@ export async function GET(
         <div class="brand">partsly<span>.in</span> <span class="badge">ORIGINAL TAX INVOICE</span></div>
         <p style="margin: 6px 0 2px 0; font-size: 12px; font-weight: 700;">PARTSLY TECHNOLOGIES</p>
         <p style="margin: 0; font-size: 11px; color: #4b5563;"><strong>Contracting Seller:</strong> Partsly Technologies</p>
-        <p style="margin: 1px 0; font-size: 11px; color: #6b7280;">Madhapur, Hyderabad, Telangana - 500081, India</p>
+        <p style="margin: 1px 0; font-size: 11px; color: #6b7280;">Hyderabad, Telangana, India</p>
         ${process.env.COMPANY_GSTIN ? `<p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State Code:</strong> 36 (Telangana) • <strong>GSTIN:</strong> ${process.env.COMPANY_GSTIN}</p>` : `<p style="margin: 2px 0; font-size: 11px; color: #374151;"><strong>State:</strong> Telangana (State Code: 36)</p>`}
       </div>
       <div style="text-align: right; font-size: 12px;">

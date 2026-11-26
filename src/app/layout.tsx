@@ -101,21 +101,18 @@ const businessProfileJsonLd = {
       "logo": "https://partsly.in/brand/partsly-logo.png",
       "image": "https://partsly.in/og-image.png",
       "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, custom PCB fabrication, and 3D printing.",
-      "telephone": "+91-7032635858",
       "email": "support@partsly.in",
       "priceRange": "₹₹",
       "address": {
         "@type": "PostalAddress",
-        "streetAddress": "Madhapur",
         "addressLocality": "Hyderabad",
         "addressRegion": "Telangana",
-        "postalCode": "500081",
         "addressCountry": "IN"
       },
       "geo": {
         "@type": "GeoCoordinates",
-        "latitude": 17.4483,
-        "longitude": 78.3915
+        "latitude": 17.385,
+        "longitude": 78.4867
       },
       "openingHoursSpecification": [
         {

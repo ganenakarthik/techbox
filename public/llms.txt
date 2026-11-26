@@ -36,22 +36,22 @@
 - **Studio URL**: https://partsly.in/build
 
 ## Logistics & Hyderabad Dispatch
-- **Fulfillment Center**: Madhapur, Hyderabad, Telangana – 500081, India
-- **Dispatch Cutoff**: 4:00 PM IST (Mon–Sat)
+- **Fulfillment Center**: Hyderabad, Telangana, India
+- **Dispatch Cutoff**: 2:00 PM IST (Mon–Sat)
 - **Courier Partners**: Blue Dart, Delhivery, DTDC, India Post Speed Post.
 - **Courier Transit Times**:
   - Metro Tier (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad, Pune, Kolkata): 24–48 hours (1–2 business days).
-  - Hyderabad Tier: 2–4 business days.
+  - Rest of India: 2–4 business days.
 - **Packaging**: Moisture-sealed anti-static ESD shielding on all ICs and boards.
-- **Shipping Rates**: Standard ₹49 across Hyderabad; FREE shipping on orders above ₹1,000.
+- **Shipping Rates**: Standard ₹49 across Hyderabad; FREE shipping on orders above ₹999.
 - **Order Tracking**: https://partsly.in/orders
 
 ## Payment & Invoicing
-- **Payment Methods**: Razorpay Gateway (UPI: Google Pay, PhonePe, Paytm, CRED; Debit & Credit Cards: Visa, Mastercard, RuPay; NetBanking). Cash on Delivery (COD) available up to ₹1,500 with mobile OTP verification.
+- **Payment Methods**: Razorpay Gateway (UPI: Google Pay, PhonePe, Paytm, CRED; Debit & Credit Cards: Visa, Mastercard, RuPay; NetBanking).
 - **Tax Invoices**: GST-compliant tax invoices with HSN codes, SAC codes, and corporate GSTIN available for input tax credit (ITC) and university grant reimbursements.
 
 ## Verified Contacts
 - **Support Email**: support@partsly.in
 - **Orders Email**: orders@partsly.in
-- **WhatsApp Support Desk**: +91 70326 35858 (Mon–Sat 9:00 AM – 6:00 PM IST)
+- **Operating Hours**: Mon–Sat 9:00 AM – 7:00 PM IST
 - **Official Website**: https://partsly.in
