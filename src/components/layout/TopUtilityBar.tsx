@@ -81,7 +81,7 @@ export const TopUtilityBar: React.FC = () => {
             </Link>
             <span className="text-[#FF6A00]/20">&bull;</span>
             <Link href="/contact" className="text-[#525252] hover:text-[#FF6A00] transition-colors">
-              Support Hotline
+              Contact Support
             </Link>
           </div>
         </div>
