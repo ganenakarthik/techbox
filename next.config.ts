@@ -105,6 +105,66 @@ const nextConfig: NextConfig = {
         destination: "/build",
         permanent: true,
       },
+      {
+        source: "/products",
+        destination: "/catalog",
+        permanent: true,
+      },
+      {
+        source: "/products/:id",
+        destination: "/product/:id",
+        permanent: true,
+      },
+      {
+        source: "/shop",
+        destination: "/catalog",
+        permanent: true,
+      },
+      {
+        source: "/store",
+        destination: "/catalog",
+        permanent: true,
+      },
+      {
+        source: "/categories",
+        destination: "/catalog",
+        permanent: true,
+      },
+      {
+        source: "/category",
+        destination: "/catalog",
+        permanent: true,
+      },
+      {
+        source: "/cancellation",
+        destination: "/returns",
+        permanent: true,
+      },
+      {
+        source: "/shipping-policy",
+        destination: "/shipping",
+        permanent: true,
+      },
+      {
+        source: "/payment-info",
+        destination: "/terms",
+        permanent: true,
+      },
+      {
+        source: "/account/orders",
+        destination: "/orders",
+        permanent: true,
+      },
+      {
+        source: "/services/documents",
+        destination: "/sourcing",
+        permanent: true,
+      },
+      {
+        source: "/services/prototypes",
+        destination: "/build",
+        permanent: true,
+      },
     ];
   },
 };

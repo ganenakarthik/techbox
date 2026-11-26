@@ -164,11 +164,43 @@ export async function middleware(req: NextRequest) {
     return applyCsp(NextResponse.redirect(new URL("/build", req.url), 301));
   }
 
+  // 1.6 Catalog and legacy commerce redirects
+  if (
+    pathname === "/products" ||
+    pathname === "/products/" ||
+    pathname === "/shop" ||
+    pathname === "/shop/" ||
+    pathname === "/store" ||
+    pathname === "/store/" ||
+    pathname === "/categories" ||
+    pathname === "/categories/" ||
+    pathname === "/category" ||
+    pathname === "/category/"
+  ) {
+    return applyCsp(NextResponse.redirect(new URL("/catalog", req.url), 301));
+  }
+  if (pathname === "/cancellation" || pathname === "/cancellation/") {
+    return applyCsp(NextResponse.redirect(new URL("/returns", req.url), 301));
+  }
+  if (pathname === "/shipping-policy" || pathname === "/shipping-policy/") {
+    return applyCsp(NextResponse.redirect(new URL("/shipping", req.url), 301));
+  }
+  if (pathname === "/payment-info" || pathname === "/payment-info/") {
+    return applyCsp(NextResponse.redirect(new URL("/terms", req.url), 301));
+  }
+  if (pathname === "/account/orders" || pathname === "/account/orders/") {
+    return applyCsp(NextResponse.redirect(new URL("/orders", req.url), 301));
+  }
+  if (pathname.startsWith("/products/") && !/\.(jpg|jpeg|png|webp|avif|svg|gif)$/i.test(pathname)) {
+    const slug = pathname.replace(/^\/products\//, "");
+    return applyCsp(NextResponse.redirect(new URL(`/product/${slug}`, req.url), 301));
+  }
+
   // 2. Technical System Assets & Webhooks that must always pass through
   const isSystemAssetOrWebhook =
     pathname.startsWith("/_next") ||
     pathname.startsWith("/brand") ||
-    pathname.startsWith("/products") ||
+    (pathname.startsWith("/products/") && /\.(jpg|jpeg|png|webp|avif|svg|gif)$/i.test(pathname)) ||
     pathname === "/favicon.ico" ||
     pathname === "/favicon.png" ||
     pathname === "/apple-touch-icon.png" ||
