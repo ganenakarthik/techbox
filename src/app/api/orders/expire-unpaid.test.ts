@@ -3,8 +3,7 @@ import { POST, GET } from "./expire-unpaid/route";
 import {
   expireUnpaidOrdersInDB,
   inMemoryOrders,
-  inMemoryProducts,
-  inMemoryInventoryLedger,
+  inMemoryProductStock,
 } from "@/lib/neon";
 
 describe("Task 4: Unpaid Order Expiry Automation", () => {
@@ -86,7 +85,6 @@ describe("Task 4: Unpaid Order Expiry Automation", () => {
   it("cancels abandoned unpaid order and restores inventory stock", async () => {
     const oldDate = new Date(Date.now() - 25 * 60 * 1000).toISOString();
     const testProdId = `prod_test_restock_${Date.now()}`;
-    const { inMemoryProductStock } = await import("@/lib/neon");
     inMemoryProductStock.set(testProdId, 10);
 
     const abandonedOrder = {
