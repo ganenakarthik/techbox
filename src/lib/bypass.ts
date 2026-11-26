@@ -1,8 +1,8 @@
 function getBypassSecret(): string {
-  const secret = process.env.MAINTENANCE_SIGNING_SECRET || process.env.MAINTENANCE_PASSKEY;
+  const secret = process.env.MAINTENANCE_SIGNING_SECRET || process.env.SESSION_SECRET || process.env.MAINTENANCE_PASSKEY;
   if (!secret) {
     if (process.env.NODE_ENV !== "test") {
-      throw new Error("MAINTENANCE_SIGNING_SECRET or MAINTENANCE_PASSKEY must be configured for bypass tokens.");
+      throw new Error("MAINTENANCE_SIGNING_SECRET or SESSION_SECRET must be configured for bypass tokens.");
     }
     return "PARTSLY_TEST_MOCK_SIGNING_SECRET_32_CHARS_MIN";
   }

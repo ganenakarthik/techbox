@@ -31,7 +31,7 @@ describe("Task 2: Real PostgreSQL Refund Integration Suite (Multi-Connection & A
 
   beforeEach(async () => {
     // Clean test tables
-    await client1.query("DELETE FROM refunds;");
+    await client1.query("DELETE FROM refunds WHERE order_id LIKE 'ord_ref_%' OR id LIKE 'ref_%' OR id LIKE 'rfnd_%' OR gateway_payment_id LIKE 'pay_unlinked_%';");
     await client1.query("DELETE FROM webhook_events WHERE event_id LIKE 'evt_ref_%';");
     await client1.query("DELETE FROM order_items WHERE order_id LIKE 'ord_ref_%';");
     await client1.query("DELETE FROM orders WHERE id LIKE 'ord_ref_%';");

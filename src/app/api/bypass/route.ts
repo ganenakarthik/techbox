@@ -3,6 +3,15 @@ import { createSignedBypassToken } from "@/lib/bypass";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
 
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
 function getValidSecrets(): string[] {
   return (process.env.MAINTENANCE_PASSKEY || "")
     .split(",")
@@ -35,7 +44,11 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
     );
   }
 
-  if (cleanSecret && validSecrets.includes(cleanSecret)) {
+  const isMatch = cleanSecret
+    ? validSecrets.some((validSec) => constantTimeEqual(cleanSecret, validSec))
+    : false;
+
+  if (isMatch) {
     const signedToken = await createSignedBypassToken();
     await recordSecurityEvent({
       eventType: "ADMIN_ACCESS_ATTEMPT",

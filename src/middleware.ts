@@ -108,6 +108,15 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
+function constantTimeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
   // 1. Server-Side Secret query bypass for staff & early testers (?secret=...)
   // Exclusively reads from MAINTENANCE_PASSKEY server-side environment variable.
   // Fails closed if the variable is absent or empty.
@@ -117,13 +126,14 @@ export async function middleware(req: NextRequest) {
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
 
+  const cleanQuerySecret = querySecret ? querySecret.toLowerCase().trim() : "";
+  const isQuerySecretMatch =
+    cleanQuerySecret && envPasskeys.length > 0
+      ? envPasskeys.some((k) => constantTimeEqual(cleanQuerySecret, k))
+      : false;
+
   // If passkey matches authorized staff codes from environment ONLY
-  if (
-    !pathname.startsWith("/api") &&
-    querySecret &&
-    envPasskeys.length > 0 &&
-    envPasskeys.includes(querySecret.toLowerCase().trim())
-  ) {
+  if (!pathname.startsWith("/api") && isQuerySecretMatch) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");

@@ -23,6 +23,65 @@ export function __setDatabaseDriversForTesting(drivers: { pool?: any; sql?: any 
   if ("sql" in drivers) sql = drivers.sql;
 }
 
+/**
+ * Executes a database operation within an explicit tenant-scoped transaction.
+ * Enforces PostgreSQL Row-Level Security (RLS) by setting `app.current_user_id` locally.
+ * Scoped strictly to the transaction (is_local = true) to prevent connection pool leakage.
+ */
+export async function withTenantContext<T>(
+  userId: string,
+  callback: (client: any) => Promise<T>
+): Promise<T> {
+  if (!pool) {
+    throw new Error("Cannot execute tenant context without an active PostgreSQL pool connection.");
+  }
+  const client = await (pool as any).connect();
+  try {
+    await client.query("BEGIN;");
+    await client.query("SELECT set_config('app.current_user_id', $1, true);", [userId]);
+    const result = await callback(client);
+    await client.query("COMMIT;");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK;").catch(() => {});
+    throw err;
+  } finally {
+    // Defense-in-depth: Ensure session-level setting is wiped before returning connection to pool
+    await client.query("SELECT set_config('app.current_user_id', '', false);").catch(() => {});
+    client.release();
+  }
+}
+
+/**
+ * Executes a database operation within an explicit server-authorized admin transaction.
+ * Enforces PostgreSQL Row-Level Security (RLS) administrative bypass by setting both
+ * `app.is_admin` and `app.admin_authorized` locally.
+ * Scoped strictly to the transaction (is_local = true) to prevent connection pool leakage.
+ */
+export async function withAdminContext<T>(
+  callback: (client: any) => Promise<T>
+): Promise<T> {
+  if (!pool) {
+    throw new Error("Cannot execute admin context without an active PostgreSQL pool connection.");
+  }
+  const client = await (pool as any).connect();
+  try {
+    await client.query("BEGIN;");
+    await client.query("SELECT set_config('app.is_admin', 'true', true);");
+    await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
+    const result = await callback(client);
+    await client.query("COMMIT;");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK;").catch(() => {});
+    throw err;
+  } finally {
+    await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
+    await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+    client.release();
+  }
+}
+
 export interface DBUser {
   id: string;
   name: string;
@@ -1713,33 +1772,39 @@ export async function createOrderInDB(
  */
 export async function getOrdersFromDB(userId?: string, userEmail?: string): Promise<DBOrder[]> {
   if (pool) {
-    const client = await pool.connect();
     try {
       if (userId) {
-        const rows = await client.query(
-          `SELECT * FROM orders 
-           WHERE user_id = $1 OR ($2::text IS NOT NULL AND LOWER(email) = LOWER($2))
-           ORDER BY created_at DESC`,
-          [userId, userEmail || null]
-        );
-        return rows.rows.map(mapDBRowToOrder);
+        return await withTenantContext(userId, async (client) => {
+          const rows = await client.query(
+            `SELECT * FROM orders 
+             WHERE user_id = $1 OR ($2::text IS NOT NULL AND LOWER(email) = LOWER($2))
+             ORDER BY created_at DESC`,
+            [userId, userEmail || null]
+          );
+          return rows.rows.map(mapDBRowToOrder);
+        });
       } else if (userEmail) {
-        const rows = await client.query(
-          `SELECT * FROM orders 
-           WHERE LOWER(email) = LOWER($1)
-           ORDER BY created_at DESC`,
-          [userEmail]
-        );
-        return rows.rows.map(mapDBRowToOrder);
+        const client = await (pool as any).connect();
+        try {
+          const rows = await client.query(
+            `SELECT * FROM orders 
+             WHERE LOWER(email) = LOWER($1)
+             ORDER BY created_at DESC`,
+            [userEmail]
+          );
+          return rows.rows.map(mapDBRowToOrder);
+        } finally {
+          client.release();
+        }
       } else {
-        const rows = await client.query(`SELECT * FROM orders ORDER BY created_at DESC LIMIT 100`);
-        return rows.rows.map(mapDBRowToOrder);
+        return await withAdminContext(async (client) => {
+          const rows = await client.query(`SELECT * FROM orders ORDER BY created_at DESC LIMIT 100`);
+          return rows.rows.map(mapDBRowToOrder);
+        });
       }
     } catch (err) {
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon DB Orders fetch fallback:", err);
-    } finally {
-      client.release();
     }
   } else if (sql) {
     try {
@@ -3400,7 +3465,35 @@ export async function saveUserCartToDB(userId: string, items: any[]): Promise<bo
  * Retrieve saved delivery address book for user (Flipkart 1-Click Checkout)
  */
 export async function getUserAddressesFromDB(userId: string): Promise<UserAddress[]> {
-  if (sql) {
+  if (!userId) return [];
+  if (pool) {
+    try {
+      return await withTenantContext(userId, async (client) => {
+        const res = await client.query(`
+          SELECT 
+            id, 
+            user_id as "userId", 
+            name, 
+            phone, 
+            street as "addressLine1", 
+            city, 
+            state, 
+            pincode, 
+            is_default as "isDefault", 
+            created_at as "createdAt"
+          FROM user_addresses
+          WHERE user_id = $1
+          ORDER BY is_default DESC, created_at DESC;
+        `, [userId]);
+        if (res.rows && res.rows.length > 0) {
+          return res.rows as unknown as UserAddress[];
+        }
+        return inMemoryAddresses.filter((a) => a.userId === userId);
+      });
+    } catch {
+      return inMemoryAddresses.filter((a) => a.userId === userId);
+    }
+  } else if (sql) {
     try {
       await ensureDatabaseSchema();
       const rows = await sql`
@@ -3543,7 +3636,15 @@ export async function saveUserAddressToDB(
  * Delete user address
  */
 export async function deleteUserAddressFromDB(userId: string, addressId: string): Promise<boolean> {
-  if (sql) {
+  if (pool) {
+    try {
+      await withTenantContext(userId, async (client) => {
+        await client.query("DELETE FROM user_addresses WHERE id = $1 AND user_id = $2;", [addressId, userId]);
+      });
+    } catch (err) {
+      console.warn("PostgreSQL address delete fallback:", err);
+    }
+  } else if (sql) {
     try {
       await sql`DELETE FROM user_addresses WHERE id = ${addressId} AND user_id = ${userId};`;
     } catch (err) {
@@ -4667,6 +4768,7 @@ export async function processRefundWebhookInDB(params: {
     const client = await pool.connect();
     try {
       await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true); SELECT set_config('app.admin_authorized', 'true', true);");
 
       // 1. Webhook deduplication via webhook_events table
       const evtRes = await client.query(
@@ -4935,6 +5037,7 @@ export async function processRefundWebhookInDB(params: {
     refundId: memRefund.id,
     orderId: memRefund.orderId || undefined,
     refundStatus: targetStatus,
+    unlinkedPayment: !memRefund.orderId,
   };
 }
 
@@ -4953,6 +5056,7 @@ export async function expireUnpaidOrdersInDB(
     const client = await pool.connect();
     try {
       await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true); SELECT set_config('app.admin_authorized', 'true', true);");
 
       const selectRes = await client.query(
         `SELECT id, items, coupon_code, inventory_status 
