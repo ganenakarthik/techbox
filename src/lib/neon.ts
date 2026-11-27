@@ -162,6 +162,7 @@ export interface DBSupportTicket {
   notificationAttempts: number;
   notificationError?: string | null;
   notifiedAt?: string | null;
+  providerMessageId?: string | null;
   createdAt: string;
   updatedAt?: string;
 }
@@ -4322,6 +4323,7 @@ export interface DBOutboxEvent {
   nextRetryAt: string;
   leasedUntil?: string | null;
   lastError?: string | null;
+  providerMessageId?: string | null;
   createdAt: string;
   updatedAt: string;
   completedAt?: string | null;
@@ -4428,7 +4430,8 @@ export async function createOutboxEventInDB(params: {
  */
 export async function claimOutboxEventsInDB(
   limit: number = 10,
-  leaseDurationSeconds: number = 120
+  leaseDurationSeconds: number = 120,
+  eventType?: string
 ): Promise<DBOutboxEvent[]> {
   const claimed: DBOutboxEvent[] = [];
 
@@ -4436,17 +4439,22 @@ export async function claimOutboxEventsInDB(
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      await client.query("SELECT set_config('app.service_role', 'true', true);");
 
       // Claim PENDING events due for retry OR stale PROCESSING events whose lease expired
+      const eventTypeClause = eventType ? "AND event_type = $2" : "";
+      const selectParams = eventType ? [limit, eventType] : [limit];
+
       const selectRes = await client.query(
-        `SELECT id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at
+        `SELECT id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, provider_message_id, created_at, updated_at
          FROM outbox_events
-         WHERE (status = 'PENDING' AND next_retry_at <= now())
-            OR (status = 'PROCESSING' AND leased_until < now())
+         WHERE ((status = 'PENDING' AND next_retry_at <= now())
+            OR (status = 'PROCESSING' AND leased_until < now()))
+            ${eventTypeClause}
          ORDER BY next_retry_at ASC
          LIMIT $1
          FOR UPDATE SKIP LOCKED`,
-        [limit]
+        selectParams
       );
 
       for (const row of selectRes.rows) {
@@ -4457,7 +4465,7 @@ export async function claimOutboxEventsInDB(
                attempt_count = attempt_count + 1,
                updated_at = now()
            WHERE id = $1
-           RETURNING id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at`,
+           RETURNING id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, provider_message_id, created_at, updated_at`,
           [row.id, leaseDurationSeconds]
         );
 
@@ -4474,6 +4482,7 @@ export async function claimOutboxEventsInDB(
             nextRetryAt: new Date(r.next_retry_at).toISOString(),
             leasedUntil: r.leased_until ? new Date(r.leased_until).toISOString() : null,
             lastError: r.last_error || null,
+            providerMessageId: r.provider_message_id || null,
             createdAt: new Date(r.created_at).toISOString(),
             updatedAt: new Date(r.updated_at).toISOString(),
           });
@@ -4486,6 +4495,7 @@ export async function claimOutboxEventsInDB(
       await client.query("ROLLBACK").catch(() => {});
       console.warn("Neon DB claimOutboxEvents pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
   }
@@ -4494,6 +4504,7 @@ export async function claimOutboxEventsInDB(
   const now = Date.now();
   for (const event of inMemoryOutboxEvents) {
     if (claimed.length >= limit) break;
+    if (eventType && event.eventType !== eventType) continue;
     const isPendingDue = event.status === "PENDING" && new Date(event.nextRetryAt).getTime() <= now;
     const isLeaseExpired = event.status === "PROCESSING" && event.leasedUntil && new Date(event.leasedUntil).getTime() < now;
 
@@ -4512,26 +4523,32 @@ export async function claimOutboxEventsInDB(
 /**
  * 3. Transactional Outbox: Complete Event
  */
-export async function completeOutboxEventInDB(id: string): Promise<boolean> {
+export async function completeOutboxEventInDB(id: string, providerMessageId?: string | null): Promise<boolean> {
   const now = new Date().toISOString();
 
   if (pool) {
     const client = await pool.connect();
     try {
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.service_role', 'true', true);");
       const res = await client.query(
         `UPDATE outbox_events
          SET status = 'COMPLETED',
              completed_at = now(),
              leased_until = NULL,
              last_error = NULL,
+             provider_message_id = COALESCE($2, provider_message_id),
              updated_at = now()
          WHERE id = $1`,
-        [id]
+        [id, providerMessageId || null]
       );
+      await client.query("COMMIT;");
       if (res.rowCount && res.rowCount > 0) return true;
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       console.warn("Neon DB completeOutboxEvent pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
   }
@@ -4542,6 +4559,7 @@ export async function completeOutboxEventInDB(id: string): Promise<boolean> {
     memEvent.completedAt = now;
     memEvent.leasedUntil = null;
     memEvent.lastError = null;
+    if (providerMessageId) memEvent.providerMessageId = providerMessageId;
     memEvent.updatedAt = now;
     return true;
   }
@@ -4561,8 +4579,10 @@ export async function failOutboxEventInDB(
   if (pool) {
     const client = await pool.connect();
     try {
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.service_role', 'true', true);");
       const inspectRes = await client.query(
-        `SELECT attempt_count, max_attempts FROM outbox_events WHERE id = $1`,
+        `SELECT attempt_count, max_attempts FROM outbox_events WHERE id = $1 FOR UPDATE`,
         [id]
       );
       if (inspectRes.rowCount && inspectRes.rowCount > 0) {
@@ -4594,11 +4614,15 @@ export async function failOutboxEventInDB(
             [id, delaySec, errorMessage]
           );
         }
+        await client.query("COMMIT;");
         return true;
       }
+      await client.query("COMMIT;");
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       console.warn("Neon DB failOutboxEvent pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
   }
@@ -4621,6 +4645,183 @@ export async function failOutboxEventInDB(
     return true;
   }
   return false;
+}
+
+/**
+ * 5. Transactional Outbox Worker: Process Pending Support Ticket Notifications
+ * Safely claims jobs using FOR UPDATE SKIP LOCKED, dispatches emails with provider idempotency,
+ * and updates support ticket status atomically.
+ */
+export async function processSupportNotificationOutbox(
+  limit: number = 10,
+  leaseDurationSeconds: number = 60,
+  options?: { emailProvider?: any }
+): Promise<{ processed: number; succeeded: number; failed: number }> {
+  const events = await claimOutboxEventsInDB(limit, leaseDurationSeconds, "SUPPORT_TICKET_NOTIFICATION");
+  let succeeded = 0;
+  let failed = 0;
+
+  for (const event of events) {
+    const payload = event.payload;
+    const ticketId = payload.ticketId;
+    const ticketCode = payload.ticketCode;
+    const email = payload.email;
+
+    const hasResend = Boolean(
+      process.env.RESEND_API_KEY &&
+      !process.env.RESEND_API_KEY.includes("placeholder") &&
+      process.env.NODE_ENV !== "test"
+    ) || Boolean(options?.emailProvider);
+
+    if (!hasResend) {
+      const notConfiguredMsg = "Email provider (RESEND_API_KEY) not configured; notification preserved for future dispatch";
+      await failOutboxEventInDB(event.id, notConfiguredMsg);
+      if (pool) {
+        const client = await (pool as any).connect();
+        try {
+          await client.query("BEGIN;");
+          await client.query("SELECT set_config('app.service_role', 'true', true);");
+          await client.query(
+            `UPDATE support_tickets
+             SET notification_status = 'NOT_CONFIGURED', notification_error = $1, updated_at = NOW()
+             WHERE id = $2`,
+            [notConfiguredMsg, ticketId]
+          );
+          await client.query("COMMIT;");
+        } catch (e) {
+          await client.query("ROLLBACK;").catch(() => {});
+        } finally {
+          await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+          client.release();
+        }
+      }
+      const memTicket = inMemorySupportTickets.find((t) => t.id === ticketId);
+      if (memTicket) {
+        memTicket.notificationStatus = "NOT_CONFIGURED";
+        memTicket.notificationError = notConfiguredMsg;
+      }
+      failed++;
+      continue;
+    }
+
+    try {
+      const emailProvider = options?.emailProvider || (await import("@/lib/email")).getEmailProvider();
+      const sendRes = await emailProvider.sendEmail({
+        to: email,
+        subject: `[${ticketCode}] Support Enquiry Received`,
+        html: `<p>Your support enquiry <strong>${ticketCode}</strong> has been received and is queued for engineering review.</p>`,
+        idempotencyKey: `notif_${ticketId}_attempt_${event.attemptCount}`,
+      });
+
+      if (sendRes.success) {
+        const messageId = sendRes.messageId || `msg_${Date.now()}`;
+        await completeOutboxEventInDB(event.id, messageId);
+        if (pool) {
+          const client = await (pool as any).connect();
+          try {
+            await client.query("BEGIN;");
+            await client.query("SELECT set_config('app.service_role', 'true', true);");
+            await client.query(
+              `UPDATE support_tickets
+               SET notification_status = 'SENT',
+                   notification_error = NULL,
+                   notified_at = NOW(),
+                   notification_attempts = $1,
+                   provider_message_id = $2,
+                   updated_at = NOW()
+               WHERE id = $3`,
+              [event.attemptCount, messageId, ticketId]
+            );
+            await client.query("COMMIT;");
+          } catch (e) {
+            await client.query("ROLLBACK;").catch(() => {});
+          } finally {
+            await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+            client.release();
+          }
+        }
+        const memTicket = inMemorySupportTickets.find((t) => t.id === ticketId);
+        if (memTicket) {
+          memTicket.notificationStatus = "SENT";
+          memTicket.notificationError = null;
+          memTicket.notifiedAt = new Date().toISOString();
+          memTicket.providerMessageId = messageId;
+          memTicket.notificationAttempts = event.attemptCount;
+        }
+        succeeded++;
+      } else {
+        const errorMsg = sendRes.error || "Provider rejected delivery";
+        await failOutboxEventInDB(event.id, errorMsg);
+        const isDead = event.attemptCount >= event.maxAttempts;
+        const newStatus = isDead ? "FAILED" : "QUEUED";
+        if (pool) {
+          const client = await (pool as any).connect();
+          try {
+            await client.query("BEGIN;");
+            await client.query("SELECT set_config('app.service_role', 'true', true);");
+            await client.query(
+              `UPDATE support_tickets
+               SET notification_status = $1,
+                   notification_error = $2,
+                   notification_attempts = $3,
+                   updated_at = NOW()
+               WHERE id = $4`,
+              [newStatus, errorMsg, event.attemptCount, ticketId]
+            );
+            await client.query("COMMIT;");
+          } catch (e) {
+            await client.query("ROLLBACK;").catch(() => {});
+          } finally {
+            await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+            client.release();
+          }
+        }
+        const memTicket = inMemorySupportTickets.find((t) => t.id === ticketId);
+        if (memTicket) {
+          memTicket.notificationStatus = newStatus as any;
+          memTicket.notificationError = errorMsg;
+          memTicket.notificationAttempts = event.attemptCount;
+        }
+        failed++;
+      }
+    } catch (err: any) {
+      const errText = err?.message || "Provider dispatch exception";
+      await failOutboxEventInDB(event.id, errText);
+      const isDead = event.attemptCount >= event.maxAttempts;
+      const newStatus = isDead ? "FAILED" : "QUEUED";
+      if (pool) {
+        const client = await (pool as any).connect();
+        try {
+          await client.query("BEGIN;");
+          await client.query("SELECT set_config('app.service_role', 'true', true);");
+          await client.query(
+            `UPDATE support_tickets
+             SET notification_status = $1,
+                 notification_error = $2,
+                 notification_attempts = $3,
+                 updated_at = NOW()
+             WHERE id = $4`,
+            [newStatus, errText, event.attemptCount, ticketId]
+          );
+          await client.query("COMMIT;");
+        } catch (e) {
+          await client.query("ROLLBACK;").catch(() => {});
+        } finally {
+          await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+          client.release();
+        }
+      }
+      const memTicket = inMemorySupportTickets.find((t) => t.id === ticketId);
+      if (memTicket) {
+        memTicket.notificationStatus = newStatus as any;
+        memTicket.notificationError = errText;
+        memTicket.notificationAttempts = event.attemptCount;
+      }
+      failed++;
+    }
+  }
+
+  return { processed: events.length, succeeded, failed };
 }
 
 /**
@@ -5842,6 +6043,7 @@ function mapDBRowToSupportTicket(r: any): DBSupportTicket {
     notificationAttempts: Number(r.notification_attempts || 0),
     notificationError: r.notification_error || null,
     notifiedAt: r.notified_at ? (typeof r.notified_at === "object" ? r.notified_at.toISOString() : r.notified_at) : null,
+    providerMessageId: r.provider_message_id || null,
     createdAt: typeof r.created_at === "object" ? r.created_at.toISOString() : r.created_at,
     updatedAt: typeof r.updated_at === "object" ? r.updated_at.toISOString() : r.updated_at,
   };
@@ -5926,9 +6128,14 @@ export async function createSupportTicketInDB(data: {
   };
 
   if (pool) {
+    const client = await (pool as any).connect();
     try {
-      // 1. Check for duplicate submission within 10-minute window
-      const dupRes = await pool.query(
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.idempotency_hash', $1, true);", [idempotencyHash]);
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('support_tickets_idempotency'), hashtext($1));", [idempotencyHash]);
+
+      // 1. Atomic check for duplicate submission within 10-minute window
+      const dupRes = await client.query(
         `SELECT * FROM support_tickets
          WHERE idempotency_hash = $1
            AND created_at >= NOW() - INTERVAL '10 minutes'
@@ -5936,10 +6143,11 @@ export async function createSupportTicketInDB(data: {
         [idempotencyHash]
       );
       if (dupRes.rows.length > 0) {
+        await client.query("COMMIT;");
         return { success: true, ticket: mapDBRowToSupportTicket(dupRes.rows[0]), duplicate: true };
       }
 
-      await pool.query(
+      await client.query(
         `INSERT INTO support_tickets (
           id, ticket_code, order_id, name, email, phone, category, message,
           status, priority, idempotency_hash, notification_status, notification_attempts,
@@ -5964,13 +6172,65 @@ export async function createSupportTicketInDB(data: {
           ticket.updatedAt,
         ]
       );
+
+      // 2. Transactional Outbox Job (Atomic with ticket creation)
+      if (hasResend) {
+        const outboxId = `outbox_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+        const outboxPayload = JSON.stringify({
+          ticketId: ticket.id,
+          ticketCode: ticket.ticketCode,
+          email: ticket.email,
+          name: ticket.name,
+          category: ticket.category,
+          message: ticket.message,
+        });
+        await client.query(
+          `INSERT INTO outbox_events (
+            id, event_type, idempotency_key, payload, status, attempt_count,
+            max_attempts, next_retry_at, created_at, updated_at
+          ) VALUES ($1, 'SUPPORT_TICKET_NOTIFICATION', $2, $3::jsonb, 'PENDING', 0, 5, NOW(), NOW(), NOW())
+          ON CONFLICT (idempotency_key) DO NOTHING`,
+          [outboxId, `support_notif_${ticket.id}`, outboxPayload]
+        );
+      }
+
+      await client.query("COMMIT;");
       inMemorySupportTickets.unshift(ticket);
+      if (hasResend) {
+        inMemoryOutboxEvents.push({
+          id: `outbox_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`,
+          eventType: "SUPPORT_TICKET_NOTIFICATION",
+          idempotencyKey: `support_notif_${ticket.id}`,
+          payload: {
+            ticketId: ticket.id,
+            ticketCode: ticket.ticketCode,
+            email: ticket.email,
+            name: ticket.name,
+            category: ticket.category,
+            message: ticket.message,
+          },
+          status: "PENDING",
+          attemptCount: 0,
+          maxAttempts: 5,
+          nextRetryAt: now,
+          leasedUntil: null,
+          lastError: null,
+          providerMessageId: null,
+          createdAt: now,
+          updatedAt: now,
+          completedAt: null,
+        });
+      }
       return { success: true, ticket };
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       if (process.env.NODE_ENV === "production") {
         throw new Error(`Database connection error in production: ${err?.message || "Failed to persist ticket"}`);
       }
       console.warn("Neon pool ticket insertion fallback to in-memory:", err?.message);
+    } finally {
+      await client.query("SELECT set_config('app.idempotency_hash', '', false);").catch(() => {});
+      client.release();
     }
   } else if (process.env.NODE_ENV === "production") {
     throw new Error("Database connection unavailable in production. Cannot create support ticket.");
@@ -6001,7 +6261,12 @@ export async function getSupportTicketsFromDB(
   const offset = (page - 1) * limit;
 
   if (pool) {
+    const client = await (pool as any).connect();
     try {
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true);");
+      await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
+
       const params: any[] = [];
       const where: string[] = [];
 
@@ -6030,14 +6295,15 @@ export async function getSupportTicketsFromDB(
       const whereClause = where.length > 0 ? ` WHERE ${where.join(" AND ")}` : "";
 
       // 1. Total count query
-      const countRes = await pool.query(`SELECT COUNT(*) as total FROM support_tickets${whereClause}`, params);
+      const countRes = await client.query(`SELECT COUNT(*) as total FROM support_tickets${whereClause}`, params);
       const total = parseInt(countRes.rows[0]?.total || "0", 10);
 
       // 2. Paginated rows query
       const pagedParams = [...params, limit, offset];
       const queryText = `SELECT * FROM support_tickets${whereClause} ORDER BY created_at DESC LIMIT $${pagedParams.length - 1} OFFSET $${pagedParams.length}`;
-      const res = await pool.query(queryText, pagedParams);
+      const res = await client.query(queryText, pagedParams);
 
+      await client.query("COMMIT;");
       const tickets = res.rows.map(mapDBRowToSupportTicket);
       return {
         tickets,
@@ -6047,8 +6313,13 @@ export async function getSupportTicketsFromDB(
         totalPages: Math.ceil(total / limit) || 1,
       };
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket retrieval fallback to in-memory:", err?.message);
+    } finally {
+      await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+      client.release();
     }
   } else if (process.env.NODE_ENV === "production") {
     throw new Error("Database connection unavailable in production. Cannot retrieve support tickets.");
@@ -6095,18 +6366,29 @@ export async function getSupportTicketsFromDB(
 export async function getSupportTicketByIdFromDB(idOrCode: string): Promise<DBSupportTicket | null> {
   const clean = idOrCode.trim();
   if (pool) {
+    const client = await (pool as any).connect();
     try {
-      const res = await pool.query(
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true);");
+      await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
+
+      const res = await client.query(
         `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) LIMIT 1`,
         [clean]
       );
+      await client.query("COMMIT;");
       if (res.rows.length > 0) {
         return mapDBRowToSupportTicket(res.rows[0]);
       }
       return null;
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket lookup fallback to in-memory:", err?.message);
+    } finally {
+      await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+      client.release();
     }
   }
   return inMemorySupportTickets.find((t) => t.id === clean || t.ticketCode.toUpperCase() === clean.toUpperCase()) || null;
@@ -6138,12 +6420,18 @@ export async function updateSupportTicketStatusInDB(data: {
   const isTerminal = data.status === "RESOLVED" || data.status === "CLOSED";
 
   if (pool) {
+    const client = await (pool as any).connect();
     try {
-      const checkRes = await pool.query(
-        `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) LIMIT 1`,
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true);");
+      await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
+
+      const checkRes = await client.query(
+        `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) LIMIT 1 FOR UPDATE`,
         [cleanId]
       );
       if (checkRes.rows.length === 0) {
+        await client.query("ROLLBACK;");
         return { success: false, error: "Support ticket not found" };
       }
 
@@ -6152,7 +6440,7 @@ export async function updateSupportTicketStatusInDB(data: {
       const newNotes = data.notes !== undefined ? data.notes.trim() : existing.status_notes;
       const resolvedAt = isTerminal ? (existing.resolved_at || now) : null;
 
-      const updateRes = await pool.query(
+      const updateRes = await client.query(
         `UPDATE support_tickets
          SET status = $1, priority = $2, status_notes = $3, resolved_at = $4, updated_at = NOW()
          WHERE id = $5
@@ -6160,6 +6448,7 @@ export async function updateSupportTicketStatusInDB(data: {
         [data.status, newPriority, newNotes, resolvedAt, existing.id]
       );
 
+      await client.query("COMMIT;");
       const updated = mapDBRowToSupportTicket(updateRes.rows[0]);
       const memIdx = inMemorySupportTickets.findIndex((t) => t.id === existing.id);
       if (memIdx !== -1) {
@@ -6168,8 +6457,13 @@ export async function updateSupportTicketStatusInDB(data: {
 
       return { success: true, ticket: updated };
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket update fallback to in-memory:", err?.message);
+    } finally {
+      await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+      client.release();
     }
   }
 
@@ -6196,52 +6490,170 @@ export async function updateSupportTicketStatusInDB(data: {
  * Accurately reports NOT_CONFIGURED when Resend is unavailable without falsely claiming sent.
  */
 export async function retryTicketNotificationInDB(
-  ticketId: string
+  ticketId: string,
+  options?: { emailProvider?: any }
 ): Promise<{ success: boolean; reason?: string; ticket?: DBSupportTicket; error?: string }> {
-  const ticket = await getSupportTicketByIdFromDB(ticketId);
-  if (!ticket) {
+  const clean = ticketId.trim();
+
+  if (pool) {
+    const client = await (pool as any).connect();
+    try {
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.is_admin', 'true', true);");
+      await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
+
+      // Row-lock ticket exclusively to prevent concurrent duplicate retries
+      const ticketRes = await client.query(
+        `SELECT * FROM support_tickets WHERE id = $1 OR UPPER(ticket_code) = UPPER($1) FOR UPDATE;`,
+        [clean]
+      );
+
+      if (ticketRes.rows.length === 0) {
+        await client.query("ROLLBACK;");
+        return { success: false, error: "Support ticket not found" };
+      }
+
+      const ticketRow = ticketRes.rows[0];
+      const ticket = mapDBRowToSupportTicket(ticketRow);
+
+      // If already sent, avoid duplicate dispatch
+      if (ticket.notificationStatus === "SENT") {
+        await client.query("COMMIT;");
+        return { success: true, reason: "ALREADY_SENT", ticket };
+      }
+
+      const hasResend = Boolean(
+        process.env.RESEND_API_KEY &&
+        !process.env.RESEND_API_KEY.includes("placeholder") &&
+        process.env.NODE_ENV !== "test"
+      ) || Boolean(options?.emailProvider);
+
+      const attempts = (ticket.notificationAttempts || 0) + 1;
+      const now = new Date().toISOString();
+
+      if (!hasResend) {
+        const notConfiguredError = "Email provider (RESEND_API_KEY) not configured; notification preserved for future dispatch";
+        await client.query(
+          `UPDATE support_tickets
+           SET notification_attempts = $1, notification_status = 'NOT_CONFIGURED', notification_error = $2, updated_at = NOW()
+           WHERE id = $3`,
+          [attempts, notConfiguredError, ticket.id]
+        );
+        await client.query("COMMIT;");
+        ticket.notificationAttempts = attempts;
+        ticket.notificationStatus = "NOT_CONFIGURED";
+        ticket.notificationError = notConfiguredError;
+        ticket.updatedAt = now;
+
+        const memIdx = inMemorySupportTickets.findIndex((t) => t.id === ticket.id);
+        if (memIdx !== -1) inMemorySupportTickets[memIdx] = ticket;
+
+        return { success: false, reason: "NOT_CONFIGURED", ticket };
+      }
+
+      try {
+        const emailProvider = options?.emailProvider || (await import("@/lib/email")).getEmailProvider();
+        const sendRes = await emailProvider.sendEmail({
+          to: ticket.email,
+          subject: `[${ticket.ticketCode}] Support Enquiry Received`,
+          html: `<p>Your support enquiry <strong>${ticket.ticketCode}</strong> has been received and is queued for engineering review.</p>`,
+          idempotencyKey: `notif_${ticket.id}_attempt_${attempts}`,
+        });
+
+        const newStatus = sendRes.success ? "SENT" : "FAILED";
+        const newError = sendRes.error || null;
+        const notifiedAt = sendRes.success ? now : null;
+        const providerMessageId = sendRes.messageId || null;
+
+        await client.query(
+          `UPDATE support_tickets
+           SET notification_attempts = $1, notification_status = $2, notification_error = $3, notified_at = $4, provider_message_id = $5, updated_at = NOW()
+           WHERE id = $6`,
+          [attempts, newStatus, newError, notifiedAt, providerMessageId, ticket.id]
+        );
+
+        if (sendRes.success) {
+          await client.query(
+            `UPDATE outbox_events
+             SET status = 'COMPLETED', completed_at = NOW(), leased_until = NULL, provider_message_id = $1, updated_at = NOW()
+             WHERE idempotency_key = $2`,
+            [providerMessageId, `support_notif_${ticket.id}`]
+          );
+        }
+
+        await client.query("COMMIT;");
+        ticket.notificationAttempts = attempts;
+        ticket.notificationStatus = newStatus as any;
+        ticket.notificationError = newError;
+        ticket.notifiedAt = notifiedAt;
+        ticket.providerMessageId = providerMessageId;
+        ticket.updatedAt = now;
+
+        const memIdx = inMemorySupportTickets.findIndex((t) => t.id === ticket.id);
+        if (memIdx !== -1) inMemorySupportTickets[memIdx] = ticket;
+
+        return { success: sendRes.success, reason: newStatus, ticket };
+      } catch (err: any) {
+        const errText = err?.message || "Notification dispatch exception";
+        await client.query(
+          `UPDATE support_tickets
+           SET notification_attempts = $1, notification_status = 'FAILED', notification_error = $2, updated_at = NOW()
+           WHERE id = $3`,
+          [attempts, errText, ticket.id]
+        );
+        await client.query("COMMIT;");
+        ticket.notificationAttempts = attempts;
+        ticket.notificationStatus = "FAILED";
+        ticket.notificationError = errText;
+        ticket.updatedAt = now;
+
+        const memIdx = inMemorySupportTickets.findIndex((t) => t.id === ticket.id);
+        if (memIdx !== -1) inMemorySupportTickets[memIdx] = ticket;
+
+        return { success: false, reason: "FAILED", ticket, error: errText };
+      }
+    } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
+      if (process.env.NODE_ENV === "production") throw err;
+      console.warn("Pool notification retry error:", err?.message);
+    } finally {
+      await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+      client.release();
+    }
+  }
+
+  // In-memory fallback
+  const memIdx = inMemorySupportTickets.findIndex((t) => t.id === clean || t.ticketCode.toUpperCase() === clean.toUpperCase());
+  if (memIdx === -1) {
     return { success: false, error: "Support ticket not found" };
+  }
+  const ticket = inMemorySupportTickets[memIdx];
+  if (ticket.notificationStatus === "SENT") {
+    return { success: true, reason: "ALREADY_SENT", ticket };
   }
 
   const hasResend = Boolean(
     process.env.RESEND_API_KEY &&
     !process.env.RESEND_API_KEY.includes("placeholder") &&
     process.env.NODE_ENV !== "test"
-  );
+  ) || Boolean(options?.emailProvider);
 
   const attempts = (ticket.notificationAttempts || 0) + 1;
   const now = new Date().toISOString();
 
   if (!hasResend) {
     const notConfiguredError = "Email provider (RESEND_API_KEY) not configured; notification preserved for future dispatch";
-    if (pool) {
-      try {
-        await pool.query(
-          `UPDATE support_tickets
-           SET notification_attempts = $1, notification_status = 'NOT_CONFIGURED', notification_error = $2, updated_at = NOW()
-           WHERE id = $3`,
-          [attempts, notConfiguredError, ticket.id]
-        );
-      } catch (err: any) {
-        console.warn("Pool notification retry error:", err?.message);
-      }
-    }
     ticket.notificationAttempts = attempts;
     ticket.notificationStatus = "NOT_CONFIGURED";
     ticket.notificationError = notConfiguredError;
     ticket.updatedAt = now;
-
-    return {
-      success: false,
-      reason: "NOT_CONFIGURED",
-      ticket,
-    };
+    return { success: false, reason: "NOT_CONFIGURED", ticket };
   }
 
   try {
-    const { getEmailProvider } = await import("@/lib/email");
-    const provider = getEmailProvider();
-    const sendRes = await provider.sendEmail({
+    const emailProvider = options?.emailProvider || (await import("@/lib/email")).getEmailProvider();
+    const sendRes = await emailProvider.sendEmail({
       to: ticket.email,
       subject: `[${ticket.ticketCode}] Support Enquiry Received`,
       html: `<p>Your support enquiry <strong>${ticket.ticketCode}</strong> has been received and is queued for engineering review.</p>`,
@@ -6249,35 +6661,15 @@ export async function retryTicketNotificationInDB(
     });
 
     const newStatus = sendRes.success ? "SENT" : "FAILED";
-    const newError = sendRes.error || null;
-    const notifiedAt = sendRes.success ? now : null;
-
-    if (pool) {
-      await pool.query(
-        `UPDATE support_tickets
-         SET notification_attempts = $1, notification_status = $2, notification_error = $3, notified_at = $4, updated_at = NOW()
-         WHERE id = $5`,
-        [attempts, newStatus, newError, notifiedAt, ticket.id]
-      );
-    }
-
     ticket.notificationAttempts = attempts;
     ticket.notificationStatus = newStatus as any;
-    ticket.notificationError = newError;
-    ticket.notifiedAt = notifiedAt;
+    ticket.notificationError = sendRes.error || null;
+    ticket.notifiedAt = sendRes.success ? now : null;
+    ticket.providerMessageId = sendRes.messageId || null;
     ticket.updatedAt = now;
-
     return { success: sendRes.success, reason: newStatus, ticket };
   } catch (err: any) {
     const errText = err?.message || "Notification dispatch exception";
-    if (pool) {
-      await pool.query(
-        `UPDATE support_tickets
-         SET notification_attempts = $1, notification_status = 'FAILED', notification_error = $2, updated_at = NOW()
-         WHERE id = $3`,
-        [attempts, errText, ticket.id]
-      );
-    }
     ticket.notificationAttempts = attempts;
     ticket.notificationStatus = "FAILED";
     ticket.notificationError = errText;

@@ -144,10 +144,15 @@ CREATE TABLE IF NOT EXISTS outbox_events (
   idempotency_key VARCHAR(128) NOT NULL UNIQUE,
   payload JSONB NOT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'PENDING',
-  retry_count INT NOT NULL DEFAULT 0,
-  error_message TEXT,
+  attempt_count INT NOT NULL DEFAULT 0,
+  max_attempts INT NOT NULL DEFAULT 5,
+  next_retry_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  leased_until TIMESTAMPTZ,
+  last_error TEXT,
+  provider_message_id VARCHAR(128),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  processed_at TIMESTAMPTZ
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS rfqs (
@@ -191,6 +196,7 @@ CREATE TABLE IF NOT EXISTS support_tickets (
   notification_attempts INT NOT NULL DEFAULT 0,
   notification_error TEXT,
   notified_at TIMESTAMPTZ,
+  provider_message_id VARCHAR(128),
   created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
