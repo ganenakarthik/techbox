@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { calculatePCBQuotePrice } from "@/lib/manufacturingCalculations";
+import { EarlyAccessModal } from "@/components/EarlyAccessModal";
 import {
   ShoppingCart,
   Upload,
@@ -181,6 +182,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
   };
 
   const timeoutRef = React.useRef<NodeJS.Timeout | null>(null);
+  const [isEarlyAccessModalOpen, setIsEarlyAccessModalOpen] = useState<boolean>(false);
 
   React.useEffect(() => {
     return () => {
@@ -194,7 +196,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         id: `pcb-custom-${Date.now()}`,
         name: `Custom ${layers}-Layer FR-4 PCB (${width}×${height}mm, ${quantity}pcs)`,
         price: estimatedPrice,
-        specs: `FR-4 ${thickness}, ${copperWeight}, ${solderMask} Mask, ${surfaceFinish}, Flying Probe Tested`,
+        specs: `FR-4 ${thickness}, ${copperWeight}, ${solderMask} Mask, ${surfaceFinish}, Prototyping Estimator`,
         image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
         type: "PCB",
         params: {
@@ -207,18 +209,35 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         uploadFileId: uploadFileId || undefined,
         uploadFileName: uploadFileName || undefined,
       });
-      setIsAdded(true);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      timeoutRef.current = setTimeout(() => {
-        if (typeof window !== "undefined") {
-          setIsAdded(false);
-        }
-      }, 2500);
     }
+    setIsEarlyAccessModalOpen(true);
+    setIsAdded(true);
+    if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => {
+      if (typeof window !== "undefined") {
+        setIsAdded(false);
+      }
+    }, 2500);
   };
 
   return (
     <div className="space-y-6 sm:space-y-8 font-sans">
+      {/* Pilot Program Notice Banner */}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+        <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full border border-amber-300">
+              Development Preview &bull; Pilot Program
+            </span>
+            <span className="text-xs text-amber-800 font-semibold">Manufacturing Line In Setup</span>
+          </div>
+          <p className="text-xs text-amber-900/80 leading-relaxed font-sans">
+            Custom PCB fabrication lines are in development. This engineering tool calculates geometry specifications and pricing for prototyping budget estimation. Live commercial orders are not accepted yet; submit below to request early access and trial batch updates.
+          </p>
+        </div>
+      </div>
+
       <div className="rounded-3xl border border-[#171717]/8 bg-white p-4 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
         {/* Header Summary */}
         <div className="mb-5 sm:mb-8 flex flex-wrap items-center justify-between gap-4 sm:gap-6 border-b border-[#171717]/8 pb-4 sm:pb-6">
@@ -231,7 +250,7 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
               Industrial PCB Prototyping Desk
             </h2>
             <p className="mt-1 text-xs text-[#525252] max-w-xl font-sans">
-              Configure board geometry, dielectric stackup and surface metallurgy with transparent 48–72hr fabrication turnaround.
+              Configure board geometry, dielectric stackup and surface metallurgy to calculate prototyping cost estimates.
             </p>
           </div>
 
@@ -242,8 +261,8 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
               ₹{estimatedPrice.toLocaleString("en-IN")}
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-start sm:justify-end gap-1.5 pt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>Includes 100% Flying Probe Test &bull; Taxes Included</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span>Specification &amp; Prototyping Budget Estimate</span>
             </div>
           </div>
         </div>
@@ -521,15 +540,15 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
         {/* Action Button & Trust Guarantee */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>100% Flying-Probe Tested &bull; IPC Class 2 Standard &bull; 48–72hr Fabrication Dispatch</span>
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>Development Preview &bull; Prototyping Estimator &bull; Early Access Pilot</span>
           </div>
           <button
             onClick={handleAddToCart}
             className="w-full sm:w-auto btn-electric-sweep min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs sm:text-sm font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
           >
-            <ShoppingCart className="w-4 h-4" />
-            <span>{isAdded ? "✓ Added PCB Job to Cart" : `Add PCB Job to Cart (₹${estimatedPrice.toLocaleString("en-IN")})`}</span>
+            <Clock className="w-4 h-4" />
+            <span>{isAdded ? "✓ Early Access Requested" : `Request Early Access (₹${estimatedPrice.toLocaleString("en-IN")})`}</span>
           </button>
         </div>
       </div>
@@ -603,6 +622,14 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
           </div>
         </div>
       </div>
+
+      <EarlyAccessModal
+        isOpen={isEarlyAccessModalOpen}
+        onClose={() => setIsEarlyAccessModalOpen(false)}
+        serviceTitle="Custom PCB Fabrication"
+        specsSummary={`Custom ${layers}-Layer FR-4 PCB (${width}×${height}mm, ${quantity}pcs)`}
+        estimatedPrice={estimatedPrice}
+      />
     </div>
   );
 };

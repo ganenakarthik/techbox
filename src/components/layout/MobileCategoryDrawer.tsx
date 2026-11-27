@@ -133,15 +133,15 @@ const LAB_SERVICES: LabItem[] = [
   {
     name: "Custom PCB Fabrication",
     href: "/pcb",
-    desc: "Instant DRC check, 2–6 layers, 48–72hr fab",
-    badge: "Live",
+    desc: "Interactive DRC check & cost estimator",
+    badge: "Coming Soon",
     icon: Layers,
   },
   {
     name: "Rapid 3D Printing",
     href: "/3d-printing",
-    desc: "Automated STL slicing & instant quote",
-    badge: "Rapid",
+    desc: "Automated STL slicing & volume quote",
+    badge: "Coming Soon",
     icon: Box,
   },
   {

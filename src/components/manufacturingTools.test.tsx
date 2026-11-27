@@ -13,7 +13,7 @@ describe("Industrial Manufacturing & Sourcing Calculators", () => {
 
       expect(screen.getByText("Industrial PCB Prototyping Desk")).toBeDefined();
       expect(screen.getByText(/Estimated Job Total/i)).toBeDefined();
-      expect(screen.getByText(/100% Flying Probe Test/i)).toBeDefined();
+      expect(screen.getByText(/Specification & Prototyping Budget Estimate/i)).toBeDefined();
       expect(screen.getByText(/Standard Dielectric Layer Stackup/i)).toBeDefined();
     });
 
@@ -56,17 +56,17 @@ describe("Industrial Manufacturing & Sourcing Calculators", () => {
       expect(screen.getByText(/Invalid archive format/i)).toBeDefined();
     });
 
-    it("adds configured PCB job to cart with flying-probe verification specs", () => {
+    it("triggers early access registration with configured estimation specs", () => {
       const onAddToCartMock = vi.fn();
       render(<PCBQuoteCalculator onAddToCart={onAddToCartMock} />);
 
-      const addBtn = screen.getByRole("button", { name: /Add PCB Job to Cart/i });
+      const addBtn = screen.getByRole("button", { name: /Request Early Access|Add PCB Job/i });
       fireEvent.click(addBtn);
 
       expect(onAddToCartMock).toHaveBeenCalledTimes(1);
       const callArg = onAddToCartMock.mock.calls[0][0];
       expect(callArg.name).toContain("Custom 2-Layer FR-4 PCB");
-      expect(callArg.specs).toContain("Flying Probe Tested");
+      expect(callArg.specs).toContain("Prototyping Estimator");
     });
   });
 

@@ -156,7 +156,7 @@ describe("Mobile UX Audit & Responsive Verification Suite", () => {
       // Dynamic price calculation
       fireEvent.click(layer4Btn);
       // Changing layers dynamically updates the job quote (not hardcoded)
-      const addToCartBtn = screen.getByRole("button", { name: /Add PCB Job to Cart/i });
+      const addToCartBtn = screen.getByRole("button", { name: /Request Early Access|Add PCB Job/i });
       expect(addToCartBtn).toBeTruthy();
       expect(addToCartBtn.className).toContain("min-h-[48px]");
       expect(addToCartBtn.className).toContain("w-full");

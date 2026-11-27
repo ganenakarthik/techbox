@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { parseStlModel } from "@/lib/stlParser";
+import { EarlyAccessModal } from "@/components/EarlyAccessModal";
 import {
   ShoppingCart,
   Upload,
@@ -15,6 +16,7 @@ import {
   FileCheck,
   Sliders,
   Ruler,
+  Clock,
 } from "lucide-react";
 
 interface Print3DCalculatorProps {
@@ -104,6 +106,7 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
     dimensionsMm?: { x: number; y: number; z: number };
   } | null>(null);
   const [isAdded, setIsAdded] = useState(false);
+  const [isEarlyAccessModalOpen, setIsEarlyAccessModalOpen] = useState(false);
 
   const selectedSpec = MATERIAL_SPECS[material] || MATERIAL_SPECS["PLA Tough"];
 
@@ -241,13 +244,30 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
         uploadFileId: uploadFileId || undefined,
         uploadFileName: uploadFileName || undefined,
       });
-      setIsAdded(true);
-      setTimeout(() => setIsAdded(false), 2500);
     }
+    setIsEarlyAccessModalOpen(true);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 2500);
   };
 
   return (
-    <div className="space-y-8 font-sans">
+    <div className="space-y-6 sm:space-y-8 font-sans">
+      {/* Pilot Program Notice Banner */}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+        <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full border border-amber-300">
+              Development Preview &bull; Pilot Program
+            </span>
+            <span className="text-xs text-amber-800 font-semibold">Print Queue In Calibration</span>
+          </div>
+          <p className="text-xs text-amber-900/80 leading-relaxed font-sans">
+            Additive manufacturing lines are currently in pilot development. This engineering tool measures 3D geometry volume and generates instant prototyping budget estimates. Commercial orders are not active yet; register below to join the early access pilot.
+          </p>
+        </div>
+      </div>
+
       <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
         {/* Header Summary */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-6 border-b border-[#171717]/8 pb-6">
@@ -260,7 +280,7 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
               3D Printing On-Demand Rapid Prototyping
             </h2>
             <p className="mt-1 text-xs text-[#525252] max-w-xl font-sans">
-              Upload CAD models to automatically calculate volumetric infill, polymer density, build hours, and manufacturing dispatch timeline.
+              Upload CAD models to automatically calculate volumetric infill, polymer density, build hours, and prototyping cost estimates.
             </p>
           </div>
 
@@ -271,8 +291,8 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
               ₹{totalPrice.toLocaleString("en-IN")}
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-              <span>{selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull; Taxes Included</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              <span>{selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull; Pilot Prototyping Estimate</span>
             </div>
           </div>
         </div>
@@ -536,15 +556,15 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
         {/* Action Button & Trust Guarantee */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Layer Heights down to 0.12mm &bull; 24–48hr Print &amp; Cure Dispatch &bull; Industrial Polymers</span>
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
+            <span>Development Preview &bull; Volume Estimator &bull; Early Access Pilot</span>
           </div>
           <button
             onClick={handleAddToCart}
             className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center gap-2"
           >
-            <ShoppingCart className="w-4 h-4" />
-            <span>{isAdded ? "✓ Added 3D Job to Cart" : `Add 3D Job to Cart (₹${totalPrice.toLocaleString("en-IN")})`}</span>
+            <Clock className="w-4 h-4" />
+            <span>{isAdded ? "✓ Early Access Requested" : `Request Early Access (₹${totalPrice.toLocaleString("en-IN")})`}</span>
           </button>
         </div>
       </div>
@@ -603,21 +623,29 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
 
         <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717] border-b border-[#171717]/8 pb-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Farm Capacity &amp; Quality Control Standards</span>
+            <Clock className="w-4 h-4 text-amber-600" />
+            <span>Pilot Program &amp; Calibration Standards</span>
           </div>
           <div className="space-y-2 text-xs text-[#525252]">
             <p className="text-[11px] leading-relaxed">
-              Our Hyderabad manufacturing facility operates a dedicated print farm with 12+ calibrated CoreXY FDM machines and high-resolution monochrome SLA resin stations.
+              On-demand additive manufacturing lines are in pilot setup. The telemetry and volume estimates above are designed to assist hardware engineers with physical enclosure planning.
             </p>
             <ul className="list-disc pl-5 space-y-1 text-[11px] text-[#737373]">
-              <li><strong className="text-[#171717]">Quality Verification:</strong> Post-curing ultrasonic alcohol wash for SLA; dimensional caliper inspection on critical mounting holes.</li>
-              <li><strong className="text-[#171717]">CAD Standard:</strong> Full compliance with ISO-10303-21 STEP file schema and watertight STL stereolithography mesh standards.</li>
-              <li><strong className="text-[#171717]">Turnaround Commitment:</strong> 24 to 48-hour print and post-curing cycle before express courier handover.</li>
+              <li><strong className="text-[#171717]">CAD Standards:</strong> Full support for standard binary/ASCII STL files, watertight stereolithography meshes, and clean non-manifold geometry.</li>
+              <li><strong className="text-[#171717]">Infill Calibration:</strong> Standard infills (15%–40%) provide optimal strength-to-weight balance for electronics housings and prototype fixtures.</li>
+              <li><strong className="text-[#171717]">Commercial Availability:</strong> Register for the early access pilot above to receive notification when on-demand print runs begin.</li>
             </ul>
           </div>
         </div>
       </div>
+
+      <EarlyAccessModal
+        isOpen={isEarlyAccessModalOpen}
+        onClose={() => setIsEarlyAccessModalOpen(false)}
+        serviceTitle="On-Demand 3D Printing"
+        specsSummary={`3D Print (${material}, ${infill}% Infill, ${estimatedWeight}g, ${finish})`}
+        estimatedPrice={totalPrice}
+      />
     </div>
   );
 };

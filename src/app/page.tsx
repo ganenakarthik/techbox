@@ -93,14 +93,14 @@ const FEATURED_CATEGORIES = [
   {
     id: "pcb",
     name: "Custom PCB Fab",
-    subtitle: "Gerber DRC, 2-6 Layers",
+    subtitle: "Cost & Spec Estimator (Soon)",
     link: "/pcb",
     image: "/products/pcb-fab.jpg",
   },
   {
     id: "3d-printing",
     name: "3D Printing",
-    subtitle: "PLA+, PETG Enclosures",
+    subtitle: "Volume & Price Estimator (Soon)",
     link: "/3d-printing",
     image: "/products/petg-filament.jpg",
   },
@@ -457,18 +457,18 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
-                      48–72h Fab
+                    <span className="px-2 py-0.5 rounded-[16px] bg-amber-50 border border-amber-200 text-[9px] sm:text-[10px] font-sans font-bold text-amber-800 truncate">
+                      Coming Soon
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
-                      <span>Browse</span>
+                      <span>Preview</span>
                       <span className="font-mono text-xs">&gt;</span>
                     </span>
                   </div>
                   <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/pcb-fab-studio.jpg"
-                      alt="Custom PCB Manufacturing"
+                      alt="Custom PCB Prototyping Estimator"
                       width={110}
                       height={90}
                       className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
@@ -479,7 +479,7 @@ export default function HomePage() {
                       Custom PCB Fab
                     </h3>
                     <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
-                      1–6 Layers &bull; Instant DRC
+                      1–6 Layers &bull; Estimator
                     </p>
                   </div>
                 </Link>
@@ -490,11 +490,11 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
-                      24–48h Build
+                    <span className="px-2 py-0.5 rounded-[16px] bg-amber-50 border border-amber-200 text-[9px] sm:text-[10px] font-sans font-bold text-amber-800 truncate">
+                      Coming Soon
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
-                      <span>Browse</span>
+                      <span>Preview</span>
                       <span className="font-mono text-xs">&gt;</span>
                     </span>
                   </div>
@@ -509,10 +509,10 @@ export default function HomePage() {
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
-                      3D Print Farm
+                      3D Print Slicing
                     </h3>
                     <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
-                      PLA+, PETG Enclosures
+                      Volume &amp; Cost Estimator
                     </p>
                   </div>
                 </Link>
@@ -621,19 +621,19 @@ export default function HomePage() {
                 <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
                   <Layers className="w-5 h-5" />
                 </div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-heading font-extrabold border border-emerald-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>48–72hr Fabrication</span>
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-heading font-extrabold border border-amber-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>Coming Soon &bull; Pilot Estimator</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  Custom PCB Manufacturing
+                  Custom PCB Estimator
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Instant Gerber DRC check, 1-6 layers, FR-4 TG150, HASL lead-free or ENIG gold finish from ₹180 with zero setup fees.
+                  Interactive Gerber DRC check, 1-6 layer stackups, surface finishes, and budget cost estimator for prototyping teams.
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Upload Gerber File</span>
+                <span>Open PCB Estimator</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -647,19 +647,19 @@ export default function HomePage() {
                 <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
                   <Box className="w-5 h-5" />
                 </div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-800 text-[10px] font-heading font-extrabold border border-blue-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse" />
-                  <span>24–48hr Print Farm Fab</span>
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-heading font-extrabold border border-amber-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                  <span>Coming Soon &bull; Pilot Estimator</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  On-Demand 3D Printing
+                  3D Printing Estimator
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Automated browser STL slicer with live pricing. Tough PLA+, PETG, and Resin electronic enclosures built for your boards.
+                  Automated browser STL slicer with volume calculation. Tough PLA+, PETG, and Resin enclosure budgeting for your boards.
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Upload STL Model</span>
+                <span>Open 3D Estimator</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -802,14 +802,14 @@ export default function HomePage() {
               <div className="pointer-events-none absolute top-0 right-0 w-60 h-60 rounded-full bg-[#FF6A00]/15 blur-3xl group-hover:bg-[#FF6A00]/25 transition-all duration-700" />
 
               <div className="space-y-3.5 relative z-10">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#C2410C]">
-                  <span>✦ 48–72hr Rapid Fabrication</span>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-heading font-extrabold uppercase tracking-wider text-amber-800">
+                  <span>✦ Development Preview &bull; Prototyping Estimator</span>
                 </div>
                 <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#171717]">
-                  Custom PCB Prototyping from ₹180
+                  Custom PCB Prototyping Estimator
                 </h3>
                 <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md leading-relaxed">
-                  Upload your Gerber files for instant DRC verification, 2/4-layer options, ENIG / HASL finish, and 48–72hr fabrication dispatch across India.
+                  Upload your Gerber files for automated DRC verification, layer options, and prototyping budget estimates. Pilot manufacturing batches launching soon.
                 </p>
               </div>
 
@@ -818,11 +818,11 @@ export default function HomePage() {
                   href="/pcb"
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Instant Gerber Quote</span>
+                  <span>Open PCB Estimator</span>
                   <Upload className="w-4 h-4" />
                 </Link>
                 <span className="text-[11px] font-heading text-[#737373] font-medium">
-                  Instant automated quote &bull; 0 tooling fee
+                  Interactive budget estimator &bull; Pilot program
                 </span>
               </div>
             </div>
@@ -877,17 +877,17 @@ export default function HomePage() {
                   <Layers className="w-5 h-5" />
                 </div>
                 <h3 className="font-heading text-lg font-black text-[#171717] mb-2">
-                  Rapid Fabrication Labs
+                  Rapid Fabrication Estimators
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed mb-4">
-                  Order custom 2–6 layer FR4 PCBs with automated pre-flight Gerber DRC inspection. Print functional PLA+ and PETG enclosures with instant 3D slicing telemetry and zero upfront tooling setup costs.
+                  Estimate custom 2–6 layer FR4 PCBs and functional 3D printed enclosures with automated pre-flight Gerber DRC inspection and slicing telemetry for engineering budgets.
                 </p>
               </div>
               <Link
                 href="/pcb"
                 className="inline-flex items-center gap-2 text-xs font-heading font-extrabold text-[#FF6A00] hover:text-[#E65F00] transition-colors pt-2 border-t border-[#171717]/6"
               >
-                <span>Configure Fabrication</span>
+                <span>Open Fabrication Estimator</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>

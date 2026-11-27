@@ -63,7 +63,7 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-sm font-sans">
-              India&apos;s dedicated engineering hardware marketplace. Maker-grade microcontrollers, essential sensors, precision motors, rapid custom PCB fabrication, and tracked courier dispatch across India.
+              India&apos;s dedicated engineering hardware marketplace. Maker-grade microcontrollers, essential sensors, precision motors, hardware components, and tracked courier dispatch across India.
             </p>
 
             <div className="space-y-1.5 text-xs text-[#525252] font-sans">
@@ -172,12 +172,13 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
-                  <span className="text-[10px] bg-[#FFF0E4] text-[#B33E00] px-1.5 py-0.2 rounded font-bold">48–72h</span>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-bold">Soon</span>
                 </Link>
               </li>
               <li>
-                <Link href="/3d-printing" className="hover:text-[#FF6A00] transition-colors">
-                  3D Print On-Demand Desk
+                <Link href="/3d-printing" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
+                  <span>3D Print Prototyping</span>
+                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-bold">Soon</span>
                 </Link>
               </li>
               <li>

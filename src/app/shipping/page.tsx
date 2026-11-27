@@ -76,51 +76,52 @@ export default function ShippingPage() {
                 </td>
               </tr>
 
-              {/* Row 2: Custom PCB Fabrication */}
+              {/* Row 2: Custom PCB Fabrication (Pilot) */}
               <tr className="hover:bg-black/[0.02]">
                 <td className="p-3 font-semibold text-[var(--text)]">
                   <div>Custom PCB Fabrication</div>
-                  <span className="text-[10px] text-[#2563EB] font-bold">1–6 Layer FR-4</span>
+                  <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold">Pilot Program &bull; Coming Soon</span>
                 </td>
-                <td className="p-3">2–4 hrs (Automated DRC + CAM)</td>
-                <td className="p-3 font-semibold text-[var(--text)]">
-                  48–72 hrs
-                  <div className="text-[10px] text-[var(--muted)]">Etch, mask &amp; flying probe</div>
+                <td className="p-3 text-[var(--muted)]">Automated DRC Check</td>
+                <td className="p-3 text-[var(--muted)]">
+                  Pilot Calibration
+                  <div className="text-[10px]">Commercial line in setup</div>
                 </td>
-                <td className="p-3">Immediate upon QC pass (within 48–72h)</td>
-                <td className="p-3">
+                <td className="p-3 text-[var(--muted)]">Early Access Queue</td>
+                <td className="p-3 text-[var(--muted)]">
                   <div>Metro: 24–48h</div>
                   <div>Hyderabad: 1–2 days</div>
                 </td>
-                <td className="p-3 font-bold text-[var(--text)]">
-                  <div>Metro: 3–5 days</div>
-                  <div>Hyderabad: 2–4 days</div>
+                <td className="p-3 font-semibold text-amber-800">
+                  Coming Soon
                 </td>
               </tr>
 
-              {/* Row 3: 3D Printing Prototyping */}
+              {/* Row 3: 3D Printing Prototyping (Pilot) */}
               <tr className="hover:bg-black/[0.02]">
                 <td className="p-3 font-semibold text-[var(--text)]">
                   <div>3D Printing On-Demand</div>
-                  <span className="text-[10px] text-purple-600 font-bold">PLA+ / PETG / Resin</span>
+                  <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-bold">Pilot Program &bull; Coming Soon</span>
                 </td>
-                <td className="p-3">2–4 hrs (Toolpath slicing &amp; bed queue)</td>
-                <td className="p-3 font-semibold text-[var(--text)]">
-                  24–48 hrs
-                  <div className="text-[10px] text-[var(--muted)]">Print run + wash &amp; UV cure</div>
+                <td className="p-3 text-[var(--muted)]">Browser STL Slicing</td>
+                <td className="p-3 text-[var(--muted)]">
+                  Pilot Calibration
+                  <div className="text-[10px]">Print farm in setup</div>
                 </td>
-                <td className="p-3">Immediate upon dimensional QC (24–48h)</td>
-                <td className="p-3">
+                <td className="p-3 text-[var(--muted)]">Early Access Queue</td>
+                <td className="p-3 text-[var(--muted)]">
                   <div>Metro: 24–48h</div>
                   <div>Hyderabad: 1–2 days</div>
                 </td>
-                <td className="p-3 font-bold text-[var(--text)]">
-                  <div>Metro: 2–4 days</div>
-                  <div>Hyderabad: 2–3 days</div>
+                <td className="p-3 font-semibold text-amber-800">
+                  Coming Soon
                 </td>
               </tr>
             </tbody>
           </table>
+        </div>
+        <div className="mt-3 text-[11px] text-[var(--muted)] bg-amber-50/60 p-3 rounded-xl border border-amber-200/50">
+          <strong>Note on Custom Manufacturing:</strong> Custom PCB fabrication and 3D printing services are currently in pilot development and not accepting live public orders. The calculators on those pages serve as specification and budget estimators. All component catalog orders ship normally.
         </div>
       </section>
 
