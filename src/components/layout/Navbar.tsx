@@ -190,28 +190,6 @@ export const Navbar: React.FC = () => {
 
   return (
     <>
-      {/* Staff Preview Banner with 1-Click Relock */}
-      {isDevBypass && (
-        <div className="w-full bg-[#171717] text-white text-[11px] py-1 px-4 sm:px-6 flex items-center justify-between z-50 border-b border-amber-500/30">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span className="font-heading font-bold text-amber-300">Staff Preview Mode Active</span>
-            <span className="text-white/60 hidden sm:inline">• Public visitors see the locked Maintenance Page</span>
-          </div>
-          <button
-            onClick={() => {
-              document.cookie = "partsly_dev_bypass=; path=/; max-age=0;";
-              window.location.href = "/api/bypass?logout=true";
-            }}
-            className="text-[11px] text-[#FF6A00] hover:text-white font-heading font-extrabold flex items-center gap-1 cursor-pointer bg-white/10 hover:bg-[#FF6A00] px-3 py-0.5 rounded-full transition-all"
-            title="Lock Store and return to Maintenance Screen"
-          >
-            <span>Lock Store (Exit)</span>
-            <Lock className="w-3 h-3" />
-          </button>
-        </div>
-      )}
-
       {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
       <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
         <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 relative z-10">

@@ -92,62 +92,14 @@ export async function middleware(req: NextRequest) {
     });
   }
 
-  // 0. Re-lock / Exit Preview (?lock=true or ?logout=true)
-  const isLockRequested = searchParams.get("lock") === "true" || searchParams.get("logout") === "true";
-  if (isLockRequested) {
-    const url = req.nextUrl.clone();
-    url.searchParams.delete("lock");
-    url.searchParams.delete("logout");
-    url.pathname = "/maintenance";
-    const response = applyCsp(NextResponse.redirect(url));
-    response.cookies.set("partsly_dev_bypass", "", {
-      path: "/",
-      maxAge: 0,
-      sameSite: "lax",
-    });
-    return response;
-  }
-
-function constantTimeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
-  // 1. Server-Side Secret query bypass for staff & early testers (?secret=...)
-  // Exclusively reads from MAINTENANCE_PASSKEY server-side environment variable.
-  // Fails closed if the variable is absent or empty.
-  const querySecret = searchParams.get("secret") || searchParams.get("dev");
-  const envPasskeys = (process.env.MAINTENANCE_PASSKEY || "")
-    .split(",")
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-
-  const cleanQuerySecret = querySecret ? querySecret.toLowerCase().trim() : "";
-  const isQuerySecretMatch =
-    cleanQuerySecret && envPasskeys.length > 0
-      ? envPasskeys.some((k) => constantTimeEqual(cleanQuerySecret, k))
-      : false;
-
-  // If passkey matches authorized staff codes from environment ONLY
-  if (!pathname.startsWith("/api") && isQuerySecretMatch) {
+  // 0. Clean legacy maintenance / lock query parameters (?secret=..., ?dev=..., ?lock=..., ?logout=...)
+  if (searchParams.has("secret") || searchParams.has("dev") || searchParams.has("lock") || searchParams.has("logout")) {
     const url = req.nextUrl.clone();
     url.searchParams.delete("secret");
     url.searchParams.delete("dev");
-    url.pathname = "/";
-    const response = applyCsp(NextResponse.redirect(url));
-    const signedToken = await createSignedBypassToken();
-    response.cookies.set("partsly_dev_bypass", signedToken, {
-      path: "/",
-      sameSite: "lax",
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
-    return response;
+    url.searchParams.delete("lock");
+    url.searchParams.delete("logout");
+    return applyCsp(NextResponse.redirect(url, 301));
   }
 
   // 1.5 Service legacy URL redirects (/services/pcb -> /pcb, /services/3d-printing -> /3d-printing)
@@ -231,76 +183,16 @@ function constantTimeEqual(a: string, b: string): boolean {
     return createNext();
   }
 
-  // 3. Maintenance Mode Gate
-  // Maintenance mode is ACTIVE ONLY when explicitly enabled via MAINTENANCE_MODE="true".
-  // By default, the full store is completely open to the public without maintenance screens.
-  const isMaintenanceActive = process.env.MAINTENANCE_MODE === "true";
-
-  // When maintenance mode is OFF, automatically redirect any /maintenance requests to homepage
-  if (!isMaintenanceActive && (pathname === "/maintenance" || pathname.startsWith("/maintenance/"))) {
+  // 3. Maintenance Mode Permanently Deactivated:
+  // The full Partsly store is completely open to the public without maintenance screens or passkeys.
+  // Any legacy requests to /maintenance automatically redirect permanently to the homepage.
+  if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
     const homeUrl = req.nextUrl.clone();
     homeUrl.pathname = "/";
-    return applyCsp(NextResponse.redirect(homeUrl, 307));
+    return applyCsp(NextResponse.redirect(homeUrl, 301));
   }
 
-  if (isMaintenanceActive) {
-    // 3a. Staff Bypass Verification (Cookie with cryptographic HMAC-SHA256 signature or authenticated session)
-    const devBypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
-    const sessionCookie = req.cookies.get("partsly_session")?.value;
-    const isBypassValid = devBypassCookie ? await verifySignedBypassToken(devBypassCookie) : false;
-
-    if (isBypassValid || sessionCookie) {
-      return createNext();
-    }
-
-    // 3b. Serve maintenance page itself with 503 + noindex
-    if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
-      const response = createNext();
-      response.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
-      response.headers.set("Retry-After", "86400");
-      return response;
-    }
-
-    // 3c. Social Preview Crawler Passthrough (WhatsApp, Twitter/X, Telegram, LinkedIn, Slack)
-    // Allows social crawlers to inspect <head> Open Graph meta tags so shared link previews render rich cards
-    const userAgent = (req.headers.get("user-agent") || "").toLowerCase();
-    const isSocialCrawler =
-      userAgent.includes("facebookexternalhit") ||
-      userAgent.includes("whatsapp") ||
-      userAgent.includes("twitterbot") ||
-      userAgent.includes("telegrambot") ||
-      userAgent.includes("linkedinbot") ||
-      userAgent.includes("slackbot");
-
-    if (isSocialCrawler && (pathname === "/" || pathname.startsWith("/product/"))) {
-      return createNext();
-    }
-
-    // 3d. Statutory Legal Disclosures & Support Desk (Strictly rendered within isolated maintenance sandbox)
-    // Preserves requested URL for payment gateway reviewers (Razorpay/PayU) while preventing store shell leakage
-    const isStatutoryLegalOnly =
-      pathname === "/privacy" ||
-      pathname === "/terms" ||
-      pathname === "/returns" ||
-      pathname === "/shipping" ||
-      pathname === "/contact" ||
-      pathname === "/about";
-
-    if (isStatutoryLegalOnly) {
-      const rewriteUrl = req.nextUrl.clone();
-      rewriteUrl.pathname = "/maintenance";
-      rewriteUrl.searchParams.set("doc", pathname.replace("/", ""));
-      return applyCsp(NextResponse.rewrite(rewriteUrl));
-    }
-
-    // 3d. COMPLETE STORE LOCKDOWN: Redirect all unauthenticated public visitors
-    // Covers /catalog, /product/*, /cart, /pcb, /3d-printing, /orders, /sourcing, /build, etc.
-    const maintenanceUrl = req.nextUrl.clone();
-    maintenanceUrl.pathname = "/maintenance";
-    return applyCsp(NextResponse.redirect(maintenanceUrl));
-  }
-
-  // 4. Normal Public Store Mode (When MAINTENANCE_MODE === "false")
+  // 4. Normal Public Store Mode: Pass through all legitimate traffic
   return createNext();
 }
 

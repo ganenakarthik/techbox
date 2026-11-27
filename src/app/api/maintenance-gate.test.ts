@@ -17,12 +17,7 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
     process.env = { ...originalEnv };
   });
 
-  describe("1. Middleware Routing Under Active Maintenance Gate", () => {
-    beforeEach(() => {
-      // Turn on maintenance mode explicitly
-      process.env.MAINTENANCE_MODE = "true";
-    });
-
+  describe("1. Open Storefront & Machine Endpoint Access (Maintenance Mode Deactivated)", () => {
     it("allows /api/webhooks/razorpay without staff cookie or session", async () => {
       const req = new NextRequest("http://localhost:3000/api/webhooks/razorpay", {
         method: "POST",
@@ -59,91 +54,65 @@ describe("Maintenance Gate & Machine Endpoint Security", () => {
       expect(res.status).not.toBe(307);
     });
 
-    it("redirects the home page (/) to /maintenance", async () => {
-      const req = new NextRequest("http://localhost:3000/", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("redirects /login to /maintenance", async () => {
-      const req = new NextRequest("http://localhost:3000/login", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("redirects /signup to /maintenance", async () => {
-      const req = new NextRequest("http://localhost:3000/signup", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("redirects /verify-email to /maintenance", async () => {
-      const req = new NextRequest("http://localhost:3000/verify-email?token=xyz123", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("redirects /reset-password and /forgot-password to /maintenance", async () => {
-      const resetReq = new NextRequest("http://localhost:3000/reset-password?token=xyz123", {
-        method: "GET",
-      });
-      const resetRes = await middleware(resetReq);
-      expect(resetRes.status).toBe(307);
-      expect(resetRes.headers.get("location")).toContain("/maintenance");
-
-      const forgotReq = new NextRequest("http://localhost:3000/forgot-password", {
-        method: "GET",
-      });
-      const forgotRes = await middleware(forgotReq);
-      expect(forgotRes.status).toBe(307);
-      expect(forgotRes.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("opens site in production by default when MAINTENANCE_MODE is missing", async () => {
-      (process.env as any).NODE_ENV = "production";
-      delete process.env.MAINTENANCE_MODE;
-
-      const req = new NextRequest("http://localhost:3000/", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(200);
-    });
-
-    it("fails safe in production: closes site if MAINTENANCE_MODE is 'true'", async () => {
-      (process.env as any).NODE_ENV = "production";
-      process.env.MAINTENANCE_MODE = "true";
-
-      const req = new NextRequest("http://localhost:3000/", {
-        method: "GET",
-      });
-      const res = await middleware(req);
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toContain("/maintenance");
-    });
-
-    it("opens site in production ONLY when MAINTENANCE_MODE is exactly 'false'", async () => {
-      (process.env as any).NODE_ENV = "production";
-      process.env.MAINTENANCE_MODE = "false";
-
+    it("allows direct access to home page (/) without redirection", async () => {
       const req = new NextRequest("http://localhost:3000/", {
         method: "GET",
       });
       const res = await middleware(req);
       expect(res.status).not.toBe(307);
       expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("allows direct access to /login without redirection", async () => {
+      const req = new NextRequest("http://localhost:3000/login", {
+        method: "GET",
+      });
+      const res = await middleware(req);
+      expect(res.status).not.toBe(307);
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("allows direct access to /signup without redirection", async () => {
+      const req = new NextRequest("http://localhost:3000/signup", {
+        method: "GET",
+      });
+      const res = await middleware(req);
+      expect(res.status).not.toBe(307);
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("allows direct access to /verify-email without redirection", async () => {
+      const req = new NextRequest("http://localhost:3000/verify-email?token=xyz123", {
+        method: "GET",
+      });
+      const res = await middleware(req);
+      expect(res.status).not.toBe(307);
+      expect(res.headers.get("location")).toBeNull();
+    });
+
+    it("allows direct access to /reset-password and /forgot-password without redirection", async () => {
+      const resetReq = new NextRequest("http://localhost:3000/reset-password?token=xyz123", {
+        method: "GET",
+      });
+      const resetRes = await middleware(resetReq);
+      expect(resetRes.status).not.toBe(307);
+      expect(resetRes.headers.get("location")).toBeNull();
+
+      const forgotReq = new NextRequest("http://localhost:3000/forgot-password", {
+        method: "GET",
+      });
+      const forgotRes = await middleware(forgotReq);
+      expect(forgotRes.status).not.toBe(307);
+      expect(forgotRes.headers.get("location")).toBeNull();
+    });
+
+    it("permanently redirects /maintenance requests to homepage with 301", async () => {
+      const req = new NextRequest("http://localhost:3000/maintenance", {
+        method: "GET",
+      });
+      const res = await middleware(req);
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("http://localhost:3000/");
     });
   });
 

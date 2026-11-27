@@ -2,9 +2,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NextRequest } from "next/server";
 import { middleware } from "./middleware";
 
-describe("Middleware - Complete Maintenance Lockdown & Production Release Gates", () => {
+describe("Middleware - Complete Public Storefront & Maintenance Deactivation", () => {
   const originalEnv = process.env.NODE_ENV;
-  const originalMaintenance = process.env.MAINTENANCE_MODE;
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -12,19 +11,9 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
 
   afterEach(() => {
     (process.env as any).NODE_ENV = originalEnv;
-    if (originalMaintenance !== undefined) {
-      process.env.MAINTENANCE_MODE = originalMaintenance;
-    } else {
-      delete process.env.MAINTENANCE_MODE;
-    }
   });
 
-  describe("1. Strict Maintenance Lockdown (When MAINTENANCE_MODE = 'true')", () => {
-    beforeEach(() => {
-      (process.env as any).NODE_ENV = "production";
-      process.env.MAINTENANCE_MODE = "true"; // Maintenance mode explicitly activated
-    });
-
+  describe("1. Open Storefront Access (All visitors access live store directly)", () => {
     const storeRoutes = [
       "/",
       "/catalog",
@@ -40,45 +29,53 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
       "/account",
       "/login",
       "/projects",
+      "/privacy",
+      "/terms",
+      "/shipping",
+      "/returns",
+      "/contact",
+      "/about",
     ];
 
     storeRoutes.forEach((route) => {
-      it(`STRICTLY BLOCKS incognito access to '${route}' and redirects to /maintenance`, async () => {
+      it(`ALLOWS direct public access to '${route}' without maintenance redirects`, async () => {
         const req = new NextRequest(`https://partsly.in${route}`);
         const res = await middleware(req);
 
-        expect(res.status).toBe(307);
+        // No redirection to /maintenance
         const location = res.headers.get("location");
-        expect(location).toContain("/maintenance");
+        expect(location).toBeNull();
+        expect(res.headers.get("Content-Security-Policy")).toBeDefined();
       });
     });
 
-    it("allows direct access to /maintenance itself with 503 and noindex", async () => {
+    it("permanently redirects lingering /maintenance requests directly to the homepage with 301", async () => {
       const req = new NextRequest("https://partsly.in/maintenance");
       const res = await middleware(req);
 
-      expect(res.headers.get("X-Robots-Tag")).toBe("noindex, nofollow, noarchive");
-      expect(res.headers.get("Retry-After")).toBe("86400");
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://partsly.in/");
     });
 
-    it("rewrites statutory compliance pages (/privacy, /terms, /shipping, /returns, /contact, /about) into maintenance sandbox without store shell", async () => {
-      const legalRoutes = ["/privacy", "/terms", "/shipping", "/returns", "/contact", "/about"];
+    it("permanently redirects /maintenance/subpath directly to the homepage with 301", async () => {
+      const req = new NextRequest("https://partsly.in/maintenance/details");
+      const res = await middleware(req);
 
-      for (const route of legalRoutes) {
-        const req = new NextRequest(`https://partsly.in${route}`);
-        const res = await middleware(req);
-
-        // Preserves URL (no 307 redirect) for gateway verification
-        const location = res.headers.get("location");
-        expect(location).toBeNull();
-
-        // Rewrites to maintenance sandbox with ?doc= param
-        const rewriteHeader = res.headers.get("x-middleware-rewrite");
-        expect(rewriteHeader).toContain("/maintenance?doc=" + route.replace("/", ""));
-      }
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://partsly.in/");
     });
 
-    it("allows technical assets and webhook endpoints to pass through during maintenance", async () => {
+    it("cleans legacy passkey or lock query parameters and redirects to clean URL with 301", async () => {
+      const req = new NextRequest("https://partsly.in/catalog?secret=partsly2026");
+      const res = await middleware(req);
+
+      expect(res.status).toBe(301);
+      expect(res.headers.get("location")).toBe("https://partsly.in/catalog");
+    });
+  });
+
+  describe("2. Technical System Assets & Webhook Passthrough", () => {
+    it("allows technical assets and webhook endpoints to pass through normally", async () => {
       const technicalRoutes = [
         "/_next/static/test.js",
         "/api/health",
@@ -95,66 +92,6 @@ describe("Middleware - Complete Maintenance Lockdown & Production Release Gates"
 
         const location = res.headers.get("location");
         expect(location).toBeNull();
-      }
-    });
-  });
-
-  describe("2. Public Production Store Release (MAINTENANCE_MODE = 'false')", () => {
-    beforeEach(() => {
-      (process.env as any).NODE_ENV = "production";
-      process.env.MAINTENANCE_MODE = "false"; // Explicitly opened for production release
-    });
-
-    it("opens the entire store to public incognito visitors without redirection", async () => {
-      const publicRoutes = [
-        "/",
-        "/catalog",
-        "/product/prt-007-esp32-devkit-v1-wroom-32",
-        "/pcb",
-        "/3d-printing",
-        "/cart",
-      ];
-
-      for (const route of publicRoutes) {
-        const req = new NextRequest(`https://partsly.in${route}`);
-        const res = await middleware(req);
-
-        const location = res.headers.get("location");
-        expect(location).toBeNull();
-        expect(res.headers.get("Content-Security-Policy")).toBeDefined();
-      }
-    });
-
-    it("redirects lingering /maintenance requests directly to the homepage when maintenance is OFF", async () => {
-      const req = new NextRequest("https://partsly.in/maintenance");
-      const res = await middleware(req);
-
-      expect(res.status).toBe(307);
-      expect(res.headers.get("location")).toBe("https://partsly.in/");
-    });
-
-    it("allows WhatsApp and social media scrapers to inspect homepage and product meta tags", async () => {
-      const crawlers = [
-        "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
-        "WhatsApp/2.21.14.24 I",
-        "Twitterbot/1.0",
-        "TelegramBot (like TwitterBot)",
-        "LinkedInBot/1.0",
-      ];
-
-      for (const ua of crawlers) {
-        const homeReq = new NextRequest("http://localhost:3000/", {
-          headers: { "user-agent": ua },
-        });
-        const homeRes = await middleware(homeReq);
-        // Social scraper should NOT be redirected to /maintenance
-        expect(homeRes.headers.get("location")).toBeNull();
-
-        const productReq = new NextRequest("http://localhost:3000/product/prt-007-esp32-devkit-v1-wroom-32", {
-          headers: { "user-agent": ua },
-        });
-        const productRes = await middleware(productReq);
-        expect(productRes.headers.get("location")).toBeNull();
       }
     });
   });
