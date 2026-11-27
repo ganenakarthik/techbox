@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, beforeEach } from "vitest";
 import { Pool, PoolClient } from "pg";
-import { withTenantContext, withAdminContext, __setDatabaseDriversForTesting } from "@/lib/neon";
+import { withTenantContext, withAdminContext, computeAuthSignature, __setDatabaseDriversForTesting } from "@/lib/neon";
 
 const STAGING_ADMIN_URL = process.env.DATABASE_URL || "postgresql://postgres:postgres@localhost:5432/partsly_staging_test";
 const APP_ROLE_URL = "postgresql://partsly_app:partsly_app_staging_pass_2026@localhost:5432/partsly_staging_test";
@@ -178,6 +178,7 @@ describe("Phase 6D: PostgreSQL Row Level Security & Least-Privilege Role Suite",
       // Step A: Alice starts transaction, sets context, then encounters an error & rolls back
       await rawClient.query("BEGIN;");
       await rawClient.query("SELECT set_config('app.current_user_id', $1, true);", [aliceId]);
+      await rawClient.query("SELECT set_config('app.tenant_sig', $1, true);", [computeAuthSignature(aliceId)]);
       
       const aliceRead = await rawClient.query("SELECT id FROM user_addresses");
       expect(aliceRead.rows.length).toBe(1);
@@ -193,6 +194,7 @@ describe("Phase 6D: PostgreSQL Row Level Security & Least-Privilege Role Suite",
       // Step C: Connection reused for Bob
       await rawClient.query("BEGIN;");
       await rawClient.query("SELECT set_config('app.current_user_id', $1, true);", [bobId]);
+      await rawClient.query("SELECT set_config('app.tenant_sig', $1, true);", [computeAuthSignature(bobId)]);
       const bobRead = await rawClient.query("SELECT id FROM user_addresses");
       expect(bobRead.rows.length).toBe(1);
       expect(bobRead.rows[0].id).toBe(bobAddrId);

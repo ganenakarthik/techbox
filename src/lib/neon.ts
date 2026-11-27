@@ -24,8 +24,22 @@ export function __setDatabaseDriversForTesting(drivers: { pool?: any; sql?: any 
 }
 
 /**
+ * Cryptographic internal kernel authentication secret for database RLS verification.
+ * In local/staging, defaults to fixed secure test kernel key.
+ * In cloud staging/production, provisioned via INTERNAL_AUTH_SECRET.
+ */
+const INTERNAL_KERNEL_SECRET =
+  process.env.INTERNAL_AUTH_SECRET ||
+  process.env.SESSION_SECRET ||
+  "partsly_secure_kernel_secret_2026_test_only";
+
+export function computeAuthSignature(payload: string): string {
+  return crypto.createHmac("sha256", INTERNAL_KERNEL_SECRET).update(payload).digest("hex");
+}
+
+/**
  * Executes a database operation within an explicit tenant-scoped transaction.
- * Enforces PostgreSQL Row-Level Security (RLS) by setting `app.current_user_id` locally.
+ * Enforces PostgreSQL Row-Level Security (RLS) with cryptographic signature verification.
  * Scoped strictly to the transaction (is_local = true) to prevent connection pool leakage.
  */
 export async function withTenantContext<T>(
@@ -36,9 +50,11 @@ export async function withTenantContext<T>(
     throw new Error("Cannot execute tenant context without an active PostgreSQL pool connection.");
   }
   const client = await (pool as any).connect();
+  const tenantSig = computeAuthSignature(userId);
   try {
     await client.query("BEGIN;");
     await client.query("SELECT set_config('app.current_user_id', $1, true);", [userId]);
+    await client.query("SELECT set_config('app.tenant_sig', $1, true);", [tenantSig]);
     const result = await callback(client);
     await client.query("COMMIT;");
     return result;
@@ -48,14 +64,15 @@ export async function withTenantContext<T>(
   } finally {
     // Defense-in-depth: Ensure session-level setting is wiped before returning connection to pool
     await client.query("SELECT set_config('app.current_user_id', '', false);").catch(() => {});
+    await client.query("SELECT set_config('app.tenant_sig', '', false);").catch(() => {});
     client.release();
   }
 }
 
 /**
  * Executes a database operation within an explicit server-authorized admin transaction.
- * Enforces PostgreSQL Row-Level Security (RLS) administrative bypass by setting both
- * `app.is_admin` and `app.admin_authorized` locally.
+ * Enforces PostgreSQL Row-Level Security (RLS) administrative bypass by setting cryptographic
+ * `app.admin_sig` alongside `app.is_admin` and `app.admin_authorized` locally.
  * Scoped strictly to the transaction (is_local = true) to prevent connection pool leakage.
  */
 export async function withAdminContext<T>(
@@ -65,8 +82,10 @@ export async function withAdminContext<T>(
     throw new Error("Cannot execute admin context without an active PostgreSQL pool connection.");
   }
   const client = await (pool as any).connect();
+  const adminSig = computeAuthSignature("PARTSLY_ADMIN_AUTHORIZED");
   try {
     await client.query("BEGIN;");
+    await client.query("SELECT set_config('app.admin_sig', $1, true);", [adminSig]);
     await client.query("SELECT set_config('app.is_admin', 'true', true);");
     await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
     const result = await callback(client);
@@ -76,8 +95,38 @@ export async function withAdminContext<T>(
     await client.query("ROLLBACK;").catch(() => {});
     throw err;
   } finally {
+    await client.query("SELECT set_config('app.admin_sig', '', false);").catch(() => {});
     await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
     await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
+    client.release();
+  }
+}
+
+/**
+ * Executes a database operation within an explicit server-authorized service transaction.
+ * Used for background workers, outbox dispatch, and internal system processes.
+ */
+export async function withServiceContext<T>(
+  callback: (client: any) => Promise<T>
+): Promise<T> {
+  if (!pool) {
+    throw new Error("Cannot execute service context without an active PostgreSQL pool connection.");
+  }
+  const client = await (pool as any).connect();
+  const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+  try {
+    await client.query("BEGIN;");
+    await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
+    await client.query("SELECT set_config('app.service_role', 'true', true);");
+    const result = await callback(client);
+    await client.query("COMMIT;");
+    return result;
+  } catch (err) {
+    await client.query("ROLLBACK;").catch(() => {});
+    throw err;
+  } finally {
+    await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
+    await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
     client.release();
   }
 }
@@ -4378,7 +4427,11 @@ export async function createOutboxEventInDB(params: {
 
   if (pool) {
     const client = await pool.connect();
+    const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
     try {
+      await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
+      await client.query("SELECT set_config('app.service_role', 'true', true);");
       const res = await client.query(
         `INSERT INTO outbox_events (
           id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, created_at, updated_at
@@ -4390,6 +4443,7 @@ export async function createOutboxEventInDB(params: {
         RETURNING id, event_type, idempotency_key, payload, status, attempt_count, max_attempts, next_retry_at, leased_until, last_error, created_at, updated_at, completed_at`,
         [id, params.eventType, params.idempotencyKey, JSON.stringify(params.payload), maxAttempts]
       );
+      await client.query("COMMIT;");
       if (res.rowCount && res.rowCount > 0) {
         const r = res.rows[0];
         return {
@@ -4409,8 +4463,11 @@ export async function createOutboxEventInDB(params: {
         };
       }
     } catch (err: any) {
+      await client.query("ROLLBACK;").catch(() => {});
       console.warn("Neon DB createOutboxEvent pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
   }
@@ -4437,8 +4494,10 @@ export async function claimOutboxEventsInDB(
 
   if (pool) {
     const client = await pool.connect();
+    const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
     try {
       await client.query("BEGIN");
+      await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
       await client.query("SELECT set_config('app.service_role', 'true', true);");
 
       // Claim PENDING events due for retry OR stale PROCESSING events whose lease expired
@@ -4495,6 +4554,7 @@ export async function claimOutboxEventsInDB(
       await client.query("ROLLBACK").catch(() => {});
       console.warn("Neon DB claimOutboxEvents pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
@@ -4528,8 +4588,10 @@ export async function completeOutboxEventInDB(id: string, providerMessageId?: st
 
   if (pool) {
     const client = await pool.connect();
+    const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
     try {
       await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
       await client.query("SELECT set_config('app.service_role', 'true', true);");
       const res = await client.query(
         `UPDATE outbox_events
@@ -4548,6 +4610,7 @@ export async function completeOutboxEventInDB(id: string, providerMessageId?: st
       await client.query("ROLLBACK;").catch(() => {});
       console.warn("Neon DB completeOutboxEvent pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
@@ -4578,8 +4641,10 @@ export async function failOutboxEventInDB(
 
   if (pool) {
     const client = await pool.connect();
+    const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
     try {
       await client.query("BEGIN;");
+      await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
       await client.query("SELECT set_config('app.service_role', 'true', true);");
       const inspectRes = await client.query(
         `SELECT attempt_count, max_attempts FROM outbox_events WHERE id = $1 FOR UPDATE`,
@@ -4622,6 +4687,7 @@ export async function failOutboxEventInDB(
       await client.query("ROLLBACK;").catch(() => {});
       console.warn("Neon DB failOutboxEvent pool note:", err?.message || err);
     } finally {
+      await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
@@ -4680,6 +4746,8 @@ export async function processSupportNotificationOutbox(
         const client = await (pool as any).connect();
         try {
           await client.query("BEGIN;");
+          const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+          await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
           await client.query("SELECT set_config('app.service_role', 'true', true);");
           await client.query(
             `UPDATE support_tickets
@@ -4691,6 +4759,7 @@ export async function processSupportNotificationOutbox(
         } catch (e) {
           await client.query("ROLLBACK;").catch(() => {});
         } finally {
+          await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
           await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
           client.release();
         }
@@ -4720,6 +4789,8 @@ export async function processSupportNotificationOutbox(
           const client = await (pool as any).connect();
           try {
             await client.query("BEGIN;");
+            const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+            await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
             await client.query("SELECT set_config('app.service_role', 'true', true);");
             await client.query(
               `UPDATE support_tickets
@@ -4736,7 +4807,8 @@ export async function processSupportNotificationOutbox(
           } catch (e) {
             await client.query("ROLLBACK;").catch(() => {});
           } finally {
-            await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+            await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
+          await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
             client.release();
           }
         }
@@ -4758,6 +4830,8 @@ export async function processSupportNotificationOutbox(
           const client = await (pool as any).connect();
           try {
             await client.query("BEGIN;");
+            const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+            await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
             await client.query("SELECT set_config('app.service_role', 'true', true);");
             await client.query(
               `UPDATE support_tickets
@@ -4772,7 +4846,8 @@ export async function processSupportNotificationOutbox(
           } catch (e) {
             await client.query("ROLLBACK;").catch(() => {});
           } finally {
-            await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
+            await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
+          await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
             client.release();
           }
         }
@@ -4793,6 +4868,8 @@ export async function processSupportNotificationOutbox(
         const client = await (pool as any).connect();
         try {
           await client.query("BEGIN;");
+          const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+          await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
           await client.query("SELECT set_config('app.service_role', 'true', true);");
           await client.query(
             `UPDATE support_tickets
@@ -4807,6 +4884,7 @@ export async function processSupportNotificationOutbox(
         } catch (e) {
           await client.query("ROLLBACK;").catch(() => {});
         } finally {
+          await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
           await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
           client.release();
         }
@@ -6184,6 +6262,9 @@ export async function createSupportTicketInDB(data: {
           category: ticket.category,
           message: ticket.message,
         });
+        const serviceSig = computeAuthSignature("PARTSLY_SERVICE_ROLE_AUTHORIZED");
+        await client.query("SELECT set_config('app.service_sig', $1, true);", [serviceSig]);
+        await client.query("SELECT set_config('app.service_role', 'true', true);");
         await client.query(
           `INSERT INTO outbox_events (
             id, event_type, idempotency_key, payload, status, attempt_count,
@@ -6230,6 +6311,8 @@ export async function createSupportTicketInDB(data: {
       console.warn("Neon pool ticket insertion fallback to in-memory:", err?.message);
     } finally {
       await client.query("SELECT set_config('app.idempotency_hash', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.service_sig', '', false);").catch(() => {});
+      await client.query("SELECT set_config('app.service_role', '', false);").catch(() => {});
       client.release();
     }
   } else if (process.env.NODE_ENV === "production") {
@@ -6264,6 +6347,8 @@ export async function getSupportTicketsFromDB(
     const client = await (pool as any).connect();
     try {
       await client.query("BEGIN;");
+      const adminSig = computeAuthSignature("PARTSLY_ADMIN_AUTHORIZED");
+      await client.query("SELECT set_config('app.admin_sig', $1, true);", [adminSig]);
       await client.query("SELECT set_config('app.is_admin', 'true', true);");
       await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
 
@@ -6317,6 +6402,7 @@ export async function getSupportTicketsFromDB(
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket retrieval fallback to in-memory:", err?.message);
     } finally {
+      await client.query("SELECT set_config('app.admin_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
       client.release();
@@ -6369,6 +6455,8 @@ export async function getSupportTicketByIdFromDB(idOrCode: string): Promise<DBSu
     const client = await (pool as any).connect();
     try {
       await client.query("BEGIN;");
+      const adminSig = computeAuthSignature("PARTSLY_ADMIN_AUTHORIZED");
+      await client.query("SELECT set_config('app.admin_sig', $1, true);", [adminSig]);
       await client.query("SELECT set_config('app.is_admin', 'true', true);");
       await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
 
@@ -6386,6 +6474,7 @@ export async function getSupportTicketByIdFromDB(idOrCode: string): Promise<DBSu
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket lookup fallback to in-memory:", err?.message);
     } finally {
+      await client.query("SELECT set_config('app.admin_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
       client.release();
@@ -6423,6 +6512,8 @@ export async function updateSupportTicketStatusInDB(data: {
     const client = await (pool as any).connect();
     try {
       await client.query("BEGIN;");
+      const adminSig = computeAuthSignature("PARTSLY_ADMIN_AUTHORIZED");
+      await client.query("SELECT set_config('app.admin_sig', $1, true);", [adminSig]);
       await client.query("SELECT set_config('app.is_admin', 'true', true);");
       await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
 
@@ -6461,6 +6552,7 @@ export async function updateSupportTicketStatusInDB(data: {
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Neon pool ticket update fallback to in-memory:", err?.message);
     } finally {
+      await client.query("SELECT set_config('app.admin_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
       client.release();
@@ -6499,6 +6591,8 @@ export async function retryTicketNotificationInDB(
     const client = await (pool as any).connect();
     try {
       await client.query("BEGIN;");
+      const adminSig = computeAuthSignature("PARTSLY_ADMIN_AUTHORIZED");
+      await client.query("SELECT set_config('app.admin_sig', $1, true);", [adminSig]);
       await client.query("SELECT set_config('app.is_admin', 'true', true);");
       await client.query("SELECT set_config('app.admin_authorized', 'true', true);");
 
@@ -6617,6 +6711,7 @@ export async function retryTicketNotificationInDB(
       if (process.env.NODE_ENV === "production") throw err;
       console.warn("Pool notification retry error:", err?.message);
     } finally {
+      await client.query("SELECT set_config('app.admin_sig', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.is_admin', '', false);").catch(() => {});
       await client.query("SELECT set_config('app.admin_authorized', '', false);").catch(() => {});
       client.release();
