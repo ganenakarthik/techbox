@@ -17,9 +17,9 @@ export const USER_AVATARS: UserAvatarOption[] = [
     description: "Equipped with safety goggles and lab gear, ready for electronics prototyping.",
   },
   {
-    id: "robot-rex",
-    name: "Rex Bot",
-    role: "AI Co-Pilot",
+    id: "robot-assistant",
+    name: "Robo Assistant",
+    role: "Automation Bot",
     src: "/avatars/avatar-robot-rex.jpg",
     badge: "Popular",
     description: "The Partsly robotics assistant with glowing cyan visor and ceramic armor.",

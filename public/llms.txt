@@ -1,57 +1,23 @@
 # Partsly
 
-> Partsly (operated by Partsly Technologies) is an engineering hardware procurement desk and rapid prototyping lab headquartered in Hyderabad, India. The desk supplies 100% verified, authentic microcontrollers, sensors, custom 2 to 4-layer PCB fabrication, precision 3D printing, and automated BOM sourcing for hardware engineers and builders.
+> Partsly is an electronic components store and hardware prototyping platform based in Hyderabad, India. Genuine microcontrollers, sensors, passive components, BOM sourcing, and prototyping tools for engineers and makers.
 
-## Core Capabilities & Services
+Partsly provides verified genuine silicon, express shipping across India with GST invoices, and prototyping estimators for hardware projects.
 
-### 1. Electronic Components Catalog
-- **Authenticity**: 100% genuine silicon direct from authorized manufacturers (Espressif, Raspberry Pi, Arduino, STMicroelectronics, Texas Instruments). No clones or counterfeit chips.
-- **Stock & Inventory**: Over 228 active SKUs stored in ESD-safe packaging at the central Hyderabad lab.
-- **SLA**: Orders placed before 4:00 PM IST qualify for same-day dispatch (Mon–Sat).
-- **Catalog URL**: https://partsly.in/catalog
+## Core Services
 
-### 2. Turnkey Custom PCB Fabrication
-- **Layer Counts**: 2-Layer and 4-Layer FR-4 boards.
-- **Tolerances & Design Rules**: Minimum trace width and spacing 5mil / 5mil (0.127mm); minimum drill hole 0.25mm.
-- **Finishes**: Lead-Free HASL, Leaded HASL, and Electroless Nickel Immersion Gold (ENIG).
-- **Turnaround**: 48 to 72-hour rapid fabrication and dispatch with 100% flying-probe electrical test.
-- **Instant DRC Desk**: Automated client-side Gerber file inspection report before order placement.
-- **PCB URL**: https://partsly.in/pcb
+- [Electronic Components Catalog](https://partsly.in/catalog): 228+ verified electronic components, development boards (ESP32, Raspberry Pi, Arduino, STM32), sensors, ICs, and power modules with same-day dispatch from Hyderabad.
+- [BOM Excel Sourcing Desk](https://partsly.in/sourcing): Automated Bill of Materials spreadsheet upload (.xlsx, .csv) with instant MPN matching and bulk quote generation.
+- [Hardware Build Studio](https://partsly.in/build): Interactive hardware project configurator and component compatibility checker.
+- [Custom PCB Fabrication Preview](https://partsly.in/pcb): 1 to 6-layer FR-4 custom PCB prototyping estimator and Gerber preview with Early Access waitlist.
+- [3D Printing Enclosure Preview](https://partsly.in/3d-printing): FDM and SLA custom enclosure volume and material cost estimator with Early Access waitlist.
 
-### 3. On-Demand 3D Printing Desk
-- **Technologies**: High-detail FDM and SLA resin 3D printing.
-- **Materials**: PLA+ (prototyping), PETG (functional enclosures), ABS (heat-resistant), Tough Resin (high-precision mechanical brackets).
-- **Resolution**: 0.1mm dimensional accuracy with 0.12mm to 0.28mm layer heights.
-- **Turnaround**: 24 to 48-hour print farm dispatch.
-- **Slicing URL**: https://partsly.in/3d-printing
+## Help & Documentation
 
-### 4. Bill of Materials (BOM) Excel Procurement Desk
-- **Functionality**: Upload standard engineering BOM spreadsheets (.xlsx, .csv).
-- **Matching Engine**: Automated MPN and package-level component matching with drop-in compatible second-source alternatives.
-- **Price Lock**: 7-day RFQ price-lock guarantee for university grants and hardware startups.
-- **Sourcing URL**: https://partsly.in/sourcing
-
-### 5. Hardware Build Studio
-- **Turnkey Assembly**: Configure complete embedded systems with firmware pre-flashing and customized 3D enclosures.
-- **Studio URL**: https://partsly.in/build
-
-## Logistics & Hyderabad Dispatch
-- **Fulfillment Center**: Hyderabad, Telangana, India
-- **Dispatch Cutoff**: 2:00 PM IST (Mon–Sat)
-- **Courier Partners**: Blue Dart, Delhivery, DTDC, India Post Speed Post.
-- **Courier Transit Times**:
-  - Metro Tier (Bengaluru, Mumbai, Delhi-NCR, Chennai, Hyderabad, Pune, Kolkata): 24–48 hours (1–2 business days).
-  - Rest of India: 2–4 business days.
-- **Packaging**: Moisture-sealed anti-static ESD shielding on all ICs and boards.
-- **Shipping Rates**: Standard ₹49 across Hyderabad; FREE shipping on orders above ₹999.
-- **Order Tracking**: https://partsly.in/orders
-
-## Payment & Invoicing
-- **Payment Methods**: Razorpay Gateway (UPI: Google Pay, PhonePe, Paytm, CRED; Debit & Credit Cards: Visa, Mastercard, RuPay; NetBanking).
-- **Tax Invoices**: GST-compliant tax invoices with HSN codes, SAC codes, and corporate GSTIN available for input tax credit (ITC) and university grant reimbursements.
-
-## Verified Contacts
-- **Support Email**: support@partsly.in
-- **Orders Email**: orders@partsly.in
-- **Support Intake**: Online inquiries reviewed during standard business days
-- **Official Website**: https://partsly.in
+- [Order Tracking & Dashboard](https://partsly.in/orders): Live tracking for dispatched orders with tracking numbers.
+- [Shipping Policy](https://partsly.in/shipping): Dispatch schedules, delivery timeframes (24-48 hours metro, 2-4 days rest of India), and packaging standards.
+- [Return & Replacement Policy](https://partsly.in/returns): DOA replacement policy, transit damage protection, and hassle-free returns.
+- [Terms & Conditions](https://partsly.in/terms): Service terms, pricing guidelines, and GST billing details.
+- [Privacy Policy](https://partsly.in/privacy): Privacy guidelines and data protection practices.
+- [About Partsly](https://partsly.in/about): Mission, Hyderabad dispatch hub, authentic sourcing partnerships, and engineering focus.
+- [Frequently Asked Questions](https://partsly.in/faq): Common inquiries regarding GST invoices, component authenticity, shipping, and ordering.

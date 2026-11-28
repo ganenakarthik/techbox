@@ -47,6 +47,8 @@ export function UserAvatar({
           height={sizeConfig.px}
           onError={() => setImageFailed(true)}
           className="w-full h-full object-cover rounded-full transition-all duration-300 group-hover:scale-105 block"
+          loading="lazy"
+          decoding="async"
         />
       ) : (
         <div className={`w-full h-full flex items-center justify-center font-heading font-black text-white bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] ${sizeConfig.text}`}>

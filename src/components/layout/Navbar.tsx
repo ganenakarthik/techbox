@@ -698,6 +698,8 @@ export const Navbar: React.FC = () => {
                     className="w-full h-full object-cover block"
                     width={25}
                     height={25}
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
               </button>

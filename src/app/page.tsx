@@ -384,6 +384,7 @@ export default function HomePage() {
 
             {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Tappable Category Cards with "Browse >" Arrow) */}
             <div className="lg:col-span-5 relative z-10 w-full min-w-0">
+              <h2 className="sr-only">Featured Prototyping Pillars</h2>
               <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full min-w-0">
                 {/* Pillar 1: Development Boards & MCUs ("28+ Platforms" Category Card) */}
                 <Link
@@ -555,7 +556,7 @@ export default function HomePage() {
                 className="group relative flex flex-col justify-between rounded-[22px] bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 p-3 sm:p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] category-card-lift text-left cursor-pointer active:scale-[0.98]"
               >
                 {/* Top-Right subtle diagonal arrow */}
-                <div className="absolute top-2.5 right-2.5 text-[#A3A3A3] group-hover:text-[#FF6A00] transition-colors">
+                <div className="absolute top-2.5 right-2.5 text-[#525252] group-hover:text-[#FF6A00] transition-colors">
                   <ArrowUpRight className="w-3.5 h-3.5" />
                 </div>
 
@@ -923,7 +924,7 @@ export default function HomePage() {
       <section className="py-6 bg-white border-b border-[#171717]/8 select-none">
         <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <span className="text-[10px] font-heading font-extrabold uppercase tracking-widest text-[#737373]">
+            <span className="text-[10px] font-heading font-extrabold uppercase tracking-widest text-[#404040]">
               Authorized Distribution &amp; Genuine Ecosystems:
             </span>
             <div className="flex items-center gap-4 sm:gap-8 flex-wrap text-xs font-heading font-black text-[#171717]">
@@ -1015,7 +1016,7 @@ export default function HomePage() {
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
                   Express Hyderabad
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">Sub-48hr dispatch</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">Sub-48hr dispatch</div>
               </div>
             </div>
 
@@ -1027,7 +1028,7 @@ export default function HomePage() {
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
                   Quality Tested
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">Factory verified lots</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">Factory verified lots</div>
               </div>
             </div>
 
@@ -1039,7 +1040,7 @@ export default function HomePage() {
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
                   GST Tax Invoices
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">Lab reimbursement</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">Lab reimbursement</div>
               </div>
             </div>
 
@@ -1051,7 +1052,7 @@ export default function HomePage() {
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
                   Replacement Guarantee
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#737373] truncate">DOA &amp; transit warranty</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">DOA &amp; transit warranty</div>
               </div>
             </div>
           </div>
