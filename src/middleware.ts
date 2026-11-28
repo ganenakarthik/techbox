@@ -132,6 +132,7 @@ export async function middleware(req: NextRequest) {
     pathname === "/products/" ||
     pathname === "/shop" ||
     pathname === "/shop/" ||
+    pathname.startsWith("/shop/") ||
     pathname === "/store" ||
     pathname === "/store/" ||
     pathname === "/categories" ||
@@ -140,6 +141,9 @@ export async function middleware(req: NextRequest) {
     pathname === "/category/"
   ) {
     return applyCsp(NextResponse.redirect(new URL("/catalog", req.url), 301));
+  }
+  if (pathname.startsWith("/projects/")) {
+    return applyCsp(NextResponse.redirect(new URL("/projects", req.url), 301));
   }
   if (pathname === "/cancellation" || pathname === "/cancellation/") {
     return applyCsp(NextResponse.redirect(new URL("/returns", req.url), 301));
@@ -152,6 +156,12 @@ export async function middleware(req: NextRequest) {
   }
   if (pathname === "/account/orders" || pathname === "/account/orders/") {
     return applyCsp(NextResponse.redirect(new URL("/orders", req.url), 301));
+  }
+  if (
+    pathname === "/products/towerpro-sg90-micro-servo-motor-9g" ||
+    pathname === "/products/towerpro-sg90-micro-servo-motor-9g/"
+  ) {
+    return applyCsp(NextResponse.redirect(new URL("/product/prt-082-sg90-micro-servo", req.url), 301));
   }
   if (pathname.startsWith("/products/") && !/\.(jpg|jpeg|png|webp|avif|svg|gif)$/i.test(pathname)) {
     const slug = pathname.replace(/^\/products\//, "");
