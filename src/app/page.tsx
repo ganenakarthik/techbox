@@ -458,18 +458,18 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-amber-50 border border-amber-200 text-[9px] sm:text-[10px] font-sans font-bold text-amber-800 truncate">
-                      Coming Soon
+                    <span className="px-2 py-0.5 rounded-[16px] bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-sans font-bold text-emerald-800 truncate">
+                      Active
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
-                      <span>Preview</span>
+                      <span>Fabricate</span>
                       <span className="font-mono text-xs">&gt;</span>
                     </span>
                   </div>
                   <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
                     <Image
                       src="/products/pcb-fab-studio.jpg"
-                      alt="Custom PCB Prototyping Estimator"
+                      alt="Custom PCB Fabrication"
                       width={110}
                       height={90}
                       className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
@@ -480,7 +480,7 @@ export default function HomePage() {
                       Custom PCB Fab
                     </h3>
                     <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
-                      1–6 Layers &bull; Estimator
+                      1–6 Layers &bull; 100% E-Test
                     </p>
                   </div>
                 </Link>
@@ -491,11 +491,11 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-amber-50 border border-amber-200 text-[9px] sm:text-[10px] font-sans font-bold text-amber-800 truncate">
-                      Coming Soon
+                    <span className="px-2 py-0.5 rounded-[16px] bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-sans font-bold text-emerald-800 truncate">
+                      Active
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
-                      <span>Preview</span>
+                      <span>Order</span>
                       <span className="font-mono text-xs">&gt;</span>
                     </span>
                   </div>
@@ -622,19 +622,19 @@ export default function HomePage() {
                 <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
                   <Layers className="w-5 h-5" />
                 </div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-heading font-extrabold border border-amber-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  <span>Coming Soon &bull; Pilot Estimator</span>
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-heading font-extrabold border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Active Production &bull; 100% E-Test</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  Custom PCB Estimator
+                  Custom PCB Fabrication
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Interactive Gerber DRC check, 1-6 layer stackups, surface finishes, and budget cost estimator for prototyping teams.
+                  Automated Gerber DRC check, 1-6 layer FR-4 stackups, HASL/ENIG finishes, and direct online ordering with express dispatch.
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Open PCB Estimator</span>
+                <span>Configure &amp; Order PCB</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -648,19 +648,19 @@ export default function HomePage() {
                 <div className="w-11 h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 group-hover:scale-110 transition-transform">
                   <Box className="w-5 h-5" />
                 </div>
-                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 text-[10px] font-heading font-extrabold border border-amber-200">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                  <span>Coming Soon &bull; Pilot Estimator</span>
+                <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-heading font-extrabold border border-emerald-200">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>Active Production &bull; FDM &amp; Resin</span>
                 </div>
                 <h3 className="font-heading text-base font-black text-[#171717] group-hover:text-[#FF6A00] transition-colors">
-                  3D Printing Estimator
+                  3D Printing On-Demand
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed font-sans">
-                  Automated browser STL slicer with volume calculation. Tough PLA+, PETG, and Resin enclosure budgeting for your boards.
+                  Automated browser STL slicer with volume calculation. Tough PLA+, PETG, and SLA Resin custom project enclosures with direct checkout.
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Open 3D Estimator</span>
+                <span>Upload &amp; Order 3D Print</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -819,11 +819,11 @@ export default function HomePage() {
                   href="/pcb"
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Open PCB Estimator</span>
+                  <span>Configure &amp; Order PCB</span>
                   <Upload className="w-4 h-4" />
                 </Link>
                 <span className="text-[11px] font-heading text-[#737373] font-medium">
-                  Interactive budget estimator &bull; Pilot program
+                  Automated DRC check &bull; 100% Flying probe E-test included
                 </span>
               </div>
             </div>

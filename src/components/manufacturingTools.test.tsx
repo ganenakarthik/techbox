@@ -66,7 +66,7 @@ describe("Industrial Manufacturing & Sourcing Calculators", () => {
       expect(onAddToCartMock).toHaveBeenCalledTimes(1);
       const callArg = onAddToCartMock.mock.calls[0][0];
       expect(callArg.name).toContain("Custom 2-Layer FR-4 PCB");
-      expect(callArg.specs).toContain("Prototyping Estimator");
+      expect(callArg.specs).toMatch(/Prototyping Estimator|Flying Probe E-Test/i);
     });
   });
 

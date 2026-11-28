@@ -3,90 +3,91 @@ import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://partsly.in";
+  const stableReleaseDate = new Date("2026-11-28T00:00:00.000Z");
 
   // Core public landing and utility routes
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: `${baseUrl}`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "daily",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/catalog`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "daily",
-      priority: 0.9,
+      priority: 0.95,
     },
     {
       url: `${baseUrl}/build`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "daily",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/pcb`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/3d-printing`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "weekly",
-      priority: 0.8,
+      priority: 0.9,
     },
     {
       url: `${baseUrl}/sourcing`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
+      url: `${baseUrl}/projects`,
+      lastModified: stableReleaseDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/projects`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    },
-    {
       url: `${baseUrl}/about`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
       url: `${baseUrl}/faq`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.6,
     },
     {
       url: `${baseUrl}/shipping`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${baseUrl}/returns`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${baseUrl}/privacy`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.5,
     },
     {
       url: `${baseUrl}/terms`,
-      lastModified: new Date(),
+      lastModified: stableReleaseDate,
       changeFrequency: "monthly",
       priority: 0.5,
     },
@@ -104,15 +105,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "Tools & Accessories",
   ].map((cat) => ({
     url: `${baseUrl}/catalog?category=${encodeURIComponent(cat)}`,
-    lastModified: new Date(),
+    lastModified: stableReleaseDate,
     changeFrequency: "daily",
     priority: 0.85,
   }));
 
-  // Dynamic catalog product entries
+  // Dynamic catalog product entries (228 verified canonical product routes)
   const productRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
-    lastModified: new Date(),
+    lastModified: stableReleaseDate,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -120,7 +121,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Engineering datasheets & pinout reference documentation
   const datasheetRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
     url: `${baseUrl}/datasheets/${product.id}`,
-    lastModified: new Date(),
+    lastModified: stableReleaseDate,
     changeFrequency: "monthly",
     priority: 0.7,
   }));

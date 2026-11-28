@@ -3,71 +3,87 @@
 import React from "react";
 import Link from "next/link";
 import { Print3DCalculator } from "@/components/Print3DCalculator";
-import { Clock, Box, ShieldCheck, ArrowRight } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { Box, ShieldCheck, Truck, Layers, Wrench } from "lucide-react";
 
 export default function Print3DPage() {
+  const { addToCart } = useCart();
+
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-8">
         <div className="border-b border-[#171717]/8 pb-6 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-10 -right-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#FF6A00]/10 via-[#FF8A24]/5 to-transparent blur-[80px]" />
-          <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full border border-amber-300/60 mb-2">
-            Development Preview &bull; Pilot Program
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 inline-block px-3 py-1 rounded-full border border-emerald-300/60">
+              Active Production &bull; FDM &amp; SLA Precision Resin
+            </p>
+            <span className="text-xs text-[#737373] font-sans font-medium">Standard 2–3 Business Day Dispatch</span>
+          </div>
           <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#171717]">
-            3D Printing Volume &amp; Cost Estimator
+            Precision 3D Printing &amp; Rapid Prototyping
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#525252] max-w-2xl font-sans leading-relaxed">
-            Upload .STL, .STEP, or .3MF models for automated geometry volume slicing, infill density analysis, and rapid prototyping budget estimates. Commercial 3D printing lines are currently in pilot development.
+            Industrial on-demand 3D printing for project enclosures, brackets, robotics mechanisms, and custom fixtures. Upload .STL, .STEP, or .3MF models for automated geometry volume slicing, instant pricing, and direct checkout.
           </p>
         </div>
 
-        <Print3DCalculator />
+        <Print3DCalculator onAddToCart={addToCart} />
 
-        {/* Development Status & Pilot Information */}
-        <div className="rounded-3xl border border-amber-200/70 bg-amber-50/40 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 border-b border-amber-200/60 pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-amber-700" />
+        {/* Manufacturing Standards & Turnaround Information */}
+        <div className="rounded-3xl border border-emerald-200/70 bg-emerald-50/30 p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-3 border-b border-emerald-200/60 pb-4">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5 text-emerald-700" />
             </div>
             <div>
               <h2 className="text-lg font-heading font-extrabold text-[#171717]">
-                3D Printing Pilot Availability
+                Additive Manufacturing Specifications &amp; Quality
               </h2>
               <p className="text-xs text-[#737373] font-sans">
-                On-demand additive manufacturing lines are in pilot setup and calibration.
+                Calibrated industrial printers with dimensional inspection and clean deburring on all functional prototypes.
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-[#525252] font-sans">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-[#525252] font-sans">
             <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
                 <Box className="w-4 h-4 text-[#FF6A00]" />
-                <span>Browser Slicing Telemetry</span>
+                <span>Automated Slicing Telemetry</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                Our client-side STL geometry parser measures volume, bounding dimensions, and estimated filament weight to help engineers estimate enclosure fabrication costs accurately.
+                Our client-side STL geometry parser measures exact 3D volume, bounding box dimensions, and calculated filament weight for transparent instant pricing.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
-                <Clock className="w-4 h-4 text-amber-600" />
-                <span>Pilot Queue Registration</span>
+                <Layers className="w-4 h-4 text-[#2563EB]" />
+                <span>Materials &amp; Resin Tolerances</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                Commercial online checkout for custom 3D prints is not active. Register for early access to be notified when on-demand print queue slots become available.
+                High-strength Tough PLA+, heat-resistant PETG, and ultra-high-resolution SLA resin with ±0.1mm dimensional accuracy for snug PCB board fits.
+              </p>
+            </div>
+
+            <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
+              <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
+                <Wrench className="w-4 h-4 text-emerald-600" />
+                <span>Brass Threaded Inserts</span>
+              </div>
+              <p className="leading-relaxed text-[11px] text-[#737373]">
+                Optional M2/M3 brass threaded heat-set inserts pre-installed into bolt bosses so enclosures can be assembled and serviced repeatedly without stripping threads.
               </p>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-2 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-[#737373]">
-              Need custom mechanical parts or project enclosures?
+              Need custom CNC machining, silicone molding, or high-volume batch production?
             </span>
             <Link href="/contact" className="text-[#FF6A00] font-heading font-bold hover:underline flex items-center gap-1">
-              <span>Contact Hardware Engineering Desk &rarr;</span>
+              <span>Contact Prototyping Engineers &rarr;</span>
             </Link>
           </div>
         </div>

@@ -3,40 +3,46 @@
 import React from "react";
 import Link from "next/link";
 import { PCBQuoteCalculator } from "@/components/PCBQuoteCalculator";
-import { Clock, Layers, Cpu, ShieldCheck } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { Layers, Cpu, ShieldCheck, Zap, Truck, CheckCircle2 } from "lucide-react";
 
 export default function PCBPage() {
+  const { addToCart } = useCart();
+
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen pt-6 pb-mobile-dock md:py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-10">
         {/* Refined Header */}
         <div className="border-b border-[#171717]/8 pb-6 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-10 -right-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#FF6A00]/10 via-[#FF8A24]/5 to-transparent blur-[80px]" />
-          <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-amber-700 bg-amber-100 inline-block px-3 py-1 rounded-full border border-amber-300/60 mb-2">
-            Development Preview &bull; Pilot Program
-          </p>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 inline-block px-3 py-1 rounded-full border border-emerald-300/60">
+              Active Production &bull; 100% E-Test Included
+            </p>
+            <span className="text-xs text-[#737373] font-sans font-medium">Standard 4–6 Business Day Dispatch</span>
+          </div>
           <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#171717]">
-            Custom PCB Fabrication Estimator
+            Custom PCB Fabrication &amp; Prototyping
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#525252] max-w-2xl font-sans leading-relaxed">
-            Interactive circuit board specification and cost calculator for engineering prototyping budgets. Fabrication services are currently in pilot development; submit your specs to request early access and trial batch updates.
+            Industrial circuit board fabrication for hardware engineering teams and makers. Upload your Gerber archive for automated DRC pre-flight verification, instant transparent pricing, and direct online ordering.
           </p>
         </div>
 
-        <PCBQuoteCalculator />
+        <PCBQuoteCalculator onAddToCart={addToCart} />
 
-        {/* Development Status & Pilot Information */}
-        <div className="rounded-3xl border border-amber-200/70 bg-amber-50/40 p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-3 border-b border-amber-200/60 pb-4">
-            <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
-              <Clock className="w-5 h-5 text-amber-700" />
+        {/* Manufacturing Standards & Turnaround Information */}
+        <div className="rounded-3xl border border-emerald-200/70 bg-emerald-50/30 p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-3 border-b border-emerald-200/60 pb-4">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5 text-emerald-700" />
             </div>
             <div>
               <h2 className="text-lg font-heading font-extrabold text-[#171717]">
-                Pilot Program Status &amp; Fabrication Availability
+                Industrial Manufacturing Standards &amp; Quality Assurances
               </h2>
               <p className="text-xs text-[#737373] font-sans">
-                Partsly custom PCB manufacturing lines are currently in pilot setup and development.
+                Every board produced through Partsly undergoes automated optical inspection (AOI) and flying-probe electrical continuity testing.
               </p>
             </div>
           </div>
@@ -45,40 +51,40 @@ export default function PCBPage() {
             <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
                 <Layers className="w-4 h-4 text-[#2563EB]" />
-                <span>Engineering Estimator</span>
+                <span>1–6 Layer FR-4 Stackups</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                The dimensions, layer stackups, and pricing generated on this page reflect planned pilot manufacturing targets to assist hardware teams with prototyping budget estimates.
+                Standard TG150 FR-4 glass-epoxy dielectric with balanced symmetrical copper layers (1oz/2oz). HASL lead-free or ENIG gold surface finishes for fine-pitch SMT assembly.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
                 <Cpu className="w-4 h-4 text-[#FF6A00]" />
-                <span>Gerber Pre-Flight DRC</span>
+                <span>Automated Gerber Pre-Flight DRC</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                Our client-side Gerber archive inspector checks standard file formats, trace resolution parameters, and layer counts to prepare designs for future fabrication runs.
+                Our client-side and server-side DRC engine checks minimum 5 mil trace width/spacing, drill hole coordinates (.DRL), and boundary outlines before dispatching to fabrication.
               </p>
             </div>
 
             <div className="bg-white p-5 rounded-2xl border border-[#171717]/8 space-y-2">
               <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717]">
-                <Clock className="w-4 h-4 text-amber-600" />
-                <span>Pilot Access Queue</span>
+                <Truck className="w-4 h-4 text-emerald-600" />
+                <span>Vacuum Sealed Dispatch</span>
               </div>
               <p className="leading-relaxed text-[11px] text-[#737373]">
-                Live commercial checkout for custom PCB orders is not active. Engineers and teams may register for early access to receive trial fabrication batch slots as lines open.
+                Boards are vacuum moisture-barrier sealed with desiccant and anti-static padding. Tracked express courier delivery across 19,000+ Indian postal pincodes.
               </p>
             </div>
           </div>
 
-          <div className="pt-2 border-t border-amber-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="pt-2 border-t border-emerald-200/60 flex flex-wrap items-center justify-between gap-3 text-xs">
             <span className="text-[#737373]">
-              Have questions about component procurement or pilot timing?
+              Need high-volume turnkey assembly (PCBA) or custom panelization?
             </span>
             <Link href="/contact" className="text-[#FF6A00] font-heading font-bold hover:underline flex items-center gap-1">
-              <span>Contact Hardware Engineering Desk &rarr;</span>
+              <span>Contact SMT Assembly Desk &rarr;</span>
             </Link>
           </div>
         </div>

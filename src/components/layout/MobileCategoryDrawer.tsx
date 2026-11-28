@@ -133,15 +133,15 @@ const LAB_SERVICES: LabItem[] = [
   {
     name: "Custom PCB Fabrication",
     href: "/pcb",
-    desc: "Interactive DRC check & cost estimator",
-    badge: "Coming Soon",
+    desc: "Gerber DRC & fast-turn fabrication",
+    badge: "Active",
     icon: Layers,
   },
   {
     name: "Rapid 3D Printing",
     href: "/3d-printing",
-    desc: "Automated STL slicing & volume quote",
-    badge: "Coming Soon",
+    desc: "STL slicing, FDM & SLA precision resin",
+    badge: "Active",
     icon: Box,
   },
   {

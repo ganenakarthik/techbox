@@ -442,8 +442,8 @@ export const Navbar: React.FC = () => {
                       <div className="space-y-0.5">
                         {[
                           { label: "Partsly Build Studio", href: "/build", desc: "Turnkey project builder & BOM", icon: "precision_manufacturing", badge: "Studio" },
-                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Interactive cost & spec estimator", icon: "layers", badge: "Coming Soon" },
-                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "STL volume & price estimator", icon: "view_in_ar", badge: "Coming Soon" },
+                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Gerber DRC & instant fabrication", icon: "layers", badge: "Instant Fab" },
+                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "STL volume & precision resin", icon: "view_in_ar", badge: "Rapid 3D" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
                           { label: "Hardware Project Recipes", href: "/projects", desc: "Pinouts & circuit guides", icon: "auto_awesome", badge: "Guides" },
                         ].map((lab) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
 import { parseStlModel } from "@/lib/stlParser";
 import { EarlyAccessModal } from "@/components/EarlyAccessModal";
@@ -245,25 +246,24 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
         uploadFileName: uploadFileName || undefined,
       });
     }
-    setIsEarlyAccessModalOpen(true);
     setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 2500);
+    setTimeout(() => setIsAdded(false), 4000);
   };
 
   return (
     <div className="space-y-6 sm:space-y-8 font-sans">
-      {/* Pilot Program Notice Banner */}
-      <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-        <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+      {/* Additive Manufacturing Quality Guarantee Banner */}
+      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full border border-amber-300">
-              Development Preview &bull; Pilot Program
+            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-emerald-900 bg-emerald-200/70 px-2.5 py-0.5 rounded-full border border-emerald-300">
+              Calibrated Precision &bull; FDM &amp; SLA Resin
             </span>
-            <span className="text-xs text-amber-800 font-semibold">Print Queue In Calibration</span>
+            <span className="text-xs text-emerald-800 font-semibold">Standard 2–3 Day Turnaround</span>
           </div>
-          <p className="text-xs text-amber-900/80 leading-relaxed font-sans">
-            Additive manufacturing lines are currently in pilot development. This engineering tool measures 3D geometry volume and generates instant prototyping budget estimates. Commercial orders are not active yet; register below to join the early access pilot.
+          <p className="text-xs text-emerald-900/80 leading-relaxed font-sans">
+            Automated geometry volume measurement, high-density infill, and optional threaded brass heat-set inserts. Functional project enclosures and mechanical prototypes with direct cart checkout.
           </p>
         </div>
       </div>
@@ -553,19 +553,39 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
           </div>
         </div>
 
-        {/* Action Button & Trust Guarantee */}
+        {/* Action Button & Direct Cart Ordering */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
-            <span>Development Preview &bull; Volume Estimator &bull; Early Access Pilot</span>
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Active Production &bull; Slicing Telemetry &bull; Post-Processed &amp; Deburred</span>
           </div>
-          <button
-            onClick={handleAddToCart}
-            className="btn-electric-sweep rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center gap-2"
-          >
-            <Clock className="w-4 h-4" />
-            <span>{isAdded ? "✓ Early Access Requested" : `Request Early Access (₹${totalPrice.toLocaleString("en-IN")})`}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            {isAdded && (
+              <Link
+                href="/cart"
+                className="w-full sm:w-auto min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-xs sm:text-sm font-heading font-extrabold text-white shadow-xs transition-all flex items-center justify-center gap-2"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                <span>View Cart &amp; Checkout &rarr;</span>
+              </Link>
+            )}
+            <button
+              onClick={handleAddToCart}
+              className="w-full sm:w-auto btn-electric-sweep min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs sm:text-sm font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+            >
+              {isAdded ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4 text-white" />
+                  <span>Added to Cart! (₹{totalPrice.toLocaleString("en-IN")})</span>
+                </>
+              ) : (
+                <>
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Add 3D Print Job to Cart (₹{totalPrice.toLocaleString("en-IN")})</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -623,18 +643,28 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
 
         <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 shadow-2xs space-y-3">
           <div className="flex items-center gap-2 font-heading font-bold text-sm text-[#171717] border-b border-[#171717]/8 pb-2">
-            <Clock className="w-4 h-4 text-amber-600" />
-            <span>Pilot Program &amp; Calibration Standards</span>
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span>Industrial Printing Standards &amp; Quality Control</span>
           </div>
           <div className="space-y-2 text-xs text-[#525252]">
             <p className="text-[11px] leading-relaxed">
-              On-demand additive manufacturing lines are in pilot setup. The telemetry and volume estimates above are designed to assist hardware engineers with physical enclosure planning.
+              Every prototype is printed using calibrated dual-gear direct extruders or high-resolution monochromatic SLA LCDs, followed by ultrasonic alcohol wash and UV curing:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-[11px] text-[#737373]">
-              <li><strong className="text-[#171717]">CAD Standards:</strong> Full support for standard binary/ASCII STL files, watertight stereolithography meshes, and clean non-manifold geometry.</li>
-              <li><strong className="text-[#171717]">Infill Calibration:</strong> Standard infills (15%–40%) provide optimal strength-to-weight balance for electronics housings and prototype fixtures.</li>
-              <li><strong className="text-[#171717]">Commercial Availability:</strong> Register for the early access pilot above to receive notification when on-demand print runs begin.</li>
+              <li><strong className="text-[#171717]">CAD Standards:</strong> Native support for binary/ASCII STL files, watertight stereolithography meshes, and manifold boundary geometry.</li>
+              <li><strong className="text-[#171717]">Infill Calibration:</strong> Gyroid or cubic infills (20%–100%) deliver high isotropic mechanical strength for electronics enclosures and brackets.</li>
+              <li><strong className="text-[#171717]">Post-Processing:</strong> Clean manual support removal, brim deburring, and optional M2/M3 brass heat-set threaded inserts included.</li>
             </ul>
+          </div>
+          <div className="pt-2 border-t border-[#171717]/8 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-[#737373]">Need 50+ units batch production or custom SLS nylon?</span>
+            <button
+              type="button"
+              onClick={() => setIsEarlyAccessModalOpen(true)}
+              className="text-[#FF6A00] font-heading font-bold hover:underline cursor-pointer"
+            >
+              Request High-Volume RFQ &rarr;
+            </button>
           </div>
         </div>
       </div>
