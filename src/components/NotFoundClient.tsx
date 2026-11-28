@@ -43,14 +43,14 @@ export function NotFoundClient() {
     },
     {
       title: "Custom PCB Fabrication",
-      desc: "Instant Gerber CAM quotes, multi-layer stackups, 48–72h turnaround.",
+      desc: "Instant Gerber CAM preview, multi-layer stackups & pilot budget estimator.",
       href: "/pcb",
       icon: Layers,
       color: "text-emerald-600 bg-emerald-50 border-emerald-200/60",
     },
     {
       title: "3D Printing Prototyping",
-      desc: "Upload STL/STEP files for instant slicer telemetry and resin/FDM prints.",
+      desc: "Upload STL/STEP files for instant slicer telemetry and pilot prototyping estimates.",
       href: "/3d-printing",
       icon: Box,
       color: "text-blue-600 bg-blue-50 border-blue-200/60",
