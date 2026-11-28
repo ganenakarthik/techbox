@@ -35,7 +35,7 @@ const catalogJsonLd = {
   "mainEntity": {
     "@type": "ItemList",
     "numberOfItems": COMPONENTS_CATALOG.length,
-    "itemListElement": COMPONENTS_CATALOG.slice(0, 25).map((p, idx) => ({
+    "itemListElement": COMPONENTS_CATALOG.map((p, idx) => ({
       "@type": "ListItem",
       "position": idx + 1,
       "url": `https://partsly.in/product/${p.id}`,

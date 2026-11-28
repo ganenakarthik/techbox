@@ -35,6 +35,7 @@ describe("Production SEO & Crawl Indexing Audit Suite", () => {
     expect(allow).toContain("/");
     expect(allow).toContain("/catalog");
     expect(allow).toContain("/product/*");
+    expect(allow).toContain("/datasheets/*");
   });
 
   it("generates comprehensive sitemap with all 228 catalog SKUs, category hubs, and zero private session routes", () => {
@@ -59,9 +60,10 @@ describe("Production SEO & Crawl Indexing Audit Suite", () => {
     expect(urls).toContain("https://partsly.in/catalog?category=Development%20Boards");
     expect(urls).toContain("https://partsly.in/catalog?category=Sensors");
 
-    // All 228 dynamic catalog items must be indexed
-    expect(urls.length).toBeGreaterThanOrEqual(COMPONENTS_CATALOG.length + 15);
+    // All 228 dynamic catalog items and datasheets must be indexed
+    expect(urls.length).toBeGreaterThanOrEqual(COMPONENTS_CATALOG.length * 2 + 15);
     expect(urls).toContain("https://partsly.in/product/prt-007-esp32-devkit-v1-wroom-32");
+    expect(urls).toContain("https://partsly.in/datasheets/prt-007-esp32-devkit-v1-wroom-32");
   });
 
   it("verifies product catalog items have valid SEO metadata and rich snippet properties", () => {

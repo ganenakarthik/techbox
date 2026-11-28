@@ -117,5 +117,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes];
+  // Engineering datasheets & pinout reference documentation
+  const datasheetRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
+    url: `${baseUrl}/datasheets/${product.id}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...datasheetRoutes];
 }

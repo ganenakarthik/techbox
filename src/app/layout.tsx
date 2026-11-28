@@ -42,6 +42,17 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://partsly.in",
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   title: "Partsly — All Electronic Components In One Place",
   description: "228+ genuine parts. Express shipping across India. GST bill.",
   openGraph: {
