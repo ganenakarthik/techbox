@@ -208,49 +208,6 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. REX MASCOT FEATURE STORY */}
-      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 py-16">
-        <div className="bg-gradient-to-br from-[#111827] to-[#1F2937] rounded-3xl p-8 sm:p-12 text-white shadow-xl relative overflow-hidden">
-          <div className="ambient-glow-orange top-0 right-0 w-80 h-80 opacity-30 pointer-events-none" />
-
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center relative z-10">
-            <div className="md:col-span-8 space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6A00]/20 border border-[#FF6A00]/40 text-[#FF8A24] text-xs font-bold font-['Space_Grotesk']">
-                <span>Meet Rex</span>
-                <span>&bull;</span>
-                <span>Your AI Hardware Co-Pilot</span>
-              </div>
-              <h2 className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold tracking-tight">
-                Engineering Diagnostics at Your Fingertips
-              </h2>
-              <p className="font-['Inter'] text-xs sm:text-sm text-neutral-300 leading-relaxed max-w-xl">
-                Rex is trained on hundreds of hardware datasheets, bootloader errata, and electrical schematics. 
-                Whether diagnosing an ESP32 flash timeout or recommending bypass capacitors, Rex assists every maker 
-                throughout their hardware journey.
-              </p>
-              <div className="pt-2 flex items-center gap-4 text-xs font-mono text-neutral-400">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#FF6A00]" /> Pinout Visualizer
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#FF6A00]" /> Schematic Validator
-                </span>
-              </div>
-            </div>
-
-            <div className="md:col-span-4 flex justify-center">
-              <div className="w-36 sm:w-44 h-36 sm:h-44 rounded-3xl bg-neutral-800/80 p-3 border border-neutral-700/80 shadow-inner flex items-center justify-center">
-                <img
-                  src="/maintenance/robot-clean.png"
-                  alt="Rex Hardware Robot"
-                  className="max-h-full max-w-full object-contain drop-shadow-[0_8px_16px_rgba(255,106,0,0.3)] animate-pulse"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* 5. COMMITMENT CALLOUT */}
       <section className="max-w-[1240px] mx-auto px-4 sm:px-8 pb-20 text-center space-y-4">
         <div className="max-w-xl mx-auto space-y-2">

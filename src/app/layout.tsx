@@ -5,7 +5,6 @@ import "./globals.css";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
-import { RexProvider } from "@/context/RexContext";
 import { StoreShell } from "@/components/layout/StoreShell";
 import { Analytics as GoogleAnalytics } from "@/components/Analytics";
 import { Analytics } from "@vercel/analytics/next";
@@ -168,12 +167,10 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <CartProvider>
-              <RexProvider>
-                <StoreShell>{children}</StoreShell>
-                {/* Production Web Analytics */}
-                <GoogleAnalytics />
-                <Analytics />
-              </RexProvider>
+              <StoreShell>{children}</StoreShell>
+              {/* Production Web Analytics */}
+              <GoogleAnalytics />
+              <Analytics />
             </CartProvider>
           </AuthProvider>
         </ThemeProvider>

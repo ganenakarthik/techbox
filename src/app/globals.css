@@ -586,20 +586,6 @@ body {
   animation: float-copied 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* Natural Rex Eye Blink Animation */
-@keyframes rex-blink {
-  0%, 92%, 100% {
-    transform: scaleY(1);
-  }
-  95% {
-    transform: scaleY(0.1);
-  }
-}
-
-.animate-rex-blink {
-  animation: rex-blink 5s infinite ease-in-out;
-  transform-origin: center;
-}
 
 /* Cart Badge Increment Bump */
 @keyframes cart-bump {

@@ -5,13 +5,6 @@ import { MobileCategoryDrawer } from "./MobileCategoryDrawer";
 import { AuthContext } from "@/context/AuthContext";
 import { CartContext } from "@/context/CartContext";
 
-// Mock RexContext
-vi.mock("@/context/RexContext", () => ({
-  useRex: () => ({
-    openRex: vi.fn(),
-  }),
-}));
-
 describe("MobileCategoryDrawer", () => {
   it("does not render when isOpen is false", () => {
     const { container } = render(

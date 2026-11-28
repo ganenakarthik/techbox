@@ -4,7 +4,6 @@ import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
-import { CuteRexMascot } from "@/components/ui/CuteRexMascot";
 import { InteractivePinoutVisualizer } from "@/components/rex/InteractivePinoutVisualizer";
 import { RexFormattedMessage } from "@/components/rex/RexFormattedMessage";
 import { PinoutRow, BomKit, CodeSnippet } from "@/lib/rexAiBrain";
@@ -137,7 +136,7 @@ export default function ProjectsPage() {
     {
       id: "msg-2",
       sender: "rex",
-      text: "All systems nominal, Captain! Both devices operate over I2C. Because I2C supports multiple slaves on identical lines via unique addresses (OLED at 0x3C and BME280 at 0x76), you wire them in parallel on GPIO 21 (SDA) and GPIO 22 (SCL) with zero conflicts!",
+      text: "Both devices operate over I2C. Because I2C supports multiple target devices on identical lines via unique hardware addresses (OLED at 0x3C and BME280 at 0x76), you wire them in parallel on GPIO 21 (SDA) and GPIO 22 (SCL) with zero conflicts!",
       time: "10:42 AM",
       isInitial: true,
       showPinout: true,
@@ -167,7 +166,7 @@ void setup() {
   display.setTextSize(1);
   display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 20);
-  display.println("Rex Studio Ready!");
+  display.println("Hardware Studio Ready!");
   display.display();
 }
 
@@ -238,9 +237,9 @@ void loop() {
       const data = await res.json();
 
       const rexMsg: ChatMessage = {
-        id: `rex-${Date.now()}`,
+        id: `assistant-${Date.now()}`,
         sender: "rex",
-        text: data.reply || "Rex is tuned to your circuit! What component shall we wire next?",
+        text: data.reply || "Hardware assistant tuned to your circuit! What component shall we wire next?",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
         showPinout: data.showPinout,
         boardName: data.boardName,
@@ -253,9 +252,9 @@ void loop() {
       setMessages((prev) => [...prev, rexMsg]);
     } catch (err: any) {
       const errorMsg: ChatMessage = {
-        id: `rex-err-${Date.now()}`,
+        id: `err-${Date.now()}`,
         sender: "rex",
-        text: "Rex had a momentary voltage surge. Here is direct circuit telemetry: all parts are verified in stock and ready to wire!",
+        text: "Temporary network interruption. Direct circuit telemetry: all parts are verified in stock and ready to wire!",
         time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       };
       setMessages((prev) => [...prev, errorMsg]);
@@ -307,17 +306,17 @@ void loop() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-[#dee2f2]/60">
           <div className="flex items-center gap-4">
             <div className="w-12 h-12 rounded-xl bg-[#ff6a00]/10 flex items-center justify-center text-[#ff6a00]">
-              <CuteRexMascot mood={isTyping ? "thinking" : "happy"} size="sm" />
+              <Cpu className="w-6 h-6 text-[#ff6a00]" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">Rex Hardware Studio</span>
+                <span className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">Hardware Studio</span>
                 <span className="bg-[#ff6a00]/15 text-[#a14000] text-[10px] font-['Space_Grotesk'] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
-                  Hardware Copilot
+                  Circuit Workbench
                 </span>
               </div>
               <p className="text-xs text-[#5e5e64] mt-0.5">
-                Autonomous circuit generation, interactive board pinouts, parametric BOMs, and guided firmware provisioning
+                Interactive board pinouts, parametric BOM kits, and verified firmware sketches
               </p>
             </div>
           </div>
@@ -346,20 +345,20 @@ void loop() {
 
         {/* Main Split Dual-Engine Interface */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {/* LEFT COLUMN: Rex Cyberpunk AI Terminal (Col 7) */}
+          {/* LEFT COLUMN: Hardware Studio Terminal (Col 7) */}
           <div className="lg:col-span-7 flex flex-col rounded-2xl overflow-hidden shadow-xl bg-[#2b303c] text-[#edf0ff] border border-white/10">
-            {/* Terminal Header with Visual Mascot and Orb */}
+            {/* Terminal Header with Engineering Emblem */}
             <div className="relative p-6 sm:p-8 overflow-hidden bg-gradient-to-b from-[#090A0D] to-[#121316]">
               {/* Ambient Neon Energy Blobs */}
               <div className="absolute -top-12 -right-12 w-48 h-48 rounded-full bg-[#ff6a00]/20 blur-3xl pointer-events-none"></div>
               <div className="absolute top-1/2 left-1/4 w-32 h-32 rounded-full bg-[#a14000]/20 blur-2xl pointer-events-none"></div>
 
               <div className="relative z-10 flex flex-col md:flex-row items-center gap-6">
-                {/* Cute Rex Mascot with Ambient Neon Pulse */}
+                {/* Hardware Workbench Emblem */}
                 <div className="relative flex-shrink-0 group">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#FF5500] via-[#FF8800] to-[#FFCC00] shadow-[0_0_40px_10px_rgba(255,106,0,0.45)] flex items-center justify-center">
-                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-gradient-to-bl from-[#1A1A22] via-[#0B0C10] to-[#1F1710] flex items-center justify-center">
-                      <CuteRexMascot mood={isTyping ? "thinking" : "waving"} size="md" />
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-tr from-[#FF5500] via-[#FF8800] to-[#FFCC00] shadow-[0_0_40px_10px_rgba(255,106,0,0.45)] flex items-center justify-center">
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-gradient-to-bl from-[#1A1A22] via-[#0B0C10] to-[#1F1710] flex items-center justify-center">
+                      <Cpu className="w-8 h-8 sm:w-10 sm:h-10 text-[#FF6A00]" />
                     </div>
                   </div>
                   <span className="absolute bottom-0 right-1 w-4 h-4 bg-emerald-500 rounded-full ring-2 ring-[#090A0D] animate-pulse"></span>
@@ -369,13 +368,13 @@ void loop() {
                 <div className="flex-1 text-center md:text-left">
                   <div className="flex items-center justify-center md:justify-start gap-1 font-['Space_Grotesk'] text-xs uppercase tracking-wider text-[#ffdbcc]">
                     <Cpu className="w-4 h-4" />
-                    <span>Partsly Hardware AI Engine Online</span>
+                    <span>Partsly Hardware Engine Online</span>
                   </div>
                   <h1 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold text-white mt-1">
-                    All circuits online, Captain! I&apos;m <span className="text-[#ff6a00]">Rex</span>, your hardware co-pilot.
+                    Circuit Blueprints &amp; Pinout Telemetry
                   </h1>
                   <p className="text-xs text-[#d5daea] mt-1 max-w-lg leading-relaxed">
-                    At your command, Captain. Ask me to wire pinouts, calculate pull-up resistor values, diagnose circuit brownouts, generate Arduino/C++ code, or assemble customized hardware BOMs in seconds.
+                    Interactive engineering assistant for breadboard pinouts, pull-up resistor calculations, circuit diagnostics, Arduino/C++ drivers, and verified BOM kits.
                   </p>
                 </div>
               </div>
@@ -437,8 +436,8 @@ void loop() {
                     <div className="flex-1 flex flex-col gap-3.5 bg-[#16171E] p-4 sm:p-5 rounded-2xl rounded-tl-none shadow-sm border border-white/5">
                       <div className="flex items-center justify-between">
                         <span className="font-['Space_Grotesk'] text-xs font-semibold text-[#ffb694] flex items-center gap-1.5">
-                          <CuteRexMascot mood="happy" size="sm" className="w-5 h-5 inline-block" />
-                          Rex Autonomous Intelligence
+                          <Cpu className="w-4 h-4 text-[#ff6a00]" />
+                          Hardware Studio Intelligence
                         </span>
                         <span className="text-[11px] font-['Space_Grotesk'] text-[#dee2f2] bg-white/5 px-2 py-0.5 rounded">
                           HARDWARE AGENT
@@ -620,8 +619,8 @@ void loop() {
               {/* Rex Thinking / Typing Indicator */}
               {isTyping && (
                 <div className="flex items-start gap-3 animate-in fade-in duration-300">
-                  <div className="w-8 h-8 rounded-full bg-[#ff6a00] flex items-center justify-center flex-shrink-0 animate-pulse">
-                    <CuteRexMascot mood="thinking" size="sm" />
+                  <div className="w-8 h-8 rounded-full bg-[#ff6a00] flex items-center justify-center flex-shrink-0 animate-pulse text-white">
+                    <Cpu className="w-4 h-4" />
                   </div>
                   <div className="bg-[#16171E] px-4 py-3 rounded-2xl rounded-tl-none border border-white/5 flex items-center gap-3">
                     <div className="flex items-center gap-1">
@@ -629,7 +628,7 @@ void loop() {
                       <span className="w-2 h-2 rounded-full bg-[#ff6a00] animate-bounce" style={{ animationDelay: "150ms" }}></span>
                       <span className="w-2 h-2 rounded-full bg-[#ff6a00] animate-bounce" style={{ animationDelay: "300ms" }}></span>
                     </div>
-                    <span className="text-xs text-[#dee2f2]">Rex is analyzing pinouts, datasheets, and silicon specs...</span>
+                    <span className="text-xs text-[#dee2f2]">Analyzing pinouts, datasheets, and silicon specs...</span>
                   </div>
                 </div>
               )}
@@ -652,7 +651,7 @@ void loop() {
                   type="text"
                   value={promptInput}
                   onChange={(e) => setPromptInput(e.target.value)}
-                  placeholder="Ask Rex about pinouts, resistor formulas, circuit bugs, projects..."
+                  placeholder="Ask about pinouts, resistor formulas, circuit bugs, projects..."
                   className="flex-1 bg-transparent px-2 text-xs text-white placeholder:text-[#dee2f2]/60 focus:outline-none"
                   disabled={isTyping}
                 />
@@ -794,7 +793,7 @@ void loop() {
                         className="px-3 py-1.5 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold transition-colors flex items-center gap-1"
                       >
                         <Brain className="w-3.5 h-3.5 text-[#ff6a00]" />
-                        <span>Ask Rex</span>
+                        <span>View Guide</span>
                       </button>
                       <button
                         onClick={() => handleAddKit(recipe.title, recipe.price, recipe.image, recipe.specs)}
@@ -843,7 +842,7 @@ void loop() {
           </div>
 
           <p className="text-xs text-[#5e5e64] leading-relaxed">
-            The scenarios below illustrate how Rex AI and Partsly&apos;s hardware blueprints assist engineers and makers in resolving real-world hardware integration bottlenecks:
+            The scenarios below illustrate how Partsly&apos;s hardware blueprints assist engineers and makers in resolving real-world hardware integration bottlenecks:
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-1">
@@ -904,7 +903,7 @@ void loop() {
 
           <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-800 font-sans flex items-center gap-2 mt-1">
             <span className="font-bold shrink-0">Transparency Notice:</span>
-            <span>The technical scenarios above are simulated engineering demonstrations highlighting Rex AI capabilities; they are not real customer endorsements.</span>
+            <span>The technical scenarios above are simulated engineering demonstrations highlighting circuit assistant capabilities; they are not real customer endorsements.</span>
           </div>
         </div></div>
     </div>

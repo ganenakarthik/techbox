@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Rex Hardware Studio & Project Recipes | Partsly",
+  title: "Hardware Studio & Project Recipes | Partsly",
   description:
-    "Interactive pinout visualizers, tested Arduino/C++ firmware sketches, parametric BOM kits, and engineering diagnostics powered by Rex Hardware AI.",
-  keywords: ["hardware project recipes", "ESP32 pinouts", "Arduino circuit diagrams", "Rex AI hardware copilot"],
+    "Interactive pinout visualizers, tested Arduino/C++ firmware sketches, parametric BOM kits, and engineering circuit diagnostics.",
+  keywords: ["hardware project recipes", "ESP32 pinouts", "Arduino circuit diagrams", "hardware studio", "engineering copilot"],
   alternates: {
     canonical: "https://partsly.in/projects",
   },
