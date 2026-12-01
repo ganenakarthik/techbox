@@ -193,23 +193,16 @@ export async function middleware(req: NextRequest) {
     return createNext();
   }
 
-  // 3. Maintenance Mode Active:
-  // Redirect all public requests to /maintenance unless a valid signed bypass cookie is present.
+  // 3. Maintenance Mode Permanently Deactivated:
+  // The full Partsly store is completely open to the public without maintenance screens or passkeys.
+  // Any legacy requests to /maintenance automatically redirect permanently to the homepage.
   if (pathname === "/maintenance" || pathname.startsWith("/maintenance/")) {
-    return createNext();
+    const homeUrl = req.nextUrl.clone();
+    homeUrl.pathname = "/";
+    return applyCsp(NextResponse.redirect(homeUrl, 301));
   }
 
-  const bypassCookie = req.cookies.get("partsly_dev_bypass")?.value;
-  const hasValidBypass = bypassCookie ? await verifySignedBypassToken(bypassCookie) : false;
-
-  if (!hasValidBypass) {
-    const maintenanceUrl = req.nextUrl.clone();
-    maintenanceUrl.pathname = "/maintenance";
-    maintenanceUrl.search = "";
-    return applyCsp(NextResponse.redirect(maintenanceUrl, 307));
-  }
-
-  // 4. Authorized Bypass Mode: Pass through legitimate staff/developer traffic
+  // 4. Normal Public Store Mode: Pass through all legitimate traffic
   return createNext();
 }
 
