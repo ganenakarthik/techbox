@@ -1,8 +1,8 @@
 function getBypassSecret(): string {
-  const secret = process.env.MAINTENANCE_SIGNING_SECRET || process.env.SESSION_SECRET || process.env.MAINTENANCE_PASSKEY;
-  if (!secret) {
+  const secret = process.env.MAINTENANCE_SIGNING_SECRET || process.env.SESSION_SECRET;
+  if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV !== "test") {
-      throw new Error("MAINTENANCE_SIGNING_SECRET or SESSION_SECRET must be configured for bypass tokens.");
+      throw new Error("SECURITY VIOLATION: MAINTENANCE_SIGNING_SECRET or SESSION_SECRET (min 32 chars) must be configured for bypass tokens.");
     }
     return "PARTSLY_TEST_MOCK_SIGNING_SECRET_32_CHARS_MIN";
   }
@@ -39,10 +39,10 @@ export async function verifySignedBypassToken(token?: string | null): Promise<bo
   const timestamp = parseInt(timestampHex, 16);
   if (isNaN(timestamp)) return false;
 
-  // Enforce 7-day token expiration
-  const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+  // Enforce 24-hour token expiration (reduced from 7 days for strict attack surface minimization)
+  const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
   const now = Date.now();
-  if (now - timestamp > SEVEN_DAYS_MS || timestamp > now + 60000) {
+  if (now - timestamp > TWENTY_FOUR_HOURS_MS || timestamp > now + 60000) {
     return false;
   }
 

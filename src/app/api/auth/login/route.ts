@@ -74,12 +74,12 @@ export async function POST(req: Request) {
         eventType: "AUTH_LOGIN_FAILED",
         actorEmail: identifier.includes("@") ? identifier : null,
         ip: clientIp,
-        details: "User account not found",
+        details: "User account not found or invalid credentials",
         severity: "MEDIUM",
         metadata: { identifier },
       });
       return NextResponse.json(
-        { success: false, message: "No account found with this Email or Mobile Number. Please create an account." },
+        { success: false, message: "Incorrect password or unregistered account. Please try again." },
         { status: 401 }
       );
     }
@@ -96,7 +96,7 @@ export async function POST(req: Request) {
         severity: "HIGH",
       });
       return NextResponse.json(
-        { success: false, message: "Incorrect password. Please try again." },
+        { success: false, message: "Incorrect password or unregistered account. Please try again." },
         { status: 401 }
       );
     }

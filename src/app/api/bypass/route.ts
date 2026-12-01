@@ -63,13 +63,13 @@ async function handleBypass(secret: string | null, isLogout: boolean, reqUrl: st
       token: signedToken,
       message: "Authorized. Access granted.",
     });
-    // Set signed developer bypass cookie
+    // Set signed developer bypass cookie (24-hour lifetime)
     response.cookies.set("partsly_dev_bypass", signedToken, {
       path: "/",
       sameSite: "lax",
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24, // 24 hours
     });
     return response;
   }

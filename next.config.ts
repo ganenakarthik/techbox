@@ -192,16 +192,6 @@ const nextConfig: NextConfig = {
         destination: "/build",
         permanent: true,
       },
-      {
-        source: "/maintenance",
-        destination: "/",
-        permanent: true,
-      },
-      {
-        source: "/maintenance/:path*",
-        destination: "/",
-        permanent: true,
-      },
     ];
   },
 };

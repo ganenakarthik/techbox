@@ -28,13 +28,18 @@ export function __setDatabaseDriversForTesting(drivers: { pool?: any; sql?: any 
  * In local/staging, defaults to fixed secure test kernel key.
  * In cloud staging/production, provisioned via INTERNAL_AUTH_SECRET.
  */
-const INTERNAL_KERNEL_SECRET =
-  process.env.INTERNAL_AUTH_SECRET ||
-  process.env.SESSION_SECRET ||
-  "partsly_secure_kernel_secret_2026_test_only";
+function getInternalKernelSecret(): string {
+  const secret = process.env.INTERNAL_AUTH_SECRET || process.env.SESSION_SECRET;
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
+    if (!secret || secret.length < 32) {
+      throw new Error("FATAL: INTERNAL_AUTH_SECRET or SESSION_SECRET (min 32 chars) must be configured in production.");
+    }
+  }
+  return secret || "partsly_secure_kernel_secret_2026_test_only";
+}
 
 export function computeAuthSignature(payload: string): string {
-  return crypto.createHmac("sha256", INTERNAL_KERNEL_SECRET).update(payload).digest("hex");
+  return crypto.createHmac("sha256", getInternalKernelSecret()).update(payload).digest("hex");
 }
 
 /**
@@ -1327,6 +1332,89 @@ export async function setUserRoleInDB(email: string, role: "admin" | "customer")
   if (memUser) {
     memUser.role = role;
   }
+  return true;
+}
+
+/**
+ * DPDP Act (India, 2023) Right-to-Erasure Pipeline:
+ * Anonymizes direct customer identifiers while preserving financial records
+ * for mandatory 7-year GST/tax audit retention (Section 36 of CGST Act, 2017).
+ */
+export async function anonymizeUserAccountInDB(userId: string): Promise<boolean> {
+  if (!userId) return false;
+  const anonymizedEmail = `deleted_${userId.slice(0, 8)}_${Date.now()}@anonymized.partsly.in`;
+  const anonymizedName = "Redacted Customer";
+  const anonymizedHash = "anonymized_account_locked";
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      // 1. Scrub user table PII
+      await client.query(
+        `UPDATE users 
+         SET name = $1, email = $2, phone = NULL, password_hash = $3, avatar = NULL, updated_at = now() 
+         WHERE id = $4`,
+        [anonymizedName, anonymizedEmail, anonymizedHash, userId]
+      );
+      // 2. Remove saved addresses
+      await client.query(`DELETE FROM user_addresses WHERE user_id = $1`, [userId]).catch(() => {});
+      // 3. Scrub direct contact PII on associated orders while retaining financial transaction data
+      await client.query(
+        `UPDATE orders 
+         SET customer_name = $1, email = $2, phone = NULL, address = 'Redacted per DPDP Right to Erasure' 
+         WHERE user_id = $3`,
+        [anonymizedName, anonymizedEmail, userId]
+      );
+      // 4. Invalidate sessions
+      await client.query(`DELETE FROM sessions WHERE user_id = $1`, [userId]).catch(() => {});
+      await client.query("COMMIT");
+    } catch (err) {
+      await client.query("ROLLBACK").catch(() => {});
+      console.warn("Neon DB anonymizeUserAccount pool error:", err);
+      throw err;
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    try {
+      await sql`
+        UPDATE users 
+        SET name = ${anonymizedName}, email = ${anonymizedEmail}, phone = NULL, password_hash = ${anonymizedHash}, avatar = NULL, updated_at = CURRENT_TIMESTAMP 
+        WHERE id = ${userId}
+      `;
+      await sql`DELETE FROM user_addresses WHERE user_id = ${userId}`.catch(() => {});
+      await sql`
+        UPDATE orders 
+        SET customer_name = ${anonymizedName}, email = ${anonymizedEmail}, phone = NULL, address = 'Redacted per DPDP Right to Erasure' 
+        WHERE user_id = ${userId}
+      `.catch(() => {});
+    } catch (err) {
+      console.warn("Neon DB anonymizeUserAccount sql error:", err);
+    }
+  }
+
+  // In-memory user scrubbing
+  const memUser = inMemoryUsers.find((u) => u.id === userId);
+  if (memUser) {
+    memUser.name = anonymizedName;
+    memUser.email = anonymizedEmail;
+    memUser.phone = undefined;
+    memUser.passwordHash = anonymizedHash;
+    memUser.avatar = undefined;
+    memUser.updatedAt = new Date().toISOString();
+  }
+
+  // In-memory order contact scrubbing
+  for (const ord of inMemoryOrders) {
+    if (ord.userId === userId) {
+      ord.customerName = anonymizedName;
+      ord.email = anonymizedEmail;
+      ord.phone = null;
+      ord.address = "Redacted per DPDP Right to Erasure";
+    }
+  }
+
   return true;
 }
 

@@ -43,7 +43,7 @@ export async function createSessionToken(payload: { id: string; email: string; r
  * Verifies HMAC-SHA256 signature and returns the validated payload.
  * Rejects unsigned, altered, or expired tokens using timingSafeEqual.
  */
-export async function verifySessionToken(token: string): Promise<{ id: string; email: string; role: string } | null> {
+export async function verifySessionToken(token: string): Promise<{ id: string; email: string; role: string; issuedAt: number } | null> {
   if (!token || typeof token !== "string" || !token.startsWith("partsly_sec_")) return null;
 
   const raw = token.substring(12);
@@ -71,6 +71,7 @@ export async function verifySessionToken(token: string): Promise<{ id: string; e
       id: parsed.id,
       email: parsed.email,
       role: parsed.role,
+      issuedAt: parsed.issuedAt,
     };
   } catch {
     return null;
@@ -107,6 +108,15 @@ export async function getSessionUser(req: Request | NextRequest): Promise<AuthSe
   // 4. Verify user exists in database
   const user = await getUserByEmailFromDB(verifiedPayload.email);
   if (!user) return null;
+
+  // 4.1 Session Revocation on Password Reset / Credential Invalidation (OWASP ASVS 3.3.1)
+  // Rejects any session issued prior to the most recent user credential update.
+  if (user.updatedAt && verifiedPayload.issuedAt) {
+    const updatedMs = new Date(user.updatedAt).getTime();
+    if (!isNaN(updatedMs) && verifiedPayload.issuedAt < updatedMs) {
+      return null;
+    }
+  }
 
   // 5. Strict role evaluation: database role ONLY
   const isAdmin = user.role === "admin";
