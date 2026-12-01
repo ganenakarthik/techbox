@@ -19,7 +19,7 @@ export function generateCspWithNonce(): { nonce: string; csp: string } {
     script-src ${scriptSrc};
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com data:;
-    img-src 'self' data: blob: https://lh3.googleusercontent.com https://checkout.razorpay.com https://*.r2.cloudflarestorage.com;
+    img-src 'self' data: blob: https://lh3.googleusercontent.com https://checkout.razorpay.com https://*.r2.cloudflarestorage.com https://cdn.shopify.com;
     connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.neon.tech https://*.google.com https://*.ingest.sentry.io https://*.sentry.io;
     frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
     frame-ancestors 'none';
