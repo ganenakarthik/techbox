@@ -132,7 +132,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/products/:id",
+        source: "/products/:id((?!.*\\.(?:jpg|jpeg|png|webp|avif|svg|gif)$).*)",
         destination: "/product/:id",
         permanent: true,
       },

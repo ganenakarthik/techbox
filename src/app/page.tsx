@@ -333,7 +333,7 @@ export default function HomePage() {
                   className="w-full sm:w-auto px-7 py-3.5 rounded-[16px] bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4" />
-                  <span>Explore 228+ Components</span>
+                  <span>Explore 4,845+ Components</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 
@@ -859,7 +859,7 @@ export default function HomePage() {
                   Bulk BOM Sourcing
                 </h3>
                 <p className="text-xs text-[#525252] leading-relaxed mb-4">
-                  Upload your component list in Excel or CSV format. Our automated parser verifies stock across 228+ SKUs, flags obsolete parts, and generates volume quote pricing with a 7-day price lock guarantee.
+                  Upload your component list in Excel or CSV format. Our automated parser verifies stock across 4,845+ SKUs, flags obsolete parts, and generates volume quote pricing with a 7-day price lock guarantee.
                 </p>
               </div>
               <Link
