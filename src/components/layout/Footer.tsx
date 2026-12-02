@@ -157,7 +157,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/catalog" className="text-[#B33E00] font-heading font-bold hover:underline transition-all">
-                  Browse All 228 Components &rarr;
+                  Browse All 4,845+ Components &rarr;
                 </Link>
               </li>
             </ul>
@@ -172,13 +172,11 @@ export const Footer: React.FC = () => {
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
-                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-bold">Soon</span>
                 </Link>
               </li>
               <li>
                 <Link href="/3d-printing" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>3D Print Prototyping</span>
-                  <span className="text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-bold">Soon</span>
                 </Link>
               </li>
               <li>

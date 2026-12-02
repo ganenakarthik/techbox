@@ -90,6 +90,11 @@ function CatalogContent() {
   const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
+  const [visibleCount, setVisibleCount] = useState(48);
+
+  useEffect(() => {
+    setVisibleCount(48);
+  }, [searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy]);
 
   // Click outside and Escape dismiss listener for sort popover
   useEffect(() => {
@@ -743,7 +748,7 @@ function CatalogContent() {
             ) : viewMode === "grid" ? (
               /* Elevated Grid View (Proportional Cards, Zero Waste Image Stage, Clean Line Limits) */
               <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
-                {filtered.map((item, idx) => {
+                {filtered.slice(0, visibleCount).map((item, idx) => {
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
                     : null;
@@ -907,7 +912,7 @@ function CatalogContent() {
             ) : (
               /* Elevated List View Matching Reference */
               <div className="flex flex-col gap-3.5">
-                {filtered.map((item, idx) => {
+                {filtered.slice(0, visibleCount).map((item, idx) => {
                   const isJustAdded = addedCardId === item.id;
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
@@ -1006,6 +1011,21 @@ function CatalogContent() {
                     </div>
                   );
                 })}
+              </div>
+            )}
+
+            {visibleCount < filtered.length && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <p className="text-xs text-neutral-500 font-sans">
+                  Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} components
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setVisibleCount((prev) => prev + 48)}
+                  className="px-6 py-3 rounded-full bg-[#171717] hover:bg-[#FF6A00] text-white font-heading text-xs font-bold transition-colors cursor-pointer"
+                >
+                  Load More Components ({Math.min(48, filtered.length - visibleCount)} more)
+                </button>
               </div>
             )}
           </main>
