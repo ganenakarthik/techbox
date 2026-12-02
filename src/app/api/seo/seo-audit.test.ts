@@ -60,10 +60,11 @@ describe("Production SEO & Crawl Indexing Audit Suite", () => {
     expect(urls).toContain("https://partsly.in/catalog?category=Development%20Boards");
     expect(urls).toContain("https://partsly.in/catalog?category=Sensors");
 
-    // All 228 dynamic catalog items and datasheets must be indexed
+    // All dynamic catalog items and datasheets must be indexed
     expect(urls.length).toBeGreaterThanOrEqual(COMPONENTS_CATALOG.length * 2 + 15);
-    expect(urls).toContain("https://partsly.in/product/prt-007-esp32-devkit-v1-wroom-32");
-    expect(urls).toContain("https://partsly.in/datasheets/prt-007-esp32-devkit-v1-wroom-32");
+    const firstId = COMPONENTS_CATALOG[0].id;
+    expect(urls).toContain(`https://partsly.in/product/${firstId}`);
+    expect(urls).toContain(`https://partsly.in/datasheets/${firstId}`);
   });
 
   it("verifies product catalog items have valid SEO metadata and rich snippet properties", () => {
