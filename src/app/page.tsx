@@ -93,14 +93,14 @@ const FEATURED_CATEGORIES = [
   {
     id: "pcb",
     name: "Custom PCB Fab",
-    subtitle: "Cost & Spec Estimator (Soon)",
+    subtitle: "1–6 Layers • 100% E-Test",
     link: "/pcb",
     image: "/products/pcb-fab.jpg",
   },
   {
     id: "3d-printing",
     name: "3D Printing",
-    subtitle: "Volume & Price Estimator (Soon)",
+    subtitle: "FDM & SLA Resin",
     link: "/3d-printing",
     image: "/products/petg-filament.jpg",
   },
@@ -712,7 +712,7 @@ export default function HomePage() {
                 </p>
               </div>
               <div className="pt-3 mt-3 border-t border-[#171717]/6 flex items-center justify-between text-xs font-heading font-extrabold text-[#C44D00]">
-                <span>Browse All 228 Components</span>
+                <span>Browse All 4,845+ Components</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>
@@ -810,7 +810,7 @@ export default function HomePage() {
                   Custom PCB Prototyping Estimator
                 </h3>
                 <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md leading-relaxed">
-                  Upload your Gerber files for automated DRC verification, layer options, and prototyping budget estimates. Pilot manufacturing batches launching soon.
+                  Upload your Gerber files for automated DRC verification, layer options, and instant prototyping quotes with 4–6 day express turnaround.
                 </p>
               </div>
 

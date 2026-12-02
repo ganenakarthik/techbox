@@ -59,7 +59,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 border border-neutral-200/80 shadow-xs backdrop-blur-xs text-center">
           <div className="space-y-1">
             <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#FF6A00]">
-              228
+              4,845+
             </span>
             <p className="text-xs text-[#6B7280] font-medium font-['Inter']">In-Stock Physical SKUs</p>
             <p className="text-[10px] text-[#9CA3AF]">Ready for 4 PM Dispatch</p>
