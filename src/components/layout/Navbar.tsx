@@ -442,10 +442,10 @@ export const Navbar: React.FC = () => {
                       <div className="space-y-0.5">
                         {[
                           { label: "Partsly Build Studio", href: "/build", desc: "Turnkey project builder & BOM", icon: "precision_manufacturing", badge: "Studio" },
-                          { label: "Custom PCB Fabrication", href: "/pcb", desc: "Gerber DRC & instant fabrication", icon: "layers", badge: "Instant Fab" },
-                          { label: "3D Printing On-Demand", href: "/3d-printing", desc: "STL volume & precision resin", icon: "view_in_ar", badge: "Rapid 3D" },
+                          { label: "Custom PCB Fab", href: "/pcb", desc: "Gerber DRC & instant fabrication", icon: "layers", badge: "Instant" },
+                          { label: "3D Print Lab", href: "/3d-printing", desc: "STL volume & precision resin", icon: "view_in_ar", badge: "Rapid 3D" },
                           { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
-                          { label: "Hardware Project Recipes", href: "/projects", desc: "Pinouts & circuit guides", icon: "auto_awesome", badge: "Guides" },
+                          { label: "Project Recipes", href: "/projects", desc: "Pinouts & circuit guides", icon: "auto_awesome", badge: "Guides" },
                         ].map((lab) => {
                           const IconComp = TAB_ICONS[lab.icon] || Cpu;
                           return (
@@ -465,7 +465,7 @@ export const Navbar: React.FC = () => {
                                   <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                                     {lab.label}
                                   </span>
-                                  <span className="px-1 py-0.2 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00]">
+                                  <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00] whitespace-nowrap shrink-0">
                                     {lab.badge}
                                   </span>
                                 </div>
