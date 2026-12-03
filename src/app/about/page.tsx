@@ -1,11 +1,11 @@
 import React from "react";
 import Link from "next/link";
-import { Cpu, ShieldCheck, Truck, Layers, Zap, HeartHandshake, CheckCircle2 } from "lucide-react";
+import { Cpu, ShieldCheck, Truck, Layers, FileSpreadsheet, Mail, ArrowRight, CheckCircle2 } from "lucide-react";
 
 export const metadata = {
-  title: "About Us | Partsly — India's Premier Hardware Procurement Desk",
+  title: "About Us | Partsly — Electronic Components, PCB & 3D Printing",
   description:
-    "Learn about Partsly's mission to empower engineers, makers, and deep-tech hardware startups across India with genuine authentic silicon procured through verified distribution channels, custom PCB fabrication, and on-demand 3D prototyping.",
+    "Partsly is an Indian hardware procurement platform offering 4,845+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
   alternates: {
     canonical: "https://partsly.in/about",
   },
@@ -15,216 +15,167 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-[#FAF7F2] text-[#111827] selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden pt-12 sm:pt-20 pb-16 sm:pb-24 px-4 sm:px-8 max-w-[1240px] mx-auto text-center space-y-6">
-        {/* Soft Ambient Radial Background Glow */}
+      <section className="relative overflow-hidden pt-12 sm:pt-20 pb-14 sm:pb-20 px-4 sm:px-8 max-w-[1200px] mx-auto text-center space-y-6">
         <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-[#FF6A00]/10 blur-[120px]" />
 
-        {/* Brand Mission Pill */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFF0E5] border border-[#FED7AA] text-[#E05C00] shadow-2xs">
           <span className="w-2 h-2 rounded-full bg-[#FF6A00] animate-pulse" />
-          <span className="font-['Space_Grotesk'] text-xs font-bold tracking-tight">
-            Our Purpose &amp; Engineering Mission
+          <span className="font-heading text-xs font-bold tracking-tight">
+            About Partsly
           </span>
         </div>
 
-        <h1 className="font-['Space_Grotesk'] text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1] max-w-4xl mx-auto text-[#111827]">
-          Empowering India&apos;s Hardware Innovators with{" "}
-          <span className="text-[#FF6A00]">100% Genuine Silicon.</span>
+        <h1 className="font-heading text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.12] max-w-3xl mx-auto text-[#111827]">
+          Hardware Procurement,{" "}
+          <span className="text-[#FF6A00]">Simplified.</span>
         </h1>
 
-        <p className="font-['Inter'] text-sm sm:text-lg text-[#6B7280] max-w-2xl mx-auto leading-relaxed">
-          We built Partsly to eliminate counterfeit components, inflated import costs, and slow prototyping cycles. 
-          From engineering college labs to deep-tech hardware unicorns, we ensure every maker has immediate access 
-          to genuine, factory-tested parts.
+        <p className="font-sans text-sm sm:text-base text-[#525252] max-w-2xl mx-auto leading-relaxed">
+          Partsly brings together electronic components, custom PCB fabrication, on-demand 3D printing, and BOM
+          sourcing in one place—built for engineers, students, and hardware teams across India.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <Link
             href="/catalog"
-            className="px-6 py-3 rounded-2xl bg-[#FF6A00] hover:bg-[#E65F00] text-white font-['Space_Grotesk'] text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95"
+            className="px-6 py-3 rounded-2xl bg-[#FF6A00] hover:bg-[#E65F00] text-white font-heading text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 inline-flex items-center gap-2"
           >
-            Explore Hardware Catalog &rarr;
+            <span>Shop components</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/pcb"
-            className="px-6 py-3 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-300 text-[#111827] font-['Space_Grotesk'] text-xs sm:text-sm font-bold shadow-2xs transition-all active:scale-95"
+            className="px-6 py-3 rounded-2xl bg-white hover:bg-neutral-50 border border-neutral-300 text-[#111827] font-heading text-xs sm:text-sm font-bold shadow-2xs transition-all active:scale-95"
           >
-            Custom PCB Fabrication
+            Get fabrication quote
           </Link>
         </div>
       </section>
 
-      {/* 2. STATS BAR */}
-      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-16">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-white/90 border border-neutral-200/80 shadow-xs backdrop-blur-xs text-center">
+      {/* 2. KEY FACTS BAR (100% REAL & VERIFIABLE) */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-14">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs text-center">
           <div className="space-y-1">
-            <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#FF6A00]">
+            <span className="font-heading text-2xl sm:text-3xl font-extrabold text-[#FF6A00]">
               4,845+
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">In-Stock Physical SKUs</p>
-            <p className="text-[10px] text-[#9CA3AF]">Ready for 4 PM Dispatch</p>
+            <p className="text-xs text-[#111827] font-semibold">Catalog SKUs</p>
+            <p className="text-[11px] text-[#6B7280]">Boards, Sensors &amp; Modules</p>
           </div>
           <div className="space-y-1">
-            <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#111827]">
-              5,000+
+            <span className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111827]">
+              1–6 Layer
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Extended Sourcing Network</p>
-            <p className="text-[10px] text-[#9CA3AF]">Franchised Distributor Lines</p>
+            <p className="text-xs text-[#111827] font-semibold">PCB Fabrication</p>
+            <p className="text-[11px] text-[#6B7280]">FR-4 &amp; Instant Quotes</p>
           </div>
           <div className="space-y-1">
-            <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#FF6A00]">
-              19,000+
+            <span className="font-heading text-2xl sm:text-3xl font-extrabold text-[#FF6A00]">
+              FDM &amp; SLA
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Serviceable Pincodes</p>
-            <p className="text-[10px] text-[#9CA3AF]">Blue Dart &amp; Delhivery Air</p>
+            <p className="text-xs text-[#111827] font-semibold">3D Printing</p>
+            <p className="text-[11px] text-[#6B7280]">STL / STEP Instant Slicing</p>
           </div>
           <div className="space-y-1">
-            <span className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#111827]">
-              4-Step
+            <span className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111827]">
+              100%
             </span>
-            <p className="text-xs text-[#6B7280] font-medium font-['Inter']">Incoming QC Protocol</p>
-            <p className="text-[10px] text-[#9CA3AF]">Electrical &amp; Optical Lot Tests</p>
+            <p className="text-xs text-[#111827] font-semibold">GST Invoicing</p>
+            <p className="text-[11px] text-[#6B7280]">Transparent INR Pricing</p>
           </div>
         </div>
       </section>
 
-      {/* 3. FOUR CORE PILLARS */}
-      <section className="max-w-[1240px] mx-auto px-4 sm:px-8 py-12 space-y-10">
+      {/* 3. WHAT WE OFFER */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-16 space-y-8">
         <div className="text-center space-y-2 max-w-xl mx-auto">
-          <h2 className="font-['Space_Grotesk'] text-2xl sm:text-4xl font-extrabold text-[#111827]">
-            Built by Engineers, for Engineers
+          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111827]">
+            Built for Reliability &amp; Speed
           </h2>
           <p className="text-xs sm:text-sm text-[#6B7280]">
-            The standards we uphold across every single package that leaves our warehouse.
+            Everything you need to go from schematic to working hardware.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {/* Pillar 1 */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-neutral-200/80 shadow-2xs space-y-4 hover:border-[#FF6A00]/40 transition-all group">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center group-hover:scale-110 transition-transform">
-              <ShieldCheck className="w-6 h-6" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs hover:border-[#FF6A00]/40 hover:-translate-y-0.5 transition-all space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+              <Cpu className="w-5 h-5" />
             </div>
-            <h3 className="font-['Space_Grotesk'] text-base font-bold text-[#111827]">
-              Zero Clone Guarantee
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#111827]">
+              Electronic Components Catalog
             </h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed">
-              We source factory-direct microcontrollers and active silicon directly from authorized global lines including 
-              Espressif, STMicroelectronics, and Raspberry Pi. No recycled or remarked chips.
+            <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
+              Browse 4,845+ development boards, microcontrollers, sensors, motors, displays, and power modules with
+              clear specifications and transparent INR pricing.
             </p>
           </div>
 
-          {/* Pillar 2 */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-neutral-200/80 shadow-2xs space-y-4 hover:border-[#FF6A00]/40 transition-all group">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Layers className="w-6 h-6" />
+          <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs hover:border-[#FF6A00]/40 hover:-translate-y-0.5 transition-all space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+              <Layers className="w-5 h-5" />
             </div>
-            <h3 className="font-['Space_Grotesk'] text-base font-bold text-[#111827]">
-              Turnkey Prototyping
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#111827]">
+              Custom PCB &amp; 3D Printing
             </h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed">
-              Upload Gerber archives for precision 2/4-layer FR4 PCB fabrication or submit 3D STL designs for functional resin 
-              and PLA enclosures in one consolidated bill.
+            <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
+              Upload your Gerber `.zip` archives or `.STL`/`.STEP` CAD models for instant manufacturing quotes and
+              direct checkout alongside your components.
             </p>
           </div>
 
-          {/* Pillar 3 */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-neutral-200/80 shadow-2xs space-y-4 hover:border-[#FF6A00]/40 transition-all group">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Truck className="w-6 h-6" />
+          <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs hover:border-[#FF6A00]/40 hover:-translate-y-0.5 transition-all space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+              <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <h3 className="font-['Space_Grotesk'] text-base font-bold text-[#111827]">
-              Express Courier Network
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#111827]">
+              BOM Sourcing &amp; Bulk Quotes
             </h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed">
-              Partnered with Blue Dart, Delhivery, DTDC, and India Post Speed Post to reach student hostels, tier-2 campus incubation 
-              cells, and industrial estates with live AWB tracking.
+            <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
+              Upload Excel or CSV Bills of Materials to match catalog parts automatically and request formal quotations
+              for custom or high-volume line items.
             </p>
           </div>
 
-          {/* Pillar 4 */}
-          <div className="bg-white rounded-3xl p-6 sm:p-7 border border-neutral-200/80 shadow-2xs space-y-4 hover:border-[#FF6A00]/40 transition-all group">
-            <div className="w-12 h-12 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center group-hover:scale-110 transition-transform">
-              <Zap className="w-6 h-6" />
+          <div className="p-6 rounded-3xl bg-white border border-neutral-200/80 shadow-xs hover:border-[#FF6A00]/40 hover:-translate-y-0.5 transition-all space-y-3">
+            <div className="w-10 h-10 rounded-2xl bg-[#FFF0E5] text-[#FF6A00] flex items-center justify-center">
+              <ShieldCheck className="w-5 h-5" />
             </div>
-            <h3 className="font-['Space_Grotesk'] text-base font-bold text-[#111827]">
-              BOM Optimization Desk
+            <h3 className="font-heading text-base sm:text-lg font-bold text-[#111827]">
+              Clear Checkout &amp; Order Tracking
             </h3>
-            <p className="text-xs text-[#6B7280] leading-relaxed">
-              Hardware engineers upload raw BOM spreadsheets to match drop-in pin-compatible replacements, active inventory allocations, 
-              and tiered quantity discounts.
+            <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
+              Pay securely via Razorpay (UPI, Cards, NetBanking) with GST-compliant tax invoices and live order status
+              tracking from your account.
             </p>
           </div>
         </div>
       </section>
 
-      {/* 3.5 OPERATIONAL EVIDENCE & TESTING STANDARDS */}
-      <section className="max-w-[1240px] mx-auto px-4 sm:px-8 py-8 space-y-6">
-        <div className="bg-[#FAF8F5] rounded-3xl p-6 sm:p-10 border border-[#171717]/8 space-y-6">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FF6A00]/10 text-[#FF6A00] text-xs font-heading font-extrabold uppercase tracking-wider">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Operational Evidence &amp; Verification Methodology</span>
+      {/* 4. DIRECT CONTACT */}
+      <section className="max-w-[900px] mx-auto px-4 sm:px-8 pb-20">
+        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-heading font-bold text-[#FF6A00]">
+              <CheckCircle2 className="w-4 h-4" />
+              <span>Direct Support</span>
             </div>
-            <h2 className="font-['Space_Grotesk'] text-xl sm:text-3xl font-extrabold text-[#111827]">
-              How Partsly Substantiates Every Operational Claim
-            </h2>
-            <p className="text-xs sm:text-sm text-[#6B7280] max-w-3xl leading-relaxed">
-              We replace marketing ambiguity with transparent engineering processes. Below is how we verify components, execute fabrication, and reach customer labs across India.
+            <h3 className="font-heading text-lg sm:text-xl font-bold text-[#111827]">
+              Questions about an order or custom quote?
+            </h3>
+            <p className="text-xs sm:text-sm text-[#525252]">
+              Reach us directly at{" "}
+              <a href="mailto:karthik@partsly.in" className="font-semibold text-[#111827] underline hover:text-[#FF6A00]">
+                karthik@partsly.in
+              </a>
             </p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
-            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
-              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#FF6A00]" />
-                <span>Authorized Procurement</span>
-              </h3>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
-                Active silicon, MCUs, and power regulators are procured directly through franchised global distributor lines (Mouser, DigiKey, Element14) and factory-direct representative accounts with verified manufacturer lot codes.
-              </p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
-              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
-                <Zap className="w-4 h-4 text-[#FF6A00]" />
-                <span>4-Step Incoming QC</span>
-              </h3>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
-                Every batch undergoes optical marking inspection, power-rail diode drop continuity check, sample firmware flashing (ESP-IDF/Arduino bootloader verification), and immediate vacuum packaging in ESD shielding bags.
-              </p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-neutral-200/80 space-y-2">
-              <h3 className="font-heading font-extrabold text-sm text-[#111827] flex items-center gap-2">
-                <Truck className="w-4 h-4 text-[#FF6A00]" />
-                <span>19,000+ PIN Coverage</span>
-              </h3>
-              <p className="text-xs text-[#6B7280] leading-relaxed">
-                National logistics reach is backed by contractual enterprise courier partnerships with Blue Dart Aviation, Delhivery Air/Surface, DTDC, and India Post Speed Post, providing live milestone AWB tracking.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. COMMITMENT CALLOUT */}
-      <section className="max-w-[1240px] mx-auto px-4 sm:px-8 pb-20 text-center space-y-4">
-        <div className="max-w-xl mx-auto space-y-2">
-          <HeartHandshake className="w-8 h-8 text-[#FF6A00] mx-auto" />
-          <h3 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold text-[#111827]">
-            Operating Legal Identity
-          </h3>
-          <p className="font-['Inter'] text-xs text-[#6B7280] leading-relaxed">
-            Partsly is operated by <strong>Partsly Technologies</strong>, an engineering procurement and rapid prototyping desk based in Hyderabad, Telangana, India. All components and custom prototypes are dispatched directly from our verified inventory and prototyping lab.
-          </p>
-        </div>
-        <div className="pt-2">
           <Link
             href="/contact"
-            className="text-xs font-['Space_Grotesk'] font-bold text-[#FF6A00] hover:underline"
+            className="px-5 py-3 rounded-2xl bg-[#171717] hover:bg-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold transition-colors shrink-0 inline-flex items-center gap-2"
           >
-            Contact Engineering &amp; Logistics Desk &rarr;
+            <Mail className="w-4 h-4" />
+            <span>Contact Support</span>
           </Link>
         </div>
       </section>
