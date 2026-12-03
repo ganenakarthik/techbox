@@ -111,7 +111,7 @@ const businessProfileJsonLd = {
       "logo": "https://partsly.in/brand/partsly-logo.png",
       "image": "https://partsly.in/og-image.png",
       "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, custom PCB fabrication, and 3D printing.",
-      "email": "support@partsly.in",
+      "email": "karthik@partsly.in",
       "priceRange": "₹₹",
       "address": {
         "@type": "PostalAddress",

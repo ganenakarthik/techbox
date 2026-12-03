@@ -69,7 +69,7 @@ export const Footer: React.FC = () => {
             <div className="space-y-1.5 text-xs text-[#525252] font-sans">
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#B33E00]" />
-                <span>Customer Support: <a href="mailto:support@partsly.in" className="text-[#B33E00] font-bold underline hover:text-[#171717]">support@partsly.in</a></span>
+                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-[#B33E00] font-bold underline hover:text-[#171717]">karthik@partsly.in</a></span>
               </div>
             </div>
 
@@ -275,7 +275,7 @@ export const Footer: React.FC = () => {
               <strong className="text-[#171717] font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:grievance@partsly.in" className="text-[#B33E00] underline font-bold">grievance@partsly.in</a>)
+              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:karthik@partsly.in" className="text-[#B33E00] underline font-bold">karthik@partsly.in</a>)
             </div>
           </div>
         </div>

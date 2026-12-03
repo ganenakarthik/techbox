@@ -115,10 +115,10 @@ export default function ContactPage() {
               </div>
               <div className="space-y-1 text-xs font-mono">
                 <p className="text-[#171717] font-bold">
-                  <a href="mailto:support@partsly.in" className="text-[#FF6A00] hover:underline">support@partsly.in</a>
+                  <a href="mailto:karthik@partsly.in" className="text-[#FF6A00] hover:underline">karthik@partsly.in</a>
                 </p>
                 <p className="text-[#737373]">
-                  <a href="mailto:orders@partsly.in" className="hover:underline">orders@partsly.in</a>
+                  <a href="mailto:karthik@partsly.in" className="hover:underline">karthik@partsly.in</a>
                 </p>
               </div>
             </div>
@@ -446,7 +446,7 @@ export default function ContactPage() {
               <ul className="space-y-2">
                 <li><strong className="text-[#171717]">Officer Name:</strong> Ganen Karthik</li>
                 <li><strong className="text-[#171717]">Designation:</strong> Head of Operations &amp; Grievance Redressal</li>
-                <li><strong className="text-[#171717]">Direct Email:</strong> <a href="mailto:grievance@partsly.in" className="text-[#FF6A00] font-mono hover:underline">grievance@partsly.in</a></li>
+                <li><strong className="text-[#171717]">Direct Email:</strong> <a href="mailto:karthik@partsly.in" className="text-[#FF6A00] font-mono hover:underline">karthik@partsly.in</a></li>
                 <li><strong className="text-[#171717]">Grievance Resolution TAT:</strong> Acknowledged within 48 business hours; resolved within 30 days</li>
               </ul>
             </div>

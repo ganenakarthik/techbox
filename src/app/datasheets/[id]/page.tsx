@@ -263,7 +263,7 @@ export default async function TechnicalDatasheetPage({
 
           <div className="flex items-center gap-2 shrink-0">
             <a
-              href="mailto:support@partsly.in?subject=Certificate%20of%20Conformance%20Request"
+              href="mailto:karthik@partsly.in?subject=Certificate%20of%20Conformance%20Request"
               className="px-4 py-2 rounded-xl bg-white border border-[#FF6A00]/40 text-[#FF6A00] hover:bg-[#FFF0E4] font-heading text-xs font-bold transition-all"
             >
               Request CoC

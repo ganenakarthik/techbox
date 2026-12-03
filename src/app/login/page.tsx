@@ -463,7 +463,7 @@ export default function LoginPage() {
 
           <div className="border-t border-[#171717]/8 pt-3 text-center">
             <p className="text-[11px] text-[#737373]">
-              Need help? Reach out to <Link href="/contact" className="font-bold text-[#FF6A00] hover:underline">Maker Support</Link> or email <a href="mailto:support@partsly.in" className="font-bold text-[#171717] hover:text-[#FF6A00]">support@partsly.in</a>
+              Need help? Reach out to <Link href="/contact" className="font-bold text-[#FF6A00] hover:underline">Maker Support</Link> or email <a href="mailto:karthik@partsly.in" className="font-bold text-[#171717] hover:text-[#FF6A00]">karthik@partsly.in</a>
             </p>
           </div>
         </div>

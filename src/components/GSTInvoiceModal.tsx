@@ -216,7 +216,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
           {/* Signatory Footer */}
           <div className="border-t border-neutral-200 pt-6 flex justify-between items-end">
             <div className="text-[10px] text-neutral-500 space-y-0.5">
-              <p>For Customer Support: support@partsly.in</p>
+              <p>For Customer Support: karthik@partsly.in</p>
               <p>Subject to Hyderabad Jurisdiction only.</p>
             </div>
 

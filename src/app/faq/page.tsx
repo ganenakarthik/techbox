@@ -151,7 +151,7 @@ const FAQ_DATA: FAQItem[] = [
     category: "returns",
     question: "What is the 7-Day Silicon Replacement Guarantee?",
     answer:
-      "If any component arrives dead-on-arrival (DOA), defective, or damaged in transit, notify our engineering desk within 7 days of delivery at orders@partsly.in with your Order ID and photo/video proof. We will promptly dispatch an express replacement or process a full refund.",
+      "If any component arrives dead-on-arrival (DOA), defective, or damaged in transit, notify our engineering desk within 7 days of delivery at karthik@partsly.in with your Order ID and photo/video proof. We will promptly dispatch an express replacement or process a full refund.",
   },
   {
     id: "cancel-order-policy",

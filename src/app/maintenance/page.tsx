@@ -26,8 +26,8 @@ export default function MaintenancePage() {
         </p>
         <div className="text-xs text-neutral-500 border-t border-neutral-100 pt-4">
           For urgent engineering or order inquiries, please reach out to{" "}
-          <a href="mailto:support@partsly.in" className="text-[#111827] font-medium underline">
-            support@partsly.in
+          <a href="mailto:karthik@partsly.in" className="text-[#111827] font-medium underline">
+            karthik@partsly.in
           </a>
         </div>
       </div>

@@ -57,7 +57,7 @@ export class ResendEmailProvider implements EmailProvider {
 
   constructor(apiKey: string, fromAddress?: string) {
     this.apiKey = apiKey;
-    this.fromAddress = fromAddress || process.env.EMAIL_FROM || "Partsly Orders <orders@partsly.in>";
+    this.fromAddress = fromAddress || process.env.EMAIL_FROM || "Partsly Orders <karthik@partsly.in>";
   }
 
   async sendEmail(options: SendEmailOptions): Promise<SendEmailResponse> {
@@ -327,7 +327,7 @@ export function renderPasswordResetHtml(resetUrl: string, name: string = "Custom
           </a>
         </div>
         <div style="background: #FFFBEB; border: 1px solid #FDE68A; border-radius: 8px; padding: 12px 16px; font-size: 12px; color: #92400E; margin-bottom: 20px;">
-          ⏱ <strong>Notice:</strong> This password reset link strictly expires in <strong>30 minutes</strong>. If you did not request this, please disregard this email or contact security@partsly.in.
+          ⏱ <strong>Notice:</strong> This password reset link strictly expires in <strong>30 minutes</strong>. If you did not request this, please disregard this email or contact karthik@partsly.in.
         </div>
         <p style="font-size: 11px; color: #9CA3AF; word-break: break-all;">
           Or copy and paste this URL into your browser:<br>

@@ -59,7 +59,7 @@ describe("Contact Page & Support Desk (/contact)", () => {
 
     expect(screen.getByText("Email Support Desk")).toBeDefined();
     expect(screen.getByText(/Inquiries are reviewed in the order received/i)).toBeDefined();
-    expect(screen.getByText("support@partsly.in")).toBeDefined();
+    expect(screen.getByText("karthik@partsly.in")).toBeDefined();
   });
 
   it("renders the Evidence & Operational Transparency documentation", () => {
