@@ -401,11 +401,9 @@ export const Navbar: React.FC = () => {
                       <div className="space-y-0.5">
                         {[
                           { label: "Sensors & Telemetry", href: "/catalog?category=Sensors", desc: "BME280, IMU, Optical", icon: "sensors" },
-                          { label: "Motors & Robotics", href: "/catalog?category=Motors", desc: "Steppers, Servos, NEMA", icon: "precision_manufacturing" },
+                          { label: "Motors, Drones & ESCs", href: "/catalog?category=Motors", desc: "Steppers, Servos, BLDC", icon: "precision_manufacturing" },
                           { label: "OLED & LCD Displays", href: "/catalog?category=Displays", desc: "0.96 I2C, 1602, TFT", icon: "tv" },
-                          { label: "Power & Batteries", href: "/catalog?category=Power", desc: "BMS, Boost, Regulators", icon: "bolt" },
-                          { label: "Drones & Motion Hardware", href: "/catalog?category=Motors", desc: "ESC, BLDC, Steppers & Servos", icon: "rocket_launch" },
-                          { label: "Industrial Automation & Power", href: "/catalog?category=Power", desc: "Relays, BMS, Modbus & Regulators", icon: "bolt" },
+                          { label: "Power, BMS & Relays", href: "/catalog?category=Power", desc: "LiPo, Boost, Regulators", icon: "bolt" },
                           { label: "Connectors & Lab Tools", href: "/catalog?category=Tools+%26+Accessories", desc: "Headers, Jumpers, Breadboards", icon: "build" },
                         ].map((cat) => {
                           const IconComp = TAB_ICONS[cat.icon] || Cpu;
