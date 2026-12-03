@@ -1133,3 +1133,13 @@ body {
   }
 }
 
+
+@media (max-width: 767px) {
+  main {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  .product-card-lift {
+    margin-bottom: 24px;
+  }
+}
