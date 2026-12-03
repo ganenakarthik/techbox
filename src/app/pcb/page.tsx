@@ -16,20 +16,22 @@ export default function PCBPage() {
         <div className="border-b border-[#171717]/8 pb-6 relative overflow-hidden">
           <div className="pointer-events-none absolute -top-10 -right-10 w-96 h-96 rounded-full bg-gradient-to-br from-[#FF6A00]/10 via-[#FF8A24]/5 to-transparent blur-[80px]" />
           <div className="flex flex-wrap items-center gap-2 mb-2">
-            <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 inline-block px-3 py-1 rounded-full border border-emerald-300/60">
-              Active Production &bull; 100% E-Test Included
+            <p className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-amber-800 bg-amber-100 inline-block px-3 py-1 rounded-full border border-amber-300/60">
+              Future Phase &bull; Launching in a Few Months
             </p>
-            <span className="text-xs text-[#737373] font-sans font-medium">Standard 4–6 Business Day Dispatch</span>
+            <span className="text-xs text-[#737373] font-sans font-medium">Estimator Preview Only • Online Ordering Not Yet Active</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-heading font-extrabold tracking-tight text-[#171717]">
-            Custom PCB Fabrication &amp; Prototyping
+            Custom PCB Fabrication (Coming Soon)
           </h1>
           <p className="mt-2 text-xs sm:text-sm text-[#525252] max-w-2xl font-sans leading-relaxed">
-            Industrial circuit board fabrication for hardware engineering teams and makers. Upload your Gerber archive for automated DRC pre-flight verification, instant transparent pricing, and direct online ordering.
+            Our custom PCB fabrication desk is currently in preparation and will launch in a future phase over the coming months. You can use the estimator below to preview pricing, or email{" "}
+            <a href="mailto:karthik@partsly.in" className="font-semibold text-[#171717] underline">karthik@partsly.in</a>{" "}
+            for early inquiries.
           </p>
         </div>
 
-        <PCBQuoteCalculator onAddToCart={addToCart} />
+        <PCBQuoteCalculator />
 
         {/* Manufacturing Standards & Turnaround Information */}
         <div className="rounded-3xl border border-emerald-200/70 bg-emerald-50/30 p-6 sm:p-8 space-y-6">
