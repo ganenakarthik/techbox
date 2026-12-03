@@ -161,13 +161,14 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
             </ul>
-          </div>
+          </details>
 
           {/* 3. Manufacturing & Desks (Col 2) */}
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
-              Manufacturing
-            </h4>
+          <details open className="lg:col-span-2 space-y-3 group">
+            <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] cursor-pointer list-none flex items-center justify-between sm:cursor-default">
+              <span>Manufacturing</span>
+              <span className="sm:hidden text-neutral-400 text-[10px]">▾</span>
+            </summary>
             <ul className="space-y-2 text-xs sm:text-sm text-[#525252] font-medium font-sans">
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">

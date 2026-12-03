@@ -579,6 +579,7 @@ function CatalogContent() {
                       viewMode === "grid" ? "bg-white shadow-2xs text-[#FF6A00]" : "text-[#737373]"
                     }`}
                     title="Grid View"
+                    aria-label="Grid View"
                   >
                     <LayoutGrid className="w-4 h-4 block" />
                   </button>
@@ -588,6 +589,7 @@ function CatalogContent() {
                       viewMode === "list" ? "bg-white shadow-2xs text-[#FF6A00]" : "text-[#737373]"
                     }`}
                     title="List View"
+                    aria-label="List View"
                   >
                     <List className="w-4 h-4 block" />
                   </button>
