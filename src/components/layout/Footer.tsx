@@ -161,7 +161,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
             </ul>
-          </details>
+          </div>
 
           {/* 3. Manufacturing & Desks (Col 2) */}
           <details open className="lg:col-span-2 space-y-3 group">
