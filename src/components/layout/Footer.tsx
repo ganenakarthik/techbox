@@ -196,7 +196,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
             </ul>
-          </div>
+          </details>
 
           {/* 4. Curved Newsletter Section (Col 4) */}
           <div className="lg:col-span-4">
