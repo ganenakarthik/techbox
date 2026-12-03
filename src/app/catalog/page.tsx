@@ -747,7 +747,7 @@ function CatalogContent() {
               </div>
             ) : viewMode === "grid" ? (
               /* Elevated Grid View (Proportional Cards, Zero Waste Image Stage, Clean Line Limits) */
-              <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
+              <div className="grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
                 {filtered.slice(0, visibleCount).map((item, idx) => {
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)

@@ -333,7 +333,7 @@ export default function HomePage() {
                   className="w-full sm:w-auto px-7 py-3.5 rounded-[16px] bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4" />
-                  <span>Explore 4,845+ Components</span>
+                  <span>Shop components</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 

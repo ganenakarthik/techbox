@@ -35,7 +35,7 @@ export const CookieBanner: React.FC = () => {
     <div
       role="region"
       aria-label="Cookie consent banner"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-4 duration-300"
+      className="fixed bottom-24 md:bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-50 animate-in fade-in slide-in-from-bottom-4 duration-300"
     >
       <div className="bg-[#171717]/95 backdrop-blur-md text-white p-4 sm:p-4.5 rounded-2xl border border-white/10 shadow-[0_16px_48px_rgba(0,0,0,0.35)] flex flex-col gap-3">
         <div className="flex items-start gap-3">

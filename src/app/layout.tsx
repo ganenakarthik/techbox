@@ -178,7 +178,9 @@ export default function RootLayout({
         <ThemeProvider>
           <AuthProvider>
             <CartProvider>
-              <StoreShell>{children}</StoreShell>
+              <div className="pb-[calc(6rem+env(safe-area-inset-bottom,0px))] md:pb-0">
+                <StoreShell>{children}</StoreShell>
+              </div>
               {/* Production Web Analytics */}
               <GoogleAnalytics />
               <Analytics />
