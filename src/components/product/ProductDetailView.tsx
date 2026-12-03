@@ -255,7 +255,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                   height={480}
                   priority
                   sizes="(max-width: 768px) 100vw, 480px"
-                  className="max-h-[240px] sm:max-h-[320px] max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                  className="max-h-[190px] sm:max-h-[320px] max-w-full object-contain transition-transform duration-300 hover:scale-105"
                 />
               </div>
             </div>

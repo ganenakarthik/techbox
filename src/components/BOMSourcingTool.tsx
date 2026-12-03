@@ -1315,6 +1315,9 @@ export const BOMSourcingTool: React.FC = () => {
         </div>
 
         {/* Live BOM Line Items Table */}
+        <p className="sm:hidden text-[11px] font-heading font-medium text-neutral-500 mb-2 flex items-center gap-1">
+          <span>Swipe table horizontally to view all BOM columns &rarr;</span>
+        </p>
         <div className="overflow-x-auto rounded-2xl border border-[#171717]/8 mb-6">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
