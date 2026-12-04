@@ -229,34 +229,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             : "bg-white/95 hover:border-[#FF6A00]/40"
         }`}
       >
-        {/* Category Pill Dropdown */}
-        <div className="relative flex-shrink-0">
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              inputRef.current?.focus();
-            }}
-            className="appearance-none bg-[#FFF0E4]/90 hover:bg-[#FFF0E4] text-[#FF6A00] text-[11px] font-heading font-extrabold pl-2.5 sm:pl-3 pr-5 sm:pr-6 py-1.5 rounded-full border border-[#FF6A00]/30 focus:outline-none cursor-pointer transition-all"
-            title="Filter by department"
-          >
-            <option value="all">All Categories</option>
-            <option value="Raspberry Pi">Raspberry Pi</option>
-            <option value="Arduino">Arduino</option>
-            <option value="ESP32">ESP32 & Wireless</option>
-            <option value="Development Boards">Dev Boards</option>
-            <option value="Sensors">Sensors</option>
-            <option value="Modules">Modules</option>
-            <option value="Microcontrollers">MCUs & ICs</option>
-            <option value="Motors">Motors & Robotics</option>
-            <option value="Displays">Displays</option>
-            <option value="Power">Power & Batteries</option>
-            <option value="Tools & Accessories">Lab Tools</option>
-          </select>
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[9px] text-[#FF6A00] font-bold">
-            ▾
-          </span>
-        </div>
+        {/* Category Pill Dropdown removed per UI simplification */}
 
         {/* Input Field */}
         <div className="relative flex-1 flex items-center min-w-0">
