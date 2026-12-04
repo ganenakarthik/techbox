@@ -73,9 +73,9 @@ const HARDWARE_TABS = [
   { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", queryCat: "ESP32" },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
   { label: "Sensors & IoT", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
-  { label: "Robotics & Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
-  { label: "Drones & UAVs", href: "/catalog?search=motor", icon: "rocket_launch" },
-  { label: "Industrial & Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
+  { label: "Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
+  { label: "Drones", href: "/catalog?search=motor", icon: "rocket_launch" },
+  { label: "Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
 ];
 

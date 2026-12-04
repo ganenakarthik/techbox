@@ -19,7 +19,7 @@ describe("MobileCategoryDrawer", () => {
     expect(screen.getByTestId("mobile-category-drawer-panel")).toBeDefined();
     expect(screen.getByText("Electronic Components")).toBeDefined();
     expect(screen.getByText("Engineering Services")).toBeDefined();
-    expect(screen.getByText("228 SKUs")).toBeDefined();
+    expect(screen.getByText("4,845+ SKUs")).toBeDefined();
     expect(screen.getByText("4 Services")).toBeDefined();
 
     // Verify BOM Sourcing is in Quick Access
