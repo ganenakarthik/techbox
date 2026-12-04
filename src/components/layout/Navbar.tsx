@@ -479,7 +479,7 @@ export const Navbar: React.FC = () => {
                       {/* Assurance Footer in Flyout */}
                       <div className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/20 text-[10px] text-[#525252] flex items-center gap-2">
                         <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>100% Genuine Components &bull; Same-Day Dispatch</span>
+                        <span>100% Genuine Components &bull; GST Invoicing</span>
                       </div>
                     </div>
                   </div>

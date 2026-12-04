@@ -348,7 +348,7 @@ export const CartDrawerGlobal: React.FC = () => {
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>Razorpay 256-Bit SSL Encrypted</span>
                   </span>
-                  <span>Same-Day Hyderabad Dispatch</span>
+                  <span>Tracked Delivery</span>
                 </div>
               </div>
             )}

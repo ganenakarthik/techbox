@@ -4,7 +4,7 @@ import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 export const metadata: Metadata = {
   title: "Electronic Components & Sensors Catalog | Partsly",
   description:
-    "Explore 228+ in-stock microcontrollers, development boards, IoT sensors, robotics motors, and displays. Fast dispatch across 19,000+ pincodes in India with 100% genuine silicon guarantee.",
+    "Explore 4,845+ electronic components, microcontrollers, sensors, motors, and displays in India with transparent INR pricing and GST invoicing.",
   keywords: [
     "electronic components",
     "buy ESP32 India",

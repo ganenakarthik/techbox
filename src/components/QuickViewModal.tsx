@@ -204,7 +204,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   <span>&bull;</span>
                   <span className="flex items-center gap-1 text-[#525252]">
                     <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>Same-Day Dispatch</span>
+                    <span>In-Stock &amp; Ready</span>
                   </span>
                 </div>
               </div>
