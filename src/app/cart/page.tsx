@@ -394,11 +394,11 @@ export default function CartPage() {
     let iconBg = "from-amber-500 to-amber-600 shadow-[0_8px_30px_rgba(245,158,11,0.3)]";
 
     if (isPaid) {
-      badgeClass = "text-emerald-800 bg-emerald-50 border-emerald-200";
+      badgeClass = "text-[#171717] bg-[#F3F4F6] border-[#171717]/15";
       badgeText = "Payment Verified & Queued for Dispatch";
       headingText = "Order Confirmed Successfully!";
       iconNode = <Check className="w-10 h-10 stroke-[3] text-white" />;
-      iconBg = "from-[#FF6A00] to-[#FFA756] shadow-[0_8px_30px_rgba(255,106,0,0.4)]";
+      iconBg = "from-[#FF6A00] to-[#FFA756] shadow-sm";
     } else if (isCod) {
       badgeClass = "text-blue-800 bg-blue-50 border-blue-200";
       badgeText = "Cash on Delivery Placed";
@@ -418,7 +418,7 @@ export default function CartPage() {
         {/* Soft Radial Ambient Lighting */}
         <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/12 via-white to-white blur-3xl" />
 
-        <div className="relative z-10 max-w-lg w-full bg-white/95 backdrop-blur-2xl rounded-[32px] p-8 sm:p-10 border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.16)] text-center space-y-6 animate-in zoom-in-95 duration-300">
+        <div className="relative z-10 max-w-lg w-full bg-white/95 backdrop-blur-2xl rounded-[32px] p-8 sm:p-10 border border-[#FF6A00]/25 shadow-sm text-center space-y-6 animate-in zoom-in-95 duration-300">
           {/* Animated Status Icon */}
           <div className={`relative w-20 h-20 mx-auto rounded-full bg-gradient-to-tr ${iconBg} flex items-center justify-center`}>
             {iconNode}
@@ -454,7 +454,7 @@ export default function CartPage() {
           <div className="bg-[#FAF8F5] p-5 rounded-2xl text-left space-y-2.5 text-xs border border-[#171717]/8 shadow-2xs">
             <div className="flex justify-between items-center text-[#525252]">
               <span className="font-heading font-medium">Payment Status:</span>
-              <strong className={`font-heading font-bold ${isPaid ? "text-emerald-700" : isCod ? "text-blue-700" : isFailed ? "text-rose-700" : "text-amber-700"}`}>
+              <strong className={`font-heading font-bold ${isPaid ? "text-[#171717]" : isCod ? "text-blue-700" : isFailed ? "text-rose-700" : "text-amber-700"}`}>
                 {isPaid ? "PAID (Verified via Gateway)" : isCod ? "CASH ON DELIVERY (Pending Verification)" : isFailed ? "PAYMENT FAILED" : "PENDING (Awaiting Gateway Capture)"}
               </strong>
             </div>
@@ -466,8 +466,8 @@ export default function CartPage() {
             </div>
             <div className="flex justify-between items-center text-[#525252]">
               <span className="font-heading font-medium">Packaging:</span>
-              <strong className="text-emerald-700 font-heading font-bold flex items-center gap-1">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <strong className="text-[#171717] font-heading font-bold flex items-center gap-1">
+                <ShieldCheck className="w-4 h-4 text-[#171717]" />
                 <span>Anti-Static ESD Silver Bag + Tax Invoice</span>
               </strong>
             </div>
@@ -477,7 +477,7 @@ export default function CartPage() {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <Link
               href="/catalog"
-              className="btn-electric-sweep flex-1 py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading text-xs font-extrabold shadow-sm transition-all text-center active:scale-95"
+              className="flex-1 py-3.5 px-5 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-extrabold shadow-sm transition-all text-center active:scale-95"
             >
               Explore Components
             </Link>
@@ -516,7 +516,7 @@ export default function CartPage() {
           <div className="pt-2">
             <Link
               href="/catalog"
-              className="btn-electric-sweep inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading text-xs sm:text-sm font-extrabold shadow-[0_6px_24px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs sm:text-sm font-extrabold shadow-sm transition-all active:scale-95 cursor-pointer"
             >
               <span>Explore Hardware Catalog</span>
               <ArrowRight className="w-4 h-4" />
@@ -593,123 +593,21 @@ export default function CartPage() {
           <div className="lg:col-span-7 flex flex-col gap-6">
             <form onSubmit={handleSubmitOrder} className="space-y-6">
 
-              {/* 1. Contact Information Card */}
-              <div className="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border border-[#171717]/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-[#171717]/6">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-heading font-black text-xs">
-                      1
-                    </span>
-                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
-                      Contact Details
-                    </h2>
+              {/* Account Login Required Gate */}
+              {!user && (
+                <div className="bg-white rounded-2xl p-6 border border-[#171717]/10 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-heading text-base font-extrabold text-[#171717]">Sign in to place your order</h2>
+                    <p className="text-xs text-[#525252] mt-1">Please sign in to your Partsly account to continue with shipping and payment.</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-heading font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span>{user ? "Account Checkout" : "Guest Checkout"}</span>
-                    </span>
-                    {!user && (
-                      <Link
-                        href="/login?redirect=/cart"
-                        className="text-[11px] font-heading font-bold text-[#FF6A00] hover:underline"
-                      >
-                        Sign In
-                      </Link>
-                    )}
-                  </div>
+                  <Link
+                    href="/login?redirect=/cart"
+                    className="px-5 py-2.5 rounded-xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-bold text-center shrink-0"
+                  >
+                    Sign In / Create Account
+                  </Link>
                 </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div>
-                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                      First Name *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={firstName}
-                      onChange={(e) => {
-                        setFirstName(e.target.value);
-                        if (fieldErrors.firstName) setFieldErrors((prev) => ({ ...prev, firstName: undefined }));
-                      }}
-                      placeholder="e.g. Rahul"
-                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
-                        fieldErrors.firstName ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
-                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
-                    />
-                    {fieldErrors.firstName && (
-                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                        {fieldErrors.firstName}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                      Last Name
-                    </label>
-                    <input
-                      type="text"
-                      value={lastName}
-                      onChange={(e) => setLastName(e.target.value)}
-                      placeholder="e.g. Sharma"
-                      className="w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border border-[#171717]/10 focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                      Email Address * (For GST Invoice &amp; Tracking)
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      inputMode="email"
-                      autoComplete="email"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        if (fieldErrors.email) setFieldErrors((prev) => ({ ...prev, email: undefined }));
-                      }}
-                      placeholder="maker@example.com"
-                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
-                        fieldErrors.email ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
-                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
-                    />
-                    {fieldErrors.email && (
-                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                        {fieldErrors.email}
-                      </p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
-                      Mobile Phone Number * (10-Digit for Courier SMS)
-                    </label>
-                    <input
-                      type="tel"
-                      required
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="tel"
-                      maxLength={14}
-                      value={phone}
-                      onChange={(e) => {
-                        setPhone(e.target.value);
-                        if (fieldErrors.phone) setFieldErrors((prev) => ({ ...prev, phone: undefined }));
-                      }}
-                      placeholder="e.g. 9876543210"
-                      className={`w-full min-h-[44px] bg-[#FAF8F5] p-3 rounded-xl text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] border ${
-                        fieldErrors.phone ? "border-red-500 bg-red-50/30" : "border-[#171717]/10"
-                      } focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 focus:bg-white transition-all font-sans`}
-                    />
-                    {fieldErrors.phone && (
-                      <p className="text-[11px] font-heading font-bold text-red-600 mt-1">
-                        {fieldErrors.phone}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              </div>
+              )}
 
               {/* 2. Shipping Address Card */}
               <div className="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border border-[#171717]/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-4">
@@ -722,8 +620,8 @@ export default function CartPage() {
                       Shipping Address
                     </h2>
                   </div>
-                  <div className="flex items-center gap-1.5 text-xs text-emerald-700 font-heading font-bold">
-                    <Truck className="w-4 h-4 text-emerald-600" />
+                  <div className="flex items-center gap-1.5 text-xs text-[#171717] font-heading font-bold">
+                    <Truck className="w-4 h-4 text-[#171717]" />
                     <span>Hyderabad Doorstep Delivery</span>
                   </div>
                 </div>
@@ -950,7 +848,7 @@ export default function CartPage() {
                     </h2>
                   </div>
                   <div className="flex items-center gap-1.5 text-[11px] text-[#737373] font-heading font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
                     <span>Secure payments by Razorpay</span>
                   </div>
                 </div>
@@ -971,7 +869,7 @@ export default function CartPage() {
                         <ShieldCheck className="w-5 h-5 text-[#FF6A00]" />
                         <span>Razorpay Gateway</span>
                       </span>
-                      <span className="text-[10px] bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">
+                      <span className="text-[10px] bg-[#F3F4F6] text-[#171717] px-2 py-0.5 rounded-full font-bold">
                         Recommended
                       </span>
                     </div>
@@ -994,7 +892,7 @@ export default function CartPage() {
                       <div className="text-xs font-heading font-extrabold text-[#171717]">
                         Supported Payment Instruments:
                       </div>
-                      <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="text-[10px] text-[#171717] font-bold bg-[#F3F4F6] px-2 py-0.5 rounded border border-[#171717]/15">
                         Zero Gateway Surcharge
                       </span>
                     </div>
@@ -1043,7 +941,7 @@ export default function CartPage() {
                 <button
                   type="submit"
                   disabled={isSubmitting || checkoutStage === "waiting"}
-                  className="btn-electric-sweep w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-sm font-extrabold shadow-[0_8px_30px_rgba(255,106,0,0.38)] active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  className="w-full py-4 px-6 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-sm font-extrabold shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
@@ -1078,7 +976,7 @@ export default function CartPage() {
                 {/* Reassurance Footer Badges */}
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#171717]/6 text-center text-[10px] text-[#737373] font-heading font-medium">
                   <div className="flex items-center justify-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
                     <span>100% Genuine</span>
                   </div>
                   <div className="flex items-center justify-center gap-1">
@@ -1113,8 +1011,8 @@ export default function CartPage() {
                     {totalItems} component{totalItems !== 1 ? "s" : ""} in cart
                   </p>
                 </div>
-                <div className="text-[11px] font-heading font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="text-[11px] font-heading font-extrabold text-[#171717] bg-[#F3F4F6] px-2.5 py-1 rounded-full border border-[#171717]/15 flex items-center gap-1">
+                  <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
                   <span>Warehouse Ready • 4 PM Cutoff</span>
                 </div>
               </div>
@@ -1131,8 +1029,8 @@ export default function CartPage() {
                   <div className="text-[10px] text-[#525252] font-medium mt-0.5">Includes 18% GST • Verified Pricing</div>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] font-heading font-bold text-emerald-800 bg-white/95 px-2.5 py-1 rounded-full border border-emerald-200">
-                    {shippingFee === 0 ? "FREE Express" : "+₹49 Express"}
+                  <span className="text-[10px] font-heading font-bold text-[#171717] bg-white/95 px-2.5 py-1 rounded-full border border-[#171717]/15">
+                    Standard Shipping
                   </span>
                 </div>
               </div>
@@ -1157,7 +1055,7 @@ export default function CartPage() {
                           {decodeHtmlEntities(item.name)}
                         </h4>
                         {item.uploadFileName && (
-                          <div className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 mt-1 max-w-full truncate">
+                          <div className="inline-flex items-center gap-1 text-[9px] font-mono font-bold text-[#171717] bg-[#F3F4F6] px-2 py-0.5 rounded border border-[#171717]/15 mt-1 max-w-full truncate">
                             <span>📎 {decodeHtmlEntities(item.uploadFileName)}</span>
                           </div>
                         )}
@@ -1214,13 +1112,13 @@ export default function CartPage() {
                 <div className="flex items-center justify-between text-xs font-heading">
                   <span className="flex items-center gap-1.5 font-extrabold text-[#171717]">
                     <Truck className="w-4 h-4 text-[#FF6A00]" />
-                    {amountNeededForFreeShipping === 0 ? "FREE Express Dispatch Unlocked!" : `Add ₹${amountNeededForFreeShipping.toLocaleString("en-IN")} for FREE delivery`}
+                    Shipping calculated based on delivery address
                   </span>
                   <span className="text-[11px] font-mono text-[#737373]">₹{subtotal.toLocaleString("en-IN")}/₹1,000</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-[#171717]/10 overflow-hidden">
                   <div
-                    className="h-full bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] rounded-full transition-all duration-300"
+                    className="h-full bg-[#171717] hover:bg-[#262626] rounded-full transition-all duration-300"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -1260,7 +1158,7 @@ export default function CartPage() {
                 )}
 
                 {couponFeedback && (
-                  <p className="text-[11px] font-heading font-bold text-emerald-700 pl-1">
+                  <p className="text-[11px] font-heading font-bold text-[#171717] pl-1">
                     {couponFeedback}
                   </p>
                 )}
@@ -1275,20 +1173,20 @@ export default function CartPage() {
                   </span>
                 </div>
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-700 font-bold">
+                  <div className="flex justify-between text-[#171717] font-bold">
                     <span>Maker Coupon Discount (10%)</span>
                     <span className="tabular-nums">-₹{discountAmount.toLocaleString("en-IN")}</span>
                   </div>
                 )}
                 <div className="flex justify-between text-[#737373]">
                   <span>Express Delivery</span>
-                  <span className="tabular-nums text-emerald-700 font-extrabold">
-                    {shippingFee === 0 ? "FREE" : `₹${shippingFee.toLocaleString("en-IN")}`}
+                  <span className="tabular-nums text-[#171717] font-extrabold">
+                    ₹{shippingFee.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-[11px] bg-[#FAF8F5] p-2 rounded-xl border border-[#171717]/6 text-[#525252]">
                   <span className="flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
                     <span>18% GST Included</span>
                   </span>
                   <span className="tabular-nums font-mono font-medium">
@@ -1325,7 +1223,7 @@ export default function CartPage() {
           type="button"
           onClick={() => handleSubmitOrder()}
           disabled={isSubmitting}
-          className="min-h-[44px] px-6 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white font-heading text-xs font-black shadow-[0_4px_16px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          className="min-h-[44px] px-6 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-black shadow-sm active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {isSubmitting ? (
             <span>Processing...</span>
