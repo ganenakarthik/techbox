@@ -17,6 +17,25 @@ export async function POST(req: Request) {
     if (errorResponse) return errorResponse;
 
     const body = await req.json();
+
+    if (body.action === "sync_catalog") {
+      const { seedProductsToDB } = await import("@/lib/neon");
+      const result = await seedProductsToDB();
+      invalidateCatalogCache();
+      await recordSecurityEvent({
+        eventType: "ORDER_STATUS_MUTATION",
+        actorEmail: session.user.email,
+        actorId: session.user.id,
+        details: `Admin synced catalog to PostgreSQL (${result.inserted} inserted, ${result.updated} updated)`,
+        severity: "LOW",
+      }).catch(() => {});
+      return NextResponse.json({
+        success: true,
+        message: `Catalog synced: ${result.inserted} inserted, ${result.updated} updated.`,
+        ...result,
+      });
+    }
+
     const name = sanitizeInput(body.name || "");
     const category = sanitizeInput(body.category || "Development Boards");
     const manufacturer = sanitizeInput(body.manufacturer || "Generic");
