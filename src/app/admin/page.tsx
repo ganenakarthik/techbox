@@ -35,11 +35,15 @@ import {
   Tag,
   Mail,
   FileText,
+  BarChart3,
+  Trash2,
+  Save,
+  X,
 } from "lucide-react";
 
 export default function AdminPage() {
   const { user, isAdmin, openAuthModal } = useAuth();
-  const [activeTab, setActiveTab] = useState<"orders" | "catalog" | "users" | "security" | "tickets">("orders");
+  const [activeTab, setActiveTab] = useState<"overview" | "orders" | "catalog" | "users" | "security" | "tickets">("orders");
 
   const [orders, setOrders] = useState<DBOrder[]>([]);
   const [logs, setLogs] = useState<SecurityLog[]>([]);
@@ -78,6 +82,113 @@ export default function AdminPage() {
   const [newProdCategory, setNewProdCategory] = useState("Development Boards");
   const [newProdStock, setNewProdStock] = useState("50");
   const [catalogMsg, setCatalogMsg] = useState("");
+
+  // Catalog Inventory Manager state
+  const [catalogProducts, setCatalogProducts] = useState<any[]>([]);
+  const [catalogTotal, setCatalogTotal] = useState(0);
+  const [catalogTotalAll, setCatalogTotalAll] = useState(0);
+  const [catalogCategories, setCatalogCategories] = useState<string[]>([]);
+  const [catalogPage, setCatalogPage] = useState(1);
+  const [catalogTotalPages, setCatalogTotalPages] = useState(1);
+  const [catalogSearch, setCatalogSearch] = useState("");
+  const [catalogCategoryFilter, setCatalogCategoryFilter] = useState("ALL");
+  const [catalogStockFilter, setCatalogStockFilter] = useState("ALL");
+  const [isLoadingCatalog, setIsLoadingCatalog] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<{
+    id: string;
+    name: string;
+    price: string;
+    stock: string;
+    category: string;
+  } | null>(null);
+  const [isSavingProduct, setIsSavingProduct] = useState(false);
+
+  const fetchCatalogProducts = async (
+    page = catalogPage,
+    search = catalogSearch,
+    category = catalogCategoryFilter,
+    stock = catalogStockFilter
+  ) => {
+    if (!isAdmin || !user) return;
+    setIsLoadingCatalog(true);
+    try {
+      const params = new URLSearchParams();
+      params.set("page", String(page));
+      params.set("limit", "20");
+      if (search.trim()) params.set("search", search.trim());
+      if (category !== "ALL") params.set("category", category);
+      if (stock !== "ALL") params.set("stock", stock);
+      const res = await fetch(`/api/admin/products?${params.toString()}`);
+      const data = await res.json();
+      if (data.success && data.products) {
+        setCatalogProducts(data.products);
+        setCatalogTotal(data.total ?? data.products.length);
+        setCatalogTotalAll(data.totalCatalog ?? data.total ?? data.products.length);
+        if (data.categories) setCatalogCategories(data.categories);
+        setCatalogPage(data.page || 1);
+        setCatalogTotalPages(data.totalPages || 1);
+      }
+    } catch (e) {
+      console.error("Failed to fetch catalog products:", e);
+    } finally {
+      setIsLoadingCatalog(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === "catalog" && isAdmin && user) {
+      fetchCatalogProducts(1, catalogSearch, catalogCategoryFilter, catalogStockFilter);
+    }
+  }, [activeTab]);
+
+  const handleSaveProductEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingProduct) return;
+    setIsSavingProduct(true);
+    try {
+      const res = await fetch("/api/admin/products", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: editingProduct.id,
+          name: editingProduct.name,
+          price: Number(editingProduct.price),
+          stock: Number(editingProduct.stock),
+          category: editingProduct.category,
+        }),
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCatalogMsg(data.message || "Product updated!");
+        setEditingProduct(null);
+        fetchCatalogProducts(catalogPage, catalogSearch, catalogCategoryFilter, catalogStockFilter);
+      } else {
+        setCatalogMsg(data.message || "Failed to update product.");
+      }
+    } catch {
+      setCatalogMsg("Network error updating product.");
+    } finally {
+      setIsSavingProduct(false);
+    }
+  };
+
+  const handleDeleteProduct = async (id: string, name: string) => {
+    if (!confirm(`Delete "${name}" (${id}) from PostgreSQL?`)) return;
+    try {
+      const res = await fetch(`/api/admin/products?id=${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (data.success) {
+        setCatalogMsg(data.message || "Product deleted.");
+        fetchCatalogProducts(catalogPage, catalogSearch, catalogCategoryFilter, catalogStockFilter);
+      } else {
+        setCatalogMsg(data.message || "Failed to delete product.");
+      }
+    } catch {
+      setCatalogMsg("Network error deleting product.");
+    }
+  };
 
   const fetchTickets = async (
     page = ticketsPage,
@@ -432,6 +543,17 @@ export default function AdminPage() {
         {/* Admin Navigation Tabs */}
         <div className="flex border-b border-[#171717]/8 gap-2 text-xs font-heading font-bold uppercase tracking-wider overflow-x-auto">
           <button
+            onClick={() => setActiveTab("overview")}
+            className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+              activeTab === "overview"
+                ? "border-[#FF6A00] text-[#FF6A00] font-extrabold"
+                : "border-transparent text-[#737373] hover:text-[#171717]"
+            }`}
+          >
+            <BarChart3 className="w-4 h-4" />
+            <span>Overview</span>
+          </button>
+          <button
             onClick={() => setActiveTab("orders")}
             className={`pb-3.5 px-3 border-b-2 transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
               activeTab === "orders"
@@ -490,6 +612,68 @@ export default function AdminPage() {
             <span>Support Enquiries ({ticketsTotal})</span>
           </button>
         </div>
+
+        {/* TAB 0: OVERVIEW & ANALYTICS */}
+        {activeTab === "overview" && (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {(() => {
+                const paidOrders = orders.filter((o) => o.status !== "CANCELLED");
+                const totalRev = paidOrders.reduce((sum, o) => sum + Number((o as any).grandTotal ?? o.subtotal ?? 0), 0);
+                const avgOrder = paidOrders.length > 0 ? Math.round(totalRev / paidOrders.length) : 0;
+                const pendingCount = orders.filter((o) => o.status === "PENDING_PAYMENT" || o.status === "PLACED" || o.status === "PROCESSING").length;
+                const openTickets = tickets.filter((t) => t.status === "OPEN" || t.status === "IN_PROGRESS").length;
+                return (
+                  <>
+                    <div className="rounded-2xl border border-[#171717]/8 bg-white p-5">
+                      <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#737373]">Gross Revenue</div>
+                      <div className="mt-2 text-2xl font-heading font-extrabold text-[#171717]">₹{totalRev.toLocaleString("en-IN")}</div>
+                      <div className="mt-1 text-xs text-[#525252]">{paidOrders.length} active orders</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#171717]/8 bg-white p-5">
+                      <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#737373]">Avg Order Value</div>
+                      <div className="mt-2 text-2xl font-heading font-extrabold text-[#171717]">₹{avgOrder.toLocaleString("en-IN")}</div>
+                      <div className="mt-1 text-xs text-[#525252]">Across non-cancelled orders</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#171717]/8 bg-white p-5">
+                      <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#737373]">Pending Fulfillment</div>
+                      <div className="mt-2 text-2xl font-heading font-extrabold text-[#FF6A00]">{pendingCount}</div>
+                      <div className="mt-1 text-xs text-[#525252]">Awaiting approval or dispatch</div>
+                    </div>
+                    <div className="rounded-2xl border border-[#171717]/8 bg-white p-5">
+                      <div className="text-[11px] font-heading font-bold uppercase tracking-wider text-[#737373]">Open Support</div>
+                      <div className="mt-2 text-2xl font-heading font-extrabold text-[#171717]">{openTickets}</div>
+                      <div className="mt-1 text-xs text-[#525252]">{ticketsTotal} total enquiries</div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+
+            <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 space-y-4">
+              <h3 className="text-sm font-heading font-extrabold text-[#171717] uppercase tracking-wider">Order Status Breakdown</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+                {(["PENDING_PAYMENT", "PLACED", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const).map((st) => {
+                  const count = orders.filter((o) => o.status === st).length;
+                  return (
+                    <button
+                      key={st}
+                      type="button"
+                      onClick={() => {
+                        setStatusFilter(st);
+                        setActiveTab("orders");
+                      }}
+                      className="rounded-2xl border border-[#171717]/8 bg-[#F8F9FA] hover:border-[#FF6A00]/40 p-4 text-left transition-all cursor-pointer"
+                    >
+                      <div className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#737373]">{st}</div>
+                      <div className="mt-1 text-xl font-heading font-extrabold text-[#171717]">{count}</div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* TAB 1: ORDERS MANAGEMENT */}
         {activeTab === "orders" && (
@@ -757,18 +941,19 @@ export default function AdminPage() {
 
         {/* TAB 2: CATALOG MANAGER */}
         {activeTab === "catalog" && (
+          <>
           <div className="max-w-2xl rounded-3xl border border-[#171717]/8 bg-white p-7 sm:p-8 space-y-6 shadow-2xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl font-heading font-extrabold text-[#171717]">Add New Component to Store</h2>
                 <p className="text-xs text-[#525252] mt-1 font-sans">
-                  Expand the verified hardware catalog or sync all 4,845 SKUs to Neon PostgreSQL.
+                  Expand the verified hardware catalog or sync all {catalogTotalAll > 0 ? catalogTotalAll.toLocaleString("en-IN") : "catalog"} SKUs to Neon PostgreSQL.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={async () => {
-                  setCatalogMsg("Syncing 4,845 catalog SKUs to PostgreSQL...");
+                  setCatalogMsg("Syncing catalog SKUs to PostgreSQL...");
                   try {
                     const res = await fetch("/api/admin/products", {
                       method: "POST",
@@ -783,7 +968,7 @@ export default function AdminPage() {
                 }}
                 className="px-4 py-2.5 rounded-2xl bg-[#171717] hover:bg-[#FF6A00] text-white font-heading text-xs font-bold transition-colors shrink-0 cursor-pointer"
               >
-                Sync 4,845 SKUs to Postgres
+                Sync SKUs to Postgres
               </button>
             </div>
 
@@ -867,6 +1052,236 @@ export default function AdminPage() {
               </button>
             </form>
           </div>
+
+          {/* Live Inventory & Product Manager */}
+          <div className="mt-6 rounded-3xl border border-[#171717]/8 bg-white p-6 sm:p-8 space-y-5 shadow-2xs">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-heading font-extrabold text-[#171717]">Inventory &amp; Product Manager</h2>
+                <p className="text-xs text-[#525252] mt-1 font-sans">
+                  Showing {catalogProducts.length} of {catalogTotal.toLocaleString("en-IN")} matching SKUs ({catalogTotalAll.toLocaleString("en-IN")} total).
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => fetchCatalogProducts(catalogPage, catalogSearch, catalogCategoryFilter, catalogStockFilter)}
+                className="px-3.5 py-2 rounded-xl border border-[#171717]/10 bg-[#F8F9FA] hover:bg-white text-xs font-heading font-bold text-[#171717] flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isLoadingCatalog ? "animate-spin" : ""}`} />
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-3">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <input
+                  type="text"
+                  placeholder="Search by product name, SKU, or ID..."
+                  value={catalogSearch}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCatalogSearch(val);
+                    fetchCatalogProducts(1, val, catalogCategoryFilter, catalogStockFilter);
+                  }}
+                  className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] pl-10 pr-3.5 py-2.5 text-xs text-[#171717] focus:border-[#FF6A00] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <select
+                value={catalogCategoryFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setCatalogCategoryFilter(val);
+                  fetchCatalogProducts(1, catalogSearch, val, catalogStockFilter);
+                }}
+                className="rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2.5 text-xs text-[#171717] focus:border-[#FF6A00] focus:outline-none"
+              >
+                <option value="ALL">All Categories</option>
+                {catalogCategories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+              <select
+                value={catalogStockFilter}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setCatalogStockFilter(val);
+                  fetchCatalogProducts(1, catalogSearch, catalogCategoryFilter, val);
+                }}
+                className="rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2.5 text-xs text-[#171717] focus:border-[#FF6A00] focus:outline-none"
+              >
+                <option value="ALL">All Stock</option>
+                <option value="IN">In Stock (&gt;5)</option>
+                <option value="LOW">Low Stock (1–5)</option>
+                <option value="OUT">Out of Stock (0)</option>
+              </select>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-[#171717]/8">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#F8F9FA] border-b border-[#171717]/8 text-[10px] font-heading font-bold uppercase tracking-wider text-[#737373]">
+                    <th className="py-3 px-4">Product</th>
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Price</th>
+                    <th className="py-3 px-4">Stock</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#171717]/6">
+                  {catalogProducts.map((prod) => (
+                    <tr key={prod.id} className="hover:bg-[#F8F9FA]/60">
+                      <td className="py-3 px-4">
+                        <div className="font-heading font-bold text-[#171717] line-clamp-1">{prod.name}</div>
+                        <div className="text-[11px] font-mono text-[#737373]">{prod.sku || prod.id}</div>
+                      </td>
+                      <td className="py-3 px-4 text-[#525252] whitespace-nowrap">{prod.category}</td>
+                      <td className="py-3 px-4 font-mono font-bold text-[#171717] whitespace-nowrap">₹{Number(prod.price || 0).toLocaleString("en-IN")}</td>
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            (prod.inStockCount ?? 0) <= 0
+                              ? "bg-red-50 text-red-700"
+                              : (prod.inStockCount ?? 0) <= 5
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-emerald-50 text-emerald-700"
+                          }`}
+                        >
+                          {prod.inStockCount ?? 0} units
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEditingProduct({
+                                id: prod.id,
+                                name: prod.name,
+                                price: String(prod.price ?? 0),
+                                stock: String(prod.inStockCount ?? 0),
+                                category: prod.category || "Development Boards",
+                              })
+                            }
+                            className="p-1.5 rounded-lg border border-[#171717]/10 hover:border-[#FF6A00] text-[#525252] hover:text-[#FF6A00] cursor-pointer"
+                            title="Edit price & stock"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(prod.id, prod.name)}
+                            className="p-1.5 rounded-lg border border-[#171717]/10 hover:border-red-500 text-[#525252] hover:text-red-600 cursor-pointer"
+                            title="Delete product"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                  {catalogProducts.length === 0 && (
+                    <tr>
+                      <td colSpan={5} className="py-8 text-center text-[#737373]">
+                        {isLoadingCatalog ? "Loading catalog..." : "No products match your filter."}
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {catalogTotalPages > 1 && (
+              <div className="flex items-center justify-between pt-2 text-xs">
+                <span className="text-[#737373]">
+                  Page {catalogPage} of {catalogTotalPages}
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={catalogPage <= 1}
+                    onClick={() => fetchCatalogProducts(catalogPage - 1, catalogSearch, catalogCategoryFilter, catalogStockFilter)}
+                    className="px-3 py-1.5 rounded-xl border border-[#171717]/10 disabled:opacity-40 hover:bg-[#F8F9FA] cursor-pointer flex items-center gap-1"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> Prev
+                  </button>
+                  <button
+                    type="button"
+                    disabled={catalogPage >= catalogTotalPages}
+                    onClick={() => fetchCatalogProducts(catalogPage + 1, catalogSearch, catalogCategoryFilter, catalogStockFilter)}
+                    className="px-3 py-1.5 rounded-xl border border-[#171717]/10 disabled:opacity-40 hover:bg-[#F8F9FA] cursor-pointer flex items-center gap-1"
+                  >
+                    Next <ChevronRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {editingProduct && (
+            <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+              <div className="w-full max-w-md rounded-3xl bg-white p-6 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-base font-heading font-extrabold text-[#171717]">Edit Product</h3>
+                  <button type="button" onClick={() => setEditingProduct(null)} className="p-1 text-[#737373] hover:text-[#171717] cursor-pointer">
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <form onSubmit={handleSaveProductEdit} className="space-y-3 text-xs">
+                  <div>
+                    <label className="block mb-1 font-heading font-bold text-[#171717]">Name</label>
+                    <input
+                      type="text"
+                      required
+                      value={editingProduct.name}
+                      onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                      className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2.5 text-xs text-[#171717]"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="block mb-1 font-heading font-bold text-[#171717]">Price (₹)</label>
+                      <input
+                        type="number"
+                        required
+                        value={editingProduct.price}
+                        onChange={(e) => setEditingProduct({ ...editingProduct, price: e.target.value })}
+                        className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2.5 text-xs text-[#171717] font-mono"
+                      />
+                    </div>
+                    <div>
+                      <label className="block mb-1 font-heading font-bold text-[#171717]">Stock</label>
+                      <input
+                        type="number"
+                        required
+                        value={editingProduct.stock}
+                        onChange={(e) => setEditingProduct({ ...editingProduct, stock: e.target.value })}
+                        className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3 py-2.5 text-xs text-[#171717] font-mono"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingProduct(null)}
+                      className="px-4 py-2 rounded-xl border border-[#171717]/10 text-[#525252] font-heading font-bold cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isSavingProduct}
+                      className="px-4 py-2 rounded-xl bg-[#FF6A00] text-white font-heading font-bold flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Save className="w-3.5 h-3.5" />
+                      <span>{isSavingProduct ? "Saving..." : "Save Changes"}</span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          )}
+          </>
         )}
 
         {/* TAB 3: USERS LIST */}
