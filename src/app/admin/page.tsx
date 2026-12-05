@@ -758,11 +758,33 @@ export default function AdminPage() {
         {/* TAB 2: CATALOG MANAGER */}
         {activeTab === "catalog" && (
           <div className="max-w-2xl rounded-3xl border border-[#171717]/8 bg-white p-7 sm:p-8 space-y-6 shadow-2xs">
-            <div>
-              <h2 className="text-xl font-heading font-extrabold text-[#171717]">Add New Component to Store</h2>
-              <p className="text-xs text-[#525252] mt-1 font-sans">
-                Expand the verified hardware catalog with new microcontrollers, dev boards, or sensors.
-              </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-heading font-extrabold text-[#171717]">Add New Component to Store</h2>
+                <p className="text-xs text-[#525252] mt-1 font-sans">
+                  Expand the verified hardware catalog or sync all 4,845 SKUs to Neon PostgreSQL.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={async () => {
+                  setCatalogMsg("Syncing 4,845 catalog SKUs to PostgreSQL...");
+                  try {
+                    const res = await fetch("/api/admin/products", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ action: "sync_catalog" }),
+                    });
+                    const data = await res.json();
+                    setCatalogMsg(data.message || (data.success ? "Catalog synced!" : "Sync failed."));
+                  } catch {
+                    setCatalogMsg("Network error while syncing catalog.");
+                  }
+                }}
+                className="px-4 py-2.5 rounded-2xl bg-[#171717] hover:bg-[#FF6A00] text-white font-heading text-xs font-bold transition-colors shrink-0 cursor-pointer"
+              >
+                Sync 4,845 SKUs to Postgres
+              </button>
             </div>
 
             {catalogMsg && (
