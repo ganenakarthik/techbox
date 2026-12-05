@@ -54,8 +54,8 @@ export default function CartPage() {
   const [stateName, setStateName] = useState("Telangana");
   const [pincode, setPincode] = useState("500001");
 
-  // Payment states (Razorpay Gateway or Cash on Delivery)
-  const [paymentMethod, setPaymentMethod] = useState<"gateway" | "cod">("gateway");
+  // Payment states (Razorpay Gateway)
+  const [paymentMethod, setPaymentMethod] = useState<"gateway">("gateway");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
   const [lastOrder, setLastOrder] = useState<any | null>(null);
@@ -941,39 +941,9 @@ export default function CartPage() {
 
                   <button
                     type="button"
-                    disabled={grandTotal > 1500}
-                    onClick={() => {
-                      if (grandTotal <= 1500) {
-                        setPaymentMethod("cod");
-                      }
-                    }}
-                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all flex flex-col items-start gap-2 border text-left ${
-                      grandTotal > 1500
-                        ? "bg-neutral-100/70 border-neutral-200 text-neutral-400 cursor-not-allowed opacity-60"
-                        : paymentMethod === "cod"
-                        ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20 cursor-pointer"
-                        : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717] cursor-pointer"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
-                        <Banknote className={`w-5 h-5 ${grandTotal > 1500 ? "text-neutral-400" : "text-neutral-600"}`} />
-                        <span className={grandTotal > 1500 ? "text-neutral-500 line-through decoration-neutral-300" : ""}>Cash on Delivery (COD)</span>
-                      </span>
-                      <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                        grandTotal > 1500
-                          ? "bg-amber-100 text-amber-800 border border-amber-200"
-                          : "bg-neutral-200 text-neutral-800"
-                      }`}>
-                        {grandTotal > 1500 ? "Unavailable (> ₹1,500)" : "Up to ₹1,500"}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
-                      {grandTotal > 1500
-                        ? "Cash on Delivery is limited to orders up to ₹1,500 for transit security. Please select Razorpay Gateway."
-                        : "Pay via Cash or UPI QR upon receiving the parcel from the delivery courier at your doorstep."}
-                    </p>
-                  </button>
+                    disabled
+                    className="hidden"
+                  />
                 </div>
 
                 {/* Gateway Details Box */}
@@ -997,18 +967,6 @@ export default function CartPage() {
                     </div>
                     <p className="text-[11px] text-[#737373] leading-relaxed pt-1">
                       Clicking below opens the official RBI-authorized Razorpay checkout modal. You will enter payment details inside Razorpay&apos;s encrypted vault. Partsly never stores your card details or CVVs.
-                    </p>
-                  </div>
-                )}
-
-                {/* Sub-form for COD */}
-                {paymentMethod === "cod" && (
-                  <div className="bg-[#FAF8F5] p-5 rounded-2xl border border-[#171717]/8 space-y-2 text-xs">
-                    <div className="font-heading font-bold text-[#171717]">
-                      Standard Doorstep Cash on Delivery
-                    </div>
-                    <p className="text-[#737373] leading-relaxed">
-                      Pay via Cash or UPI upon receiving and inspecting the package from the delivery executive.
                     </p>
                   </div>
                 )}

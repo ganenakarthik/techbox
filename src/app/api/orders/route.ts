@@ -161,6 +161,12 @@ export async function POST(request: Request) {
     }
 
     const isCOD = paymentMethod === "COD" || paymentMethod === "CAMPUS_COD";
+    if (isCOD) {
+      return NextResponse.json(
+        { success: false, error: "Cash on Delivery is currently disabled. Please pay via Razorpay Gateway." },
+        { status: 400 }
+      );
+    }
 
     // SERVER-SIDE AUTHORITY: Recalculate and verify every item
     const verifiedItems = await Promise.all(
