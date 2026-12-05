@@ -13,7 +13,7 @@ describe("Open Graph & WhatsApp Social Share Metadata", () => {
   describe("Root Storefront Metadata (https://partsly.in)", () => {
     it("has the exact title and description specified for WhatsApp previews", () => {
       expect(rootMetadata.title).toBe("Partsly — All Electronic Components In One Place");
-      expect(rootMetadata.description).toBe("228+ genuine parts. Express shipping across India. GST bill.");
+      expect(rootMetadata.description).toBe("4,460+ genuine parts. Express shipping across India. GST bill.");
     });
 
     it("specifies absolute canonical and absolute Open Graph image URL", () => {

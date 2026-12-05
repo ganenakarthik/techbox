@@ -4,7 +4,7 @@ import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 export const metadata: Metadata = {
   title: "Electronic Components & Sensors Catalog | Partsly",
   description:
-    "Explore 4,845+ electronic components, microcontrollers, sensors, motors, and displays in India with transparent INR pricing and GST invoicing.",
+    "Explore 4,460+ electronic components, microcontrollers, sensors, motors, and displays in India with transparent INR pricing and GST invoicing.",
   keywords: [
     "electronic components",
     "buy ESP32 India",
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: "Electronic Components & Sensors Catalog | Partsly",
-    description: "228+ verified microcontrollers, IoT sensors, robotics parts & displays in-stock for fast courier dispatch across India.",
+    description: "4,460+ verified microcontrollers, IoT sensors, robotics parts & displays in-stock for fast courier dispatch across India.",
     url: "https://partsly.in/catalog",
     type: "website",
     images: [{ url: "/og-image.png" }],
@@ -30,7 +30,7 @@ const catalogJsonLd = {
   "@type": "CollectionPage",
   "@id": "https://partsly.in/catalog#collection",
   "name": "Electronic Components & Silicon Catalog",
-  "description": "Comprehensive engineering catalog of 228+ genuine development boards, microcontrollers, IoT sensors, and robotics parts.",
+  "description": "Comprehensive engineering catalog of 4,460+ genuine development boards, microcontrollers, IoT sensors, and robotics parts.",
   "url": "https://partsly.in/catalog",
   "mainEntity": {
     "@type": "ItemList",

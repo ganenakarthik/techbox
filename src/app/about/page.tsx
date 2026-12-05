@@ -5,7 +5,7 @@ import { Cpu, ShieldCheck, Truck, Layers, FileSpreadsheet, Mail, ArrowRight, Che
 export const metadata = {
   title: "About Us | Partsly — Electronic Components, PCB & 3D Printing",
   description:
-    "Partsly is an Indian hardware procurement platform offering 4,845+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
+    "Partsly is an Indian hardware procurement platform offering 4,460+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
   alternates: {
     canonical: "https://partsly.in/about",
   },
@@ -57,7 +57,7 @@ export default function AboutPage() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs text-center">
           <div className="space-y-1">
             <span className="font-heading text-2xl sm:text-3xl font-extrabold text-[#FF6A00]">
-              4,845+
+              4,460+
             </span>
             <p className="text-xs text-[#111827] font-semibold">Catalog SKUs</p>
             <p className="text-[11px] text-[#6B7280]">Boards, Sensors &amp; Modules</p>
@@ -106,7 +106,7 @@ export default function AboutPage() {
               Electronic Components Catalog
             </h3>
             <p className="text-xs sm:text-sm text-[#525252] leading-relaxed">
-              Browse 4,845+ development boards, microcontrollers, sensors, motors, displays, and power modules with
+              Browse 4,460+ development boards, microcontrollers, sensors, motors, displays, and power modules with
               clear specifications and transparent INR pricing.
             </p>
           </div>

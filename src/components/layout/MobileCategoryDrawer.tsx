@@ -450,7 +450,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   >
                     <div className="flex items-center gap-3">
                       <Cpu className={`w-4.5 h-4.5 ${isRouteActive("/catalog") && !pathname.includes("wishlist=true") ? "text-[#FF5B00]" : "text-white"}`} />
-                      <span className="text-xs font-heading font-bold">Browse All 4,845+ Components</span>
+                      <span className="text-xs font-heading font-bold">Browse All 4,460+ Components</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-black border border-white/25">
                       {COMPONENTS_CATALOG.length} Parts
@@ -563,7 +563,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-heading font-extrabold border border-white/30">
-                      4,845+ SKUs
+                      4,460+ SKUs
                     </span>
                     <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform" />
                   </div>
