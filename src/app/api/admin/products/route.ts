@@ -19,8 +19,8 @@ export async function POST(req: Request) {
     const body = await req.json();
 
     if (body.action === "sync_catalog") {
-      const { seedProductsToDB } = await import("@/lib/neon");
-      const result = await seedProductsToDB();
+      const { seedProductsInDB } = await import("@/lib/neon");
+      const result = await seedProductsInDB();
       invalidateCatalogCache();
       await recordSecurityEvent({
         eventType: "ORDER_STATUS_MUTATION",
