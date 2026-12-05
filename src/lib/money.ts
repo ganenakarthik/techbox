@@ -88,13 +88,9 @@ export function computeOrderPricing(
   const cgstPaise = Math.round(gstPaise / 2);
   const sgstPaise = gstPaise - cgstPaise;
 
-  // 4. Express Shipping Calculation (Threshold: ₹999 = 99,900 paise)
-  const FREE_SHIPPING_THRESHOLD_PAISE = 99900;
-  const STANDARD_SHIPPING_FEE_PAISE = 4900; // ₹49
-  const shippingPaise =
-    netItemsPaise >= FREE_SHIPPING_THRESHOLD_PAISE || netItemsPaise === 0
-      ? 0
-      : STANDARD_SHIPPING_FEE_PAISE;
+  // 4. Flat Shipping Calculation (₹100 = 10,000 paise)
+  const STANDARD_SHIPPING_FEE_PAISE = 10000; // ₹100
+  const shippingPaise = netItemsPaise === 0 ? 0 : STANDARD_SHIPPING_FEE_PAISE;
 
   // 5. Grand Total in Paise = Net Items Total + Shipping Fee (No double GST charging)
   const grandTotalPaise = netItemsPaise + shippingPaise;
