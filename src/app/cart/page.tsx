@@ -57,6 +57,8 @@ export default function CartPage() {
   // Payment states (Razorpay Gateway)
   const [paymentMethod, setPaymentMethod] = useState<"gateway">("gateway");
   const [checkoutStage, setCheckoutStage] = useState<"delivery" | "waiting" | "product">("delivery");
+  const [availPincode, setAvailPincode] = useState("");
+  const [availResult, setAvailResult] = useState<{ ok: boolean; msg: string } | null>(null);
   const [unlockAtMs, setUnlockAtMs] = useState<number | null>(null);
   const [waitSecondsLeft, setWaitSecondsLeft] = useState<number>(0);
 
@@ -622,8 +624,46 @@ export default function CartPage() {
                   </div>
                   <div className="flex items-center gap-1.5 text-xs text-[#171717] font-heading font-bold">
                     <Truck className="w-4 h-4 text-[#171717]" />
-                    <span>Hyderabad Doorstep Delivery</span>
+                    <span>Standard &amp; Express Delivery</span>
                   </div>
+                </div>
+
+                {/* Delivery Availability Check */}
+                <div className="p-3.5 rounded-xl bg-[#F8F9FA] border border-[#171717]/10 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      placeholder="Enter 6-digit pincode to check availability"
+                      value={availPincode}
+                      onChange={(e) => setAvailPincode(e.target.value.replace(/\D/g, ""))}
+                      className="flex-1 bg-white border border-[#171717]/10 rounded-lg px-3 py-2 text-xs text-[#171717] font-mono focus:outline-none focus:border-[#171717]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (availPincode.length !== 6) {
+                          setAvailResult({ ok: false, msg: "Please enter a valid 6-digit pincode." });
+                          return;
+                        }
+                        const isHyd = availPincode.startsWith("500");
+                        setAvailResult({
+                          ok: true,
+                          msg: isHyd
+                            ? `Available for ${availPincode} • Same/Next-Day Dispatch • Delivery fee: ₹${shippingFee.toLocaleString("en-IN")}`
+                            : `Available for ${availPincode} • 2–4 Business Days • Delivery fee: ₹${shippingFee.toLocaleString("en-IN")}`,
+                        });
+                      }}
+                      className="px-4 py-2 rounded-lg bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Check
+                    </button>
+                  </div>
+                  {availResult && (
+                    <p className={`text-[11px] font-heading font-bold ${availResult.ok ? "text-[#171717]" : "text-red-600"}`}>
+                      {availResult.msg}
+                    </p>
+                  )}
                 </div>
 
                 {/* Flipkart-Style Saved Address Book */}
