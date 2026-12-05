@@ -34,6 +34,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const couponCode = body.couponCode ? sanitizeInput(String(body.couponCode).trim().toUpperCase()) : null;
+    const paymentPhase = body.paymentPhase === "DELIVERY" || body.paymentPhase === "PRODUCT" ? body.paymentPhase : "FULL";
 
     if (rawItems.length === 0) {
       return NextResponse.json(
@@ -172,6 +173,14 @@ export async function POST(req: Request) {
 
     // 3. Connect to Razorpay Live/Test API if credentials are provided in env
     if (keyId && keySecret && !keyId.includes("placeholder")) {
+      const shippingPaise = Math.round((pricing.shippingRupees || 0) * 100);
+      const chargeAmountPaise =
+        paymentPhase === "DELIVERY"
+          ? Math.max(100, shippingPaise)
+          : paymentPhase === "PRODUCT"
+          ? Math.max(100, pricing.grandTotalPaise - shippingPaise)
+          : pricing.grandTotalPaise;
+
       const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
       const rzpResponse = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
@@ -180,11 +189,12 @@ export async function POST(req: Request) {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          amount: pricing.grandTotalPaise,
+          amount: chargeAmountPaise,
           currency: "INR",
           receipt: `RCP-${Date.now()}`,
           notes: {
             itemCount: verifiedItems.length.toString(),
+            paymentPhase,
             clientIp,
           },
         }),
@@ -204,7 +214,7 @@ export async function POST(req: Request) {
       const checkoutToken = generateCheckoutToken({
         gatewayOrderId: rzpOrder.id,
         userId,
-        amountPaise: pricing.grandTotalPaise,
+        amountPaise: chargeAmountPaise,
       });
       const checkoutTokenHash = crypto.createHash("sha256").update(checkoutToken).digest("hex");
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();

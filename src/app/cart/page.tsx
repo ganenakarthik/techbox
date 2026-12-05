@@ -56,6 +56,37 @@ export default function CartPage() {
 
   // Payment states (Razorpay Gateway)
   const [paymentMethod, setPaymentMethod] = useState<"gateway">("gateway");
+  const [checkoutStage, setCheckoutStage] = useState<"delivery" | "waiting" | "product">("delivery");
+  const [unlockAtMs, setUnlockAtMs] = useState<number | null>(null);
+  const [waitSecondsLeft, setWaitSecondsLeft] = useState<number>(0);
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("partsly_shipping_hold");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed.unlockAt) {
+          const remaining = Math.max(0, Math.ceil((parsed.unlockAt - Date.now()) / 1000));
+          setUnlockAtMs(parsed.unlockAt);
+          setWaitSecondsLeft(remaining);
+          setCheckoutStage(remaining > 0 ? "waiting" : "product");
+        }
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    if (checkoutStage !== "waiting" || !unlockAtMs) return;
+    const interval = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((unlockAtMs - Date.now()) / 1000));
+      setWaitSecondsLeft(remaining);
+      if (remaining <= 0) {
+        setCheckoutStage("product");
+        clearInterval(interval);
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [checkoutStage, unlockAtMs]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
   const [lastOrder, setLastOrder] = useState<any | null>(null);
@@ -133,12 +164,7 @@ export default function CartPage() {
     }
   };
 
-  // Fallback to gateway if cart total exceeds COD threshold (₹1,500)
-  useEffect(() => {
-    if (grandTotal > 1500 && paymentMethod === "cod") {
-      setPaymentMethod("gateway");
-    }
-  }, [grandTotal, paymentMethod]);
+
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
   const freeShippingThreshold = 1000;
@@ -249,23 +275,28 @@ export default function CartPage() {
     const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
 
     try {
-      if (paymentMethod === "cod") {
-        if (!phone || phone.trim().replace(/\D/g, "").length < 10) {
-          setValidationError("A valid 10-digit mobile number is required to confirm Cash on Delivery.");
-          setIsSubmitting(false);
-          return;
-        }
-        if (grandTotal > 1500) {
-          setValidationError("Cash on Delivery is capped at ₹1,500. Please select Razorpay Gateway for higher order values.");
-          setIsSubmitting(false);
-          return;
-        }
-        await createConfirmedOrder({
-          paymentMethod: "COD",
-          paymentId: "COD_ON_DELIVERY",
-        });
+      if (checkoutStage === "waiting") {
+        setIsSubmitting(false);
         return;
       }
+
+      const startWaitingWindow = () => {
+        const unlockAt = Date.now() + 10 * 60 * 1000;
+        try {
+          localStorage.setItem("partsly_shipping_hold", JSON.stringify({ unlockAt }));
+        } catch {}
+        setUnlockAtMs(unlockAt);
+        setWaitSecondsLeft(600);
+        setCheckoutStage("waiting");
+        setIsSubmitting(false);
+      };
+
+      if (checkoutStage === "delivery" && shippingFee <= 0) {
+        startWaitingWindow();
+        return;
+      }
+
+      const paymentPhase = checkoutStage === "delivery" ? "DELIVERY" : "PRODUCT";
 
       // 1. Authoritative Gateway Order Initiation
       const rzpRes = await fetch("/api/payments/razorpay-order", {
@@ -274,6 +305,7 @@ export default function CartPage() {
         body: JSON.stringify({
           items: cart,
           couponCode: promoCode,
+          paymentPhase,
         }),
       });
 
@@ -284,6 +316,22 @@ export default function CartPage() {
         return;
       }
 
+      const onPaymentSuccess = async (response: any) => {
+        if (checkoutStage === "delivery") {
+          startWaitingWindow();
+          return;
+        }
+        try {
+          localStorage.removeItem("partsly_shipping_hold");
+        } catch {}
+        await createConfirmedOrder({
+          paymentMethod: "RAZORPAY",
+          paymentId: response.razorpay_payment_id,
+          razorpayOrderId: response.razorpay_order_id,
+          razorpaySignature: response.razorpay_signature,
+        });
+      };
+
       // 2. Launch Razorpay Standard Checkout Modal if live credentials are wired
       if (typeof window !== "undefined" && (window as any).Razorpay && rzpData.keyId && !rzpData.isSimulation) {
         const options = {
@@ -291,16 +339,9 @@ export default function CartPage() {
           amount: rzpData.amount,
           currency: "INR",
           name: "Partsly Technologies",
-          description: "Hardware Components Order",
+          description: checkoutStage === "delivery" ? "Shipping & Delivery Charges" : "Order Confirmation Payment",
           order_id: rzpData.orderId,
-          handler: async function (response: any) {
-            await createConfirmedOrder({
-              paymentMethod: "RAZORPAY",
-              paymentId: response.razorpay_payment_id,
-              razorpayOrderId: response.razorpay_order_id,
-              razorpaySignature: response.razorpay_signature,
-            });
-          },
+          handler: onPaymentSuccess,
           prefill: {
             name: customerFullName,
             email: email || user?.email || "",
@@ -979,21 +1020,57 @@ export default function CartPage() {
                   </div>
                 )}
 
+                {/* Dispatch & Stock Verification Hold Banner */}
+                {checkoutStage === "waiting" && (
+                  <div className="p-5 rounded-2xl bg-[#FFFBF8] border border-[#FF6A00]/30 space-y-2.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-heading font-extrabold text-[#171717] flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-[#FF6A00]" />
+                        Shipping Confirmed &bull; Verifying Dispatch Slot
+                      </span>
+                      <span className="font-mono font-extrabold text-sm text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-1 rounded-lg">
+                        {String(Math.floor(waitSecondsLeft / 60)).padStart(2, "0")}:
+                        {String(waitSecondsLeft % 60).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <p className="text-[#525252] leading-relaxed">
+                      Your delivery slot is locked in. We are confirming warehouse stock and packaging availability before your final order payment unlocks.
+                    </p>
+                  </div>
+                )}
+
                 {/* Place Order & Pay Primary Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || checkoutStage === "waiting"}
                   className="btn-electric-sweep w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-sm font-extrabold shadow-[0_8px_30px_rgba(255,106,0,0.38)] active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
                       <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                      <span>Encrypting &amp; Confirming Order...</span>
+                      <span>Encrypting &amp; Confirming...</span>
+                    </>
+                  ) : checkoutStage === "delivery" ? (
+                    <>
+                      <Truck className="w-4 h-4" />
+                      <span>
+                        {shippingFee > 0
+                          ? `Pay Delivery Charges & Confirm Shipping • ₹${shippingFee.toLocaleString("en-IN")}`
+                          : "Confirm Shipping & Continue"}
+                      </span>
+                    </>
+                  ) : checkoutStage === "waiting" ? (
+                    <>
+                      <Lock className="w-4 h-4" />
+                      <span>
+                        Verifying Dispatch ({String(Math.floor(waitSecondsLeft / 60)).padStart(2, "0")}:
+                        {String(waitSecondsLeft % 60).padStart(2, "0")})
+                      </span>
                     </>
                   ) : (
                     <>
                       <Lock className="w-4 h-4" />
-                      <span>Place Order &bull; ₹{grandTotal.toLocaleString("en-IN")}</span>
+                      <span>Complete Order Payment &bull; ₹{Math.max(0, grandTotal - shippingFee).toLocaleString("en-IN")}</span>
                     </>
                   )}
                 </button>

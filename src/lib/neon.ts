@@ -170,8 +170,11 @@ export interface DBOrder {
   gatewayPaymentId?: string | null;
   idempotencyKey?: string | null;
   utrNumber?: string;
+  deliveryPaidAt?: string | null;
+  productPaymentUnlockAt?: string | null;
   status:
     | "PENDING_PAYMENT"
+    | "DELIVERY_PAID_WAITING"
     | "PLACED"
     | "PAID"
     | "COD_PENDING"
