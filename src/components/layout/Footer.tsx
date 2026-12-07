@@ -114,8 +114,8 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200/60 text-[11px] font-bold font-heading">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] text-[#171717] border border-[#171717]/15 text-[11px] font-bold font-heading">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#171717]" />
                 Verified Hardware
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#B33E00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
@@ -237,7 +237,7 @@ export const Footer: React.FC = () => {
                 <button
                   type="submit"
                   disabled={isSubscribing}
-                  className="btn-light-sweep w-full py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white rounded-2xl text-xs font-heading font-extrabold transition-all shadow-[0_4px_16px_rgba(255,106,0,0.25)] cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
+                  className="w-full py-2.5 bg-[#171717] hover:bg-[#262626] text-white rounded-2xl text-xs font-heading font-extrabold transition-all shadow-sm cursor-pointer flex items-center justify-center gap-1.5 disabled:opacity-60"
                 >
                   {isSubscribing ? (
                     <span>Subscribing...</span>
@@ -254,7 +254,7 @@ export const Footer: React.FC = () => {
               </form>
 
               {subMessage && (
-                <p className="text-xs text-emerald-700 font-bold font-heading flex items-center gap-1 animate-in fade-in">
+                <p className="text-xs text-[#171717] font-bold font-heading flex items-center gap-1 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{subMessage}</span>
                 </p>

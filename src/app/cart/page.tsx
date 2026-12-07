@@ -642,8 +642,8 @@ export default function CartPage() {
                     <button
                       type="button"
                       onClick={() => {
-                        if (availPincode.length !== 6) {
-                          setAvailResult({ ok: false, msg: "Please enter a valid 6-digit pincode." });
+                        if (!/^[1-9][0-9]{5}$/.test(availPincode)) {
+                          setAvailResult({ ok: false, msg: "Please enter a valid 6-digit Indian pincode." });
                           return;
                         }
                         const isHyd = availPincode.startsWith("500");

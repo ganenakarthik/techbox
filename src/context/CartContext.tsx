@@ -258,7 +258,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Catalog prices are GST-inclusive: Extract 18% GST rather than double-charging
   const taxableAmount = Math.round((netItemsAmount / 1.18) * 100) / 100;
   const gstAmount = Math.round((netItemsAmount - taxableAmount) * 100) / 100;
-  const shippingFee = netItemsAmount >= 999 || netItemsAmount === 0 ? 0 : 49;
+  const shippingFee = netItemsAmount === 0 ? 0 : 100;
   const grandTotal = netItemsAmount + shippingFee;
 
   return (
