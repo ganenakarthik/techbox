@@ -174,11 +174,11 @@ export default function CartPage() {
   const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
 
   const validateForm = () => {
+    if (!user) {
+      setValidationError("Please sign in to your Partsly account to place an order.");
+      return false;
+    }
     const errors: typeof fieldErrors = {};
-    if (!firstName.trim()) errors.firstName = "First name is required.";
-    if (!email.trim() || !email.includes("@")) errors.email = "Valid email address is required for your invoice.";
-    const cleanPhone = phone.trim().replace(/\D/g, "");
-    if (!cleanPhone || cleanPhone.length < 10) errors.phone = "10-digit mobile number is required.";
     if (!address.trim()) errors.address = "Full delivery address is required.";
     if (!city.trim()) errors.city = "City is required.";
     const cleanPin = pincode.trim().replace(/\D/g, "");
