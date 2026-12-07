@@ -313,7 +313,7 @@ export default function CartPage() {
 
       const rzpData = await rzpRes.json();
       if (!rzpRes.ok || !rzpData.success) {
-        setValidationError(rzpData.message || "Failed to initiate payment gateway.");
+        setValidationError(rzpData.message || rzpData.error || "Failed to initiate payment gateway.");
         setIsSubmitting(false);
         return;
       }
