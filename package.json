@@ -24,6 +24,7 @@
     "@vercel/analytics": "^2.0.1",
     "lucide-react": "^0.469.0",
     "next": "^15.1.0",
+    "razorpay": "^2.9.8",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "three": "^0.186.1",
