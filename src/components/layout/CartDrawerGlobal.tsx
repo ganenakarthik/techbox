@@ -142,7 +142,7 @@ export const CartDrawerGlobal: React.FC = () => {
                   </span>
                 ) : (
                   <span>
-                    Add <strong className="text-[#FF6A00] font-mono">₹{amountNeededForFreeShipping.toLocaleString("en-IN")}</strong> for <strong className="text-emerald-700">FREE shipping</strong>
+                    Standard delivery charge: <strong className="text-[#171717] font-mono">₹100</strong>
                   </span>
                 )}
               </span>
