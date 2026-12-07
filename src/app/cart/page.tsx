@@ -267,8 +267,8 @@ export default function CartPage() {
     if (e) e.preventDefault();
     setValidationError(null);
 
-    if (!validateForm()) {
-      setValidationError("Please complete all required fields highlighted in red below.");
+    if (!user) {
+      openAuthModal();
       return;
     }
 
