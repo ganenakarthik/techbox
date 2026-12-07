@@ -12,9 +12,11 @@ import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
+    const session = await getSessionUser(req);
+    const userId = session?.user?.id || null;
     const rateLimit = await checkRateLimit({
-      key: `payment_order:${clientIp}`,
-      limit: 20,
+      key: userId ? `payment_order:user:${userId}` : `payment_order:ip:${clientIp}`,
+      limit: 60,
       windowMs: 5 * 60 * 1000,
     });
 
@@ -44,8 +46,6 @@ export async function POST(req: Request) {
     }
 
     // Strict Rule: Allow browsing, require email verification before checkout
-    const session = await getSessionUser(req);
-    const userId = session?.user?.id || null;
     let customerUser = null;
 
     if (userId) {
