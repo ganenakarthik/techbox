@@ -268,7 +268,7 @@ export default function CartPage() {
     setValidationError(null);
 
     if (!user) {
-      openAuthModal();
+      setValidationError("Please sign in to your Partsly account to place an order.");
       return;
     }
 
