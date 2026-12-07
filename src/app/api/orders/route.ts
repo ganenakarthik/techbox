@@ -82,27 +82,6 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const clientIp = getClientIp(request);
-    const rateLimit = await checkRateLimit({
-      key: `orders:${clientIp}`,
-      limit: 15,
-      windowMs: 10 * 60 * 1000, // 15 orders per 10 minutes per IP
-    });
-
-    if (!rateLimit.success) {
-      await recordSecurityEvent({
-        eventType: "RATE_LIMIT_EXCEEDED",
-        ip: clientIp,
-        actorEmail: null,
-        details: "Too many order creations",
-        severity: "HIGH",
-      }).catch((err) => {
-        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
-      });
-      return createRateLimitResponse(
-        rateLimit.resetMs,
-        "Order submission rate limit exceeded. Please wait a moment."
-      );
-    }
 
     // Optional user session (supports guest checkout as well as authenticated users)
     const session = await getSessionUser(request);

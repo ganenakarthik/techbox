@@ -14,24 +14,6 @@ export async function POST(req: Request) {
     const clientIp = getClientIp(req);
     const session = await getSessionUser(req);
     const userId = session?.user?.id || null;
-    const rateLimit = await checkRateLimit({
-      key: userId ? `payment_order:user:${userId}` : `payment_order:ip:${clientIp}`,
-      limit: 60,
-      windowMs: 5 * 60 * 1000,
-    });
-
-    if (!rateLimit.success) {
-      await recordSecurityEvent({
-        eventType: "RATE_LIMIT_EXCEEDED",
-        ip: clientIp,
-        actorEmail: null,
-        details: "Too many payment order requests",
-        severity: "MEDIUM",
-      }).catch((err) => {
-        console.warn("[SECURITY AUDIT TELEMETRY FAILED]", err?.message || err);
-      });
-      return createRateLimitResponse(rateLimit.resetMs);
-    }
 
     const body = await req.json();
     const rawItems = Array.isArray(body.items) ? body.items : [];
