@@ -616,7 +616,7 @@ export default function CartPage() {
                 <div className="flex items-center justify-between pb-2 border-b border-[#171717]/6">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-heading font-black text-xs">
-                      2
+                      1
                     </span>
                     <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
                       Shipping Address
@@ -881,7 +881,7 @@ export default function CartPage() {
                 <div className="flex items-center justify-between pb-2 border-b border-[#171717]/6">
                   <div className="flex items-center gap-2.5">
                     <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-heading font-black text-xs">
-                      3
+                      2
                     </span>
                     <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
                       Payment Method
@@ -1154,7 +1154,7 @@ export default function CartPage() {
                     <Truck className="w-4 h-4 text-[#FF6A00]" />
                     Shipping calculated based on delivery address
                   </span>
-                  <span className="text-[11px] font-mono text-[#737373]">₹{subtotal.toLocaleString("en-IN")}/₹1,000</span>
+                  <span className="text-[11px] font-mono text-[#737373]">Flat ₹100</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-[#171717]/10 overflow-hidden">
                   <div
