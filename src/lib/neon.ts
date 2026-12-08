@@ -5939,6 +5939,7 @@ export async function seedProductsInDB(customClient?: any): Promise<{ inserted: 
       }
       const validIds = COMPONENTS_CATALOG.map((p) => p.id);
       await client.query("DELETE FROM products WHERE id != ALL($1::text[])", [validIds]);
+      await client.query("UPDATE products SET stock_quantity = 100 WHERE stock_quantity <= 0");
       await client.query("COMMIT");
       return { inserted, updated, total: COMPONENTS_CATALOG.length };
     } catch (err) {
