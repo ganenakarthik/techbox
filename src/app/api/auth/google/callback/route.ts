@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB } from "@/lib/neon";
+import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, sql } from "@/lib/neon";
 import { createSessionToken } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
@@ -156,6 +156,11 @@ export async function GET(req: NextRequest) {
         severity: "LOW",
         ip: clientIp,
       });
+    }
+
+    if (sql && user?.id && !user.isVerified) {
+      await sql`UPDATE users SET is_verified = true WHERE id = ${user.id}`.catch(() => {});
+      user.isVerified = true;
     }
 
     // 4. Create 30-Day Session Token

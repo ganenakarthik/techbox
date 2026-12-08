@@ -525,7 +525,18 @@ export default function AccountPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Email Address</label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block text-xs font-heading font-bold text-[#737373]">Email Address</label>
+                    <span
+                      className={`text-[10px] font-heading font-bold px-2 py-0.5 rounded-full border ${
+                        (user as any)?.isVerified
+                          ? "bg-[#F3F4F6] text-[#171717] border-[#171717]/15"
+                          : "bg-amber-50 text-amber-800 border-amber-200"
+                      }`}
+                    >
+                      {(user as any)?.isVerified ? "Verified" : "Unverified"}
+                    </span>
+                  </div>
                   <input
                     type="email"
                     value={user?.email || ""}

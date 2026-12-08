@@ -119,7 +119,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-[90vh] py-10 sm:py-16 px-4 sm:px-6 flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF0E4] select-none">
+    <div className="min-h-[90vh] pt-10 pb-28 sm:py-16 px-4 sm:px-6 flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF0E4] select-none">
       {/* Atmospheric Ambient Lighting Backdrops */}
       <div className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-[#FF6A00]/15 via-[#FFA24C]/10 to-transparent blur-3xl opacity-75" />
       <div className="pointer-events-none absolute bottom-10 right-10 w-[420px] h-[420px] rounded-full bg-[#FF6A00]/8 blur-3xl" />
