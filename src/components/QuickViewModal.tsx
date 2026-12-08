@@ -197,14 +197,14 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
                 {/* Key Trust Highlights */}
                 <div className="mt-2.5 flex items-center gap-3 text-[10.5px] text-[#525252] font-heading font-semibold">
-                  <span className="flex items-center gap-1 text-emerald-800">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span className="flex items-center gap-1 text-[#171717]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
                     <span>Tested Silicon</span>
                   </span>
                   <span>&bull;</span>
                   <span className="flex items-center gap-1 text-[#525252]">
                     <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>In-Stock &amp; Ready</span>
+                    <span>{product.inStock !== false ? "In-Stock & Ready" : "Restocking Soon"}</span>
                   </span>
                 </div>
               </div>
