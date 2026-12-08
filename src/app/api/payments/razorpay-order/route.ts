@@ -6,7 +6,7 @@ import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
-import { createOrderIntentInDB, getUserByIdFromDB, getUserByEmailFromDB } from "@/lib/neon";
+import { createOrderIntentInDB, getUserByIdFromDB, getUserByEmailFromDB, sql } from "@/lib/neon";
 import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -19,6 +19,23 @@ export async function POST(req: Request) {
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const couponCode = body.couponCode ? sanitizeInput(String(body.couponCode).trim().toUpperCase()) : null;
     const paymentPhase = body.paymentPhase === "DELIVERY" || body.paymentPhase === "PRODUCT" ? body.paymentPhase : "FULL";
+    const orderId = body.orderId ? sanitizeInput(String(body.orderId).trim()) : null;
+
+    if (paymentPhase === "PRODUCT" && orderId && sql) {
+      const rows = await sql`SELECT product_payment_unlock_at FROM orders WHERE id = ${orderId} LIMIT 1`.catch(() => []);
+      const unlockAt = rows?.[0]?.product_payment_unlock_at;
+      if (unlockAt && Date.now() < new Date(unlockAt).getTime()) {
+        const remainingSec = Math.ceil((new Date(unlockAt).getTime() - Date.now()) / 1000);
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Dispatch verification in progress. Final payment unlocks in ${remainingSec}s.`,
+            remainingSeconds: remainingSec,
+          },
+          { status: 403 }
+        );
+      }
+    }
 
     if (rawItems.length === 0) {
       return NextResponse.json(

@@ -799,7 +799,9 @@ export async function ensureDatabaseSchema() {
         ADD COLUMN IF NOT EXISTS gateway_payment_id VARCHAR(128),
         ADD COLUMN IF NOT EXISTS idempotency_key VARCHAR(128),
         ADD COLUMN IF NOT EXISTS tracking_number VARCHAR(64),
-        ADD COLUMN IF NOT EXISTS courier_partner VARCHAR(64);
+        ADD COLUMN IF NOT EXISTS courier_partner VARCHAR(64),
+        ADD COLUMN IF NOT EXISTS delivery_paid_at TIMESTAMPTZ,
+        ADD COLUMN IF NOT EXISTS product_payment_unlock_at TIMESTAMPTZ;
     `.catch(() => {});
 
     // 5.1 Relational Order Items Table
