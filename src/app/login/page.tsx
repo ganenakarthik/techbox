@@ -158,22 +158,7 @@ export default function LoginPage() {
             </span>
           </div>
 
-          {/* Welcome Promo Gift Banner */}
-          {mode !== "forgot" && (
-            <div className="rounded-2xl bg-gradient-to-r from-[#FFF5EE] via-[#FFF0E4] to-[#FFE8D6] border border-[#FF6B35]/25 p-3 flex items-center gap-3 shadow-2xs">
-              <div className="w-8 h-8 rounded-xl bg-[#FF6B35] text-white flex items-center justify-center shrink-0 shadow-xs">
-                <Gift className="w-4 h-4" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-heading font-extrabold text-[#C2410C]">
-                  ₹200 Welcome Gift On Sign-Up
-                </div>
-                <p className="text-[10px] text-[#737373] font-sans truncate">
-                  Sign in or register &amp; use code <span className="font-mono font-bold text-[#FF6B35]">WELCOME200</span> for ₹200 off your order!
-                </p>
-              </div>
-            </div>
-          )}
+
 
           {/* 1-Click Google Sign-In */}
           {mode !== "forgot" && (
