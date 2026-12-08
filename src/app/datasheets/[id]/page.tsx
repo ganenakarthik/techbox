@@ -19,8 +19,10 @@ import {
   HelpCircle,
 } from "lucide-react";
 
+export const revalidate = 3600;
+
 export function generateStaticParams() {
-  return COMPONENTS_CATALOG.map((p) => ({
+  return COMPONENTS_CATALOG.slice(0, 50).map((p) => ({
     id: p.id,
   }));
 }
