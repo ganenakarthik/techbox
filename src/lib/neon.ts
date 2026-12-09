@@ -1463,6 +1463,13 @@ const CATALOG_CACHE_TTL_MS = 60 * 1000; // 60s TTL in memory
  */
 export function invalidateCatalogCache(): void {
   catalogCache.clear();
+  try {
+    const { getRedis } = require("@/lib/redis");
+    const redis = getRedis();
+    if (redis) {
+      redis.del("catalog:all:all").catch(() => {});
+    }
+  } catch {}
 }
 
 /**
@@ -1498,6 +1505,19 @@ export async function getProductsFromDB(category?: string, query?: string): Prom
   if (cached && cached.expiresAt > Date.now()) {
     return cached.data;
   }
+
+  // Check distributed Upstash Redis cache next
+  try {
+    const { getRedis } = require("@/lib/redis");
+    const redis = getRedis();
+    if (redis) {
+      const redisCached = await redis.get(`catalog:${cacheKey}`);
+      if (Array.isArray(redisCached) && redisCached.length > 0) {
+        catalogCache.set(cacheKey, { data: redisCached, expiresAt: Date.now() + 60_000 });
+        return redisCached;
+      }
+    }
+  } catch {}
 
   let finalProducts: ComponentItem[] | null = null;
 
