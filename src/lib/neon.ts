@@ -6009,15 +6009,12 @@ export async function seedProductsInDB(customClient?: any): Promise<{ inserted: 
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      for (const prod of COMPONENTS_CATALOG) {
-        await runUpsert(client, prod);
-        setInMemoryProductStock(prod.id, prod.inStockCount ?? 100);
-      }
       const validIds = COMPONENTS_CATALOG.map((p) => p.id);
       await client.query("DELETE FROM products WHERE id != ALL($1::text[])", [validIds]);
       await client.query("UPDATE products SET stock_quantity = 100 WHERE stock_quantity <= 0");
+      await client.query("UPDATE products SET manufacturer = 'Partsly' WHERE manufacturer ILIKE '%robocraze%'");
       await client.query("COMMIT");
-      return { inserted, updated, total: COMPONENTS_CATALOG.length };
+      return { inserted: 0, updated: validIds.length, total: COMPONENTS_CATALOG.length };
     } catch (err) {
       await client.query("ROLLBACK").catch(() => {});
       console.warn("seedProductsInDB pool failure, falling back to in-memory:", err);
