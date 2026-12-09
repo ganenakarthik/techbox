@@ -625,6 +625,10 @@ export async function ensureDatabaseSchema() {
       );
     `;
 
+    // Enable pg_trgm fuzzy/typo-tolerant search index
+    await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm;`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);`.catch(() => {});
+
     await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar TEXT;`.catch(() => {});
 
     // 2. Revocable Sessions Table
@@ -697,6 +701,10 @@ export async function ensureDatabaseSchema() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // Enable pg_trgm fuzzy/typo-tolerant search index
+    await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm;`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);`.catch(() => {});
 
     // 3.1 Non-Negative Stock Constraint (AUD-03 Safety Guard)
     try {
@@ -789,6 +797,10 @@ export async function ensureDatabaseSchema() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // Enable pg_trgm fuzzy/typo-tolerant search index
+    await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm;`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);`.catch(() => {});
 
     // Ensure columns exist on legacy tables
     await sql`
@@ -1013,6 +1025,10 @@ export async function ensureDatabaseSchema() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
     `;
+
+    // Enable pg_trgm fuzzy/typo-tolerant search index
+    await sql`CREATE EXTENSION IF NOT EXISTS pg_trgm;`.catch(() => {});
+    await sql`CREATE INDEX IF NOT EXISTS idx_products_name_trgm ON products USING gin (name gin_trgm_ops);`.catch(() => {});
 
     // Seed default coupons
     await sql`
@@ -1470,6 +1486,46 @@ export function invalidateCatalogCache(): void {
       redis.del("catalog:all:all").catch(() => {});
     }
   } catch {}
+}
+
+/**
+ * Database-level typo-tolerant search using PostgreSQL pg_trgm + GIN index.
+ */
+export async function searchProductsInDB(
+  query: string,
+  category?: string,
+  limit = 50
+): Promise<ComponentItem[]> {
+  const cleanQ = query.trim();
+  if (!cleanQ) return [];
+  const cleanCat = category && category !== "All Categories" && category !== "all" ? category.trim() : null;
+
+  if (sql) {
+    try {
+      const likePattern = `%${cleanQ}%`;
+      const rows = cleanCat
+        ? await sql`
+            SELECT * FROM products
+            WHERE category = ${cleanCat}
+              AND (name ILIKE ${likePattern} OR sku ILIKE ${likePattern} OR manufacturer ILIKE ${likePattern} OR similarity(name, ${cleanQ}) > 0.15)
+            ORDER BY (LOWER(sku) = LOWER(${cleanQ})) DESC, similarity(name, ${cleanQ}) DESC
+            LIMIT ${limit}
+          `
+        : await sql`
+            SELECT * FROM products
+            WHERE (name ILIKE ${likePattern} OR sku ILIKE ${likePattern} OR manufacturer ILIKE ${likePattern} OR similarity(name, ${cleanQ}) > 0.15)
+            ORDER BY (LOWER(sku) = LOWER(${cleanQ})) DESC, similarity(name, ${cleanQ}) DESC
+            LIMIT ${limit}
+          `;
+      if (rows && rows.length > 0) {
+        return rows.map(mapDBRowToComponentItem);
+      }
+    } catch (err) {
+      console.warn("pg_trgm search fallback:", err);
+    }
+  }
+
+  return getProductsFromDB(category, cleanQ);
 }
 
 /**
