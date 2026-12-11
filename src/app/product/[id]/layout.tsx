@@ -70,13 +70,6 @@ export default async function ProductLayout({
               "@type": "Brand",
               name: product.manufacturer || "Partsly",
             },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: product.rating || 4.8,
-              reviewCount: product.reviewCount || 42,
-              bestRating: "5",
-              worstRating: "1",
-            },
             offers: {
               "@type": "Offer",
               url: `https://partsly.in/product/${product.id}`,
