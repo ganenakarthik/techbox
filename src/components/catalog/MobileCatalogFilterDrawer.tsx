@@ -412,40 +412,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
             </div>
           </div>
 
-          {/* 6. MINIMUM CUSTOMER RATING */}
-          <div className="space-y-2 pt-3 border-t border-[#171717]/8">
-            <span className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
-              Minimum Customer Rating
-            </span>
-            <div className="flex gap-2 text-xs font-heading">
-              {[4, 3].map((stars) => {
-                const isSelected = draft.minRating === stars;
-                return (
-                  <button
-                    key={stars}
-                    type="button"
-                    onClick={() =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        minRating: prev.minRating === stars ? 0 : stars,
-                      }))
-                    }
-                    data-testid={`rating-${stars}-stars`}
-                    className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border transition-all cursor-pointer active:scale-95 ${
-                      isSelected
-                        ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold border-[#FF6A00]/40 shadow-2xs"
-                        : "bg-[#FAF8F5] text-[#525252] border-[#171717]/8"
-                    }`}
-                  >
-                    <span className="text-amber-500 font-bold">
-                      {"★".repeat(stars)}
-                    </span>
-                    <span>&amp; Up</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          {/* Minimum Customer Rating removed */}
         </div>
 
         {/* ================================================================= */}
