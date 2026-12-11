@@ -6,6 +6,7 @@ import { withSentryConfig } from "@sentry/nextjs/config";
 // cryptographic nonces inside src/middleware.ts. Static assets use sandbox policies.
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   outputFileTracingRoot: path.resolve(__dirname),
   experimental: {
     optimizePackageImports: ["lucide-react"],
