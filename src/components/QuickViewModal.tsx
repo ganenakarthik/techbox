@@ -204,7 +204,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   <span>&bull;</span>
                   <span className="flex items-center gap-1 text-[#525252]">
                     <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>{product.inStock !== false ? "In-Stock & Ready" : "Restocking Soon"}</span>
+                    <span>{(product.inStockCount ?? 1) > 0 ? "In-Stock & Ready" : "Restocking Soon"}</span>
                   </span>
                 </div>
               </div>
