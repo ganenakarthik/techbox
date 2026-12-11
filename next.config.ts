@@ -12,8 +12,7 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react"],
   },
   images: {
-    loader: "custom",
-    loaderFile: "./src/lib/imageLoader.ts",
+    unoptimized: true,
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
       {
