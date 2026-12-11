@@ -11,8 +11,8 @@ export function generateCspWithNonce(): { nonce: string; csp: string } {
   const nonce = btoa(String.fromCharCode(...bytes));
   const isDev = process.env.NODE_ENV === "development";
   const scriptSrc = isDev
-    ? `'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com`
-    : `'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com`;
+    ? `'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://accounts.google.com https://static.cloudflareinsights.com`
+    : `'self' 'unsafe-inline' https://checkout.razorpay.com https://accounts.google.com https://static.cloudflareinsights.com`;
 
   const csp = `
     default-src 'self';
@@ -20,7 +20,7 @@ export function generateCspWithNonce(): { nonce: string; csp: string } {
     style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
     font-src 'self' https://fonts.gstatic.com data:;
     img-src 'self' data: blob: https://lh3.googleusercontent.com https://checkout.razorpay.com https://*.r2.cloudflarestorage.com https://cdn.shopify.com https://images.unsplash.com;
-    connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.neon.tech https://*.google.com https://*.ingest.sentry.io https://*.sentry.io;
+    connect-src 'self' https://*.razorpay.com https://api.razorpay.com https://*.neon.tech https://*.google.com https://*.ingest.sentry.io https://*.sentry.io https://cloudflareinsights.com;
     frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com;
     frame-ancestors 'none';
     object-src 'none';
