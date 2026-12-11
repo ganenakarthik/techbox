@@ -59,9 +59,6 @@ export const PartslyLogo: React.FC<PartslyLogoProps> = ({
           >
             Partsly
           </span>
-          <span className={`text-[#FF6A00] font-heading font-black ${textClasses[size]} leading-none`}>
-            .
-          </span>
         </div>
       )}
     </div>
