@@ -1,23 +1,22 @@
-# Partsly
+# Partsly (https://partsly.in/)
 
-> Partsly is an electronic components store and hardware prototyping platform based in Hyderabad, India. Genuine microcontrollers, sensors, passive components, BOM sourcing, and prototyping tools for engineers and makers.
+> India's electronic components procurement, BOM sourcing, custom PCB fabrication, and 3D printing platform for students, makers, startups, and industrial hardware teams.
 
-Partsly provides verified genuine silicon, express shipping across India with GST invoices, and prototyping estimators for hardware projects.
+## Core Offerings
+- **Electronic Components Catalog (4,460+ Verified SKUs):** Microcontrollers (ESP32, Arduino, Raspberry Pi, STM32), IoT sensors, motor drivers, power modules, displays, relays, and connectors with transparent INR pricing and 18% GST tax invoices.
+- **BOM Excel/CSV Sourcing:** Upload Bills of Materials at https://partsly.in/sourcing for automated part matching, volume price breaks, and consolidated GST invoicing.
+- **Custom PCB Fabrication:** Instant online PCB quote and Gerber upload at https://partsly.in/pcb.
+- **On-Demand 3D Printing:** Instant STL/OBJ prototyping quote at https://partsly.in/3d-printing.
 
-## Core Services
+## Key Pages
+- [Catalog](https://partsly.in/catalog): Browse 4,460+ electronic components
+- [BOM Sourcing](https://partsly.in/sourcing): Upload Excel/CSV BOM for volume quotes
+- [Custom PCB](https://partsly.in/pcb): Instant PCB fabrication quotes
+- [3D Printing](https://partsly.in/3d-printing): On-demand 3D printing
+- [About Partsly](https://partsly.in/about): Company overview & Hyderabad dispatch center
+- [FAQ](https://partsly.in/faq): Shipping, GST invoicing, and returns
 
-- [Electronic Components Catalog](https://partsly.in/catalog): 228+ verified electronic components, development boards (ESP32, Raspberry Pi, Arduino, STM32), sensors, ICs, and power modules with same-day dispatch from Hyderabad.
-- [BOM Excel Sourcing Desk](https://partsly.in/sourcing): Automated Bill of Materials spreadsheet upload (.xlsx, .csv) with instant MPN matching and bulk quote generation.
-- [Hardware Build Studio](https://partsly.in/build): Interactive hardware project configurator and component compatibility checker.
-- [Custom PCB Fabrication Preview](https://partsly.in/pcb): 1 to 6-layer FR-4 custom PCB prototyping estimator and Gerber preview with Early Access waitlist.
-- [3D Printing Enclosure Preview](https://partsly.in/3d-printing): FDM and SLA custom enclosure volume and material cost estimator with Early Access waitlist.
-
-## Help & Documentation
-
-- [Order Tracking & Dashboard](https://partsly.in/orders): Live tracking for dispatched orders with tracking numbers.
-- [Shipping Policy](https://partsly.in/shipping): Dispatch schedules, delivery timeframes (24-48 hours metro, 2-4 days rest of India), and packaging standards.
-- [Return & Replacement Policy](https://partsly.in/returns): DOA replacement policy, transit damage protection, and hassle-free returns.
-- [Terms & Conditions](https://partsly.in/terms): Service terms, pricing guidelines, and GST billing details.
-- [Privacy Policy](https://partsly.in/privacy): Privacy guidelines and data protection practices.
-- [About Partsly](https://partsly.in/about): Mission, Hyderabad dispatch hub, authentic sourcing partnerships, and engineering focus.
-- [Frequently Asked Questions](https://partsly.in/faq): Common inquiries regarding GST invoices, component authenticity, shipping, and ordering.
+## Shipping & Payments
+- **Dispatch:** Hyderabad, Telangana, India (pan-India courier delivery)
+- **Shipping Rate:** Flat ₹100
+- **Payments:** Razorpay (UPI, Cards, NetBanking) with GST-compliant tax invoices
