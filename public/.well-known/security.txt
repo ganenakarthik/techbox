@@ -1,0 +1,4 @@
+Contact: mailto:karthik@partsly.in
+Expires: 2027-12-31T23:59:59.000Z
+Canonical: https://partsly.in/.well-known/security.txt
+Preferred-Languages: en
