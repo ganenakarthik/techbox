@@ -279,7 +279,7 @@ export default function LoginPage() {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Ganen Karthik"
+                    placeholder="e.g. Ganena Karthik"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     className="w-full rounded-2xl border border-[#171717]/12 bg-[#FAF8F5] pl-10 pr-4 py-3.5 text-xs text-[#171717] placeholder-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all shadow-2xs font-sans"

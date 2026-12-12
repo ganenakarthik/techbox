@@ -73,7 +73,7 @@ export default function PrivacyPage() {
             In compliance with the Information Technology Act and DPDP Act, the designated Grievance Officer is:
           </p>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-            <p className="font-bold text-[var(--text)]">Grievance Officer: Ganen Karthik</p>
+            <p className="font-bold text-[var(--text)]">Grievance Officer: Ganena Karthik</p>
             <p className="text-[var(--muted)]">Email: <span className="font-mono text-[var(--accent)]">karthik@partsly.in</span> / <span className="font-mono text-[var(--accent)]">karthik@partsly.in</span></p>
             <p className="text-[var(--muted)]">Operating Entity: Partsly Technologies &bull; Hyderabad, Telangana, India</p>
           </div>

@@ -222,7 +222,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
 
             <div className="text-center space-y-1">
               <div className="border-b border-neutral-400 w-44 pb-1">
-                <span className="font-serif italic text-sm text-neutral-700">Ganen Karthik</span>
+                <span className="font-serif italic text-sm text-neutral-700">Ganena Karthik</span>
               </div>
               <p className="text-[10px] font-bold text-neutral-600 uppercase">
                 Authorized Signatory

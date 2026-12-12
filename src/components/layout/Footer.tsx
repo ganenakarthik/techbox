@@ -276,7 +276,7 @@ export const Footer: React.FC = () => {
               <strong className="text-[#171717] font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganen Karthik (<a href="mailto:karthik@partsly.in" className="text-[#B33E00] underline font-bold">karthik@partsly.in</a>)
+              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-[#B33E00] underline font-bold">karthik@partsly.in</a>)
             </div>
           </div>
         </div>

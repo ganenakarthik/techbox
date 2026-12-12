@@ -444,7 +444,7 @@ export default function ContactPage() {
                 For statutory grievances, unresolved support tickets, or data protection inquiries:
               </p>
               <ul className="space-y-2">
-                <li><strong className="text-[#171717]">Officer Name:</strong> Ganen Karthik</li>
+                <li><strong className="text-[#171717]">Officer Name:</strong> Ganena Karthik</li>
                 <li><strong className="text-[#171717]">Designation:</strong> Head of Operations &amp; Grievance Redressal</li>
                 <li><strong className="text-[#171717]">Direct Email:</strong> <a href="mailto:karthik@partsly.in" className="text-[#FF6A00] font-mono hover:underline">karthik@partsly.in</a></li>
                 <li><strong className="text-[#171717]">Grievance Resolution TAT:</strong> Acknowledged within 48 business hours; resolved within 30 days</li>
