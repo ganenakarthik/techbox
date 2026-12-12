@@ -829,7 +829,7 @@ function CatalogContent() {
                       <div className="flex-1 flex flex-col pt-2 sm:pt-3">
                         {/* Manufacturer Brand */}
                         <span className="font-mono text-[9px] sm:text-[10.5px] font-bold text-[#737373] uppercase tracking-wider truncate block">
-                          {item.manufacturer}
+                          Partsly
                         </span>
 
                         {/* Clear Product Name with Decoded Entities & Uniform Height */}
@@ -945,7 +945,7 @@ function CatalogContent() {
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-[10px] font-heading font-extrabold text-[#737373] uppercase tracking-wider">
-                              {item.manufacturer}
+                              Partsly
                             </span>
                             {item.reviewCount && item.reviewCount > 0 ? (
                               <>
