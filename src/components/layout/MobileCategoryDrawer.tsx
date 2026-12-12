@@ -223,20 +223,16 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
       onClick={onClose}
       className="fixed inset-0 z-50 flex justify-start bg-black/75 backdrop-blur-md select-none animate-in fade-in duration-200"
     >
-      {/* Sliding Drawer Container with Signature Partsly Orange Canvas */}
+      {/* Sliding Drawer Container with Clean White Canvas & Orange Accents */}
       <div
         data-testid="mobile-category-drawer-panel"
         onClick={(e) => e.stopPropagation()}
-        className="relative w-[88vw] sm:w-[380px] max-w-[390px] h-[100dvh] bg-gradient-to-b from-[#FF5B00] via-[#FF6200] to-[#E65200] text-[#FF6A00] flex flex-col justify-between border-r border-[#FF6A00]/25 shadow-[0_0_60px_rgba(0,0,0,0.4)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
+        className="relative w-[88vw] sm:w-[380px] max-w-[390px] h-[100dvh] bg-white text-[#171717] flex flex-col justify-between border-r border-neutral-200 shadow-[0_0_60px_rgba(0,0,0,0.25)] animate-in slide-in-from-left duration-250 ease-out overflow-hidden"
       >
-        {/* Soft Ambient Inner Glow */}
-        <div className="pointer-events-none absolute -top-12 -left-12 w-64 h-64 bg-[#FFF0E4] rounded-full blur-3xl" />
-        <div className="pointer-events-none absolute bottom-0 right-0 w-64 h-64 bg-black/10 rounded-full blur-3xl" />
-
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER HEADER: REAL AUTHENTICATED PROFILE OR CLEAN GUEST STATE   */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 border-b border-[#171717]/10 bg-black/10 backdrop-blur-md">
+        <div className="relative z-10 px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-4 border-b border-neutral-200 bg-neutral-50/80">
           <div className="flex items-center justify-between gap-3">
             {activeDepartment ? (
               <button
@@ -265,10 +261,10 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#FF5B00]" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-heading font-black text-sm text-[#FF6A00] truncate leading-tight">
+                  <h3 className="font-heading font-black text-sm text-[#171717] truncate leading-tight">
                     {user.name}
                   </h3>
-                  <p className="text-[11px] text-[#525252] font-sans truncate">
+                  <p className="text-[11px] text-neutral-500 font-sans truncate">
                     {user.role === "admin" ? "Admin / Operations" : user.email}
                   </p>
                 </div>
@@ -276,11 +272,11 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
             ) : (
               /* Guest User State */
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-full bg-[#FFF0E4] border border-white/25 text-[#FF6A00] flex items-center justify-center shrink-0 shadow-sm">
+                <div className="w-10 h-10 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/20 text-[#FF6A00] flex items-center justify-center shrink-0 shadow-sm">
                   <User className="w-5 h-5 text-[#FF6A00]" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="font-heading font-black text-sm text-[#FF6A00] truncate leading-tight">
+                  <h3 className="font-heading font-black text-sm text-[#171717] truncate leading-tight">
                     Welcome, Maker
                   </h3>
                   <button
@@ -289,7 +285,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       onClose();
                       openAuthModal("login");
                     }}
-                    className="mt-0.5 text-[11px] text-[#171717] hover:text-[#FF6A00] font-heading font-bold flex items-center gap-1 cursor-pointer transition-colors underline underline-offset-2"
+                    className="mt-0.5 text-[11px] text-[#FF6A00] hover:text-[#E65200] font-heading font-bold flex items-center gap-1 cursor-pointer transition-colors underline underline-offset-2"
                   >
                     <LogIn className="w-3 h-3" />
                     <span>Sign In / Register</span>
@@ -303,7 +299,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
               onClick={onClose}
               data-testid="drawer-close-button"
               aria-label="Close menu"
-              className="w-8 h-8 rounded-full bg-[#FFF0E4] hover:bg-white/25 text-[#FF6A00] flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
+              className="w-8 h-8 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-600 flex items-center justify-center transition-all cursor-pointer active:scale-90 shrink-0"
             >
               <X className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -737,25 +733,25 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER FOOTER: TRUST & COMPONENT ASSURANCE                        */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 px-4 py-3 border-t border-[#171717]/10 bg-black/15 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0">
+        <div className="relative z-10 px-4 py-3 border-t border-neutral-200 bg-neutral-50 pb-[max(0.75rem,env(safe-area-inset-bottom))] space-y-2 shrink-0">
           <div className="grid grid-cols-2 gap-2 text-[10.5px] font-heading">
-            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#FFF0E4] border border-[#171717]/10">
-              <ShieldCheck className="w-4 h-4 text-emerald-300 shrink-0" />
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-neutral-200 shadow-xs">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
               <div className="min-w-0">
-                <span className="text-[#FF6A00] font-extrabold block text-[10px] truncate">100% Genuine Silicon</span>
-                <span className="text-[9px] text-[#737373] block truncate">Lot Traceability</span>
+                <span className="text-[#171717] font-extrabold block text-[10px] truncate">100% Genuine Silicon</span>
+                <span className="text-[9px] text-neutral-500 block truncate">Lot Traceability</span>
               </div>
             </div>
-            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-[#FFF0E4] border border-[#171717]/10">
+            <div className="flex items-center gap-1.5 p-2 rounded-xl bg-white border border-neutral-200 shadow-xs">
               <Box className="w-4 h-4 text-[#FF6A00] shrink-0" />
               <div className="min-w-0">
-                <span className="text-[#FF6A00] font-extrabold block text-[10px] truncate">ESD Safe Handling</span>
-                <span className="text-[9px] text-[#737373] block truncate">Antistatic Protection</span>
+                <span className="text-[#171717] font-extrabold block text-[10px] truncate">ESD Safe Handling</span>
+                <span className="text-[9px] text-neutral-500 block truncate">Antistatic Protection</span>
               </div>
             </div>
           </div>
 
-          <div className="pt-1 border-t border-[#171717]/10 flex items-center justify-between text-[9.5px] text-[#737373] font-mono">
+          <div className="pt-1 border-t border-neutral-200 flex items-center justify-between text-[9.5px] text-neutral-500 font-mono">
             <span>Partsly Hardware Procurement</span>
             <span>Verified Components</span>
           </div>
