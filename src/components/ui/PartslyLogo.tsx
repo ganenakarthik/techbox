@@ -19,7 +19,7 @@ export const PartslyLogoMark: React.FC<{ className?: string; size?: number }> = 
       alt="Partsly"
       width={128}
       height={128}
-      className={`${className} object-contain rounded-[4px] select-none`}
+      className={`${className} object-contain mix-blend-multiply select-none`}
       loading="eager"
     />
   );
