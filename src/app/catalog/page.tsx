@@ -78,7 +78,7 @@ function CatalogContent() {
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(30000);
+  const [maxPrice, setMaxPrice] = useState(200000);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("popular");
@@ -221,7 +221,7 @@ function CatalogContent() {
   const activeFiltersCount =
     (selectedCategory !== "All Categories" ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
-    (minPrice > 0 || maxPrice < 30000 ? 1 : 0) +
+    (minPrice > 0 || maxPrice < 200000 ? 1 : 0) +
     selectedBrands.length +
     (minRating > 0 ? 1 : 0) +
     (sortBy !== "popular" ? 1 : 0);
@@ -275,7 +275,7 @@ function CatalogContent() {
                 </div>
                 {(selectedCategory !== "All Categories" ||
                   selectedBrands.length > 0 ||
-                  maxPrice < 30000 ||
+                  maxPrice < 200000 ||
                   minPrice > 0 ||
                   inStockOnly ||
                   minRating > 0 ||
@@ -286,7 +286,7 @@ function CatalogContent() {
                       setSearchQuery("");
                       setSelectedBrands([]);
                       setMinPrice(0);
-                      setMaxPrice(30000);
+                      setMaxPrice(200000);
                       setInStockOnly(false);
                       setMinRating(0);
                     }}
@@ -338,7 +338,7 @@ function CatalogContent() {
                 <input
                   type="range"
                   min="0"
-                  max="30000"
+                  max="200000"
                   step="250"
                   value={maxPrice}
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -350,7 +350,7 @@ function CatalogContent() {
                     { label: "₹200 - ₹500", min: 200, max: 500 },
                     { label: "₹500 - ₹2k", min: 500, max: 2000 },
                     { label: "₹2k - ₹10k", min: 2000, max: 10000 },
-                    { label: "High-End & AI", min: 10000, max: 30000 },
+                    { label: "High-End & AI", min: 10000, max: 200000 },
                   ].map((range) => (
                     <button
                       key={range.label}
@@ -501,7 +501,7 @@ function CatalogContent() {
                   {filtered.length < productsList.length && (
                     <span className="text-[#737373] ml-1 hidden sm:inline">
                       ({productsList.length - filtered.length} {productsList.length - filtered.length === 1 ? "part" : "parts"} hidden
-                      {maxPrice < 30000 ? ` · price &le; ₹${maxPrice.toLocaleString("en-IN")}` : ""})
+                      {maxPrice < 200000 ? ` · price &le; ₹${maxPrice.toLocaleString("en-IN")}` : ""})
                     </span>
                   )}
                   {searchQuery && (
@@ -600,7 +600,7 @@ function CatalogContent() {
             {/* Active Applied-Filter Chips Bar */}
             {(selectedCategory !== "All Categories" ||
               selectedBrands.length > 0 ||
-              maxPrice < 30000 ||
+              maxPrice < 200000 ||
               minPrice > 0 ||
               inStockOnly ||
               minRating > 0 ||
@@ -631,10 +631,10 @@ function CatalogContent() {
                   </span>
                 ))}
 
-                {(minPrice > 0 || maxPrice < 30000) && (
+                {(minPrice > 0 || maxPrice < 200000) && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[#171717] text-xs font-heading font-bold border border-[#171717]/10 shadow-2xs">
                     <span>₹{minPrice} - ₹{maxPrice}</span>
-                    <button onClick={() => { setMinPrice(0); setMaxPrice(30000); }} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
+                    <button onClick={() => { setMinPrice(0); setMaxPrice(200000); }} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
                   </span>
                 )}
 
@@ -658,7 +658,7 @@ function CatalogContent() {
                     setSearchQuery("");
                     setSelectedBrands([]);
                     setMinPrice(0);
-                    setMaxPrice(30000);
+                    setMaxPrice(200000);
                     setInStockOnly(false);
                     setMinRating(0);
                   }}

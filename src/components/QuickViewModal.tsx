@@ -54,7 +54,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
 
   const isSaved = wishlist.includes(product.id);
   const isLowStock = product.inStockCount !== undefined && product.inStockCount > 0 && product.inStockCount <= 10;
-  const isOutOfStock = product.inStockCount !== undefined && product.inStockCount <= 0;
+  const isOutOfStock = product.stock === "Out of Stock";
 
   const discountPercent = product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
@@ -204,7 +204,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                   <span>&bull;</span>
                   <span className="flex items-center gap-1 text-[#525252]">
                     <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>{(product.inStockCount ?? 1) > 0 ? "In-Stock & Ready" : "Restocking Soon"}</span>
+                    <span>{!isOutOfStock ? "In-Stock & Ready" : "Restocking Soon"}</span>
                   </span>
                 </div>
               </div>

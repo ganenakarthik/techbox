@@ -33,6 +33,20 @@ export function getProductById(id: string): ComponentItem | undefined {
   return COMPONENTS_CATALOG.find((item) => item.id === id);
 }
 
+export function calculateTierPrice(product: ComponentItem, qty: number): number {
+  const tiers = (product as any).priceTiers as Array<{ minQty: number; unitPrice: number }> | undefined;
+  if (!tiers || tiers.length === 0) {
+    return product.price;
+  }
+  let bestPrice = product.price;
+  for (const tier of tiers) {
+    if (qty >= tier.minQty && tier.unitPrice < bestPrice) {
+      bestPrice = tier.unitPrice;
+    }
+  }
+  return bestPrice;
+}
+
 export function filterProducts(
   catalog: ComponentItem[],
   query: string,

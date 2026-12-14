@@ -31,7 +31,7 @@ const FAQ_DATA: FAQItem[] = [
     category: "ordering",
     question: "When is the daily dispatch cutoff for component orders?",
     answer:
-      "All standard catalog orders placed before 4:00 PM IST (Monday through Saturday) are verified, ESD-shielded, and handed over to our express logistics partners on the exact same business day from our Hyderabad central hub. Orders placed after 4:00 PM IST dispatch the following business day.",
+      "All standard catalog orders placed before 2:00 PM IST (Monday through Saturday) are verified, ESD-shielded, and handed over to our express logistics partners on the exact same business day from our Hyderabad central hub. Orders placed after 2:00 PM IST dispatch the following business day.",
   },
   {
     id: "delivery-slas",
