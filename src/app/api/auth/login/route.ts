@@ -120,6 +120,7 @@ export async function POST(req: Request) {
       id: user.id,
       email: user.email,
       role: verifiedRole,
+      updatedAt: user.updatedAt,
     });
 
     const response = NextResponse.json({

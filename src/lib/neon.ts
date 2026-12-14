@@ -1376,26 +1376,42 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
   };
 
   if (pool) {
-    const runPoolInsert = async () => {
+    const runPoolInsert = async (coreOnly: boolean) => {
       const client = await pool!.connect();
       try {
-        const res = await client.query(
-          `INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)
-           ON CONFLICT (email) DO NOTHING
-           RETURNING *`,
-          [
-            newUser.id,
-            newUser.name,
-            newUser.email,
-            newUser.phone || null,
-            newUser.role,
-            newUser.passwordHash,
-            Boolean(newUser.isVerified),
-            newUser.avatar || "/avatars/avatar-maker-default.jpg",
-            newUser.createdAt,
-          ]
-        );
+        const res = coreOnly
+          ? await client.query(
+              `INSERT INTO users (id, name, email, phone, role, password_hash, created_at)
+               VALUES ($1, $2, $3, $4, $5, $6, $7)
+               ON CONFLICT (email) DO NOTHING
+               RETURNING *`,
+              [
+                newUser.id,
+                newUser.name,
+                newUser.email,
+                newUser.phone || null,
+                newUser.role,
+                newUser.passwordHash,
+                newUser.createdAt,
+              ]
+            )
+          : await client.query(
+              `INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
+               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)
+               ON CONFLICT (email) DO NOTHING
+               RETURNING *`,
+              [
+                newUser.id,
+                newUser.name,
+                newUser.email,
+                newUser.phone || null,
+                newUser.role,
+                newUser.passwordHash,
+                Boolean(newUser.isVerified),
+                newUser.avatar || "/avatars/avatar-maker-default.jpg",
+                newUser.createdAt,
+              ]
+            );
         if (res.rowCount === 0) {
           throw Object.assign(new Error("An account with this email already exists."), {
             code: "23505",
@@ -1408,37 +1424,57 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
     };
 
     try {
-      const created = await runPoolInsert();
+      const created = await runPoolInsert(false);
       inMemoryUsers.unshift(created);
       return created;
     } catch (err: any) {
       if (err?.code === "42P01") {
         await ensureUsersTable();
-        const created = await runPoolInsert();
+        const created = await runPoolInsert(false);
+        inMemoryUsers.unshift(created);
+        return created;
+      }
+      if (err?.code === "42703") {
+        const created = await runPoolInsert(true);
         inMemoryUsers.unshift(created);
         return created;
       }
       throw err;
     }
   } else if (sql) {
-    const runSqlInsert = async () => {
-      const rows = await sql!`
-        INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
-        VALUES (
-          ${newUser.id},
-          ${newUser.name},
-          ${newUser.email},
-          ${newUser.phone || null},
-          ${newUser.role},
-          ${newUser.passwordHash},
-          ${Boolean(newUser.isVerified)},
-          ${newUser.avatar || "/avatars/avatar-maker-default.jpg"},
-          ${newUser.createdAt},
-          ${newUser.createdAt}
-        )
-        ON CONFLICT (email) DO NOTHING
-        RETURNING *
-      `;
+    const runSqlInsert = async (coreOnly: boolean) => {
+      const rows = coreOnly
+        ? await sql!`
+            INSERT INTO users (id, name, email, phone, role, password_hash, created_at)
+            VALUES (
+              ${newUser.id},
+              ${newUser.name},
+              ${newUser.email},
+              ${newUser.phone || null},
+              ${newUser.role},
+              ${newUser.passwordHash},
+              ${newUser.createdAt}
+            )
+            ON CONFLICT (email) DO NOTHING
+            RETURNING *
+          `
+        : await sql!`
+            INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
+            VALUES (
+              ${newUser.id},
+              ${newUser.name},
+              ${newUser.email},
+              ${newUser.phone || null},
+              ${newUser.role},
+              ${newUser.passwordHash},
+              ${Boolean(newUser.isVerified)},
+              ${newUser.avatar || "/avatars/avatar-maker-default.jpg"},
+              ${newUser.createdAt},
+              ${newUser.createdAt}
+            )
+            ON CONFLICT (email) DO NOTHING
+            RETURNING *
+          `;
       if (!rows || rows.length === 0) {
         throw Object.assign(new Error("An account with this email already exists."), {
           code: "23505",
@@ -1448,13 +1484,18 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
     };
 
     try {
-      const created = await runSqlInsert();
+      const created = await runSqlInsert(false);
       inMemoryUsers.unshift(created);
       return created;
     } catch (err: any) {
       if (err?.code === "42P01") {
         await ensureUsersTable();
-        const created = await runSqlInsert();
+        const created = await runSqlInsert(false);
+        inMemoryUsers.unshift(created);
+        return created;
+      }
+      if (err?.code === "42703") {
+        const created = await runSqlInsert(true);
         inMemoryUsers.unshift(created);
         return created;
       }

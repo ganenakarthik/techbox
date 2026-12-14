@@ -54,7 +54,7 @@ export function AuthModal() {
 
   if (!isAuthModalOpen) return null;
 
-  const isPhoneNumber = /^[0-9+\s-]{6,15}$/.test(identifier.trim());
+  const isPhoneNumber = /^[0-9\s-]{6,15}$/.test(identifier.trim());
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
