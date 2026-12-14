@@ -36,14 +36,14 @@ export async function PATCH(req: Request) {
     if (sql) {
       try {
         if (avatar) {
-          await sql`UPDATE users SET avatar = ${avatar}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
+          await sql`UPDATE users SET avatar = ${avatar} WHERE id = ${userId}`;
         }
         if (name && phone) {
-          await sql`UPDATE users SET name = ${name}, phone = ${phone}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
+          await sql`UPDATE users SET name = ${name}, phone = ${phone}, gstin = ${gstin || null} WHERE id = ${userId}`;
         } else if (name) {
-          await sql`UPDATE users SET name = ${name}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
+          await sql`UPDATE users SET name = ${name}, gstin = ${gstin || null} WHERE id = ${userId}`;
         } else if (phone) {
-          await sql`UPDATE users SET phone = ${phone}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
+          await sql`UPDATE users SET phone = ${phone}, gstin = ${gstin || null} WHERE id = ${userId}`;
         }
       } catch (err) {
         console.warn("Neon user profile update fallback:", err);

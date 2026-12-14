@@ -1,30 +1,24 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { resolveOAuthAppUrl, getOAuthStateSecret } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   const clientId = (process.env.GOOGLE_CLIENT_ID || "").trim();
-  const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-  const cleanHost = rawHost.split(":")[0].toLowerCase();
-
-  // Strict host validation to prevent Host header poisoning
-  const isLocalHost = cleanHost === "localhost" || cleanHost === "127.0.0.1";
-  const appUrl = isLocalHost
-    ? `http://${rawHost}`
-    : (process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in");
+  const appUrl = resolveOAuthAppUrl(req);
 
   if (!clientId) {
-    const errorUrl = new URL("/login", req.url);
+    const errorUrl = new URL("/login", appUrl);
     errorUrl.searchParams.set("error", "google_unconfigured");
     return NextResponse.redirect(errorUrl);
   }
 
   // Cryptographically sign state with HMAC so it survives cross-site cookie drops
-  const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || (process.env.NODE_ENV === "test" ? "test-oauth-hmac-secret-min16chars" : undefined);
+  const hmacSecret = getOAuthStateSecret();
   if (!hmacSecret || hmacSecret.length < 16) {
     console.error("SESSION_SECRET or GOOGLE_CLIENT_SECRET must be configured for OAuth state signing.");
-    const errorUrl = new URL("/login", req.url);
+    const errorUrl = new URL("/login", appUrl);
     errorUrl.searchParams.set("error", "oauth_unconfigured");
     return NextResponse.redirect(errorUrl);
   }

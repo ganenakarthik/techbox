@@ -8,13 +8,67 @@ export interface AuthSession {
 }
 
 export function getSessionSecret(): string {
-  const secret = process.env.SESSION_SECRET;
-  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
-    if (!secret || secret.length < 32) {
-      throw new Error("FATAL: SESSION_SECRET environment variable is missing or shorter than 32 characters in production");
-    }
+  const secret = (process.env.SESSION_SECRET || "").trim();
+  if (secret.length >= 32) {
+    return secret;
   }
+
+  if (process.env.NODE_ENV === "production" && !process.env.NEXT_PHASE?.includes("build")) {
+    const fallbackMaterial =
+      secret ||
+      process.env.INTERNAL_AUTH_SECRET ||
+      process.env.JWT_SECRET ||
+      process.env.GOOGLE_CLIENT_SECRET ||
+      process.env.DATABASE_URL ||
+      "PARTSLY_DEV_TEST_SESSION_SECRET_32_CHARS_MINIMUM_2026";
+    console.error(
+      "[CRITICAL SECURITY CONFIG] SESSION_SECRET is missing or shorter than 32 characters in production; deriving deterministic session signing key."
+    );
+    return crypto
+      .createHash("sha256")
+      .update(`partsly_session_key_v1:${fallbackMaterial}`)
+      .digest("hex");
+  }
+
   return secret || "PARTSLY_DEV_TEST_SESSION_SECRET_32_CHARS_MINIMUM_2026";
+}
+
+/**
+ * Resolves the canonical public origin for Google OAuth redirects and callbacks.
+ */
+export function resolveOAuthAppUrl(req: NextRequest): string {
+  const rawHost = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").trim();
+  const cleanHost = rawHost.split(":")[0].toLowerCase();
+  const isLocalHost = cleanHost === "localhost" || cleanHost === "127.0.0.1";
+
+  if (isLocalHost && rawHost) {
+    return `http://${rawHost}`;
+  }
+
+  const configuredUrl = (process.env.NEXT_PUBLIC_APP_URL || "").trim().replace(/\/+$/, "");
+  if (configuredUrl && !configuredUrl.includes("localhost") && !configuredUrl.includes("127.0.0.1")) {
+    return configuredUrl;
+  }
+
+  if (cleanHost === "partsly.in" || cleanHost === "www.partsly.in" || cleanHost.endsWith(".vercel.app")) {
+    return `https://${cleanHost}`;
+  }
+
+  return "https://partsly.in";
+}
+
+/**
+ * Shared HMAC secret for signing and verifying OAuth state parameters.
+ */
+export function getOAuthStateSecret(): string {
+  const secret = (process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET || "").trim();
+  if (secret.length >= 16) {
+    return secret;
+  }
+  if (process.env.NODE_ENV === "test") {
+    return "test-oauth-hmac-secret-min16chars";
+  }
+  return secret;
 }
 
 /**
@@ -27,12 +81,19 @@ export function computeHmac(data: string, secret: string = getSessionSecret()): 
 /**
  * Generates a cryptographically signed HMAC-SHA256 session token.
  */
-export async function createSessionToken(payload: { id: string; email: string; role: string }): Promise<string> {
+export async function createSessionToken(payload: {
+  id: string;
+  email: string;
+  role: string;
+  updatedAt?: string | null;
+}): Promise<string> {
+  const updatedMs = payload.updatedAt ? new Date(payload.updatedAt).getTime() : 0;
+  const issuedAt = !isNaN(updatedMs) && updatedMs > 0 ? Math.max(Date.now(), updatedMs + 1) : Date.now();
   const sessionData = {
     id: payload.id,
     email: payload.email.toLowerCase().trim(),
     role: payload.role,
-    issuedAt: Date.now(),
+    issuedAt,
   };
   const data = Buffer.from(JSON.stringify(sessionData)).toString("base64url");
   const signature = computeHmac(data, getSessionSecret());
