@@ -46,8 +46,8 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-16 pb-mobile-dock md:pb-14 mt-20 select-none">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-12">
+    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-10 sm:pt-14 lg:pt-16 pb-mobile-dock md:pb-12 mt-12 sm:mt-16 lg:mt-20 text-black select-none">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 lg:space-y-12">
         {/* Main Columns Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* 1. Brand Column (Col 4) */}
@@ -68,8 +68,8 @@ export const Footer: React.FC = () => {
 
             <div className="space-y-1.5 text-xs text-black font-sans">
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#B33E00]" />
-                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-[#B33E00] font-bold underline hover:text-black">karthik@partsly.in</a></span>
+                <Mail className="w-3.5 h-3.5 text-black" />
+                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-black font-bold underline hover:text-[#FF6A00]">karthik@partsly.in</a></span>
               </div>
             </div>
 
@@ -118,7 +118,7 @@ export const Footer: React.FC = () => {
                 <span className="w-1.5 h-1.5 rounded-full bg-black" />
                 Verified Hardware
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#B33E00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-black border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
                 Commercial Order Receipt
               </span>
             </div>
@@ -156,7 +156,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/catalog" className="text-[#B33E00] font-heading font-bold hover:underline transition-all">
+                <Link href="/catalog" className="text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
                   Browse All 4,460+ Components &rarr;
                 </Link>
               </li>
@@ -167,7 +167,7 @@ export const Footer: React.FC = () => {
           <details open className="lg:col-span-2 space-y-3 group">
             <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-black cursor-pointer list-none flex items-center justify-between sm:cursor-default">
               <span>Manufacturing</span>
-              <span className="sm:hidden text-neutral-400 text-[10px]">▾</span>
+              <span className="sm:hidden text-black text-[10px]">▾</span>
             </summary>
             <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
@@ -276,45 +276,45 @@ export const Footer: React.FC = () => {
               <strong className="text-black font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-black font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-[#B33E00] underline font-bold">karthik@partsly.in</a>)
+              <strong className="text-black font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-black underline font-bold hover:text-[#FF6A00]">karthik@partsly.in</a>)
             </div>
           </div>
         </div>
 
         {/* Bottom Divider & Legal Links */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-black font-heading font-bold text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-black font-heading font-bold text-center lg:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 whitespace-nowrap">
             <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
             <span>Hyderabad, Telangana, India</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-bold">
-            <Link href="/about" className="hover:text-black transition-colors font-bold text-[#B33E00]">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-4 sm:gap-x-5 gap-y-2 font-bold text-black">
+            <Link href="/about" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               About Us
             </Link>
-            <Link href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-black">
+            <Link href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Contact Us
             </Link>
-            <Link href="/faq" className="hover:text-[#FF6A00] transition-colors font-bold text-black">
+            <Link href="/faq" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               FAQ
             </Link>
-            <Link href="/build" className="hover:text-black transition-colors font-bold text-[#FF6A00]">
+            <Link href="/build" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Build Studio
             </Link>
-            <Link href="/shipping" className="hover:text-[#FF6A00] transition-colors">
+            <Link href="/shipping" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Shipping Policy
             </Link>
-            <Link href="/returns" className="hover:text-[#FF6A00] transition-colors">
+            <Link href="/returns" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Refund &amp; Cancellation
             </Link>
-            <Link href="/privacy" className="hover:text-[#FF6A00] transition-colors">
+            <Link href="/privacy" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#FF6A00] transition-colors">
+            <Link href="/terms" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Terms of Service
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-[#FF6A00] transition-colors">
+            <Link href="/sitemap.xml" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Sitemap
             </Link>
           </div>

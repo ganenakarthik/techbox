@@ -210,7 +210,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
       />
 
       {/* Main Content Container */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 pb-12 w-full">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-12 w-full">
         {/* Exact Breadcrumb matching Reference: Home > Category > Product Name */}
         <div className="flex items-center gap-2 text-xs text-[#5e5e64] mb-6 font-['Space_Grotesk']">
           <Link href="/" className="hover:text-[#ff6a00] transition-colors">Home</Link>

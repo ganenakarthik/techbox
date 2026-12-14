@@ -3,6 +3,7 @@
 import React from "react";
 import { DBOrder } from "@/lib/neon";
 import { Receipt, Printer } from "lucide-react";
+import { PartslyLogoMark } from "@/components/ui/PartslyLogo";
 
 interface GSTInvoiceModalProps {
   order: DBOrder | null;
@@ -64,6 +65,7 @@ export function GSTInvoiceModal({ order, onClose }: GSTInvoiceModalProps) {
           <div className="flex justify-between items-start border-b border-neutral-300 pb-5">
             <div>
               <div className="flex items-center gap-2">
+                <PartslyLogoMark className="w-6 h-6 shrink-0" />
                 <span className="text-2xl font-black tracking-tight text-neutral-950">
                   partsly<span className="text-[#ff4b17]">.in</span>
                 </span>

@@ -556,7 +556,7 @@ export default function CartPage() {
         </div>
       </div>
 
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-4 sm:pt-8 w-full">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-8 w-full">
         {/* Top 3-Step Clean Progress Strip */}
         <div className="flex items-center justify-center py-3 mb-6 sm:mb-8">
           <div className="flex items-center gap-2 sm:gap-6 text-xs font-heading font-extrabold select-none">

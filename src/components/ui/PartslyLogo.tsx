@@ -15,7 +15,7 @@ export const PartslyLogoMark: React.FC<{ className?: string; size?: number }> = 
 }) => {
   return (
     <img
-      src="/brand/partsly-logo.png"
+      src="/brand/partsly-logo.png?v=2"
       alt="Partsly"
       width={128}
       height={128}

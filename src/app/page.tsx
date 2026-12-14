@@ -522,8 +522,8 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 2. FEATURED HARDWARE CATEGORIES (IMMEDIATELY BELOW HERO PER UX REVIEW)     */}
       {/* ========================================================================= */}
-      <section className="py-6 sm:py-10 bg-white">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-4 sm:space-y-6">
+      <section className="py-6 sm:py-10 lg:py-12 bg-white">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           {/* Header Row */}
           <div className="flex items-end justify-between border-b border-[#171717]/8 pb-4">
             <div>
@@ -596,8 +596,8 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 4. TRENDING PRODUCTS & SILICON FLASH DEALS (DIRECT ADD TO CART)            */}
       {/* ========================================================================= */}
-      <section className="py-6 sm:py-10 bg-[#F8F9FA] border-y border-[#FF6A00]/10">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+      <section className="py-6 sm:py-10 lg:py-12 bg-[#F8F9FA] border-y border-[#FF6A00]/10">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-[#FF6A00]/25 shadow-xs">
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               {/* Precision Semiconductor Hardware Icon */}
@@ -637,7 +637,7 @@ export default function HomePage() {
       {/* 5. PROMOTIONAL OFFERS & RAPID FABRICATION SHOWCASE                         */}
       {/* ========================================================================= */}
       <section className="py-8 sm:py-12 bg-white border-b border-[#FF6A00]/10 overflow-hidden">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Promo Card 1: Vibrant Electric Orange Gradient Banner */}
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FF6A00] via-[#FF8A24] to-[#FFA24C] p-5 sm:p-9 text-white shadow-[0_12px_36px_rgba(255,106,0,0.28)] flex flex-col justify-between group">
@@ -739,8 +739,8 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 7. EXPLORE MORE PRODUCTS (CONSISTENT SHELVES: DEV BOARDS & SENSORS)       */}
       {/* ========================================================================= */}
-      <section className="py-8 sm:py-14 bg-[#FFFBF8]/50 border-b border-[#FF6A00]/10 overflow-hidden">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+      <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/50 border-b border-[#FF6A00]/10 overflow-hidden">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
@@ -764,8 +764,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-8 sm:py-14 bg-white border-b border-[#FF6A00]/10 overflow-hidden">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6 space-y-4 sm:space-y-6">
+      <section className="py-8 sm:py-12 lg:py-14 bg-white border-b border-[#FF6A00]/10 overflow-hidden">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
@@ -795,7 +795,7 @@ export default function HomePage() {
       {/* 9. TRUST SECTION (CREDIBLE HYDERABAD HARDWARE PROCUREMENT DESK)           */}
       {/* ========================================================================= */}
       <section className="py-8 sm:py-12 bg-white">
-        <div className="max-w-[1360px] mx-auto px-3 sm:px-6">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6 p-5 sm:p-7 rounded-3xl bg-[#FFFDFB] border border-[#171717]/8 shadow-2xs">
             <div className="flex items-center gap-2.5 sm:gap-3.5">
               <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center flex-shrink-0 shadow-2xs">

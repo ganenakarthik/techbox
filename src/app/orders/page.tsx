@@ -125,7 +125,7 @@ function OrdersContent() {
   });
 
   return (
-    <div className="min-h-screen bg-[#FFFFFF] text-[#171717] py-10 px-4 sm:px-6 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="min-h-screen bg-[#FFFFFF] text-[#171717] py-6 sm:py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-5xl mx-auto space-y-6">
         {/* Breadcrumb & Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-6 sm:p-8 rounded-3xl border border-[#171717]/8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">

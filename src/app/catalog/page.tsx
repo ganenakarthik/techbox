@@ -270,7 +270,7 @@ function CatalogContent() {
 
       {/* Top Breadcrumb & Status Ribbon */}
       <div className="border-b border-[#171717]/8 bg-[#F8F9FA]/80 backdrop-blur-md py-3.5">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between text-xs font-heading text-[#525252]">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs font-heading text-[#525252]">
           <div className="flex items-center gap-2">
             <Link href="/" className="hover:text-[#FF6A00] transition-colors font-medium">Home</Link>
             <span className="text-[#94A3B8]">&gt;</span>
@@ -286,7 +286,7 @@ function CatalogContent() {
         </div>
       </div>
 
-      <div className="max-w-[1360px] mx-auto px-2.5 sm:px-6 py-4 sm:py-8 w-full">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* ========================================================================= */}
           {/* LEFT SIDEBAR: FACETED ARCHITECTURAL FILTERS                               */}

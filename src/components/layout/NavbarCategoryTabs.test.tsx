@@ -1,6 +1,6 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act } from "@testing-library/react";
+import { render, screen, act, fireEvent } from "@testing-library/react";
 import { Navbar } from "./Navbar";
 
 let mockPathname = "/catalog";
@@ -96,5 +96,23 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(motorsLink.getAttribute("aria-current")).toBe("page");
     expect(motorsLink.className).toContain("bg-[#FF6A00]");
     expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).not.toContain("bg-[#FF6A00]");
+  });
+
+  it("omits Engineering Labs, PCB Desk, 3D Print, and BOM Sourcing and shows green GST box in All Departments", () => {
+    render(<Navbar />);
+
+    expect(screen.queryByText("PCB Desk")).toBeNull();
+    expect(screen.queryByText("3D Print")).toBeNull();
+    expect(screen.queryByText("BOM Sourcing")).toBeNull();
+
+    const allDeptBtn = screen.getByRole("button", { name: /Toggle All Departments Menu/i });
+    fireEvent.click(allDeptBtn);
+
+    expect(screen.getByText("Boards & Silicon")).toBeInTheDocument();
+    expect(screen.getByText("Hardware & Parts")).toBeInTheDocument();
+    expect(screen.queryByText("Engineering Labs")).toBeNull();
+
+    const gstText = screen.getByText(/100% Genuine Components/i);
+    expect(gstText.closest("div")?.className).toContain("bg-emerald-50");
   });
 });
