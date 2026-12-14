@@ -67,6 +67,7 @@ export async function GET(req: NextRequest) {
     console.warn("Google OAuth callback state or code invalid:", { hasCode: !!code, state, storedState });
     const loginUrl = new URL("/login", req.url);
     loginUrl.searchParams.set("error", "google_auth_failed");
+    loginUrl.searchParams.set("reason", !code ? "missing_code" : "invalid_state");
     return NextResponse.redirect(loginUrl);
   }
 
