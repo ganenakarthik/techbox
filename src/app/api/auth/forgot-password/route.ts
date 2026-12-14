@@ -2,13 +2,13 @@ import { NextResponse } from "next/server";
 import { getUserByEmailFromDB, createPasswordResetTokenInDB } from "@/lib/neon";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { sendPasswordResetEmail } from "@/lib/email";
-import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { checkAuthRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
 
   try {
-    const rateLimit = await checkRateLimit({
+    const rateLimit = await checkAuthRateLimit({
       key: `forgot-pw:${clientIp}`,
       limit: 5,
       windowMs: 15 * 60 * 1000, // 5 requests per 15 minutes per IP

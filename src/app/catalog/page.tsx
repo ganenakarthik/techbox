@@ -122,14 +122,14 @@ function CatalogContent() {
     if (cat) {
       const decodedCat = decodeURIComponent(cat).replace(/\+/g, " ").trim();
       setSelectedCategory(decodedCat);
+    } else {
+      setSelectedCategory("All Categories");
     }
     const q =
       searchParams.get("search") ??
       searchParams.get("q") ??
       searchParams.get("query");
-    if (q !== null && q !== undefined) {
-      setSearchQuery(q.trim());
-    }
+    setSearchQuery(q ? q.trim() : "");
   }, [searchParams]);
 
   // Load latest live catalog once on mount (with bundled COMPONENTS_CATALOG as instant baseline)
@@ -144,19 +144,47 @@ function CatalogContent() {
       .catch(() => {});
   }, []);
 
-  const handleSelectCategory = (cat: string) => {
-    setSelectedCategory(cat);
+  const syncCatalogUrlParams = (updates: { category?: string | null; clearSearch?: boolean }) => {
     try {
       const url = new URL(window.location.href);
-      if (cat && cat !== "All Categories") {
-        url.searchParams.set("category", cat);
-      } else {
-        url.searchParams.delete("category");
+      if (updates.category !== undefined) {
+        if (updates.category && updates.category !== "All Categories") {
+          url.searchParams.set("category", updates.category);
+        } else {
+          url.searchParams.delete("category");
+        }
+      }
+      if (updates.clearSearch) {
+        url.searchParams.delete("search");
+        url.searchParams.delete("q");
+        url.searchParams.delete("query");
       }
       window.history.replaceState({}, "", url.toString());
+      window.dispatchEvent(new Event("partsly:urlchange"));
     } catch {
       // ignore
     }
+  };
+
+  const handleSelectCategory = (cat: string) => {
+    setSelectedCategory(cat);
+    syncCatalogUrlParams({ category: cat });
+  };
+
+  const handleClearSearch = () => {
+    setSearchQuery("");
+    syncCatalogUrlParams({ clearSearch: true });
+  };
+
+  const handleResetAllFilters = () => {
+    setSelectedCategory("All Categories");
+    setSearchQuery("");
+    setSelectedBrands([]);
+    setMinPrice(0);
+    setMaxPrice(200000);
+    setInStockOnly(false);
+    setMinRating(0);
+    syncCatalogUrlParams({ category: "All Categories", clearSearch: true });
   };
 
   const toggleBrand = (brand: string) => {
@@ -281,15 +309,7 @@ function CatalogContent() {
                   minRating > 0 ||
                   searchQuery) && (
                   <button
-                    onClick={() => {
-                      handleSelectCategory("All Categories");
-                      setSearchQuery("");
-                      setSelectedBrands([]);
-                      setMinPrice(0);
-                      setMaxPrice(200000);
-                      setInStockOnly(false);
-                      setMinRating(0);
-                    }}
+                    onClick={handleResetAllFilters}
                     className="text-xs font-heading text-[#FF6A00] hover:text-[#FF8A24] font-extrabold cursor-pointer transition-colors"
                   >
                     Reset All
@@ -613,7 +633,7 @@ function CatalogContent() {
                 {searchQuery && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[#171717] text-xs font-heading font-bold border border-[#FF6A00]/25 shadow-2xs">
                     <span>Search: &quot;{searchQuery}&quot;</span>
-                    <button onClick={() => setSearchQuery("")} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
+                    <button onClick={handleClearSearch} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
                   </span>
                 )}
 
@@ -653,15 +673,7 @@ function CatalogContent() {
                 )}
 
                 <button
-                  onClick={() => {
-                    handleSelectCategory("All Categories");
-                    setSearchQuery("");
-                    setSelectedBrands([]);
-                    setMinPrice(0);
-                    setMaxPrice(200000);
-                    setInStockOnly(false);
-                    setMinRating(0);
-                  }}
+                  onClick={handleResetAllFilters}
                   className="text-xs font-heading font-bold text-[#FF6A00] hover:underline ml-auto"
                 >
                   Clear All

@@ -295,6 +295,21 @@ export async function checkRateLimit({ key, limit, windowMs }: RateLimitOptions)
 }
 
 /**
+ * Auth-specific rate limit wrapper:
+ * Uses distributed Redis via checkRateLimit(), and if Redis is unconfigured or
+ * temporarily unreachable (indicated by `res.error`), falls back to process-local
+ * sliding-window rate limiting instead of locking all users out of login/signup.
+ */
+export async function checkAuthRateLimit(options: RateLimitOptions): Promise<RateLimitResult> {
+  const res = await checkRateLimit(options);
+  if (!res.success && res.error) {
+    console.warn(`[AUTH RATE LIMIT FALLBACK] Using local sliding window for ${options.key}: ${res.error}`);
+    return checkRateLimitSync(options);
+  }
+  return res;
+}
+
+/**
  * Creates standard HTTP 429 Too Many Requests response with Retry-After header.
  */
 export function createRateLimitResponse(

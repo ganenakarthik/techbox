@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { verifyEmailVerificationTokenInDB } from "@/lib/neon";
 import { recordSecurityEvent } from "@/lib/security";
-import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { checkAuthRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 async function handleVerification(req: Request, token: string) {
   const clientIp = getClientIp(req);
 
-  const rateLimit = await checkRateLimit({
+  const rateLimit = await checkAuthRateLimit({
     key: `verify-email:${clientIp}`,
     limit: 15,
     windowMs: 15 * 60 * 1000,

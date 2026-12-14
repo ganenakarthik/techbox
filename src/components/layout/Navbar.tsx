@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Truck,
@@ -67,17 +67,124 @@ const TAB_ICONS: Record<string, React.ElementType> = {
   rocket_launch: Rocket,
 };
 
-const HARDWARE_TABS = [
-  { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", icon: "developer_board", queryCat: "Raspberry Pi" },
-  { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", queryCat: "Arduino" },
-  { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", queryCat: "ESP32" },
+interface HardwareTab {
+  label: string;
+  href: string;
+  icon: string;
+  queryCat?: string;
+  querySearch?: string;
+}
+
+const HARDWARE_TABS: HardwareTab[] = [
+  { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", icon: "developer_board", querySearch: "Raspberry Pi" },
+  { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", querySearch: "Arduino" },
+  { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", querySearch: "ESP32" },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
   { label: "Sensors & IoT", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
   { label: "Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
-  { label: "Drones", href: "/catalog?search=drone", icon: "rocket_launch" },
+  { label: "Drones", href: "/catalog?search=drone", icon: "rocket_launch", querySearch: "drone" },
   { label: "Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
 ];
+
+function isHardwareTabActive(
+  tab: HardwareTab,
+  pathname: string,
+  categoryParam: string | null,
+  searchParam: string | null
+): boolean {
+  if (pathname !== "/catalog") {
+    return pathname.startsWith(tab.href);
+  }
+  const normalizedCat = (categoryParam || "").trim().toLowerCase();
+  const normalizedSearch = (searchParam || "").trim().toLowerCase();
+
+  if (tab.querySearch) {
+    return (
+      (!normalizedCat || normalizedCat === "all categories") &&
+      normalizedSearch === tab.querySearch.toLowerCase()
+    );
+  }
+  if (tab.queryCat) {
+    return !normalizedSearch && normalizedCat === tab.queryCat.toLowerCase();
+  }
+  return false;
+}
+
+function DesktopCategoryTabs({
+  pathname,
+  onOpenCart,
+}: {
+  pathname: string;
+  onOpenCart: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const [clientSearch, setClientSearch] = useState(searchParamsString);
+
+  useEffect(() => {
+    setClientSearch(searchParamsString);
+  }, [searchParamsString]);
+
+  useEffect(() => {
+    const syncFromWindow = () => {
+      if (typeof window !== "undefined") {
+        setClientSearch(window.location.search.replace(/^\?/, ""));
+      }
+    };
+    window.addEventListener("popstate", syncFromWindow);
+    window.addEventListener("partsly:urlchange", syncFromWindow);
+    return () => {
+      window.removeEventListener("popstate", syncFromWindow);
+      window.removeEventListener("partsly:urlchange", syncFromWindow);
+    };
+  }, []);
+
+  const params = new URLSearchParams(clientSearch);
+  const activeCategoryParam = params.get("category");
+  const activeSearchParam =
+    params.get("search") ?? params.get("q") ?? params.get("query");
+
+  useEffect(() => {
+    if (params.get("cart") === "open") {
+      onOpenCart();
+    }
+  }, [clientSearch]);
+
+  return (
+    <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+      {HARDWARE_TABS.map((tab) => {
+        const isActive = isHardwareTabActive(
+          tab,
+          pathname,
+          activeCategoryParam,
+          activeSearchParam
+        );
+        const TabIcon = TAB_ICONS[tab.icon] || Cpu;
+
+        return (
+          <Link
+            key={tab.label}
+            href={tab.href}
+            aria-current={isActive ? "page" : undefined}
+            className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
+              isActive
+                ? "bg-[#FF6A00] text-white font-extrabold border border-[#FF6A00] shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
+                : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+            }`}
+          >
+            <TabIcon
+              className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${
+                isActive ? "text-white" : "text-[#94A3B8]"
+              }`}
+            />
+            <span>{tab.label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -89,7 +196,6 @@ export const Navbar: React.FC = () => {
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
   const [isDevBypass, setIsDevBypass] = useState(false);
-  const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
 
   // Active slot for mobile floating liquid glass dock:
   // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Profile
@@ -157,18 +263,6 @@ export const Navbar: React.FC = () => {
       setIsDevBypass(document.cookie.includes("partsly_dev_bypass=true"));
     }
 
-    const updateActiveParam = () => {
-      if (typeof window !== "undefined") {
-        const params = new URLSearchParams(window.location.search);
-        setActiveCategoryParam(params.get("category"));
-        if (params.get("cart") === "open") {
-          setIsCartOpen(true);
-        }
-      }
-    };
-    updateActiveParam();
-    window.addEventListener("popstate", updateActiveParam);
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -178,7 +272,6 @@ export const Navbar: React.FC = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("popstate", updateActiveParam);
     };
   }, [pathname]);
 
@@ -488,33 +581,30 @@ export const Navbar: React.FC = () => {
             </div>
 
             {/* 2. Middle: Hardware Component Categories Rail with Gradient Edge Mask */}
-            <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
-              {HARDWARE_TABS.map((tab) => {
-                const isActive = tab.queryCat
-                  ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
-                  : tab.href === "/catalog"
-                  ? pathname === "/catalog" && !activeCategoryParam
-                  : pathname.startsWith(tab.href);
-
-                return (
-                  <Link
-                    key={tab.label}
-                    href={tab.href}
-                    className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
-                      isActive
-                        ? "bg-[#FFF0E4] text-[#B33E00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
-                        : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
-                    }`}
-                  >
-                    {(() => {
-                      const TabIcon = TAB_ICONS[tab.icon] || Cpu;
-                      return <TabIcon className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${isActive ? "text-[#B33E00]" : "text-[#94A3B8]"}`} />;
-                    })()}
-                    <span>{tab.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+                  {HARDWARE_TABS.map((tab) => {
+                    const TabIcon = TAB_ICONS[tab.icon] || Cpu;
+                    return (
+                      <Link
+                        key={tab.label}
+                        href={tab.href}
+                        className="rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+                      >
+                        <TabIcon className="w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 text-[#94A3B8]" />
+                        <span>{tab.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              }
+            >
+              <DesktopCategoryTabs
+                pathname={pathname}
+                onOpenCart={() => setIsCartOpen(true)}
+              />
+            </Suspense>
 
             {/* 3. Right: On-Demand Fabrication Desks Dock (Visible on widescreen displays) */}
             <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">

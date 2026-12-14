@@ -1159,72 +1159,163 @@ export async function ensureDatabaseSchema() {
   }
 }
 
+export function normalizePhoneIdentifier(identifier: string): string {
+  const digits = identifier.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("91")) {
+    return digits.slice(2);
+  }
+  if (digits.length === 11 && digits.startsWith("0")) {
+    return digits.slice(1);
+  }
+  return digits;
+}
+
+function mapRowToDBUser(u: any): DBUser {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    phone: u.phone,
+    role: u.role,
+    passwordHash: u.password_hash || u.passwordHash,
+    avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+    isVerified:
+      u.is_verified !== undefined
+        ? Boolean(u.is_verified)
+        : u.isVerified !== undefined
+        ? Boolean(u.isVerified)
+        : true,
+    createdAt: u.created_at || u.createdAt,
+    updatedAt: u.updated_at || u.updatedAt,
+  };
+}
+
+async function ensureUsersTable(): Promise<void> {
+  const createUsersSql = `
+    CREATE TABLE IF NOT EXISTS users (
+      id VARCHAR(64) PRIMARY KEY,
+      name VARCHAR(255) NOT NULL,
+      email VARCHAR(255) UNIQUE NOT NULL,
+      phone VARCHAR(32),
+      role VARCHAR(32) NOT NULL DEFAULT 'customer',
+      password_hash VARCHAR(255) NOT NULL,
+      password_salt VARCHAR(64) DEFAULT '',
+      is_verified BOOLEAN DEFAULT false,
+      gstin VARCHAR(32),
+      avatar TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+    )
+  `;
+
+  if (pool) {
+    const client = await pool.connect();
+    try {
+      await client.query(createUsersSql);
+    } finally {
+      client.release();
+    }
+  } else if (sql) {
+    await sql`
+      CREATE TABLE IF NOT EXISTS users (
+        id VARCHAR(64) PRIMARY KEY,
+        name VARCHAR(255) NOT NULL,
+        email VARCHAR(255) UNIQUE NOT NULL,
+        phone VARCHAR(32),
+        role VARCHAR(32) NOT NULL DEFAULT 'customer',
+        password_hash VARCHAR(255) NOT NULL,
+        password_salt VARCHAR(64) DEFAULT '',
+        is_verified BOOLEAN DEFAULT false,
+        gstin VARCHAR(32),
+        avatar TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `;
+  }
+}
+
 /**
  * Find User By Email or Mobile Phone Number
  */
 export async function getUserByEmailFromDB(identifier: string): Promise<DBUser | null> {
   const target = identifier.trim().toLowerCase();
   const digitsOnly = target.replace(/\D/g, "");
+  const normalizedPhone = normalizePhoneIdentifier(target);
+  const hasPhone = normalizedPhone.length >= 10;
+  const last10 = normalizedPhone.slice(-10);
 
   if (pool) {
-    const client = await pool.connect();
-    try {
-      const res = await client.query(
-        `SELECT * FROM users 
-         WHERE LOWER(email) = $1 
-            OR phone = $1 
-            OR ($2::boolean AND phone = $3)
-         LIMIT 1`,
-        [target, digitsOnly.length >= 10, digitsOnly]
-      );
-      if (res.rowCount && res.rowCount > 0) {
-        const u = res.rows[0];
-        return {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          phone: u.phone,
-          role: u.role,
-          passwordHash: u.password_hash || u.passwordHash,
-          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
-          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
-          createdAt: u.created_at || u.createdAt,
-          updatedAt: u.updated_at || u.updatedAt,
-        };
+    const runPoolLookup = async () => {
+      const client = await pool!.connect();
+      try {
+        const res = await client.query(
+          `SELECT * FROM users
+           WHERE LOWER(email) = $1
+              OR phone = $1
+              OR ($2::boolean AND (
+                phone = $3
+                OR phone = $4
+                OR RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = $5
+              ))
+           LIMIT 1`,
+          [target, hasPhone, digitsOnly, normalizedPhone, last10]
+        );
+        if (res.rowCount && res.rowCount > 0) {
+          return mapRowToDBUser(res.rows[0]);
+        }
+        return null;
+      } finally {
+        client.release();
       }
-      return null;
-    } catch (err) {
-      console.warn("Neon DB getUserByEmail pool fallback:", err);
-    } finally {
-      client.release();
+    };
+
+    try {
+      return await runPoolLookup();
+    } catch (err: any) {
+      if (err?.code === "42P01") {
+        try {
+          await ensureUsersTable();
+          return await runPoolLookup();
+        } catch (retryErr) {
+          console.warn("Neon DB getUserByEmail table init retry failed:", retryErr);
+        }
+      } else {
+        console.warn("Neon DB getUserByEmail pool fallback:", err);
+      }
     }
   } else if (sql) {
-    try {
-      await ensureDatabaseSchema();
-      const rows = await sql`
-        SELECT * FROM users 
-        WHERE LOWER(email) = ${target} 
-           OR phone = ${target} 
-           OR (${digitsOnly.length >= 10} AND phone = ${digitsOnly})
+    const runSqlLookup = async () => {
+      const rows = await sql!`
+        SELECT * FROM users
+        WHERE LOWER(email) = ${target}
+           OR phone = ${target}
+           OR (${hasPhone} AND (
+             phone = ${digitsOnly}
+             OR phone = ${normalizedPhone}
+             OR RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\\D', '', 'g'), 10) = ${last10}
+           ))
         LIMIT 1
       `;
       if (rows && rows.length > 0) {
-        const u = rows[0];
-        return {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          phone: u.phone,
-          role: u.role,
-          passwordHash: u.password_hash || u.passwordHash,
-          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
-          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
-          createdAt: u.created_at || u.createdAt,
-          updatedAt: u.updated_at || u.updatedAt,
-        };
+        return mapRowToDBUser(rows[0]);
       }
-    } catch (err) {
-      console.warn("Neon DB User query fallback:", err);
+      return null;
+    };
+
+    try {
+      return await runSqlLookup();
+    } catch (err: any) {
+      if (err?.code === "42P01") {
+        try {
+          await ensureUsersTable();
+          return await runSqlLookup();
+        } catch (retryErr) {
+          console.warn("Neon DB User query table init retry failed:", retryErr);
+        }
+      } else {
+        console.warn("Neon DB User query fallback:", err);
+      }
     }
   }
 
@@ -1234,7 +1325,7 @@ export async function getUserByEmailFromDB(identifier: string): Promise<DBUser |
     const phoneMatch = Boolean(
       u.phone && (
         u.phone === target ||
-        (digitsOnly.length >= 10 && u.phone.replace(/\D/g, "").endsWith(digitsOnly.slice(-10)))
+        (hasPhone && u.phone.replace(/\D/g, "").endsWith(last10))
       )
     );
     return emailMatch || phoneMatch;
@@ -1250,19 +1341,7 @@ export async function getUserByIdFromDB(userId: string): Promise<DBUser | null> 
     try {
       const res = await client.query(`SELECT * FROM users WHERE id = $1 LIMIT 1`, [userId]);
       if (res.rowCount && res.rowCount > 0) {
-        const u = res.rows[0];
-        return {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          phone: u.phone,
-          role: u.role,
-          passwordHash: u.password_hash || u.passwordHash,
-          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
-          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
-          createdAt: u.created_at || u.createdAt,
-          updatedAt: u.updated_at || u.updatedAt,
-        };
+        return mapRowToDBUser(res.rows[0]);
       }
       return null;
     } catch (err) {
@@ -1274,19 +1353,7 @@ export async function getUserByIdFromDB(userId: string): Promise<DBUser | null> 
     try {
       const rows = await sql`SELECT * FROM users WHERE id = ${userId} LIMIT 1`;
       if (rows && rows.length > 0) {
-        const u = rows[0];
-        return {
-          id: u.id,
-          name: u.name,
-          email: u.email,
-          phone: u.phone,
-          role: u.role,
-          passwordHash: u.password_hash || u.passwordHash,
-          avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
-          isVerified: u.is_verified !== undefined ? Boolean(u.is_verified) : u.isVerified !== undefined ? Boolean(u.isVerified) : true,
-          createdAt: u.created_at || u.createdAt,
-          updatedAt: u.updated_at || u.updatedAt,
-        };
+        return mapRowToDBUser(rows[0]);
       }
       return null;
     } catch (err) {
@@ -1304,22 +1371,94 @@ export async function createUserInDB(user: Omit<DBUser, "id" | "createdAt">): Pr
   const newUser: DBUser = {
     isVerified: user.isVerified !== undefined ? user.isVerified : false,
     ...user,
-    id: (user as any).id || `USR-${Math.floor(1000 + Math.random() * 9000)}`,
+    id: (user as any).id || `USR-${Date.now()}${Math.floor(1000 + Math.random() * 9000)}`,
     createdAt: new Date().toISOString(),
   };
 
-  if (sql) {
+  if (pool) {
+    const runPoolInsert = async () => {
+      const client = await pool!.connect();
+      try {
+        const res = await client.query(
+          `INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $9)
+           ON CONFLICT (email) DO NOTHING
+           RETURNING *`,
+          [
+            newUser.id,
+            newUser.name,
+            newUser.email,
+            newUser.phone || null,
+            newUser.role,
+            newUser.passwordHash,
+            Boolean(newUser.isVerified),
+            newUser.avatar || "/avatars/avatar-maker-default.jpg",
+            newUser.createdAt,
+          ]
+        );
+        if (res.rowCount === 0) {
+          throw Object.assign(new Error("An account with this email already exists."), {
+            code: "23505",
+          });
+        }
+        return mapRowToDBUser(res.rows[0]);
+      } finally {
+        client.release();
+      }
+    };
+
     try {
-      await ensureDatabaseSchema();
-      await sql`
-        INSERT INTO users (id, name, email, phone, role, password_hash, created_at)
-        VALUES (${newUser.id}, ${newUser.name}, ${newUser.email}, ${newUser.phone || null}, ${newUser.role}, ${newUser.passwordHash}, ${newUser.createdAt})
-        ON CONFLICT (email) DO UPDATE SET 
-          password_hash = ${newUser.passwordHash},
-          role = ${newUser.role}
+      const created = await runPoolInsert();
+      inMemoryUsers.unshift(created);
+      return created;
+    } catch (err: any) {
+      if (err?.code === "42P01") {
+        await ensureUsersTable();
+        const created = await runPoolInsert();
+        inMemoryUsers.unshift(created);
+        return created;
+      }
+      throw err;
+    }
+  } else if (sql) {
+    const runSqlInsert = async () => {
+      const rows = await sql!`
+        INSERT INTO users (id, name, email, phone, role, password_hash, is_verified, avatar, created_at, updated_at)
+        VALUES (
+          ${newUser.id},
+          ${newUser.name},
+          ${newUser.email},
+          ${newUser.phone || null},
+          ${newUser.role},
+          ${newUser.passwordHash},
+          ${Boolean(newUser.isVerified)},
+          ${newUser.avatar || "/avatars/avatar-maker-default.jpg"},
+          ${newUser.createdAt},
+          ${newUser.createdAt}
+        )
+        ON CONFLICT (email) DO NOTHING
+        RETURNING *
       `;
-    } catch (err) {
-      console.warn("Neon DB User insert fallback:", err);
+      if (!rows || rows.length === 0) {
+        throw Object.assign(new Error("An account with this email already exists."), {
+          code: "23505",
+        });
+      }
+      return mapRowToDBUser(rows[0]);
+    };
+
+    try {
+      const created = await runSqlInsert();
+      inMemoryUsers.unshift(created);
+      return created;
+    } catch (err: any) {
+      if (err?.code === "42P01") {
+        await ensureUsersTable();
+        const created = await runSqlInsert();
+        inMemoryUsers.unshift(created);
+        return created;
+      }
+      throw err;
     }
   }
 

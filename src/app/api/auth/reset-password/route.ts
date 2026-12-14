@@ -1,13 +1,13 @@
 import { NextResponse } from "next/server";
 import { verifyAndConsumePasswordResetTokenInDB } from "@/lib/neon";
 import { hashPassword, recordSecurityEvent } from "@/lib/security";
-import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { checkAuthRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
 
   try {
-    const rateLimit = await checkRateLimit({
+    const rateLimit = await checkAuthRateLimit({
       key: `reset-pw:${clientIp}`,
       limit: 10,
       windowMs: 15 * 60 * 1000,
