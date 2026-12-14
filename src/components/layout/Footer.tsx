@@ -282,14 +282,14 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Divider & Legal Links */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525252] font-heading text-center sm:text-left">
+        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525252] font-heading font-bold text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
             <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
             <span>Hyderabad, Telangana, India</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-bold">
             <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#B33E00]">
               About Us
             </Link>
@@ -301,9 +301,6 @@ export const Footer: React.FC = () => {
             </Link>
             <Link href="/build" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
               Build Studio
-            </Link>
-            <Link href="/projects" className="hover:text-[#171717] transition-colors">
-              Projects &amp; Kits
             </Link>
             <Link href="/shipping" className="hover:text-[#171717] transition-colors">
               Shipping Policy
