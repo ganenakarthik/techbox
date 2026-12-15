@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Script from "next/script";
 import {
   ShoppingCart,
   Trash2,
@@ -18,6 +17,7 @@ import {
   AlertCircle,
   Clock,
   Sparkles,
+  MessageCircle,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
@@ -54,41 +54,11 @@ export default function CartPage() {
   const [stateName, setStateName] = useState("Telangana");
   const [pincode, setPincode] = useState("500001");
 
-  // Payment states (Razorpay Gateway)
-  const [paymentMethod, setPaymentMethod] = useState<"gateway">("gateway");
-  const [checkoutStage, setCheckoutStage] = useState<"delivery" | "waiting" | "product">("delivery");
+  // WhatsApp direct checkout state (+91 8247751290)
+  const WHATSAPP_ORDER_NUMBER = "918247751290";
   const [availPincode, setAvailPincode] = useState("");
   const [availResult, setAvailResult] = useState<{ ok: boolean; msg: string } | null>(null);
-  const [unlockAtMs, setUnlockAtMs] = useState<number | null>(null);
-  const [waitSecondsLeft, setWaitSecondsLeft] = useState<number>(0);
-
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("partsly_shipping_hold");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.unlockAt) {
-          const remaining = Math.max(0, Math.ceil((parsed.unlockAt - Date.now()) / 1000));
-          setUnlockAtMs(parsed.unlockAt);
-          setWaitSecondsLeft(remaining);
-          setCheckoutStage(remaining > 0 ? "waiting" : "product");
-        }
-      }
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    if (checkoutStage !== "waiting" || !unlockAtMs) return;
-    const interval = setInterval(() => {
-      const remaining = Math.max(0, Math.ceil((unlockAtMs - Date.now()) / 1000));
-      setWaitSecondsLeft(remaining);
-      if (remaining <= 0) {
-        setCheckoutStage("product");
-        clearInterval(interval);
-      }
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [checkoutStage, unlockAtMs]);
+  const [whatsappRedirectUrl, setWhatsappRedirectUrl] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [lastOrderId, setLastOrderId] = useState("");
   const [lastOrder, setLastOrder] = useState<any | null>(null);
@@ -207,38 +177,57 @@ export default function CartPage() {
     }
   };
 
-  const createConfirmedOrder = async (paymentDetails: {
-    paymentMethod: string;
-    paymentId?: string;
-    razorpayOrderId?: string;
-    razorpaySignature?: string;
-  }) => {
-    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
-    const fullAddress = `${address}, ${city}, ${stateName} - ${pincode}`.trim();
+  const buildWhatsAppOrderUrl = () => {
+    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Customer";
+    const customerPhone = phone.trim() || user?.phone || "Not provided";
+    const customerEmail = email.trim() || user?.email || "Not provided";
+    const hasAddress = Boolean(address.trim());
+    const fullAddress = hasAddress
+      ? `${address.trim()}, ${city.trim()}, ${stateName.trim()} - ${pincode.trim()}`
+      : `Pincode ${pincode.trim() || "To be shared on WhatsApp"}`;
 
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        customerName: customerFullName,
-        email: email || user?.email || "maker@partsly.in",
-        address: fullAddress,
-        items: cart,
-        couponCode: promoCode,
-        idempotencyKey: paymentDetails.razorpayOrderId || undefined,
-        paymentMethod: paymentDetails.paymentMethod,
-        paymentId: paymentDetails.paymentId,
-        razorpayOrderId: paymentDetails.razorpayOrderId,
-        razorpaySignature: paymentDetails.razorpaySignature,
-      }),
-    });
+    const itemLines = cart.map(
+      (item, idx) =>
+        `${idx + 1}. ${decodeHtmlEntities(item.name)} x ${item.quantity} = ₹${(
+          item.price * item.quantity
+        ).toLocaleString("en-IN")}`
+    );
 
-    const data = await res.json();
-    if (res.ok && data.success && data.order) {
-      setLastOrderId(data.order.id);
-      setLastOrder(data.order);
+    const lines = [
+      "Hello Partsly Team, I would like to place an order:",
+      "",
+      ...itemLines,
+      "",
+      `Subtotal: ₹${subtotal.toLocaleString("en-IN")}`,
+      ...(discountAmount > 0 && promoCode
+        ? [`Coupon (${promoCode}): -₹${discountAmount.toLocaleString("en-IN")}`]
+        : []),
+      `Order Total (18% GST incl.): ₹${grandTotal.toLocaleString("en-IN")}`,
+      "Delivery: To be confirmed on WhatsApp",
+      "",
+      `Name: ${customerFullName}`,
+      `Phone: ${customerPhone}`,
+      `Email: ${customerEmail}`,
+      `Address: ${fullAddress}`,
+    ];
 
-      // Auto-save address to book if user opted in or new address
+    return `https://wa.me/${WHATSAPP_ORDER_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+  };
+
+  const handleSubmitOrder = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    setValidationError(null);
+
+    if (cart.length === 0) {
+      setValidationError("Your cart is empty. Add components before ordering.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Customer";
+
+    try {
+      // Save address in background if signed in and user entered a new address
       if (user && (isAddingNewAddress || savedAddresses.length === 0) && saveAddressToBook && address.trim()) {
         fetch("/api/user/addresses", {
           method: "POST",
@@ -256,124 +245,21 @@ export default function CartPage() {
         }).catch(() => {});
       }
 
-      clearCart();
-      setCheckoutStep("success");
-    } else {
-      setValidationError(data.error || "Failed to confirm order with payment ledger. Please try again.");
-    }
-  };
+      try {
+        localStorage.removeItem("partsly_shipping_hold");
+      } catch {}
 
-  const handleSubmitOrder = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    setValidationError(null);
+      const waUrl = buildWhatsAppOrderUrl();
+      setWhatsappRedirectUrl(waUrl);
 
-    if (!user) {
-      setValidationError("Please sign in to your Partsly account to place an order.");
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const customerFullName = `${firstName} ${lastName}`.trim() || user?.name || "Partsly Maker";
-
-    try {
-      if (checkoutStage === "waiting") {
-        setIsSubmitting(false);
-        return;
-      }
-
-      const startWaitingWindow = () => {
-        const unlockAt = Date.now() + 10 * 60 * 1000;
-        try {
-          localStorage.setItem("partsly_shipping_hold", JSON.stringify({ unlockAt }));
-        } catch {}
-        setUnlockAtMs(unlockAt);
-        setWaitSecondsLeft(600);
-        setCheckoutStage("waiting");
-        setIsSubmitting(false);
-      };
-
-      if (checkoutStage === "delivery" && shippingFee <= 0) {
-        startWaitingWindow();
-        return;
-      }
-
-      const paymentPhase = checkoutStage === "delivery" ? "DELIVERY" : "PRODUCT";
-
-      // 1. Authoritative Gateway Order Initiation
-      const rzpRes = await fetch("/api/payments/razorpay-order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: cart,
-          couponCode: promoCode,
-          paymentPhase,
-        }),
-      });
-
-      const rzpData = await rzpRes.json();
-      if (!rzpRes.ok || !rzpData.success) {
-        setValidationError(rzpData.message || rzpData.error || "Failed to initiate payment gateway.");
-        setIsSubmitting(false);
-        return;
-      }
-
-      const onPaymentSuccess = async (response: any) => {
-        if (checkoutStage === "delivery") {
-          startWaitingWindow();
-          return;
-        }
-        try {
-          localStorage.removeItem("partsly_shipping_hold");
-        } catch {}
-        await createConfirmedOrder({
-          paymentMethod: "RAZORPAY",
-          paymentId: response.razorpay_payment_id,
-          razorpayOrderId: response.razorpay_order_id,
-          razorpaySignature: response.razorpay_signature,
-        });
-      };
-
-      // 2. Launch Razorpay Standard Checkout Modal if live credentials are wired
-      if (typeof window !== "undefined" && (window as any).Razorpay && rzpData.keyId && !rzpData.isSimulation) {
-        const options = {
-          key: rzpData.keyId,
-          amount: rzpData.amount,
-          currency: "INR",
-          name: "Partsly Technologies",
-          description: checkoutStage === "delivery" ? "Shipping & Delivery Charges" : "Order Confirmation Payment",
-          order_id: rzpData.orderId,
-          handler: onPaymentSuccess,
-          prefill: {
-            name: customerFullName,
-            email: email || user?.email || "",
-            contact: phone || user?.phone || "",
-          },
-          theme: {
-            color: "#FF6A00",
-          },
-          modal: {
-            ondismiss: function () {
-              setValidationError("Payment was cancelled or closed. You can retry checkout anytime.");
-              setIsSubmitting(false);
-            },
-          },
-        };
-        const rzp = new (window as any).Razorpay(options);
-        rzp.on("payment.failed", function (response: any) {
-          setValidationError(`Payment declined by gateway: ${response.error?.description || "Transaction failed"}`);
-          setIsSubmitting(false);
-        });
-        rzp.open();
-      } else {
-        // Pre-launch Sandbox / Pending Payment initiation: creates pending order without fake client payment ID
-        await createConfirmedOrder({
-          paymentMethod: "RAZORPAY",
-          razorpayOrderId: rzpData.orderId,
-        });
+      const opened = window.open(waUrl, "_blank", "noopener,noreferrer");
+      if (!opened) {
+        window.location.href = waUrl;
       }
     } catch {
-      setValidationError("Network connection timeout while submitting order. Please try again.");
+      const waUrl = buildWhatsAppOrderUrl();
+      setWhatsappRedirectUrl(waUrl);
+      window.location.href = waUrl;
     } finally {
       setIsSubmitting(false);
     }
@@ -650,8 +536,8 @@ export default function CartPage() {
                         setAvailResult({
                           ok: true,
                           msg: isHyd
-                            ? `Available for ${availPincode} • Same/Next-Day Dispatch • Delivery fee: ₹${shippingFee.toLocaleString("en-IN")}`
-                            : `Available for ${availPincode} • 2–4 Business Days • Delivery fee: ₹${shippingFee.toLocaleString("en-IN")}`,
+                            ? `Available for ${availPincode} • Same/Next-Day Dispatch • Delivery confirmed on WhatsApp`
+                            : `Available for ${availPincode} • 2–4 Business Days • Delivery confirmed on WhatsApp`,
                         });
                       }}
                       className="px-4 py-2 rounded-lg bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-bold cursor-pointer shrink-0"
@@ -876,79 +762,37 @@ export default function CartPage() {
                 )}
               </div>
 
-              {/* 3. Payment Method Card with Dynamic UPI QR Code */}
+              {/* 2. Direct WhatsApp Order Confirmation (No ₹100 Delivery Prepayment) */}
               <div className="bg-white rounded-[24px] sm:rounded-[28px] p-5 sm:p-7 border border-[#171717]/8 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-5">
                 <div className="flex items-center justify-between pb-2 border-b border-[#171717]/6">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center font-heading font-black text-xs">
+                    <span className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-heading font-black text-xs">
                       2
                     </span>
                     <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
-                      Payment Method
+                      Order via WhatsApp
                     </h2>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-[#737373] font-heading font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
-                    <span>Secure payments by Razorpay</span>
+                  <div className="flex items-center gap-1.5 text-[11px] text-emerald-700 font-heading font-bold">
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>+91 82477 51290</span>
                   </div>
                 </div>
 
-                {/* Payment Option Selector Pills */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod("gateway")}
-                    className={`p-4 rounded-2xl text-xs font-heading font-extrabold transition-all cursor-pointer flex flex-col items-start gap-2 border text-left ${
-                      paymentMethod === "gateway"
-                        ? "bg-[#FFF0E4] border-[#FF6A00] text-[#FF6A00] shadow-xs ring-2 ring-[#FF6A00]/20"
-                        : "bg-[#FAF8F5] border-[#171717]/8 text-[#737373] hover:text-[#171717]"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between w-full">
-                      <span className="flex items-center gap-2 font-bold text-sm text-[#171717]">
-                        <ShieldCheck className="w-5 h-5 text-[#FF6A00]" />
-                        <span>Razorpay Gateway</span>
-                      </span>
-                      <span className="text-[10px] bg-[#F3F4F6] text-[#171717] px-2 py-0.5 rounded-full font-bold">
-                        Recommended
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#737373] font-sans font-normal leading-relaxed">
-                      Instant UPI (GPay, PhonePe, Paytm), Credit/Debit Cards &amp; NetBanking. Verified directly on RBI-authorized gateway.
-                    </p>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled
-                    className="hidden"
-                  />
-                </div>
-
-                {/* Gateway Details Box */}
-                {paymentMethod === "gateway" && (
-                  <div className="bg-[#FFFBF8] p-5 rounded-2xl border border-[#FF6A00]/25 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <div className="text-xs font-heading font-extrabold text-[#171717]">
-                        Supported Payment Instruments:
-                      </div>
-                      <span className="text-[10px] text-[#171717] font-bold bg-[#F3F4F6] px-2 py-0.5 rounded border border-[#171717]/15">
-                        Zero Gateway Surcharge
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Google Pay</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">PhonePe</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Paytm UPI</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">BHIM UPI</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">Visa / Mastercard / RuPay</span>
-                      <span className="px-2.5 py-1 rounded-lg bg-white border border-[#171717]/10 text-xs font-bold text-[#171717] shadow-2xs">NetBanking (50+ Banks)</span>
-                    </div>
-                    <p className="text-[11px] text-[#737373] leading-relaxed pt-1">
-                      Clicking below opens the official RBI-authorized Razorpay checkout modal. You will enter payment details inside Razorpay&apos;s encrypted vault. Partsly never stores your card details or CVVs.
-                    </p>
+                <div className="bg-emerald-50/70 p-5 rounded-2xl border border-emerald-200 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 font-heading font-extrabold text-sm text-[#171717]">
+                      <MessageCircle className="w-5 h-5 text-emerald-600" />
+                      <span>Direct WhatsApp Order Desk</span>
+                    </span>
+                    <span className="text-[10px] bg-white text-emerald-800 px-2.5 py-0.5 rounded-full border border-emerald-200 font-bold">
+                      No Upfront Delivery Fee
+                    </span>
                   </div>
-                )}
+                  <p className="text-xs text-[#525252] font-sans leading-relaxed">
+                    Instead of paying ₹100 delivery charges online, click below to send your cart items and delivery address directly to our WhatsApp desk (<strong>+91 8247751290</strong>) to confirm stock, dispatch, and payment.
+                  </p>
+                </div>
 
                 {/* Inline Validation Error Banner */}
                 {validationError && (
@@ -958,57 +802,39 @@ export default function CartPage() {
                   </div>
                 )}
 
-                {/* Dispatch & Stock Verification Hold Banner */}
-                {checkoutStage === "waiting" && (
-                  <div className="p-5 rounded-2xl bg-[#FFFBF8] border border-[#FF6A00]/30 space-y-2.5 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-heading font-extrabold text-[#171717] flex items-center gap-2">
-                        <Truck className="w-4 h-4 text-[#FF6A00]" />
-                        Shipping Confirmed &bull; Verifying Dispatch Slot
-                      </span>
-                      <span className="font-mono font-extrabold text-sm text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-1 rounded-lg">
-                        {String(Math.floor(waitSecondsLeft / 60)).padStart(2, "0")}:
-                        {String(waitSecondsLeft % 60).padStart(2, "0")}
-                      </span>
-                    </div>
-                    <p className="text-[#525252] leading-relaxed">
-                      Your delivery slot is locked in. We are confirming warehouse stock and packaging availability before your final order payment unlocks.
+                {whatsappRedirectUrl && (
+                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs space-y-2">
+                    <p className="font-heading font-bold text-emerald-900">
+                      WhatsApp chat opened with your order summary. If it didn&apos;t open automatically, click below:
                     </p>
+                    <a
+                      href={whatsappRedirectUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading font-extrabold transition-colors"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Open WhatsApp (+91 8247751290)</span>
+                    </a>
                   </div>
                 )}
 
-                {/* Place Order & Pay Primary Button */}
+                {/* Redirect to WhatsApp Primary Button */}
                 <button
                   type="submit"
-                  disabled={isSubmitting || checkoutStage === "waiting"}
-                  className="w-full py-4 px-6 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-sm font-extrabold shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  disabled={isSubmitting}
+                  className="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm font-extrabold shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                   {isSubmitting ? (
                     <>
                       <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
-                      <span>Encrypting &amp; Confirming...</span>
-                    </>
-                  ) : checkoutStage === "delivery" ? (
-                    <>
-                      <Truck className="w-4 h-4" />
-                      <span>
-                        {shippingFee > 0
-                          ? `Pay Delivery Charges & Confirm Shipping • ₹${shippingFee.toLocaleString("en-IN")}`
-                          : "Confirm Shipping & Continue"}
-                      </span>
-                    </>
-                  ) : checkoutStage === "waiting" ? (
-                    <>
-                      <Lock className="w-4 h-4" />
-                      <span>
-                        Verifying Dispatch ({String(Math.floor(waitSecondsLeft / 60)).padStart(2, "0")}:
-                        {String(waitSecondsLeft % 60).padStart(2, "0")})
-                      </span>
+                      <span>Opening WhatsApp...</span>
                     </>
                   ) : (
                     <>
-                      <Lock className="w-4 h-4" />
-                      <span>Complete Order Payment &bull; ₹{Math.max(0, grandTotal - shippingFee).toLocaleString("en-IN")}</span>
+                      <MessageCircle className="w-4 h-4" />
+                      <span>Continue to WhatsApp (+91 8247751290) &bull; ₹{grandTotal.toLocaleString("en-IN")}</span>
+                      <ArrowRight className="w-4 h-4" />
                     </>
                   )}
                 </button>
@@ -1152,9 +978,9 @@ export default function CartPage() {
                 <div className="flex items-center justify-between text-xs font-heading">
                   <span className="flex items-center gap-1.5 font-extrabold text-[#171717]">
                     <Truck className="w-4 h-4 text-[#FF6A00]" />
-                    Shipping calculated based on delivery address
+                    Delivery confirmed on WhatsApp
                   </span>
-                  <span className="text-[11px] font-mono text-[#737373]">Flat ₹100</span>
+                  <span className="text-[11px] font-mono text-emerald-700 font-bold">No ₹100 prepayment</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-[#171717]/10 overflow-hidden">
                   <div
@@ -1219,9 +1045,9 @@ export default function CartPage() {
                   </div>
                 )}
                 <div className="flex justify-between text-[#737373]">
-                  <span>Express Delivery</span>
-                  <span className="tabular-nums text-[#171717] font-extrabold">
-                    ₹{shippingFee.toLocaleString("en-IN")}
+                  <span>Delivery</span>
+                  <span className="text-emerald-700 font-bold">
+                    Confirmed on WhatsApp
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-[11px] bg-[#FAF8F5] p-2 rounded-xl border border-[#171717]/6 text-[#525252]">
@@ -1263,21 +1089,19 @@ export default function CartPage() {
           type="button"
           onClick={() => handleSubmitOrder()}
           disabled={isSubmitting}
-          className="min-h-[44px] px-6 rounded-2xl bg-[#171717] hover:bg-[#262626] text-white font-heading text-xs font-black shadow-sm active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
+          className="min-h-[44px] px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-xs font-black shadow-sm active:scale-95 transition-all flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           {isSubmitting ? (
-            <span>Processing...</span>
+            <span>Opening...</span>
           ) : (
             <>
-              <Lock className="w-3.5 h-3.5" />
-              <span>Place Order</span>
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>Order on WhatsApp</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </>
           )}
         </button>
       </div>
-
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
     </div>
   );
 }
