@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { PCBQuoteConfig, Print3DQuoteConfig, calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "./manufacturingCalculations";
 import { rupeesToPaise } from "./money";
-import { pool, usedQuoteIds } from "./neon";
+import { isQuoteUsedInDB, markQuoteAsUsedInDB, usedQuoteIds } from "@/lib/db";
 
 export { usedQuoteIds };
 
@@ -40,51 +40,14 @@ export interface SignedQuote {
  * Checks if a quote has already been redeemed in an order
  */
 export async function isQuoteUsed(quoteId: string): Promise<boolean> {
-  if (usedQuoteIds.has(quoteId)) return true;
-
-  if (pool) {
-    const client = await pool.connect();
-    try {
-      const res = await client.query(`SELECT 1 FROM used_quotes WHERE quote_id = $1 LIMIT 1`, [quoteId]);
-      if (res.rows.length > 0) {
-        usedQuoteIds.add(quoteId);
-        return true;
-      }
-    } catch {
-      // In-memory set protects dev / local
-    } finally {
-      client.release();
-    }
-  }
-
-  return false;
+  return isQuoteUsedInDB(quoteId);
 }
 
 /**
  * Marks a quote as used inside an atomic order transaction
  */
 export async function markQuoteAsUsed(quoteId: string, orderId: string): Promise<boolean> {
-  if (usedQuoteIds.has(quoteId)) return false;
-  usedQuoteIds.add(quoteId);
-
-  if (pool) {
-    const client = await pool.connect();
-    try {
-      const res = await client.query(
-        `INSERT INTO used_quotes (quote_id, order_id, used_at)
-         VALUES ($1, $2, now())
-         ON CONFLICT (quote_id) DO NOTHING`,
-        [quoteId, orderId]
-      );
-      if (res.rowCount === 0) return false;
-    } catch {
-      // ignore
-    } finally {
-      client.release();
-    }
-  }
-
-  return true;
+  return markQuoteAsUsedInDB(quoteId, orderId);
 }
 
 /**

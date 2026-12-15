@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, pool, sql } from "@/lib/neon";
+import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, markUserVerifiedInDB } from "@/lib/db";
 import { createSessionToken, resolveOAuthAppUrl, getOAuthStateSecret } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
@@ -163,18 +163,7 @@ export async function GET(req: NextRequest) {
     }
 
     if (user?.id && !user.isVerified) {
-      if (pool) {
-        const client = await (pool as any).connect().catch(() => null);
-        if (client) {
-          try {
-            await client.query(`UPDATE users SET is_verified = true WHERE id = $1`, [user.id]).catch(() => {});
-          } finally {
-            client.release();
-          }
-        }
-      } else if (sql) {
-        await sql`UPDATE users SET is_verified = true WHERE id = ${user.id}`.catch(() => {});
-      }
+      await markUserVerifiedInDB(user.id).catch(() => {});
       user.isVerified = true;
     }
 

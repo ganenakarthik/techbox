@@ -1,31 +1,14 @@
 import { NextResponse } from "next/server";
-import { sql, pool } from "@/lib/neon";
+import { checkDatabaseHealthFromDB, isD1Available } from "@/lib/db";
 
 export async function GET() {
   const isProd = process.env.NODE_ENV === "production";
   let dbReady = false;
 
-  if (pool) {
-    try {
-      const client = await pool.connect();
-      try {
-        await client.query("SELECT 1");
-        dbReady = true;
-      } finally {
-        client.release();
-      }
-    } catch {
-      dbReady = false;
-    }
-  } else if (sql) {
-    try {
-      await (typeof (sql as any).query === "function"
-        ? (sql as any).query("SELECT 1")
-        : (sql as any)`SELECT 1`);
-      dbReady = true;
-    } catch {
-      dbReady = false;
-    }
+  const d1Configured = await isD1Available();
+  if (d1Configured) {
+    const health = await checkDatabaseHealthFromDB();
+    dbReady = health.connected;
   } else {
     // In dev/test environments without DB configured, memory backend is permitted
     // In production, database connectivity is strictly mandatory for readiness

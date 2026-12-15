@@ -1,5 +1,12 @@
 import { NextResponse } from "next/server";
-import { sql, getProductsFromDB, invalidateCatalogCache } from "@/lib/neon";
+import {
+  queryCatalogProductsFromDB,
+  getCatalogSummaryStatsFromDB,
+  upsertProductInDB,
+  updateProductFieldsInDB,
+  deleteProductFromDB,
+  seedProductsInDB,
+} from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
@@ -8,55 +15,35 @@ export async function GET(req: Request) {
   if (errorResponse) return errorResponse;
 
   const url = new URL(req.url);
-  const search = (url.searchParams.get("search") || "").trim().toLowerCase();
+  const search = (url.searchParams.get("search") || "").trim();
   const category = (url.searchParams.get("category") || "ALL").trim();
-  const stockFilter = (url.searchParams.get("stock") || "ALL").trim();
-  const pageParam = url.searchParams.get("page");
-  const limitParam = url.searchParams.get("limit");
+  const stockParam = (url.searchParams.get("stock") || "ALL").trim();
+  const stockFilter =
+    stockParam === "OUT" || stockParam === "LOW" || stockParam === "IN" ? stockParam : "ALL";
+  const page = Math.max(1, parseInt(url.searchParams.get("page") || "1", 10) || 1);
+  const limit = Math.min(100, Math.max(1, parseInt(url.searchParams.get("limit") || "25", 10) || 25));
 
-  let products = await getProductsFromDB();
-  const totalCatalog = products.length;
-  const categories = Array.from(new Set(products.map((p) => p.category).filter(Boolean))).sort();
-
-  if (search) {
-    products = products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(search) ||
-        (p.sku && p.sku.toLowerCase().includes(search)) ||
-        (p.id && p.id.toLowerCase().includes(search))
-    );
-  }
-  if (category !== "ALL") {
-    products = products.filter((p) => p.category === category);
-  }
-  if (stockFilter === "OUT") {
-    products = products.filter((p) => (p.inStockCount ?? 0) <= 0);
-  } else if (stockFilter === "LOW") {
-    products = products.filter((p) => (p.inStockCount ?? 0) > 0 && (p.inStockCount ?? 0) <= 5);
-  } else if (stockFilter === "IN") {
-    products = products.filter((p) => (p.inStockCount ?? 0) > 5);
-  }
-
-  const total = products.length;
-  if (pageParam || limitParam) {
-    const page = Math.max(1, parseInt(pageParam || "1", 10) || 1);
-    const limit = Math.min(100, Math.max(1, parseInt(limitParam || "25", 10) || 25));
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const offset = (page - 1) * limit;
-    const paginated = products.slice(offset, offset + limit);
-    return NextResponse.json({
-      success: true,
-      count: total,
-      total,
-      totalCatalog,
+  const [catalogResult, stats] = await Promise.all([
+    queryCatalogProductsFromDB({
+      query: search || undefined,
+      category: category !== "ALL" ? category : undefined,
+      stockFilter,
       page,
-      totalPages,
-      categories,
-      products: paginated,
-    });
-  }
+      limit,
+    }),
+    getCatalogSummaryStatsFromDB(),
+  ]);
 
-  return NextResponse.json({ success: true, count: total, totalCatalog, categories, products });
+  return NextResponse.json({
+    success: true,
+    count: catalogResult.totalCount,
+    total: catalogResult.totalCount,
+    totalCatalog: stats.totalCatalog,
+    page: catalogResult.page,
+    totalPages: catalogResult.totalPages,
+    categories: stats.categories,
+    products: catalogResult.products,
+  });
 }
 
 export async function POST(req: Request) {
@@ -67,14 +54,12 @@ export async function POST(req: Request) {
     const body = await req.json();
 
     if (body.action === "sync_catalog") {
-      const { seedProductsInDB } = await import("@/lib/neon");
       const result = await seedProductsInDB();
-      invalidateCatalogCache();
       await recordSecurityEvent({
         eventType: "ORDER_STATUS_MUTATION",
         actorEmail: session.user.email,
         actorId: session.user.id,
-        details: `Admin synced catalog to PostgreSQL (${result.inserted} inserted, ${result.updated} updated)`,
+        details: `Admin synced catalog to D1 (${result.inserted} inserted, ${result.updated} updated)`,
         severity: "LOW",
       }).catch(() => {});
       return NextResponse.json({
@@ -106,27 +91,21 @@ export async function POST(req: Request) {
 
     const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
-    if (sql) {
-      try {
-        await sql`
-          INSERT INTO products (
-            id, slug, name, category_name, manufacturer, sku, price, original_price,
-            stock_status, stock_quantity, specs, description, image, datasheet_url
-          )
-          VALUES (
-            ${id}, ${id}, ${name}, ${category}, ${manufacturer}, ${sku}, ${price}, ${originalPrice},
-            ${stock}, ${inStockCount}, ${specs}, ${description}, ${image}, ${datasheetUrl}
-          )
-          ON CONFLICT (id) DO UPDATE SET
-            price = EXCLUDED.price,
-            stock_quantity = EXCLUDED.stock_quantity,
-            updated_at = CURRENT_TIMESTAMP
-        `;
-        invalidateCatalogCache();
-      } catch (err) {
-        console.warn("Neon product insert fallback:", err);
-      }
-    }
+    await upsertProductInDB({
+      id,
+      name,
+      category,
+      manufacturer,
+      sku,
+      price,
+      originalPrice,
+      stock,
+      inStockCount,
+      specs,
+      description,
+      image,
+      datasheetUrl,
+    });
 
     await recordSecurityEvent({
       eventType: "ADMIN_ACCESS_ATTEMPT",
@@ -166,19 +145,7 @@ export async function PATCH(req: Request) {
     const name = body.name !== undefined ? sanitizeInput(body.name) : undefined;
     const category = body.category !== undefined ? sanitizeInput(body.category) : undefined;
 
-    if (sql) {
-      await sql`
-        UPDATE products
-        SET
-          price = COALESCE(${price !== undefined && !isNaN(price) ? price : null}, price),
-          stock_quantity = COALESCE(${stock !== undefined && !isNaN(stock) ? stock : null}, stock_quantity),
-          name = COALESCE(${name || null}, name),
-          category = COALESCE(${category || null}, category),
-          updated_at = CURRENT_TIMESTAMP
-        WHERE id = ${id}
-      `;
-      invalidateCatalogCache();
-    }
+    await updateProductFieldsInDB({ id, price, stock, name, category });
 
     await recordSecurityEvent({
       eventType: "ADMIN_ACCESS_ATTEMPT",
@@ -212,10 +179,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ success: false, message: "Product ID is required." }, { status: 400 });
     }
 
-    if (sql) {
-      await sql`DELETE FROM products WHERE id = ${id}`;
-      invalidateCatalogCache();
-    }
+    await deleteProductFromDB(id);
 
     await recordSecurityEvent({
       eventType: "ADMIN_ACCESS_ATTEMPT",

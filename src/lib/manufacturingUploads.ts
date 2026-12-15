@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
-import { pool, sql } from "@/lib/neon";
+import { insertManufacturingUploadInDB } from "@/lib/db";
 import { isCloudStorageConfigured, uploadToCloudStorage } from "@/lib/cloudStorage";
 import { validateGerberArchive } from "@/lib/gerberValidator";
 
@@ -235,20 +235,16 @@ export async function processManufacturingUpload({
 
   inMemoryUploads.unshift(record);
 
-  if (pool) {
-    const client = await pool.connect();
-    try {
-      await client.query(
-        `INSERT INTO manufacturing_uploads (id, user_id, type, original_name, file_size, file_sha256, storage_path, file_data, created_at)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, now())`,
-        [fileId, userId, type, originalName, buffer.length, fileSha256, finalStoragePath, isCloudActive ? null : buffer]
-      );
-    } catch (err) {
-      console.warn("Neon upload insert note:", err);
-    } finally {
-      client.release();
-    }
-  }
+  await insertManufacturingUploadInDB({
+    id: fileId,
+    userId,
+    type,
+    originalName,
+    fileSize: buffer.length,
+    fileSha256,
+    storagePath: finalStoragePath,
+    fileData: isCloudActive ? null : buffer,
+  });
 
   return {
     fileId,

@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { COMPONENTS_CATALOG, filterProducts, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFilterDrawer";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
@@ -63,7 +63,13 @@ const SORT_OPTIONS = [
 function CatalogContent() {
   const searchParams = useSearchParams();
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
-  const [productsList, setProductsList] = useState<ComponentItem[]>(COMPONENTS_CATALOG);
+  const [productsList, setProductsList] = useState<ComponentItem[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [totalCatalogCount, setTotalCatalogCount] = useState<number>(0);
+  const [totalPages, setTotalPages] = useState<number>(1);
+  const [page, setPage] = useState<number>(1);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
 
   // Initialize from searchParams if present (?search=..., ?q=..., ?query=...)
   const initialCategory = searchParams.get("category") || "All Categories";
@@ -90,11 +96,10 @@ function CatalogContent() {
   const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
-  const [visibleCount, setVisibleCount] = useState(48);
 
   useEffect(() => {
-    setVisibleCount(48);
-  }, [searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy]);
+    setPage(1);
+  }, [searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly]);
 
   // Click outside and Escape dismiss listener for sort popover
   useEffect(() => {
@@ -132,17 +137,105 @@ function CatalogContent() {
     setSearchQuery(q ? q.trim() : "");
   }, [searchParams]);
 
-  // Load latest live catalog once on mount (with bundled COMPONENTS_CATALOG as instant baseline)
+  // Fetch server-filtered, SQL-sorted, paginated products from D1 via /api/products
   useEffect(() => {
-    fetch("/api/products?limit=300")
+    const controller = new AbortController();
+    const isAppend = page > 1;
+    if (isAppend) {
+      setIsLoadingMore(true);
+    } else {
+      setIsLoading(true);
+    }
+
+    const params = new URLSearchParams();
+    if (isWishlistOnly) {
+      if (wishlist.length === 0) {
+        setProductsList([]);
+        setTotalCount(0);
+        setTotalPages(1);
+        setIsLoading(false);
+        setIsLoadingMore(false);
+        return () => controller.abort();
+      }
+      params.set("ids", wishlist.join(","));
+    } else {
+      params.set("page", String(page));
+      params.set("limit", "48");
+      params.set("sort", sortBy);
+      if (selectedCategory && selectedCategory !== "All Categories") {
+        params.set("category", selectedCategory);
+      }
+      if (searchQuery.trim()) {
+        params.set("query", searchQuery.trim());
+      }
+      if (selectedBrands.length > 0) {
+        params.set("brand", selectedBrands.join(","));
+      }
+      if (minPrice > 0) {
+        params.set("minPrice", String(minPrice));
+      }
+      if (maxPrice < 200000) {
+        params.set("maxPrice", String(maxPrice));
+      }
+      if (inStockOnly) {
+        params.set("inStockOnly", "true");
+      }
+      if (minRating > 0) {
+        params.set("minRating", String(minRating));
+      }
+    }
+
+    fetch(`/api/products?${params.toString()}`, { signal: controller.signal })
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && Array.isArray(data.products) && data.products.length >= COMPONENTS_CATALOG.length) {
-          setProductsList(data.products);
+        if (data?.success && Array.isArray(data.products)) {
+          const incoming: ComponentItem[] = data.products;
+          if (isAppend) {
+            setProductsList((prev) => {
+              const seen = new Set(prev.map((p) => p.id));
+              const merged = [...prev];
+              for (const item of incoming) {
+                if (!seen.has(item.id)) {
+                  seen.add(item.id);
+                  merged.push(item);
+                }
+              }
+              return merged;
+            });
+          } else {
+            setProductsList(incoming);
+          }
+          const resolvedTotal = Number(data.totalCount ?? incoming.length);
+          setTotalCount(resolvedTotal);
+          setTotalPages(Number(data.totalPages ?? 1));
+          if (
+            !isWishlistOnly &&
+            selectedCategory === "All Categories" &&
+            !searchQuery.trim() &&
+            selectedBrands.length === 0 &&
+            minPrice === 0 &&
+            maxPrice === 200000 &&
+            !inStockOnly &&
+            minRating === 0
+          ) {
+            setTotalCatalogCount(resolvedTotal);
+          }
         }
       })
-      .catch(() => {});
-  }, []);
+      .catch((err) => {
+        if (err?.name !== "AbortError") {
+          console.warn("Catalog fetch error:", err);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+          setIsLoadingMore(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [page, searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly, wishlist]);
 
   const syncCatalogUrlParams = (updates: { category?: string | null; clearSearch?: boolean }) => {
     try {
@@ -227,24 +320,7 @@ function CatalogContent() {
     window.location.href = "/cart";
   };
 
-  let filtered = filterProducts(
-    productsList,
-    searchQuery,
-    selectedCategory,
-    minPrice,
-    maxPrice,
-    inStockOnly,
-    minRating,
-    sortBy
-  );
-
-  if (selectedBrands.length > 0) {
-    filtered = filtered.filter((p) => p && p.manufacturer && selectedBrands.includes(p.manufacturer));
-  }
-
-  if (isWishlistOnly) {
-    filtered = filtered.filter((p) => wishlist.includes(p.id));
-  }
+  const filtered = productsList;
 
   const activeFiltersCount =
     (selectedCategory !== "All Categories" ? 1 : 0) +
@@ -277,7 +353,7 @@ function CatalogContent() {
             <span className="text-[#171717] font-bold">
               {isWishlistOnly ? "My Wishlist" : selectedCategory}
             </span>
-            <span className="hidden sm:inline text-[#737373] font-normal">({filtered.length} verified components)</span>
+            <span className="hidden sm:inline text-[#737373] font-normal">({totalCount} verified components)</span>
           </div>
           <div className="hidden sm:flex items-center gap-2 text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex-shrink-0">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -516,12 +592,12 @@ function CatalogContent() {
                 </button>
                 <div className="text-[11px] sm:text-xs font-heading text-[#525252] min-w-0 truncate">
                   Showing <strong className="text-[#171717] font-extrabold">{filtered.length}</strong> of{" "}
-                  <strong className="text-[#171717] font-extrabold">{productsList.length}</strong>
+                  <strong className="text-[#171717] font-extrabold">{totalCount}</strong>
                   <span className="hidden xs:inline"> components</span>
-                  {filtered.length < productsList.length && (
+                  {totalCatalogCount > totalCount && (
                     <span className="text-[#737373] ml-1 hidden sm:inline">
-                      ({productsList.length - filtered.length} {productsList.length - filtered.length === 1 ? "part" : "parts"} hidden
-                      {maxPrice < 200000 ? ` · price &le; ₹${maxPrice.toLocaleString("en-IN")}` : ""})
+                      ({totalCatalogCount - totalCount} {totalCatalogCount - totalCount === 1 ? "part" : "parts"} hidden
+                      {maxPrice < 200000 ? ` · price ≤ ₹${maxPrice.toLocaleString("en-IN")}` : ""})
                     </span>
                   )}
                   {searchQuery && (
@@ -710,7 +786,15 @@ function CatalogContent() {
             />
 
             {/* Results Grid / List */}
-            {filtered.length === 0 ? (
+            {isLoading && filtered.length === 0 ? (
+              <div className="py-20 bg-white rounded-3xl border border-[#171717]/8 p-8 flex items-center justify-center shadow-sm">
+                <HardwareLoader
+                  size="md"
+                  label="Loading hardware catalog..."
+                  sublabel="Querying verified components from Cloudflare D1"
+                />
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="text-center py-20 bg-white rounded-3xl border border-[#171717]/8 p-8 space-y-4 shadow-sm">
                 <div className="w-16 h-16 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mx-auto shadow-xs">
                   <PackageOpen className="w-8 h-8" />
@@ -762,7 +846,7 @@ function CatalogContent() {
             ) : viewMode === "grid" ? (
               /* Elevated Grid View (Proportional Cards, Zero Waste Image Stage, Clean Line Limits) */
               <div className="mt-3 grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
-                {filtered.slice(0, visibleCount).map((item, idx) => {
+                {filtered.map((item, idx) => {
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
                     : null;
@@ -926,7 +1010,7 @@ function CatalogContent() {
             ) : (
               /* Elevated List View Matching Reference */
               <div className="flex flex-col gap-3.5">
-                {filtered.slice(0, visibleCount).map((item, idx) => {
+                {filtered.map((item, idx) => {
                   const isJustAdded = addedCardId === item.id;
                   const discount = item.originalPrice
                     ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
@@ -1028,17 +1112,20 @@ function CatalogContent() {
               </div>
             )}
 
-            {visibleCount < filtered.length && (
+            {!isWishlistOnly && page < totalPages && filtered.length < totalCount && (
               <div className="mt-8 flex flex-col items-center gap-2">
                 <p className="text-xs text-neutral-500 font-sans">
-                  Showing {Math.min(visibleCount, filtered.length)} of {filtered.length} components
+                  Showing {filtered.length} of {totalCount} components
                 </p>
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((prev) => prev + 48)}
-                  className="px-6 py-3 rounded-full bg-[#171717] hover:bg-[#FF6A00] text-white font-heading text-xs font-bold transition-colors cursor-pointer"
+                  disabled={isLoadingMore}
+                  onClick={() => setPage((prev) => prev + 1)}
+                  className="px-6 py-3 rounded-full bg-[#171717] hover:bg-[#FF6A00] disabled:opacity-60 text-white font-heading text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Load More Components ({Math.min(48, filtered.length - visibleCount)} more)
+                  {isLoadingMore
+                    ? "Loading next components..."
+                    : `Load More Components (${Math.min(48, totalCount - filtered.length)} more)`}
                 </button>
               </div>
             )}

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import fs from "fs/promises";
 import { requireAdmin } from "@/lib/auth";
 import { inMemoryUploads } from "@/lib/manufacturingUploads";
-import { pool } from "@/lib/neon";
+import { getManufacturingUploadByIdFromDB } from "@/lib/db";
 import { downloadFromCloudStorage, getPresignedDownloadUrl, isCloudStorageConfigured } from "@/lib/cloudStorage";
 
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -15,26 +15,8 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const { id } = await params;
   let uploadRecord = inMemoryUploads.find((u) => u.id === id);
 
-  if (!uploadRecord && pool) {
-    const client = await pool.connect();
-    try {
-      const res = await client.query(`SELECT * FROM manufacturing_uploads WHERE id = $1 LIMIT 1`, [id]);
-      if (res.rows.length > 0) {
-        uploadRecord = {
-          id: res.rows[0].id,
-          userId: res.rows[0].user_id,
-          type: res.rows[0].type,
-          fileName: res.rows[0].original_name,
-          fileSize: res.rows[0].file_size,
-          fileSha256: res.rows[0].file_sha256,
-          storagePath: res.rows[0].storage_path,
-          createdAt: res.rows[0].created_at,
-          fileBuffer: res.rows[0].file_data ? Buffer.from(res.rows[0].file_data) : undefined,
-        };
-      }
-    } finally {
-      client.release();
-    }
+  if (!uploadRecord) {
+    uploadRecord = (await getManufacturingUploadByIdFromDB(id).catch(() => null)) || undefined;
   }
 
   if (!uploadRecord) {

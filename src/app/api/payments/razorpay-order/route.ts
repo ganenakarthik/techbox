@@ -1,12 +1,17 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { computeOrderPricing } from "@/lib/money";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { verifySignedQuote } from "@/lib/quotes";
 import { calculatePCBQuotePrice, calculatePrint3DQuotePrice } from "@/lib/manufacturingCalculations";
-import { createOrderIntentInDB, getUserByIdFromDB, getUserByEmailFromDB, sql } from "@/lib/neon";
+import {
+  createOrderIntentInDB,
+  getOrderProductPaymentUnlockAtFromDB,
+  getProductsByIdsInDB,
+  getUserByIdFromDB,
+  getUserByEmailFromDB,
+} from "@/lib/db";
 import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -17,13 +22,15 @@ export async function POST(req: Request) {
 
     const body = await req.json();
     const rawItems = Array.isArray(body.items) ? body.items : [];
+    const requestedProductIds = rawItems.map((i: any) => String(i?.id || "")).filter(Boolean);
+    const fetchedProducts = await getProductsByIdsInDB(requestedProductIds);
+    const catalogProductMap = new Map(fetchedProducts.map((p) => [p.id, p]));
     const couponCode = body.couponCode ? sanitizeInput(String(body.couponCode).trim().toUpperCase()) : null;
     const paymentPhase = body.paymentPhase === "DELIVERY" || body.paymentPhase === "PRODUCT" ? body.paymentPhase : "FULL";
     const orderId = body.orderId ? sanitizeInput(String(body.orderId).trim()) : null;
 
-    if (paymentPhase === "PRODUCT" && orderId && sql) {
-      const rows = await sql`SELECT product_payment_unlock_at FROM orders WHERE id = ${orderId} LIMIT 1`.catch(() => []);
-      const unlockAt = rows?.[0]?.product_payment_unlock_at;
+    if (paymentPhase === "PRODUCT" && orderId) {
+      const unlockAt = await getOrderProductPaymentUnlockAtFromDB(orderId).catch(() => null);
       if (unlockAt && Date.now() < new Date(unlockAt).getTime()) {
         const remainingSec = Math.ceil((new Date(unlockAt).getTime() - Date.now()) / 1000);
         return NextResponse.json(
@@ -132,7 +139,7 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       } else {
-        const catalogProduct = COMPONENTS_CATALOG.find((p) => p.id === item.id);
+        const catalogProduct = catalogProductMap.get(String(item.id || ""));
         if (!catalogProduct) {
           return NextResponse.json(
             { success: false, message: `Product ID '${item.id}' is invalid or no longer exists in catalog.` },
