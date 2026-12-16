@@ -123,7 +123,7 @@ export function getBOMItemFallbackImage(partNumber: string, description: string 
   const text = `${partNumber} ${description}`.toLowerCase();
 
   if (text.match(/wheel|chassis|motor|actuator|pump|servo|robot|gear|rover|drive|stepper|l298|bts7960/)) {
-    return "/products/items/prt-105-12-v-100-rpm-gearmotor.jpg";
+    return "/products/nema17.jpg";
   }
   if (text.match(/sensor|probe|npk|ph|moisture|temp|humid|dht|sonar|ultrasonic|imu|gps|bme|bmp|mpu|ds18b20/)) {
     return "/products/items/prt-022-dht22-am2302.jpg";

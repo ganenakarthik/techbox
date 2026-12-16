@@ -913,6 +913,10 @@ export default function CartPage() {
                         <img
                           src={item.image}
                           alt={item.name}
+                          width={80}
+                          height={80}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
                         />
                       </div>

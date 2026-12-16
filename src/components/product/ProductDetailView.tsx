@@ -19,14 +19,20 @@ import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { CopyChip } from "@/components/ui/CopyChip";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import {
   parseProductOverview,
   extractProductTechnicalSpecs,
 } from "@/lib/productPresentation";
 
-export function ProductDetailView({ product }: { product: ComponentItem }) {
+export function ProductDetailView({
+  product,
+  relatedProducts = [],
+}: {
+  product: ComponentItem;
+  relatedProducts?: ComponentItem[];
+}) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
   const [activeTab, setActiveTab] = useState<
@@ -116,19 +122,19 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
     }, 2400);
   };
 
-  // Complementary maker accessories for the 1-click bundle
+  // Complementary maker accessories for the 1-click bundle (real in-stock catalog SKUs)
   const companion1 = {
-    id: "prt-214-breadboard-400830-point",
-    name: "Breadboard 400/830 point",
-    price: 140,
+    id: "rc-1233-syb-46-270-points-solderless-breadboard-for-prototyping-ardu",
+    name: "SYB-46 270 Points Solderless Breadboard",
+    price: 56,
     specs: "Solderless Prototyping Base",
     image: "/products/items/prt-214-breadboard-400830-point.jpg",
   };
 
   const companion2 = {
-    id: "prt-216-jumper-wires-dupont",
-    name: "Jumper wires Dupont (Pack of 40)",
-    price: 85,
+    id: "rc-1242-560pcs-breadboard-jumper-wire-kit-for-diy-electronics-protot",
+    name: "560PCS Breadboard Jumper Wire Kit",
+    price: 322,
     specs: "Male/Female Jumper Ribbon",
     image: "/products/items/prt-216-jumper-wires-dupont.jpg",
   };
@@ -180,43 +186,6 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
-
-  // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
-  const relatedProducts = useMemo(() => {
-    const list: ComponentItem[] = [];
-    const seen = new Set<string>([product.id]);
-
-    // 1. Explicit compatible accessories
-    if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
-      for (const compId of product.compatibleWith) {
-        const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
-        if (item && !seen.has(item.id)) {
-          seen.add(item.id);
-          list.push(item);
-        }
-      }
-    }
-
-    // 2. Same category items
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (item.category === product.category && !seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    // 3. Fallback popular essentials
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    return list.slice(0, 4);
-  }, [product]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
@@ -655,17 +624,17 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
               </h3>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={thumbnails[0]} alt={product.name} className="w-8 h-8 object-contain" />
+                  <img src={thumbnails[0]} alt={product.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{product.name} (₹{product.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#171717]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion1.image} alt={companion1.name} className="w-8 h-8 object-contain" />
+                  <img src={companion1.image} alt={companion1.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{companion1.name} (₹{companion1.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#171717]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion2.image} alt={companion2.name} className="w-8 h-8 object-contain" />
+                  <img src={companion2.image} alt={companion2.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{companion2.name} (₹{companion2.price})</span>
                 </div>
               </div>
@@ -827,6 +796,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
         </section>
 
         {/* You May Also Like Section */}
+        {relatedProducts.length > 0 && (
         <div className="mt-12 pt-8 border-t border-neutral-200">
           <h3 className="font-heading text-xl font-bold text-[#171717] mb-6">
             You May Also Like
@@ -862,6 +832,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
             ))}
           </div>
         </div>
+        )}
       </div>
       <ProductStickyBuyBar
         product={product}

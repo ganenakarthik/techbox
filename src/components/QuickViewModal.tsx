@@ -136,6 +136,9 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
                 <img
                   src={product.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
                   alt={product.name}
+                  width={240}
+                  height={240}
+                  decoding="async"
                   className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-sm"
                 />
               </div>

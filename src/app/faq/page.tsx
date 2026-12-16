@@ -275,9 +275,9 @@ export default function FAQPage() {
           {filteredFAQs.length === 0 ? (
             <div className="bg-white rounded-3xl border border-[#171717]/10 p-10 text-center space-y-3 shadow-2xs">
               <HelpCircle className="w-10 h-10 text-[#94A3B8] mx-auto" />
-              <h3 className="font-heading font-extrabold text-base text-[#171717]">
+              <h2 className="font-heading font-extrabold text-base text-[#171717]">
                 No matching answers found
-              </h3>
+              </h2>
               <p className="text-xs text-[#737373] font-sans max-w-md mx-auto">
                 We couldn&apos;t find an answer matching &quot;{searchQuery}&quot;. Reach our engineering support desk directly.
               </p>
@@ -326,9 +326,9 @@ export default function FAQPage() {
         {/* Bottom Support Desk Card */}
         <div className="rounded-3xl border border-[#FF6A00]/25 bg-gradient-to-br from-[#FFF0E4]/60 to-[#FAF9F6] p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-2xs">
           <div className="space-y-1.5 text-center sm:text-left">
-            <h3 className="font-heading font-black text-lg text-[#171717]">
+            <h2 className="font-heading font-black text-lg text-[#171717]">
               Have a technical question not answered here?
-            </h3>
+            </h2>
             <p className="text-xs text-[#737373] font-sans max-w-lg">
               Our hardware engineering desk in Hyderabad assists with component pinout compatibility, custom PCB stackup design, and urgent order tracking.
             </p>

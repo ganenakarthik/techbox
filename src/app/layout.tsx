@@ -38,9 +38,6 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://partsly.in"),
-  alternates: {
-    canonical: "https://partsly.in",
-  },
   robots: {
     index: true,
     follow: true,
@@ -133,11 +130,12 @@ const businessProfileJsonLd = {
       ],
       "areaServed": {
         "@type": "Country",
-        "name": "Hyderabad"
+        "name": "India"
       },
       "sameAs": [
-        "https://www.linkedin.com/company/partsly",
-        "https://twitter.com/partsly_in"
+        "https://www.linkedin.com/company/partsly-in",
+        "https://x.com/partsly_in",
+        "https://www.instagram.com/partsly.in"
       ]
     },
     {

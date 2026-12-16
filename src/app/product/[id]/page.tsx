@@ -90,5 +90,22 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  return <ProductDetailView product={product} />;
+  const relatedProducts = [];
+  const seen = new Set<string>([product.id]);
+  for (const item of COMPONENTS_CATALOG) {
+    if (relatedProducts.length >= 4) break;
+    if (item.category === product.category && !seen.has(item.id)) {
+      seen.add(item.id);
+      relatedProducts.push(item);
+    }
+  }
+  for (const item of COMPONENTS_CATALOG) {
+    if (relatedProducts.length >= 4) break;
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      relatedProducts.push(item);
+    }
+  }
+
+  return <ProductDetailView product={product} relatedProducts={relatedProducts} />;
 }

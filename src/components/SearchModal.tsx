@@ -498,8 +498,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                           <img
                             src={item.image}
                             alt={item.name}
+                            width={48}
+                            height={48}
                             className="w-full h-full object-contain"
                             loading="lazy"
+                            decoding="async"
                           />
                         </div>
 

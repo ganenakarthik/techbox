@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function MaintenancePage() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#FAF7F2] text-[#111827] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF7F2] text-[#111827] px-4">
       <div className="max-w-lg w-full bg-white border border-neutral-200 rounded-2xl p-8 shadow-sm text-center">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium mb-6">
           <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
@@ -31,6 +31,6 @@ export default function MaintenancePage() {
           </a>
         </div>
       </div>
-    </main>
+    </div>
   );
 }

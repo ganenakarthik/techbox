@@ -673,11 +673,12 @@ function OrdersContent() {
                           <div className="flex items-center gap-3.5">
                             <div className="w-12 h-12 rounded-xl bg-[#FFF7F0] p-1.5 flex items-center justify-center flex-shrink-0 border border-[#FF6A00]/15">
                               <img
-                                src={
-                                  item.image ||
-                                  "https://lh3.googleusercontent.com/aida-public/AB6AXuBsUrpGYkwglWYMfXJ4IrG1dLRMJeKQE8Z-erH_WXemLnGfWlAlr8lqKsH96Y_uAbASr5NitfUXH0rcFf5amWPIwy5j_FWXowZ3XamOLod4Ht0HuCjctAoLIjKXhjGaSLEXtkSeONLx0tcFN-iQohs4fteBDPAk56rjLVOuWpZYvc4My9rWFqgwryreM0ACPZXymNCu4phSz6X6jFcYou3EmBaWUFwrgUF4exqjxf7o86kdhXPuGJdq"
-                                }
-                                alt={item.name}
+                                src={item.image || "/products/esp32-clean.webp"}
+                                alt={item.name || "Ordered component"}
+                                width={48}
+                                height={48}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-contain mix-blend-multiply"
                               />
                             </div>

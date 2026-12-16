@@ -78,7 +78,7 @@ export async function POST(req: Request) {
     const specs = sanitizeInput(body.specs || "");
     const stock = sanitizeInput(body.stock || "In Stock");
     const inStockCount = Number(body.inStockCount) || 100;
-    const image = body.image || "/products/esp32-wroom-32.jpg";
+    const image = body.image || "/products/esp32-clean.webp";
     const datasheetUrl = body.datasheetUrl || null;
     const description = sanitizeInput(body.description || specs);
 

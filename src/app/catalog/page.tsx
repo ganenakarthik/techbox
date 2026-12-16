@@ -346,13 +346,17 @@ function CatalogContent() {
 
       {/* Top Breadcrumb & Status Ribbon */}
       <div className="border-b border-[#171717]/8 bg-[#F8F9FA]/80 backdrop-blur-md py-3.5">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between text-xs font-heading text-[#525252]">
-          <div className="flex items-center gap-2">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 text-xs font-heading text-[#525252]">
+          <div className="flex items-center gap-2 min-w-0">
             <Link href="/" className="hover:text-[#FF6A00] transition-colors font-medium">Home</Link>
             <span className="text-[#94A3B8]">&gt;</span>
-            <span className="text-[#171717] font-bold">
-              {isWishlistOnly ? "My Wishlist" : selectedCategory}
-            </span>
+            <h1 className="text-xs sm:text-sm text-[#171717] font-extrabold truncate">
+              {isWishlistOnly
+                ? "My Wishlist"
+                : selectedCategory === "All Categories"
+                  ? "Electronic Components Catalog"
+                  : selectedCategory}
+            </h1>
             <span className="hidden sm:inline text-[#737373] font-normal">({totalCount} verified components)</span>
           </div>
           <div className="hidden sm:flex items-center gap-2 text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex-shrink-0">
@@ -395,9 +399,9 @@ function CatalogContent() {
 
               {/* Department / Category Tree with Glow */}
               <div className="space-y-2.5">
-                <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                   Department
-                </h4>
+                </h2>
                 <div className="space-y-1 text-xs font-heading">
                   {CATEGORIES_LIST.map((cat) => {
                     const isSelected = selectedCategory.toLowerCase().trim() === cat.toLowerCase().trim();
@@ -424,9 +428,9 @@ function CatalogContent() {
               {/* Price Filter Slider & Quick Brackets */}
               <div className="space-y-3 pt-4 border-t border-[#171717]/8">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                     Price Ceiling
-                  </h4>
+                  </h2>
                   <span className="text-xs font-mono font-bold text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-0.5 rounded-lg border border-[#FF6A00]/20">
                     Up to ₹{maxPrice.toLocaleString("en-IN")}
                   </span>
@@ -493,9 +497,9 @@ function CatalogContent() {
 
               {/* Customer Rating Filter */}
               <div className="space-y-2 pt-4 border-t border-[#171717]/8">
-                <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                   Minimum Rating
-                </h4>
+                </h2>
                 <div className="space-y-1.5 text-xs font-heading">
                   {[4, 3].map((stars) => (
                     <button
@@ -524,9 +528,9 @@ function CatalogContent() {
               {/* Brand Custom Checkboxes */}
               <div className="space-y-2 pt-4 border-t border-[#171717]/8">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                     Manufacturer / Brand
-                  </h4>
+                  </h2>
                   {selectedBrands.length > 0 && (
                     <button
                       onClick={() => setSelectedBrands([])}
@@ -577,7 +581,7 @@ function CatalogContent() {
           {/* ========================================================================= */}
           {/* MAIN RESULTS AREA (ELEVATED PRODUCT GRID & TOOLBAR)                       */}
           {/* ========================================================================= */}
-          <main className="lg:col-span-9 w-full">
+          <section aria-label="Component catalog results" className="lg:col-span-9 w-full">
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-[#171717]/8">
               <div className="flex items-center gap-3">
@@ -1129,7 +1133,7 @@ function CatalogContent() {
                 </button>
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
 

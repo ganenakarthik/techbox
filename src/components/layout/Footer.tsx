@@ -126,9 +126,9 @@ export const Footer: React.FC = () => {
 
           {/* 2. Silicon Catalog (Col 2) */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
+            <h2 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
               Components &amp; Sensors
-            </h4>
+            </h2>
             <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
                 <Link href="/catalog?category=Development+Boards" className="hover:text-[#FF6A00] transition-colors">
@@ -208,9 +208,9 @@ export const Footer: React.FC = () => {
                   <Mail className="w-4 h-4 text-[#FF6A00]" />
                 </span>
                 <div>
-                  <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
+                  <h2 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
                     Maker Component Dispatch
-                  </h4>
+                  </h2>
                   <p className="text-[11px] text-black font-sans">Fresh component drops &amp; coupons</p>
                 </div>
               </div>

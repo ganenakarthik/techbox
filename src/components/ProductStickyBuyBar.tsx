@@ -48,8 +48,11 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
               <img
                 src={product.image}
                 alt={product.name}
+                width={48}
+                height={48}
                 className="w-full h-full object-contain"
                 loading="lazy"
+                decoding="async"
               />
             ) : (
               <Cpu className="w-5 h-5 text-[#94A3B8]" />

@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, X, Check, ShoppingCart, ArrowRight, Sparkles, Cpu, Clock, History, Mic } from "lucide-react";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
-import { searchComponents } from "@/lib/search";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
@@ -49,6 +48,8 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [results, setResults] = useState<ComponentItem[]>([]);
+  const [totalMatches, setTotalMatches] = useState<number>(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -98,10 +99,42 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     } catch (_) {}
   };
 
-  // Run multi-token relevance search
-  const { results, totalMatches } = useMemo(() => {
-    if (!query.trim()) return { results: [], totalMatches: 0 };
-    return searchComponents(COMPONENTS_CATALOG, query, selectedCategory, 6);
+  // Fetch relevance-ranked autocomplete matches via /api/products (avoids bundling 8MB+ catalog into every page)
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setResults([]);
+      setTotalMatches(0);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams();
+        params.set("query", trimmed);
+        params.set("limit", "6");
+        if (selectedCategory && selectedCategory !== "all" && selectedCategory !== "All Categories") {
+          params.set("category", selectedCategory);
+        }
+        const res = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!controller.signal.aborted && Array.isArray(data?.products)) {
+          setResults(data.products);
+          setTotalMatches(Number(data.totalCount) || data.products.length);
+        }
+      } catch {
+        // Ignore abort / offline lookup errors in autocomplete
+      }
+    }, 140);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, selectedCategory]);
 
   // Click outside listener

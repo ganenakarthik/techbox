@@ -27,7 +27,7 @@ import {
   Settings,
   LogIn,
 } from "lucide-react";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { CATALOG_TOTAL_COUNT } from "@/lib/catalogTypes";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
@@ -66,8 +66,8 @@ const SILICON_CATEGORIES: CategoryItem[] = [
   {
     name: "All Electronic Components",
     href: "/catalog",
-    desc: `Browse all ${COMPONENTS_CATALOG.length} hardware SKUs`,
-    count: COMPONENTS_CATALOG.length,
+    desc: `Browse all ${CATALOG_TOTAL_COUNT} hardware SKUs`,
+    count: CATALOG_TOTAL_COUNT,
     icon: Cpu,
   },
   {
@@ -250,7 +250,10 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   {user.avatar ? (
                     <img
                       src={user.avatar}
-                      alt={user.name}
+                      alt={user.name || "User avatar"}
+                      width={44}
+                      height={44}
+                      decoding="async"
                       className="w-11 h-11 rounded-full object-cover ring-2 ring-white/60 shadow-md"
                     />
                   ) : (

@@ -125,7 +125,7 @@ const nextConfig: NextConfig = {
       },
       {
         source: "/products/towerpro-sg90-micro-servo-motor-9g",
-        destination: "/product/prt-082-sg90-micro-servo",
+        destination: "/catalog?q=SG90",
         permanent: true,
       },
       {

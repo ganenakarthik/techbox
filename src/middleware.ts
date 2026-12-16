@@ -161,7 +161,7 @@ export async function middleware(req: NextRequest) {
     pathname === "/products/towerpro-sg90-micro-servo-motor-9g" ||
     pathname === "/products/towerpro-sg90-micro-servo-motor-9g/"
   ) {
-    return applyCsp(NextResponse.redirect(new URL("/product/prt-082-sg90-micro-servo", req.url), 301));
+    return applyCsp(NextResponse.redirect(new URL("/catalog?q=SG90", req.url), 301));
   }
   if (pathname.startsWith("/products/") && !/\.(jpg|jpeg|png|webp|avif|svg|gif)$/i.test(pathname)) {
     const slug = pathname.replace(/^\/products\//, "");

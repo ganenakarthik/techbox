@@ -202,6 +202,10 @@ export const CartDrawerGlobal: React.FC = () => {
                         <img
                           src={item.image}
                           alt={displayName}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-xs"
                         />
                       </div>

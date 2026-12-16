@@ -152,11 +152,11 @@ export default async function TechnicalDatasheetPage({
                 <FileText className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-heading font-bold text-[#171717]">
+                <h2 className="text-xs font-heading font-bold text-[#171717]">
                   {hasVerifiedManufacturerDoc
                     ? "Official Manufacturer Datasheet PDF"
                     : "Manufacturer Documentation Status"}
-                </h4>
+                </h2>
                 <p className="text-[11px] text-[#737373] font-sans">
                   {hasVerifiedManufacturerDoc
                     ? "Direct link to verified manufacturer published engineering PDF."
