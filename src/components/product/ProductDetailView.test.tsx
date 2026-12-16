@@ -24,7 +24,11 @@ const cableProduct: ComponentItem = {
     SKU: "TIFRC0155",
   },
   whatsIncluded: ["1x Raspberry Pi Official Mini HDMI to Standard HDMI Cable 1m White"],
-  description: "Official Raspberry Pi Mini HDMI to Standard HDMI Cable 1m White.",
+  description: `Raspberry Pi Official Mini HDMI to Standard HDMI Cable 1m White
+The Raspberry Pi Official Mini HDMI to Standard HDMI Cable 1m White is a reliable HDMI connectivity solution for Raspberry Pi boards with a Mini HDMI port.
+Features:
+Triple-shielded construction for noise immunity
+Mini HDMI to Standard HDMI 1m cable length`,
 };
 
 const sensorProduct: ComponentItem = {
@@ -46,7 +50,11 @@ const sensorProduct: ComponentItem = {
     SKU: "TIFC00461",
   },
   whatsIncluded: ["1x GY-87 Sensor Module"],
-  description: "10-DOF Sensor Module.",
+  description: `GY-87 (HW-290) 10-DOF Sensor Module
+Combines MPU6050 gyro, HMC5883L magnetometer, and BMP180 pressure sensor over I2C.
+Features:
+Onboard 3.3V ultra-low-noise LDO regulator
+I2C interface compatible with Arduino and Raspberry Pi`,
 };
 
 describe("ProductDetailView", () => {
@@ -70,25 +78,25 @@ describe("ProductDetailView", () => {
     expect(screen.queryByText(/PCB Substrate/i)).toBeNull();
   });
 
-  it("renders functional part metadata, copyable SKU, datasheet link, and specs button", () => {
+  it("renders Product Overview and Technical Specifications directly in view tailored to the component", () => {
     render(
       <CartProvider>
         <ProductDetailView product={cableProduct} />
       </CartProvider>
     );
 
+    expect(screen.getByRole("heading", { name: "Product Overview" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Technical Specifications" })).toBeInTheDocument();
+    expect(screen.getByText(/Triple-shielded construction for noise immunity/i)).toBeInTheDocument();
+    expect(screen.getByText("1m")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /TIFRC0155/i })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Technical Datasheet/i })).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: /Technical Datasheet/i })[0]).toHaveAttribute(
       "href",
       `/datasheets/${cableProduct.id}`
     );
-
-    const viewSpecsBtn = screen.getByRole("button", { name: /View Full Specs/i });
-    fireEvent.click(viewSpecsBtn);
-    expect(screen.getByText("7-Day Replacement Guarantee")).toBeInTheDocument();
   });
 
-  it("does not render fake sensor header variants and respects out-of-stock state", () => {
+  it("renders black-and-white section tabs bar and component-specific specs for sensors", () => {
     render(
       <CartProvider>
         <ProductDetailView product={sensorProduct} />
@@ -99,6 +107,14 @@ describe("ProductDetailView", () => {
     expect(screen.queryByText(/Loose Straight Headers/i)).toBeNull();
     expect(screen.queryByText(/SMD Bare Module/i)).toBeNull();
     expect(screen.queryByText(/View Pinout/i)).toBeNull();
+
+    const overviewTabBtn = screen.getAllByRole("button", { name: "Product Overview" })[1];
+    expect(overviewTabBtn.className).toContain("bg-white");
+    expect(overviewTabBtn.className).toContain("text-[#171717]");
+    expect(overviewTabBtn.parentElement?.className).toContain("bg-[#171717]");
+
+    expect(screen.getByText("MPU6050, HMC5883L, BMP180")).toBeInTheDocument();
+    expect(screen.getByText("3.3V")).toBeInTheDocument();
 
     const addButtons = screen.getAllByRole("button", { name: /Out of Stock/i });
     expect(addButtons.length).toBeGreaterThan(0);

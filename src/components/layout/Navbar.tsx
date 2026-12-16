@@ -170,12 +170,12 @@ function DesktopCategoryTabs({
             className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
               isActive
                 ? "bg-[#FF6A00] text-white font-extrabold border border-[#FF6A00] shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
-                : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+                : "text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
             }`}
           >
             <TabIcon
               className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${
-                isActive ? "text-white" : "text-[#94A3B8]"
+                isActive ? "text-white" : "text-neutral-400"
               }`}
             />
             <span>{tab.label}</span>
@@ -412,10 +412,10 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Desktop Category Bar: Precision Hardware Discovery */}
-        <div className="hidden md:block w-full liquid-glass-subrail py-2 select-none">
+        {/* Desktop Category Bar: Sleek Black & White Hardware Discovery Rail */}
+        <div className="hidden md:block w-full bg-[#171717] text-white border-t border-neutral-800 border-b border-neutral-900 py-2 select-none">
           <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
-            {/* 1. All Departments Obsidian Capsule Trigger */}
+            {/* 1. All Departments Capsule Trigger */}
             <div className="relative flex-shrink-0">
               <button
                 onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
@@ -423,8 +423,8 @@ export const Navbar: React.FC = () => {
                 aria-label="Toggle All Departments Menu"
                 className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs ${
                   isCategoryMenuOpen
-                    ? "bg-[#FF6A00] text-white shadow-[0_4px_16px_rgba(255,106,0,0.35)]"
-                    : "bg-[#FFF0E4] hover:bg-[#FFE4D0] text-[#FF6A00] border border-[#FF6A00]/35 shadow-2xs"
+                    ? "bg-white text-[#171717] border border-white shadow-sm"
+                    : "bg-white/10 hover:bg-white/20 text-white border border-white/15"
                 }`}
               >
                 <LayoutGrid className="w-3.5 h-3.5 leading-none shrink-0" />
@@ -544,9 +544,9 @@ export const Navbar: React.FC = () => {
                       <Link
                         key={tab.label}
                         href={tab.href}
-                        className="rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+                        className="rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
                       >
-                        <TabIcon className="w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 text-[#94A3B8]" />
+                        <TabIcon className="w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 text-neutral-400" />
                         <span>{tab.label}</span>
                       </Link>
                     );
@@ -561,13 +561,13 @@ export const Navbar: React.FC = () => {
             </Suspense>
 
             {/* 3. Right: Build Studio Shortcut (Visible on laptop & widescreen displays) */}
-            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-white/15 flex-shrink-0">
               <Link
                 href="/build"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
                   pathname === "/build"
-                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
-                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#B33E00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
+                    ? "bg-white text-[#171717] shadow-sm"
+                    : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
                 }`}
               >
                 <Cpu className="w-3.5 h-3.5 leading-none shrink-0" />
