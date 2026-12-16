@@ -439,26 +439,25 @@ export const Navbar: React.FC = () => {
                 </svg>
               </button>
 
-              {/* Mega-Flyout Hardware Architecture Menu (Aligned with Category Tabs) */}
+              {/* Mega-Flyout Hardware Architecture Menu (Matched to Tabs Bar Colour & Text) */}
               {isCategoryMenuOpen && (
                 <div
                   onMouseLeave={() => setIsCategoryMenuOpen(false)}
-                  className="absolute top-11 left-0 w-[560px] max-w-[calc(100vw-2rem)] bg-white rounded-3xl border border-neutral-200 shadow-[0_24px_60px_rgba(0,0,0,0.16),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute top-11 left-0 w-[540px] max-w-[calc(100vw-2rem)] bg-[#171717] text-white rounded-3xl border border-neutral-800 shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Column 1: Boards & Silicon */}
                     <div className="space-y-2">
-                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#171717] flex items-center gap-1.5 pb-1.5 border-b border-neutral-200">
-                        <Cpu className="w-3.5 h-3.5 text-[#171717]" />
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 pb-1.5 border-b border-neutral-800">
+                        <Cpu className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>Boards & Silicon</span>
                       </div>
-                      <div className="space-y-0.5">
+                      <div className="space-y-1">
                         {[
-                          { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", desc: "Pi 4, 5, Zero, Pico & Cables", icon: "developer_board" },
-                          { label: "Arduino", href: "/catalog?search=Arduino", desc: "Uno R3/R4, Nano, Mega & Shields", icon: "developer_board" },
-                          { label: "ESP32", href: "/catalog?search=ESP32", desc: "WROOM, S3, C3 & Wi-Fi Boards", icon: "wifi" },
+                          { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", desc: "Pi 4, 5, Zero, Pico", icon: "developer_board" },
+                          { label: "Arduino", href: "/catalog?search=Arduino", desc: "Uno, Nano, Mega & Shields", icon: "developer_board" },
+                          { label: "ESP32", href: "/catalog?search=ESP32", desc: "WROOM, S3, C3 & Wi-Fi", icon: "wifi" },
                           { label: "Dev Boards", href: "/catalog?category=Development+Boards", desc: "STM32, Jetson, XIAO & SBCs", icon: "developer_board" },
-                          { label: "Microcontrollers", href: "/catalog?category=Microcontrollers", desc: "Logic ICs, AVR, PIC & Relays", icon: "memory" },
                           { label: "Build Studio", href: "/build", desc: "Custom PCB & 3D Prototyping", icon: "build" },
                         ].map((cat) => {
                           const IconComp = TAB_ICONS[cat.icon] || Cpu;
@@ -467,16 +466,16 @@ export const Navbar: React.FC = () => {
                               key={cat.label}
                               href={cat.href}
                               onClick={() => setIsCategoryMenuOpen(false)}
-                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-neutral-100 transition-all group cursor-pointer"
+                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-white transition-all group cursor-pointer"
                             >
-                              <div className="w-6 h-6 rounded-lg bg-neutral-100 group-hover:bg-[#171717] border border-neutral-200 group-hover:border-[#171717] flex items-center justify-center text-[#525252] group-hover:text-white transition-colors shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-white/20 border border-white/15 group-hover:border-white/30 flex items-center justify-center text-neutral-300 group-hover:text-white transition-colors shrink-0">
                                 <IconComp className="w-3.5 h-3.5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-heading font-bold text-[#171717] transition-colors truncate">
+                                <div className="text-xs font-heading font-bold text-white truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[9px] text-[#525252] truncate leading-tight">
+                                <div className="text-[10px] text-neutral-400 group-hover:text-white/90 truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>
@@ -488,18 +487,17 @@ export const Navbar: React.FC = () => {
 
                     {/* Column 2: Hardware & Parts */}
                     <div className="space-y-2">
-                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#171717] flex items-center gap-1.5 pb-1.5 border-b border-neutral-200">
-                        <Layers className="w-3.5 h-3.5 text-[#171717]" />
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 pb-1.5 border-b border-neutral-800">
+                        <Layers className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>Hardware & Parts</span>
                       </div>
-                      <div className="space-y-0.5">
+                      <div className="space-y-1">
                         {[
-                          { label: "Sensors & IoT", href: "/catalog?category=Sensors", desc: "IMU, Gas, Temp, Optical & Flow", icon: "sensors" },
-                          { label: "Motors", href: "/catalog?category=Motors", desc: "Steppers, Servos, DC & Drivers", icon: "precision_manufacturing" },
+                          { label: "Sensors & IoT", href: "/catalog?category=Sensors", desc: "IMU, Gas, Temp, Optical", icon: "sensors" },
+                          { label: "Motors", href: "/catalog?category=Motors", desc: "Steppers, Servos & Drivers", icon: "precision_manufacturing" },
                           { label: "Drones", href: "/catalog?search=drone", desc: "Frames, ESCs, Props & Motors", icon: "rocket_launch" },
-                          { label: "Power", href: "/catalog?category=Power", desc: "LiPo, Li-Ion, BMS & Buck/Boost", icon: "bolt" },
-                          { label: "Displays", href: "/catalog?category=Displays", desc: "OLED, LCD, TFT & HMI Screens", icon: "tv" },
-                          { label: "Tools & Accessories", href: "/catalog?category=Tools+%26+Accessories", desc: "Soldering, Cables, RF & Kits", icon: "build" },
+                          { label: "Power", href: "/catalog?category=Power", desc: "LiPo, Li-Ion, BMS & Chargers", icon: "bolt" },
+                          { label: "Displays", href: "/catalog?category=Displays", desc: "OLED, LCD, TFT & HMI", icon: "tv" },
                         ].map((cat) => {
                           const IconComp = TAB_ICONS[cat.icon] || Cpu;
                           return (
@@ -507,16 +505,16 @@ export const Navbar: React.FC = () => {
                               key={cat.label}
                               href={cat.href}
                               onClick={() => setIsCategoryMenuOpen(false)}
-                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-neutral-100 transition-all group cursor-pointer"
+                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-white transition-all group cursor-pointer"
                             >
-                              <div className="w-6 h-6 rounded-lg bg-neutral-100 group-hover:bg-[#171717] border border-neutral-200 group-hover:border-[#171717] flex items-center justify-center text-[#525252] group-hover:text-white transition-colors shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-white/20 border border-white/15 group-hover:border-white/30 flex items-center justify-center text-neutral-300 group-hover:text-white transition-colors shrink-0">
                                 <IconComp className="w-3.5 h-3.5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-heading font-bold text-[#171717] transition-colors truncate">
+                                <div className="text-xs font-heading font-bold text-white truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[9px] text-[#525252] truncate leading-tight">
+                                <div className="text-[10px] text-neutral-400 group-hover:text-white/90 truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>

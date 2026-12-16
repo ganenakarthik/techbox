@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Engineering Hardware & Order FAQ | Partsly",
     description:
-      "Dispatch cutoffs, silicon authenticity verification, PCB fabrication specs, GST billing, and return policy FAQ.",
+      "Dispatch cutoffs, silicon authenticity verification, PCB fabrication specs, GST billing, and order cancellation FAQ.",
     url: "https://partsly.in/faq",
     type: "website",
     images: [{ url: "/og-image.png" }],

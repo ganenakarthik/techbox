@@ -835,9 +835,9 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
-                  7-Day Replacement
+                  Verified Dispatch
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">Verified defect exchange</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">ESD-safe &amp; inspected lots</div>
               </div>
             </div>
           </div>

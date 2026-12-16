@@ -313,7 +313,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("clone")
   ) {
     return {
-      reply: `Quality and warranty report, Captain!\n\n### 100% Genuine Silicon Guarantee:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments). No counterfeit clones!\n\n### 7-Day Hassle-Free Replacement:\n• If any component arrives Dead-On-Arrival (DOA) or damaged in transit, we will replace it immediately within 7 days — zero arguments.\n• Just reach out to \`support@partsly.in\` or message me with your Order ID, Captain!`,
+      reply: `Authenticity & Quality Report, Captain!\n\n### 100% Genuine Silicon:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments).\n\n### Order Support:\n• Standard catalog orders can be cancelled prior to warehouse dispatch from your Orders desk.\n• For technical or order queries, reach out to \`karthik@partsly.in\` with your Order ID.`,
       suggestions: [
         "Track Order Status",
         "Contact Human Support",

@@ -19,7 +19,7 @@ import {
 
 interface FAQItem {
   id: string;
-  category: "ordering" | "quality" | "prototyping" | "gst" | "returns";
+  category: "ordering" | "quality" | "prototyping" | "gst";
   question: string;
   answer: string | React.ReactNode;
 }
@@ -145,27 +145,13 @@ const FAQ_DATA: FAQItem[] = [
       "Invoices are attached as downloadable PDFs in your order confirmation email and accessible anytime from your Account Orders dashboard or the public order status link.",
   },
 
-  // 5. Returns, Replacements & Cancellations
-  {
-    id: "doa-replacement-guarantee",
-    category: "returns",
-    question: "What is the 7-Day Defective Replacement Policy?",
-    answer:
-      "If any component arrives dead-on-arrival (DOA), defective, or damaged in transit, notify our engineering desk within 7 days of delivery at karthik@partsly.in with your Order ID and photo/video proof. We will promptly dispatch a replacement unit after verification. Monetary refunds are not offered.",
-  },
+  // 5. Order Cancellations
   {
     id: "cancel-order-policy",
-    category: "returns",
+    category: "ordering",
     question: "Can I cancel an order prior to dispatch?",
     answer:
-      "Standard catalog component orders can be cancelled prior to warehouse dispatch. Once dispatched with a carrier AWB, orders cannot be cancelled or refunded and are covered strictly under our 7-day replacement policy for verified defects.",
-  },
-  {
-    id: "no-refund-policy",
-    category: "returns",
-    question: "Do you offer cash or bank refunds on returned items?",
-    answer:
-      "No. Partsly operates a replacement-only return policy and does not issue cash, UPI, or card refunds. Eligible defective or transit-damaged items reported within 7 days of delivery are replaced at zero additional cost.",
+      "Standard catalog component orders can be cancelled prior to warehouse dispatch from your Orders dashboard. Once dispatched with a carrier AWB, orders cannot be cancelled or intercepted in transit.",
   },
 ];
 
@@ -175,7 +161,6 @@ const CATEGORIES = [
   { id: "quality", label: "Silicon Authenticity", icon: ShieldCheck },
   { id: "prototyping", label: "PCB & 3D Prototyping", icon: Layers },
   { id: "gst", label: "GST & Tax Invoicing", icon: FileText },
-  { id: "returns", label: "Returns & Replacements", icon: RotateCcw },
 ] as const;
 
 export default function FAQPage() {

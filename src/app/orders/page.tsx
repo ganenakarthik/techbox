@@ -585,7 +585,7 @@ function OrdersContent() {
                           <p className="text-[11px] text-rose-700">
                             {order.paymentMethod === "COD"
                               ? "No payment was collected for this order."
-                              : "This order was cancelled prior to warehouse dispatch and reserved stock has been released. Contact support at karthik@partsly.in for replacement or order assistance."}
+                              : "This order was cancelled prior to warehouse dispatch and reserved stock has been released."}
                           </p>
                         </div>
                       ) : (

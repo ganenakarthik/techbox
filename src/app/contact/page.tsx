@@ -282,7 +282,7 @@ export default function ContactPage() {
                   className="w-full rounded-xl border border-[#171717]/10 bg-[#F8F9FA] px-3.5 py-2.5 text-xs font-heading font-semibold text-[#171717] focus:border-[#FF6A00] focus:outline-none cursor-pointer"
                 >
                   <option value="Order Tracking & Delivery">Order Tracking &amp; Delivery Update</option>
-                  <option value="Dead-On-Arrival (DOA) / 7-Day Replacement">Dead-On-Arrival (DOA) / 7-Day Replacement Claim</option>
+                  <option value="Order Support & Issue">Order Support &amp; Technical Issue</option>
                   <option value="Component Technical Query & Datasheet">Component Technical Query &amp; Datasheet Clarification</option>
                   <option value="Tax Invoice Copy Request">GST Tax Invoice Copy Request</option>
                   <option value="Custom Manufacturing / PCB / 3D RFQ">Custom Manufacturing / PCB / 3D Printing Inquiry</option>
@@ -350,7 +350,7 @@ export default function ContactPage() {
                 <li>Incoming inspection: 40x optical microscope check on laser markings and package pin coplanarity.</li>
                 <li>Batch sample power-draw and firmware flash testing on microcontrollers.</li>
                 <li>Vacuum-sealed ESD packaging with moisture indicators.</li>
-                <li>Full 7-day DOA replacement guarantee if any part is defective.</li>
+                <li>Inspected inventory dispatched in protective anti-static packaging.</li>
               </ul>
             </div>
 
