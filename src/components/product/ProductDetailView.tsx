@@ -182,7 +182,7 @@ export function ProductDetailView({
   }[] = [
     { id: "overview", label: "Product Overview" },
     { id: "specs", label: "Technical Specifications" },
-    { id: "authenticity", label: "Authenticity & Warranty" },
+    { id: "authenticity", label: "Authenticity & Origin" },
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
@@ -674,7 +674,7 @@ export function ProductDetailView({
                   : "text-neutral-200 hover:text-white hover:bg-white/10"
               }`}
             >
-              Authenticity &amp; Warranty
+              Authenticity &amp; Origin
             </button>
             {hasPinout && (
               <button
@@ -709,7 +709,7 @@ export function ProductDetailView({
                   <ShieldCheck className="w-5 h-5 text-[#171717]" />
                   <div>
                     <h4 className="font-heading font-bold text-[#171717] text-sm">
-                      Authenticity, Origin &amp; Warranty Standards
+                      Authenticity, Origin &amp; Inspection Standards
                     </h4>
                     <p className="text-[11px] text-neutral-500">
                       Every component sold on Partsly adheres to verified semiconductor procurement protocols.
@@ -728,10 +728,6 @@ export function ProductDetailView({
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-neutral-500 font-medium">Incoming Testing Protocol</span>
                     <span className="text-[#171717] font-semibold text-right">40x Optical Laser Marking Check &amp; Pin Continuity Audit</span>
-                  </div>
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <span className="text-neutral-500 font-medium">Warranty Provider</span>
-                    <span className="text-[#171717] font-bold text-right">7-Day Dead-On-Arrival (DOA) Replacement by Partsly</span>
                   </div>
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-neutral-500 font-medium">Statutory Tax Invoice</span>

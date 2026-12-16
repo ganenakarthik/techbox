@@ -113,6 +113,9 @@ describe("ProductDetailView", () => {
     expect(overviewTabBtn.className).toContain("text-[#171717]");
     expect(overviewTabBtn.parentElement?.className).toContain("bg-[#171717]");
 
+    expect(screen.queryByText(/Warranty Provider/i)).toBeNull();
+    expect(screen.queryByText(/Warranty & Tax/i)).toBeNull();
+
     expect(screen.getByText("MPU6050, HMC5883L, BMP180")).toBeInTheDocument();
     expect(screen.getByText("3.3V")).toBeInTheDocument();
 

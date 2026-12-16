@@ -184,7 +184,7 @@ export default function ShippingPage() {
 
       <div className="pt-4 border-t border-[var(--line)] flex gap-4 text-xs font-bold">
         <Link href="/returns" className="text-[var(--accent)] hover:underline">
-          Return &amp; Refund Policy &rarr;
+          Return &amp; Cancellation Policy &rarr;
         </Link>
         <Link href="/terms" className="text-[var(--accent)] hover:underline">
           Terms of Service &rarr;

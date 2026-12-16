@@ -84,7 +84,7 @@ export default function PrivacyPage() {
             Terms of Service →
           </Link>
           <Link href="/returns" className="text-[var(--accent)] hover:underline font-bold">
-            Return & Refund Policy →
+            Return &amp; Cancellation Policy →
           </Link>
           <Link href="/shipping" className="text-[var(--accent)] hover:underline font-bold">
             Shipping & Campus Delivery →

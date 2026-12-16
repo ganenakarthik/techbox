@@ -94,8 +94,8 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
             <span>Cancellation Policy</span>
           </div>
           <p className="text-[11px] leading-relaxed text-amber-800">
-            Orders can be cancelled before warehouse dispatch. Once cancelled, your items will be
-            returned to stock and any verified payment will be routed for prompt reconciliation.
+            Orders can be cancelled before warehouse dispatch. Once cancelled, your items are
+            returned to stock. Monetary refunds are not available once an order is dispatched.
           </p>
         </div>
 

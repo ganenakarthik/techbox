@@ -611,7 +611,7 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
                   </span>
                 </div>
                 <p className="text-[11px] sm:text-xs text-[#525252] font-medium mt-0.5">
-                  Pre-dispatch electrical testing with instant DOA replacement warranty
+                  Pre-dispatch electrical testing and verified lot inspection
                 </p>
               </div>
             </div>
@@ -835,9 +835,9 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
               </div>
               <div className="min-w-0">
                 <div className="font-heading text-xs sm:text-sm font-extrabold text-[#171717] truncate">
-                  Replacement Guarantee
+                  7-Day Replacement
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">DOA &amp; transit warranty</div>
+                <div className="text-[10px] sm:text-[11px] text-[#404040] font-medium truncate">Verified defect exchange</div>
               </div>
             </div>
           </div>

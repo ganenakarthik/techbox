@@ -149,23 +149,23 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "doa-replacement-guarantee",
     category: "returns",
-    question: "What is the 7-Day Silicon Replacement Guarantee?",
+    question: "What is the 7-Day Defective Replacement Policy?",
     answer:
-      "If any component arrives dead-on-arrival (DOA), defective, or damaged in transit, notify our engineering desk within 7 days of delivery at karthik@partsly.in with your Order ID and photo/video proof. We will promptly dispatch an express replacement or process a full refund.",
+      "If any component arrives dead-on-arrival (DOA), defective, or damaged in transit, notify our engineering desk within 7 days of delivery at karthik@partsly.in with your Order ID and photo/video proof. We will promptly dispatch a replacement unit after verification. Monetary refunds are not offered.",
   },
   {
     id: "cancel-order-policy",
     category: "returns",
     question: "Can I cancel an order prior to dispatch?",
     answer:
-      "Standard catalog component orders can be cancelled with a 100% full refund at any time before status transitions to 'Dispatched'. Once dispatched with a carrier AWB, orders must follow the standard return and delivery process.",
+      "Standard catalog component orders can be cancelled prior to warehouse dispatch. Once dispatched with a carrier AWB, orders cannot be cancelled or refunded and are covered strictly under our 7-day replacement policy for verified defects.",
   },
   {
-    id: "refund-timelines",
+    id: "no-refund-policy",
     category: "returns",
-    question: "How long does a refund take to reach my bank account?",
+    question: "Do you offer cash or bank refunds on returned items?",
     answer:
-      "Approved refunds are initiated immediately through our Razorpay payment gateway and credited to the original source (UPI, Credit/Debit Card, NetBanking) within 5 to 7 business days depending on your bank's settlement cycle.",
+      "No. Partsly operates a replacement-only return policy and does not issue cash, UPI, or card refunds. Eligible defective or transit-damaged items reported within 7 days of delivery are replaced at zero additional cost.",
   },
 ];
 
@@ -175,7 +175,7 @@ const CATEGORIES = [
   { id: "quality", label: "Silicon Authenticity", icon: ShieldCheck },
   { id: "prototyping", label: "PCB & 3D Prototyping", icon: Layers },
   { id: "gst", label: "GST & Tax Invoicing", icon: FileText },
-  { id: "returns", label: "Returns & Warranty", icon: RotateCcw },
+  { id: "returns", label: "Returns & Replacements", icon: RotateCcw },
 ] as const;
 
 export default function FAQPage() {

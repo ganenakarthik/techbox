@@ -106,7 +106,7 @@ export function parseProductOverview(product: ComponentItem): ParsedProductOverv
     }
     features.push(`Manufacturer: ${product.manufacturer || "Partsly Verified"}`);
     features.push(`Catalog Part SKU: ${product.sku || product.id.toUpperCase()}`);
-    features.push("Inspected inventory with 7-Day DOA replacement assurance and GST tax invoice");
+    features.push("Inspected inventory with full GST tax invoice");
   }
 
   return {
@@ -257,7 +257,6 @@ export function extractProductTechnicalSpecs(product: ComponentItem): ProductSpe
       ? `In Stock (${product.inStockCount ?? "Ready"} units)`
       : "Out of Stock"
   );
-  addRow("Warranty & Tax", "7-Day DOA Replacement • GST Invoice");
 
   return rows;
 }

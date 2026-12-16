@@ -306,7 +306,7 @@ export const Footer: React.FC = () => {
               Shipping Policy
             </Link>
             <Link href="/returns" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
-              Refund &amp; Cancellation
+              Return &amp; Cancellation Policy
             </Link>
             <Link href="/privacy" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Privacy Policy

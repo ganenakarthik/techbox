@@ -458,7 +458,7 @@ function OrdersContent() {
               if (isCancelled || isRefunded) {
                 badgeColor = "bg-rose-50 text-rose-800 border-rose-200";
                 badgeIconNode = <XCircle className="w-3.5 h-3.5" />;
-                badgeText = isRefunded ? "Cancelled & Refunded" : "Order Cancelled";
+                badgeText = "Order Cancelled";
               } else if (isDelivered) {
                 badgeColor = "bg-emerald-50 text-emerald-800 border-emerald-200";
                 badgeIconNode = <PackageCheck className="w-3.5 h-3.5" />;
@@ -585,7 +585,7 @@ function OrdersContent() {
                           <p className="text-[11px] text-rose-700">
                             {order.paymentMethod === "COD"
                               ? "No payment was collected for this order."
-                              : "Refund Status: Refund has been initiated back to your original payment source (UPI/Card/Netbanking) and typically credits within 3–5 banking business days."}
+                              : "This order was cancelled prior to warehouse dispatch and reserved stock has been released. Contact support at karthik@partsly.in for replacement or order assistance."}
                           </p>
                         </div>
                       ) : (

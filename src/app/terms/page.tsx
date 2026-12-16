@@ -75,7 +75,7 @@ export default function TermsPage() {
             Privacy Policy →
           </Link>
           <Link href="/returns" className="text-[var(--accent)] hover:underline font-bold">
-            Return & Refund Policy →
+            Return &amp; Cancellation Policy →
           </Link>
         </div>
       </div>
