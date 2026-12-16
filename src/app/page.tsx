@@ -623,7 +623,7 @@ export default function HomePage() {
             {/* Daily Operational Cutoff Badge */}
             <div className="flex items-center gap-2 bg-[#F8F9FA] px-3.5 py-2 rounded-2xl border border-[#171717]/8 text-xs font-heading font-bold text-[#171717] shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Daily Dispatch Cutoff: <strong className="text-[#C44D00]">4:00 PM IST</strong></span>
+              <span>Daily Dispatch Cutoff: <strong className="text-[#C44D00]">2:00 PM IST</strong></span>
             </div>
           </div>
 
