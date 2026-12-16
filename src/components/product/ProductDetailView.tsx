@@ -306,6 +306,8 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
               </div>
             </div>
 
+            {["Development Boards", "Microcontrollers", "Sensors", "Modules"].includes(product?.category || "") && (
+              <>
             {/* 3. Variant Selectors: Package Type Chips */}
             <div className="space-y-2 pt-2">
               <div className="flex items-center justify-between text-xs">
@@ -365,6 +367,8 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                 })}
               </div>
             </div>
+              </>
+            )}
 
             {/* 5. Quantity Stepper */}
             <div className="flex items-center gap-4 pt-2">
