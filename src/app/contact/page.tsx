@@ -117,9 +117,6 @@ export default function ContactPage() {
                 <p className="text-[#171717] font-bold">
                   <a href="mailto:karthik@partsly.in" className="text-[#FF6A00] hover:underline">karthik@partsly.in</a>
                 </p>
-                <p className="text-[#737373]">
-                  <a href="mailto:karthik@partsly.in" className="hover:underline">karthik@partsly.in</a>
-                </p>
               </div>
             </div>
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans flex items-center gap-1.5">
