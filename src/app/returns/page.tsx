@@ -71,49 +71,49 @@ export default function ReturnsPage() {
           </div>
         </section>
 
-        {/* Section 2: 7-Day DOA Guarantee */}
+        {/* Section 2: Manufacturer Defect Only (No General Refunds) */}
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">2. 7-Day Defective on Arrival (DOA) Return Guarantee</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">2. No Refunds — Manufacturer Defect Replacement Only</h2>
           <p className="text-[var(--muted)]">
-            If an electronic component, sensor module, development board, or tool arrives physically damaged in transit or fails initial power-on electrical verification, Partsly provides an instant replacement or 100% refund within 7 days of verified delivery.
+            Partsly does not offer general refunds or a 7-day return window for change of mind, incorrect part selection, or post-dispatch orders. Only verified <strong className="text-[var(--text)]">manufacturer defects</strong> are eligible for a replacement.
           </p>
         </section>
 
         {/* Section 3: How to Claim */}
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">3. How to File a Replacement or Refund Claim</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">3. How to File a Manufacturer Defect Claim</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
               <span className="font-bold text-[var(--accent)] block">Step 1: Contact Support</span>
               <p className="text-[var(--muted)]">
-                Send your Order ID and photo/video of the issue to <span className="font-bold text-[var(--text)]">karthik@partsly.in</span> or through our <Link href="/contact" className="underline font-bold text-[var(--accent)]">Support Desk</Link>.
+                Send your Order ID and unboxing/defect photo or video to <span className="font-bold text-[var(--text)]">karthik@partsly.in</span> or through our <Link href="/contact" className="underline font-bold text-[var(--accent)]">Support Desk</Link>.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
               <span className="font-bold text-[var(--accent)] block">Step 2: Technical Review</span>
               <p className="text-[var(--muted)]">
-                Our Hyderabad hardware test engineers review the submission to determine whether it is a driver, wiring configuration, or defective hardware issue.
+                Our Hyderabad hardware test engineers review the submission to verify whether it is a genuine manufacturer defect rather than wiring, voltage, or usage damage.
               </p>
             </div>
             <div className="rounded-xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-1">
-              <span className="font-bold text-[var(--accent)] block">Step 3: Dispatch or Refund</span>
+              <span className="font-bold text-[var(--accent)] block">Step 3: Replacement Dispatch</span>
               <p className="text-[var(--muted)]">
-                A brand-new replacement unit is immediately express dispatched, or a full refund is credited back to your original payment method.
+                Once a manufacturer defect is verified, a replacement unit is dispatched to you.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Section 4: Refund Turnaround Time (TAT) */}
+        {/* Section 4: Pre-Dispatch Cancellation Settlement */}
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">4. Refund Process &amp; Settlement Timelines</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">4. Pre-Dispatch Cancellation Settlement</h2>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-4 space-y-2">
             <p className="text-[var(--muted)]">
-              All refunds are initiated directly through our secure payment gateway (Razorpay) to the original payment source:
+              For eligible pre-dispatch cancellations (before the order status transitions to &quot;Dispatched&quot;), reversals are initiated through Razorpay to the original payment source:
             </p>
             <ul className="list-disc pl-5 space-y-1 text-[var(--muted)]">
-              <li><strong className="text-[var(--text)]">UPI Transactions:</strong> Refund credited directly to the payer&apos;s linked UPI bank account within 24 to 48 hours.</li>
-              <li><strong className="text-[var(--text)]">Debit &amp; Credit Cards:</strong> Settled to the cardholder account within 3 to 5 banking business days (subject to issuing bank processing).</li>
+              <li><strong className="text-[var(--text)]">UPI Transactions:</strong> Credited to the payer&apos;s linked UPI bank account within 24 to 48 hours.</li>
+              <li><strong className="text-[var(--text)]">Debit &amp; Credit Cards:</strong> Settled within 3 to 5 banking business days (subject to issuing bank processing).</li>
               <li><strong className="text-[var(--text)]">NetBanking:</strong> Reversal processed within 2 to 4 business days.</li>
             </ul>
           </div>
@@ -129,11 +129,11 @@ export default function ReturnsPage() {
 
         {/* Section 6: Exclusions */}
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">6. Non-Refundable Scenarios</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">6. Non-Eligible Scenarios</h2>
           <ul className="list-disc pl-5 space-y-1 text-[var(--muted)]">
             <li>Damage caused by applying incorrect voltages exceeding component ratings (e.g., 5V logic applied directly to a 3.3V GPIO).</li>
             <li>Physical soldering burns, burnt traces caused by external short circuits, or altered firmware flashing.</li>
-            <li>Claims submitted after the 7-day post-delivery inspection window.</li>
+            <li>Change of mind, incorrect part ordered by the customer, or issues not caused by a manufacturer defect.</li>
           </ul>
         </section>
 
