@@ -454,8 +454,8 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-sans font-bold text-emerald-800 truncate">
-                      Active
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#525252] truncate">
+                      Gerber DRC
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
                       <span>Fabricate</span>
@@ -487,8 +487,8 @@ export default function HomePage() {
                   className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="px-2 py-0.5 rounded-[16px] bg-emerald-50 border border-emerald-200 text-[9px] sm:text-[10px] font-sans font-bold text-emerald-800 truncate">
-                      Active
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#525252] truncate">
+                      Gerber DRC
                     </span>
                     <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
                       <span>Order</span>
