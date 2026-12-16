@@ -665,8 +665,8 @@ export default function AdminPage() {
                       }}
                       className="rounded-2xl border border-[#171717]/8 bg-[#F8F9FA] hover:border-[#FF6A00]/40 p-4 text-left transition-all cursor-pointer"
                     >
-                      <div className="text-[10px] font-heading font-bold uppercase tracking-wider text-[#737373]">{st}</div>
-                      <div className="mt-1 text-xl font-heading font-extrabold text-[#171717]">{count}</div>
+                      <span className="block text-[10px] font-heading font-bold uppercase tracking-wider text-[#737373]">{st}</span>
+                      <span className="block mt-1 text-xl font-heading font-extrabold text-[#171717]">{count}</span>
                     </button>
                   );
                 })}

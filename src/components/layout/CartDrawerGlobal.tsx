@@ -200,8 +200,12 @@ export const CartDrawerGlobal: React.FC = () => {
                     <div className="flex items-start gap-3">
                       <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl bg-gradient-to-b from-[#FAF8F5] to-[#F5EFE8] p-1.5 flex-shrink-0 flex items-center justify-center overflow-hidden border border-[#171717]/6">
                         <img
-                          src={item.image}
-                          alt={displayName}
+                          src={item.image || "/products/esp32-wroom.jpg"}
+                          alt={displayName || "Cart component"}
+                          width={64}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-xs"
                         />
                       </div>

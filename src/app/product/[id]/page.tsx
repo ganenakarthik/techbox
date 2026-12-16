@@ -90,5 +90,35 @@ export default async function ProductDetailPage({
     notFound();
   }
 
-  return <ProductDetailView product={product} />;
+  // Compute related products on the server so the 7.8MB catalog stays out of client JS
+  const relatedProducts = [];
+  const seen = new Set<string>([product.id]);
+
+  if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
+    for (const compId of product.compatibleWith) {
+      const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
+      if (item && !seen.has(item.id)) {
+        seen.add(item.id);
+        relatedProducts.push(item);
+      }
+    }
+  }
+
+  for (const item of COMPONENTS_CATALOG) {
+    if (relatedProducts.length >= 4) break;
+    if (item.category === product.category && !seen.has(item.id)) {
+      seen.add(item.id);
+      relatedProducts.push(item);
+    }
+  }
+
+  for (const item of COMPONENTS_CATALOG) {
+    if (relatedProducts.length >= 4) break;
+    if (!seen.has(item.id)) {
+      seen.add(item.id);
+      relatedProducts.push(item);
+    }
+  }
+
+  return <ProductDetailView product={product} relatedProducts={relatedProducts.slice(0, 4)} />;
 }

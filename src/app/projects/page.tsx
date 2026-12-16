@@ -449,7 +449,7 @@ export default function ProjectsPage() {
                         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-white/5 border border-white/10 hover:border-[#ff6a00]/40 transition-colors">
                           <div className="flex items-center gap-3 w-full sm:w-auto">
                             <div className="w-14 h-14 rounded-lg bg-black/40 flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden border border-white/10">
-                              <img src={msg.bomKit.image} alt={msg.bomKit.title} className="w-full h-full object-contain" />
+                              <img src={msg.bomKit.image} alt={msg.bomKit.title || "Hardware project kit"} width={56} height={56} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
@@ -502,7 +502,7 @@ export default function ProjectsPage() {
                                 className="flex items-center justify-between p-2.5 rounded-lg bg-black/30 border border-white/5 text-xs"
                               >
                                 <div className="flex items-center gap-2 overflow-hidden">
-                                  <img src={prod.image} alt={prod.name} className="w-8 h-8 object-contain rounded bg-white/5 p-1" />
+                                  <img src={prod.image} alt={prod.name || "Matching catalog component"} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain rounded bg-white/5 p-1" />
                                   <div className="truncate">
                                     <div className="text-white font-medium truncate">{prod.name}</div>
                                     <div className="text-[#ff6a00] font-mono font-bold">₹{prod.price}</div>
@@ -663,7 +663,7 @@ export default function ProjectsPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex gap-3">
                       <div className="w-16 h-16 rounded-xl bg-[#f1f3ff] flex items-center justify-center p-1.5 flex-shrink-0 overflow-hidden">
-                        <img src={recipe.image} alt={recipe.title} className="w-full h-full object-contain" />
+                        <img src={recipe.image} alt={recipe.title || "Hardware recipe"} width={64} height={64} loading="lazy" decoding="async" className="w-full h-full object-contain" />
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">

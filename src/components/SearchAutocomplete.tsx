@@ -1,12 +1,11 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, X, Check, ShoppingCart, ArrowRight, Sparkles, Cpu, Clock, History, Mic } from "lucide-react";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
-import { searchComponents } from "@/lib/search";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
@@ -98,10 +97,54 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     } catch (_) {}
   };
 
-  // Run multi-token relevance search
-  const { results, totalMatches } = useMemo(() => {
-    if (!query.trim()) return { results: [], totalMatches: 0 };
-    return searchComponents(COMPONENTS_CATALOG, query, selectedCategory, 6);
+  const [results, setResults] = useState<ComponentItem[]>([]);
+  const [totalMatches, setTotalMatches] = useState(0);
+  const [isSearching, setIsSearching] = useState(false);
+
+  // Query server-side catalog API so the 7.8MB catalog is not shipped in client JS
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      setResults([]);
+      setTotalMatches(0);
+      setIsSearching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setIsSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const params = new URLSearchParams({
+          query: trimmed,
+          limit: "6",
+        });
+        if (selectedCategory && selectedCategory !== "all") {
+          params.set("category", selectedCategory);
+        }
+        const res = await fetch(`/api/products?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!res.ok) throw new Error("Search request failed");
+        const data = await res.json();
+        setResults(Array.isArray(data.products) ? data.products : []);
+        setTotalMatches(typeof data.totalCount === "number" ? data.totalCount : 0);
+      } catch (err: any) {
+        if (err?.name !== "AbortError") {
+          setResults([]);
+          setTotalMatches(0);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsSearching(false);
+        }
+      }
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [query, selectedCategory]);
 
   // Click outside listener
@@ -329,7 +372,11 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
           {/* Results list or empty/trending states */}
           <div ref={listRef} className="overflow-y-auto divide-y divide-[#171717]/6 flex-1 bg-white">
             {hasQuery ? (
-              results.length > 0 ? (
+              isSearching && results.length === 0 ? (
+                <div className="p-6 text-center bg-white text-xs text-[#64748B] font-medium">
+                  Searching verified catalog...
+                </div>
+              ) : results.length > 0 ? (
                 <>
                   {/* Results Count Header */}
                   <div className="px-4 py-2.5 bg-[#F8F9FA] text-[11px] font-bold uppercase tracking-wider text-[#64748B] flex items-center justify-between border-b border-[#171717]/6">
@@ -577,10 +624,10 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
                         }}
                         className="p-2.5 rounded-xl bg-[#F8F9FA] hover:bg-[#FFF0E4] border border-[#171717]/8 hover:border-[#FF6A00]/30 text-left transition-all cursor-pointer group"
                       >
-                        <div className="text-xs font-bold text-[#171717] group-hover:text-[#FF6A00]">
+                        <span className="block text-xs font-bold text-[#171717] group-hover:text-[#FF6A00]">
                           {cat.label}
-                        </div>
-                        <div className="text-[10px] text-[#64748B]">Explore parts →</div>
+                        </span>
+                        <span className="block text-[10px] text-[#64748B]">Explore parts →</span>
                       </button>
                     ))}
                   </div>

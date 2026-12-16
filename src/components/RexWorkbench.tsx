@@ -232,7 +232,7 @@ export const RexWorkbench: React.FC = () => {
         name: item.name,
         price: item.price,
         specs: "Hardware Grade Kit Component",
-        image: "/products/esp32-wroom-32.jpg",
+        image: "/products/esp32-wroom.jpg",
         quantity: item.qty || 1,
       });
     });
@@ -489,7 +489,7 @@ export const RexWorkbench: React.FC = () => {
                                 name: p.name,
                                 price: p.price,
                                 specs: "Genuine Hardware Component",
-                                image: p.image || "/products/esp32-wroom-32.jpg",
+                                image: p.image || "/products/esp32-wroom.jpg",
                                 quantity: 1,
                               });
                               setRexMood("happy");

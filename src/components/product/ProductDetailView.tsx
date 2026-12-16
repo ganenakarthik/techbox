@@ -19,14 +19,20 @@ import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { CopyChip } from "@/components/ui/CopyChip";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import {
   parseProductOverview,
   extractProductTechnicalSpecs,
 } from "@/lib/productPresentation";
 
-export function ProductDetailView({ product }: { product: ComponentItem }) {
+export function ProductDetailView({
+  product,
+  relatedProducts = [],
+}: {
+  product: ComponentItem;
+  relatedProducts?: ComponentItem[];
+}) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
   const [activeTab, setActiveTab] = useState<
@@ -180,43 +186,6 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
-
-  // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
-  const relatedProducts = useMemo(() => {
-    const list: ComponentItem[] = [];
-    const seen = new Set<string>([product.id]);
-
-    // 1. Explicit compatible accessories
-    if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
-      for (const compId of product.compatibleWith) {
-        const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
-        if (item && !seen.has(item.id)) {
-          seen.add(item.id);
-          list.push(item);
-        }
-      }
-    }
-
-    // 2. Same category items
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (item.category === product.category && !seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    // 3. Fallback popular essentials
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    return list.slice(0, 4);
-  }, [product]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
@@ -655,17 +624,17 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
               </h3>
               <div className="flex flex-wrap items-center gap-3">
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={thumbnails[0]} alt={product.name} className="w-8 h-8 object-contain" />
+                  <img src={thumbnails[0]} alt={product.name || "Selected component"} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{product.name} (₹{product.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#171717]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion1.image} alt={companion1.name} className="w-8 h-8 object-contain" />
+                  <img src={companion1.image} alt={companion1.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{companion1.name} (₹{companion1.price})</span>
                 </div>
                 <span className="text-lg font-bold text-[#171717]">+</span>
                 <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion2.image} alt={companion2.name} className="w-8 h-8 object-contain" />
+                  <img src={companion2.image} alt={companion2.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
                   <span className="text-xs font-bold text-[#171717]">{companion2.name} (₹{companion2.price})</span>
                 </div>
               </div>

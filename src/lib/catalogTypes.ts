@@ -1,3 +1,5 @@
+export const CATALOG_TOTAL_COUNT = 4457;
+
 export interface VolumeTier {
   minQty: number;
   maxQty: number | null;

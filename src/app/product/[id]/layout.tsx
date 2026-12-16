@@ -1,41 +1,4 @@
-import type { Metadata } from "next";
 import { getProductById } from "@/data/componentsCatalog";
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}): Promise<Metadata> {
-  const resolved = await params;
-  const product = getProductById(resolved.id);
-
-  if (!product) {
-    return {
-      title: "Component Not Found | Partsly",
-      description: "The requested hardware component could not be found in the Partsly catalog.",
-    };
-  }
-
-  return {
-    title: `${product.name} | Buy Online | Partsly`,
-    description: `Buy genuine ${product.name} (${product.sku}) by ${product.manufacturer}. ${product.specs}. In-stock in Hyderabad with express courier dispatch across India.`,
-    alternates: {
-      canonical: `https://partsly.in/product/${product.id}`,
-    },
-    openGraph: {
-      title: `${product.name} | Partsly Hardware`,
-      description: `100% genuine ${product.name}. ₹${product.price} - Express courier dispatch across India.`,
-      url: `https://partsly.in/product/${product.id}`,
-      images: [{ url: product.image.startsWith("http") ? product.image : `https://partsly.in${product.image}` }],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${product.name} | Partsly`,
-      description: `Buy genuine ${product.name} - ₹${product.price} with tracked express dispatch.`,
-      images: [product.image.startsWith("http") ? product.image : `https://partsly.in${product.image}`],
-    },
-  };
-}
 
 export default async function ProductLayout({
   children,

@@ -395,9 +395,9 @@ function CatalogContent() {
 
               {/* Department / Category Tree with Glow */}
               <div className="space-y-2.5">
-                <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                   Department
-                </h4>
+                </h2>
                 <div className="space-y-1 text-xs font-heading">
                   {CATEGORIES_LIST.map((cat) => {
                     const isSelected = selectedCategory.toLowerCase().trim() === cat.toLowerCase().trim();
@@ -424,9 +424,9 @@ function CatalogContent() {
               {/* Price Filter Slider & Quick Brackets */}
               <div className="space-y-3 pt-4 border-t border-[#171717]/8">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                     Price Ceiling
-                  </h4>
+                  </h2>
                   <span className="text-xs font-mono font-bold text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-0.5 rounded-lg border border-[#FF6A00]/20">
                     Up to ₹{maxPrice.toLocaleString("en-IN")}
                   </span>
@@ -493,9 +493,9 @@ function CatalogContent() {
 
               {/* Customer Rating Filter */}
               <div className="space-y-2 pt-4 border-t border-[#171717]/8">
-                <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                   Minimum Rating
-                </h4>
+                </h2>
                 <div className="space-y-1.5 text-xs font-heading">
                   {[4, 3].map((stars) => (
                     <button
@@ -507,12 +507,12 @@ function CatalogContent() {
                           : "hover:bg-[#FAF8F5] text-[#525252]"
                       }`}
                     >
-                      <div className="flex items-center gap-1.5">
+                      <span className="flex items-center gap-1.5">
                         <span className="text-amber-500 font-bold">
                           {"★".repeat(stars)}{"☆".repeat(5 - stars)}
                         </span>
                         <span className="text-xs">&amp; Up</span>
-                      </div>
+                      </span>
                       {minRating === stars && (
                         <Check className="w-3.5 h-3.5 font-bold text-[#FF6A00]" />
                       )}
@@ -524,9 +524,9 @@ function CatalogContent() {
               {/* Brand Custom Checkboxes */}
               <div className="space-y-2 pt-4 border-t border-[#171717]/8">
                 <div className="flex items-center justify-between">
-                  <h4 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
                     Manufacturer / Brand
-                  </h4>
+                  </h2>
                   {selectedBrands.length > 0 && (
                     <button
                       onClick={() => setSelectedBrands([])}
@@ -577,7 +577,14 @@ function CatalogContent() {
           {/* ========================================================================= */}
           {/* MAIN RESULTS AREA (ELEVATED PRODUCT GRID & TOOLBAR)                       */}
           {/* ========================================================================= */}
-          <main className="lg:col-span-9 w-full">
+          <section className="lg:col-span-9 w-full" aria-label="Catalog results">
+            <h1 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight mb-3">
+              {isWishlistOnly
+                ? "My Saved Wishlist"
+                : selectedCategory === "All Categories"
+                ? "Electronic Components & Hardware Catalog"
+                : selectedCategory}
+            </h1>
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-[#171717]/8">
               <div className="flex items-center gap-3">
@@ -799,9 +806,9 @@ function CatalogContent() {
                 <div className="w-16 h-16 rounded-2xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center mx-auto shadow-xs">
                   <PackageOpen className="w-8 h-8" />
                 </div>
-                <h3 className="font-heading text-lg font-extrabold text-[#171717]">
+                <h2 className="font-heading text-lg font-extrabold text-[#171717]">
                   No components match your active filters
-                </h3>
+                </h2>
                 <p className="text-xs text-[#525252] max-w-sm mx-auto font-sans leading-relaxed">
                   Try clearing your brand selections, expanding the price slider, or jumping directly to our most popular hardware departments below:
                 </p>
@@ -930,9 +937,9 @@ function CatalogContent() {
 
                         {/* Clear Product Name with Decoded Entities & Uniform Height */}
                         <Link href={`/product/${item.id}`} className="mt-0.5 sm:mt-1 block">
-                          <h3 className="font-heading font-extrabold text-[12px] sm:text-[14px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 h-[2.1rem] sm:h-[2.4rem]">
+                          <h2 className="font-heading font-extrabold text-[12px] sm:text-[14px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 h-[2.1rem] sm:h-[2.4rem]">
                             {decodeHtmlEntities(item.name)}
-                          </h3>
+                          </h2>
                         </Link>
 
                         {/* Specifications with Strict 1-Line Limit */}
@@ -1057,9 +1064,9 @@ function CatalogContent() {
                             )}
                           </div>
                           <Link href={`/product/${item.id}`}>
-                            <h3 className="font-heading text-base font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                            <h2 className="font-heading text-base font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                               {decodeHtmlEntities(item.name)}
-                            </h3>
+                            </h2>
                           </Link>
                           <p className="text-xs text-[#737373] font-sans line-clamp-1">{decodeHtmlEntities(item.specs || item.description)}</p>
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-heading font-extrabold text-emerald-800 border border-emerald-500/20">
@@ -1129,7 +1136,7 @@ function CatalogContent() {
                 </button>
               </div>
             )}
-          </main>
+          </section>
         </div>
       </div>
 

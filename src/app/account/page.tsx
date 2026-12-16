@@ -485,14 +485,14 @@ export default function AccountPage() {
                               : "border-[#171717]/10 hover:border-[#FF6A00]/40 bg-white/70 hover:bg-white"
                           }`}
                         >
-                          <div className="relative mb-2">
+                          <span className="relative mb-2 inline-block">
                             <UserAvatar src={av.src} name={av.name} size="md" ring={isSelected} />
                             {isSelected && (
-                              <div className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs">
+                              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              </div>
+                              </span>
                             )}
-                          </div>
+                          </span>
                           <span className="text-[11px] font-heading font-black text-[#171717] line-clamp-1">
                             {av.name}
                           </span>

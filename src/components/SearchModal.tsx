@@ -436,9 +436,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         onClick={() => handleCategoryClick(cat.category)}
                         className="group flex items-center gap-2.5 p-3 rounded-2xl bg-[#FFFBF8] hover:bg-white border border-[#FF6A00]/15 hover:border-[#FF6A00]/40 transition-all hover:shadow-[0_4px_16px_rgba(255,106,0,0.12)] text-left cursor-pointer active:scale-[0.98]"
                       >
-                        <div className="w-8.5 h-8.5 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs shrink-0">
+                        <span className="w-8.5 h-8.5 rounded-xl bg-[#FFF0E4] text-[#FF6A00] group-hover:bg-[#FF6A00] group-hover:text-white flex items-center justify-center transition-all shadow-2xs shrink-0">
                           <IconComp className="w-4 h-4" />
-                        </div>
+                        </span>
                         <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                           {cat.label}
                         </span>
@@ -496,8 +496,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                         {/* Product Image Inset Stage */}
                         <div className="w-12 h-12 sm:w-14 sm:h-14 min-w-[48px] min-h-[48px] max-w-[48px] max-h-[48px] sm:min-w-[56px] sm:min-h-[56px] rounded-xl bg-white border border-[#171717]/10 p-1 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform overflow-hidden">
                           <img
-                            src={item.image}
-                            alt={item.name}
+                            src={item.image || "/products/esp32-wroom.jpg"}
+                            alt={item.name || "Electronic component"}
+                            width={56}
+                            height={56}
+                            decoding="async"
                             className="w-full h-full object-contain"
                             loading="lazy"
                           />

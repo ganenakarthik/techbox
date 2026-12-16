@@ -133,10 +133,10 @@ const businessProfileJsonLd = {
       ],
       "areaServed": {
         "@type": "Country",
-        "name": "Hyderabad"
+        "name": "India"
       },
       "sameAs": [
-        "https://www.linkedin.com/company/partsly",
+        "https://www.linkedin.com/company/partsly-in",
         "https://twitter.com/partsly_in"
       ]
     },

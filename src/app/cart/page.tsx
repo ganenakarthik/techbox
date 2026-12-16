@@ -911,8 +911,12 @@ export default function CartPage() {
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-14 h-14 rounded-xl bg-white p-1 flex items-center justify-center border border-[#171717]/6 flex-shrink-0 shadow-2xs overflow-hidden">
                         <img
-                          src={item.image}
-                          alt={item.name}
+                          src={item.image || "/products/esp32-wroom.jpg"}
+                          alt={decodeHtmlEntities(item.name) || "Electronic component"}
+                          width={56}
+                          height={56}
+                          loading="lazy"
+                          decoding="async"
                           className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform"
                         />
                       </div>
