@@ -449,7 +449,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <span className="text-xs font-heading font-bold">Browse All 4,457 Components</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-black border border-white/25">
-                      {COMPONENTS_CATALOG.length} Parts
+                      4,457 Parts
                     </span>
                   </Link>
 
