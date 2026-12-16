@@ -309,7 +309,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
         {/* ----------------------------------------------------------------- */}
         {/* DRAWER BODY: INDEPENDENTLY SCROLLABLE, ZERO OVERLAP              */}
         {/* ----------------------------------------------------------------- */}
-        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-8 space-y-5">
+        <div className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar px-4 pt-4 pb-16 space-y-5">
           {/* LEVEL 1: MAIN NAVIGATION & DEPARTMENTS */}
           {activeDepartment === null && (
             <div className="space-y-5 animate-in fade-in duration-200">
@@ -446,7 +446,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   >
                     <div className="flex items-center gap-3">
                       <Cpu className={`w-4.5 h-4.5 ${isRouteActive("/catalog") && !pathname.includes("wishlist=true") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
-                      <span className="text-xs font-heading font-bold">Browse All 4,460+ Components</span>
+                      <span className="text-xs font-heading font-bold">Browse All 4,457 Components</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-black border border-white/25">
                       {COMPONENTS_CATALOG.length} Parts
@@ -559,7 +559,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
                     <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-white/30">
-                      4,460+ SKUs
+                      4,457 SKUs
                     </span>
                     <ChevronRight className="w-4 h-4 text-[#525252] group-hover:translate-x-0.5 transition-transform" />
                   </div>
