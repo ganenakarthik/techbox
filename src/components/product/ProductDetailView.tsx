@@ -9,13 +9,15 @@ import {
   ShoppingCart,
   ShieldCheck,
   FileText,
-  Download,
   Star,
+  Cpu,
+  SlidersHorizontal,
 } from "lucide-react";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
+import { CopyChip } from "@/components/ui/CopyChip";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
@@ -23,39 +25,33 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
   const [activeTab, setActiveTab] = useState<"overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews">("overview");
-  const [selectedThumb, setSelectedThumb] = useState(0);
   const [qty, setQty] = useState(1);
   const [showToast, setShowToast] = useState(false);
   const [bundleAdded, setBundleAdded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const mainBuySectionRef = useRef<HTMLDivElement>(null);
+  const tabsSectionRef = useRef<HTMLDivElement>(null);
 
-  // Variant Selection State (Package Footprint & PCB Substrate Color)
-  const isSensorCategory = product?.category === "Sensors";
-  const [selectedPackage, setSelectedPackage] = useState<string>(isSensorCategory ? "dip-pin" : "dip-30");
-  const [selectedColor, setSelectedColor] = useState<string>("Black PCB");
+  const isInStock =
+    (product.inStockCount ?? 1) > 0 &&
+    !product.stock?.toLowerCase().includes("out of stock");
+  const isLowStock =
+    isInStock &&
+    product.inStockCount !== undefined &&
+    product.inStockCount > 0 &&
+    product.inStockCount <= 10;
+  const maxQty = Math.min(99, product.inStockCount || 99);
 
-  const packageOptions = useMemo(() => {
-    if (isSensorCategory) {
-      return [
-        { id: "dip-pin", label: "Pre-Soldered Pins (DIP)", outOfStock: false, delta: 0 },
-        { id: "loose-header", label: "Loose Straight Headers", outOfStock: false, delta: -10 },
-        { id: "smd-bare", label: "SMD Bare Module", outOfStock: true, delta: -25 },
-      ];
-    }
-    return [
-      { id: "dip-30", label: "DIP-30 (Breadboard Friendly)", outOfStock: false, delta: 0 },
-      { id: "smd-32", label: "SMD-32 (High Density)", outOfStock: false, delta: 20 },
-      { id: "module-only", label: "Module Only (Bare IC)", outOfStock: true, delta: -30 },
-    ];
-  }, [isSensorCategory]);
+  const currentUnitPrice = product?.price || 0;
+  const currentMrp = product?.originalPrice || Math.round(currentUnitPrice * 1.3);
 
-  const activePackage = packageOptions.find((p) => p.id === selectedPackage) || packageOptions[0];
-  const currentUnitPrice = (product?.price || 0) + (activePackage?.delta || 0);
-  const currentMrp = product?.originalPrice
-    ? product.originalPrice + (activePackage?.delta || 0)
-    : Math.round(currentUnitPrice * 1.3);
+  const jumpToTab = (
+    tab: "overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews"
+  ) => {
+    setActiveTab(tab);
+    tabsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   // Monitor when main purchase section scrolls out of view
   useEffect(() => {
@@ -76,11 +72,12 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
   const thumbnails = [product.image || "/products/esp32-clean.png?v=2"];
 
   const handleAddToCart = () => {
+    if (!isInStock) return;
     addToCart({
       id: product.id,
-      name: `${product.name} (${activePackage.label.split(" ")[0]}, ${selectedColor})`,
+      name: product.name,
       price: currentUnitPrice,
-      specs: `${activePackage.label} · ${selectedColor} · ${product.specs || ""}`,
+      specs: product.specs || product.category,
       image: product.image,
       quantity: qty,
     }, false);
@@ -203,7 +200,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
           name: product.name,
           price: currentUnitPrice * qty,
           image: product.image,
-          specs: activePackage.label,
+          specs: product.specs || product.category,
         }}
         onClose={() => setShowToast(false)}
         onOpenCart={() => setIsCartOpen(true)}
@@ -297,83 +294,88 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                 )}
               </div>
 
-              {/* Small Green Pill under price */}
+              {/* Stock Status Pill */}
               <div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span>In Stock &bull; Express Shipping</span>
+                {!isInStock ? (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-50 border border-red-200 text-xs font-medium text-red-800">
+                    <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
+                    <span>Out of Stock</span>
+                  </div>
+                ) : isLowStock ? (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
+                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
+                    <span>Only {product.inStockCount} left &bull; Express Shipping</span>
+                  </div>
+                ) : (
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                    <span>In Stock &bull; Express Shipping</span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* 3. Part Identification & Functional Technical Actions */}
+            <div className="space-y-3 pt-2">
+              <div className="rounded-[16px] bg-[#FAF8F5] border border-neutral-200/80 p-3.5 space-y-2 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-neutral-500 font-medium">Manufacturer</span>
+                  <span className="font-semibold text-[#171717] text-right">{product.manufacturer || "Partsly Verified"}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-neutral-500 font-medium">Component Type</span>
+                  <span className="font-semibold text-[#171717] text-right">
+                    {product.techSpecs?.Category || product.specs || product.category}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-neutral-500 font-medium">Part SKU</span>
+                  <CopyChip
+                    textToCopy={product.sku || product.id.toUpperCase()}
+                    title="Copy component SKU"
+                    className="bg-white border border-neutral-200 hover:border-[#FF6B35]/60 text-[#171717]"
+                  />
                 </div>
               </div>
-            </div>
 
-            {/* 3. Variant Selectors: Package Type Chips */}
-            <div className="space-y-2 pt-2">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-sans font-bold text-[#171717]">Package Footprint:</span>
-                <span className="text-neutral-500 text-[11px] font-mono">{activePackage.label}</span>
-              </div>
               <div className="flex flex-wrap gap-2">
-                {packageOptions.map((pkg) => {
-                  const isSelected = selectedPackage === pkg.id;
-                  const isOOS = pkg.outOfStock;
-                  return (
-                    <button
-                      key={pkg.id}
-                      type="button"
-                      disabled={isOOS}
-                      onClick={() => !isOOS && setSelectedPackage(pkg.id)}
-                      className={`px-3.5 py-2 rounded-[16px] text-xs font-sans font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
-                        isSelected
-                          ? "bg-[#FF6B35] text-white shadow-xs"
-                          : isOOS
-                          ? "bg-neutral-100 text-neutral-400 border border-neutral-200 line-through cursor-not-allowed opacity-60"
-                          : "bg-white text-neutral-800 border border-neutral-200 hover:border-[#FF6B35]/60 hover:bg-[#FFF9F5]"
-                      }`}
-                    >
-                      <span>{pkg.label}</span>
-                      {isSelected && <span className="text-[10px] opacity-90">[Selected]</span>}
-                      {isOOS && <span className="text-[9.5px] font-normal no-underline">(OOS)</span>}
-                    </button>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => jumpToTab("specs")}
+                  className="px-3.5 py-2 rounded-[16px] text-xs font-sans font-semibold bg-white text-neutral-800 border border-neutral-200 hover:border-[#FF6B35]/60 hover:bg-[#FFF9F5] hover:text-[#FF6B35] transition-all cursor-pointer flex items-center gap-1.5"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#FF6B35]" />
+                  <span>View Full Specs</span>
+                </button>
+                <Link
+                  href={`/datasheets/${product.id}`}
+                  className="px-3.5 py-2 rounded-[16px] text-xs font-sans font-semibold bg-white text-neutral-800 border border-neutral-200 hover:border-[#FF6B35]/60 hover:bg-[#FFF9F5] hover:text-[#FF6B35] transition-all flex items-center gap-1.5"
+                >
+                  <FileText className="w-3.5 h-3.5 text-[#FF6B35]" />
+                  <span>Technical Datasheet</span>
+                </Link>
+                {hasPinout && (
+                  <button
+                    type="button"
+                    onClick={() => jumpToTab("pinout")}
+                    className="px-3.5 py-2 rounded-[16px] text-xs font-sans font-semibold bg-white text-neutral-800 border border-neutral-200 hover:border-[#FF6B35]/60 hover:bg-[#FFF9F5] hover:text-[#FF6B35] transition-all cursor-pointer flex items-center gap-1.5"
+                  >
+                    <Cpu className="w-3.5 h-3.5 text-[#FF6B35]" />
+                    <span>View Pinout</span>
+                  </button>
+                )}
               </div>
             </div>
 
-            {/* 4. Variant Selectors: PCB Substrate / Color */}
-            <div className="space-y-2 pt-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-sans font-bold text-[#171717]">PCB Substrate / Color:</span>
-                <span className="text-neutral-500 text-[11px] font-mono">{selectedColor}</span>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["Black PCB", "Blue PCB"].map((color) => {
-                  const isSelected = selectedColor === color;
-                  return (
-                    <button
-                      key={color}
-                      type="button"
-                      onClick={() => setSelectedColor(color)}
-                      className={`px-3.5 py-1.5 rounded-[16px] text-xs font-sans font-semibold transition-all cursor-pointer ${
-                        isSelected
-                          ? "bg-[#171717] text-white shadow-xs"
-                          : "bg-white text-neutral-800 border border-neutral-200 hover:border-neutral-400"
-                      }`}
-                    >
-                      {color}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 5. Quantity Stepper */}
+            {/* 4. Quantity Stepper */}
             <div className="flex items-center gap-4 pt-2">
               <span className="text-xs font-sans font-bold text-[#171717]">Quantity:</span>
               <div className="flex items-center bg-[#F8F9FA] rounded-[16px] border border-neutral-200 p-1">
                 <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 font-bold active:scale-95 transition-transform"
+                  disabled={!isInStock || qty <= 1}
+                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 disabled:opacity-40 font-bold active:scale-95 transition-transform"
                   aria-label="Decrease quantity"
                 >
                   -
@@ -381,19 +383,21 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
                 <input
                   type="number"
                   min="1"
-                  max="999"
+                  max={maxQty}
+                  disabled={!isInStock}
                   value={qty}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val >= 1) setQty(val);
+                    if (!isNaN(val) && val >= 1) setQty(Math.min(maxQty, val));
                   }}
-                  className="w-12 text-center font-sans font-bold text-xs font-mono bg-transparent focus:outline-none"
+                  className="w-12 text-center font-sans font-bold text-xs font-mono bg-transparent focus:outline-none disabled:opacity-50"
                   aria-label="Quantity amount"
                 />
                 <button
                   type="button"
-                  onClick={() => setQty(qty + 1)}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 font-bold active:scale-95 transition-transform"
+                  onClick={() => setQty(Math.min(maxQty, qty + 1))}
+                  disabled={!isInStock || qty >= maxQty}
+                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 disabled:opacity-40 font-bold active:scale-95 transition-transform"
                   aria-label="Increase quantity"
                 >
                   +
@@ -404,21 +408,29 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
               </span>
             </div>
 
-            {/* 6. Single Primary Action: One Add to Cart Button (No Competing 3-Button Row) */}
+            {/* 5. Single Primary Action: One Add to Cart Button (No Competing 3-Button Row) */}
             <div ref={mainBuySectionRef} className="space-y-2 pt-2">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className={`w-full py-3.5 px-6 rounded-[16px] font-sans text-sm font-bold shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${
+                disabled={!isInStock}
+                className={`w-full py-3.5 px-6 rounded-[16px] font-sans text-sm font-bold transition-all flex items-center justify-center gap-2 ${
                   isAdded
-                    ? "bg-emerald-600 text-white"
-                    : "bg-[#FF6B35] hover:bg-[#E55A27] text-white"
+                    ? "bg-emerald-600 text-white shadow-[0_4px_16px_rgba(16,185,129,0.3)] cursor-pointer"
+                    : isInStock
+                    ? "bg-[#FF6B35] hover:bg-[#E55A27] text-white shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] cursor-pointer"
+                    : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
                 }`}
               >
                 {isAdded ? (
                   <>
                     <Check className="w-5 h-5 stroke-[2.5]" />
                     <span>Added to Cart!</span>
+                  </>
+                ) : !isInStock ? (
+                  <>
+                    <ShoppingCart className="w-5 h-5" />
+                    <span>Out of Stock</span>
                   </>
                 ) : (
                   <>
@@ -481,7 +493,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
         </div>
 
         {/* Developer Tabs: Overview, Specifications, Pinout, Datasheet, Reviews */}
-        <div className="mt-14">
+        <div ref={tabsSectionRef} className="mt-14 scroll-mt-24">
           <div className="flex items-center gap-6 border-b border-[#e7e9ed] text-xs font-['Space_Grotesk'] font-bold overflow-x-auto scrollbar-none">
             {availableTabs.map((tab) => (
               <button
@@ -739,11 +751,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
         </div>
       </div>
       <ProductStickyBuyBar
-        product={{
-          ...product,
-          price: currentUnitPrice,
-          name: `${product.name} (${activePackage.label.split(" ")[0]})`,
-        }}
+        product={product}
         qty={qty}
         onQtyChange={setQty}
         onAddToCart={handleAddToCart}
