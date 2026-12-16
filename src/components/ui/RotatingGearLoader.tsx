@@ -238,7 +238,7 @@ export const RotatingGearLoader: React.FC<RotatingGearLoaderProps> = ({
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-ping" />
             <span
-              className={`font-['Space_Grotesk'] font-bold tracking-tight text-[#171717] ${dimensions.fontSize}`}
+              className={`font-heading font-bold tracking-tight text-[#171717] ${dimensions.fontSize}`}
             >
               {activeLabel}
             </span>

@@ -70,7 +70,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               <XCircle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-['Space_Grotesk'] text-lg font-bold text-[#111827]">
+              <h3 className="font-heading text-lg font-bold text-[#111827]">
                 Cancel Order {order.id}
               </h3>
               <p className="text-xs text-[#6B7280]">
@@ -88,7 +88,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
         </div>
 
         {/* Warning Callout */}
-        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs font-['Inter'] text-amber-900 space-y-1">
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs font-sans text-amber-900 space-y-1">
           <div className="flex items-center gap-1.5 font-bold">
             <Info className="w-4 h-4 text-amber-700" />
             <span>Cancellation Policy</span>
@@ -108,7 +108,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-xs font-['Space_Grotesk'] font-bold text-[#111827]">
+            <label className="block text-xs font-heading font-bold text-[#111827]">
               Reason for Cancellation
             </label>
             <select
@@ -126,7 +126,7 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
 
           {selectedReason === "Other reason" && (
             <div className="space-y-1.5">
-              <label className="block text-xs font-['Space_Grotesk'] font-bold text-[#111827]">
+              <label className="block text-xs font-heading font-bold text-[#111827]">
                 Additional Details (Optional)
               </label>
               <textarea
@@ -144,14 +144,14 @@ export const CancelOrderModal: React.FC<CancelOrderModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl border border-neutral-300 text-xs font-['Space_Grotesk'] font-bold text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
+              className="px-5 py-2.5 rounded-xl border border-neutral-300 text-xs font-heading font-bold text-neutral-700 hover:bg-neutral-50 transition-colors cursor-pointer"
             >
               Keep Order
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-['Space_Grotesk'] font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+              className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-heading font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? (
                 <>

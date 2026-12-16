@@ -82,7 +82,7 @@ export const InteractivePinoutVisualizer: React.FC<{ boardName?: string }> = ({
             <Cpu className="w-4 h-4" />
           </div>
           <div>
-            <h4 className="font-['Space_Grotesk'] text-xs sm:text-sm font-bold text-white flex items-center gap-2">
+            <h4 className="font-heading text-xs sm:text-sm font-bold text-white flex items-center gap-2">
               <span>{boardName}</span>
               <span className="text-[10px] font-mono font-extrabold px-2 py-0.2 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
                 Verified 3.3V

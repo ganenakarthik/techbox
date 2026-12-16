@@ -84,7 +84,7 @@ export const HardwareLoader: React.FC<HardwareLoaderProps> = ({
           <div className="inline-flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-ping" />
             <span
-              className={`font-['Space_Grotesk'] font-bold tracking-tight text-[#111827] ${dimensions.textSize}`}
+              className={`font-heading font-bold tracking-tight text-[#111827] ${dimensions.textSize}`}
             >
               {label}
             </span>

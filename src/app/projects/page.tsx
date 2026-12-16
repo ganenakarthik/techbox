@@ -216,7 +216,7 @@ export default function ProjectsPage() {
   });
 
   return (
-    <div className="w-full bg-[#f9f9ff] min-h-screen text-[#161c27] pb-24 font-body-md antialiased">
+    <div className="w-full bg-[#f9f9ff] min-h-screen text-[#161c27] pb-24 font-sans antialiased">
       {addedKitToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#161c27] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-white/10 animate-in fade-in slide-in-from-bottom duration-300">
           <CheckCircle className="w-5 h-5 text-[#ff6a00]" />
@@ -233,8 +233,8 @@ export default function ProjectsPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">Hardware Studio</span>
-                <span className="bg-[#ff6a00]/15 text-[#a14000] text-[10px] font-['Space_Grotesk'] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                <span className="font-heading text-xl font-bold text-[#161c27]">Hardware Studio</span>
+                <span className="bg-[#ff6a00]/15 text-[#a14000] text-[10px] font-heading font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
                   Circuit Workbench
                 </span>
               </div>
@@ -247,12 +247,12 @@ export default function ProjectsPage() {
           <div className="flex items-center gap-2 w-full sm:w-auto">
             <button
               onClick={() => handleSendPrompt(undefined, "ESP32 low power sleep mode current draw and capacitor sizing")}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold transition-colors"
+              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-heading font-semibold transition-colors"
             >
               <History className="w-4 h-4" />
               <span>Sleep Mode Specs</span>
             </button>
-            <div className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold">
+            <div className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-3 py-2 bg-[#f1f3ff] text-[#161c27] rounded-lg text-xs font-heading font-semibold">
               <SlidersHorizontal className="w-4 h-4 text-[#ff6a00]" />
               <span>Target: ESP32-WROOM-32D</span>
             </div>
@@ -289,11 +289,11 @@ export default function ProjectsPage() {
 
                 {/* Greeting Typography */}
                 <div className="flex-1 text-center md:text-left">
-                  <div className="flex items-center justify-center md:justify-start gap-1 font-['Space_Grotesk'] text-xs uppercase tracking-wider text-[#ffdbcc]">
+                  <div className="flex items-center justify-center md:justify-start gap-1 font-heading text-xs uppercase tracking-wider text-[#ffdbcc]">
                     <Cpu className="w-4 h-4" />
                     <span>Partsly Hardware Engine Online</span>
                   </div>
-                  <h1 className="font-['Space_Grotesk'] text-xl sm:text-2xl font-bold text-white mt-1">
+                  <h1 className="font-heading text-xl sm:text-2xl font-bold text-white mt-1">
                     Circuit Blueprints &amp; Pinout Telemetry
                   </h1>
                   <p className="text-xs text-[#d5daea] mt-1 max-w-lg leading-relaxed">
@@ -305,28 +305,28 @@ export default function ProjectsPage() {
               {/* Quick Action Prompt Chips */}
               <div className="relative z-10 mt-6 pt-4 flex flex-wrap gap-2">
                 <button
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-heading transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Find low-power Wi-Fi & BLE microcontrollers in stock")}
                 >
                   <Search className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Find components</span>
                 </button>
                 <button
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-heading transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Build an obstacle avoiding robot rover kit")}
                 >
                   <Wrench className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Build a robot kit</span>
                 </button>
                 <button
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-heading transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Show ESP32 Pinout and I2C wiring diagram")}
                 >
                   <Zap className="w-3.5 h-3.5 text-[#ff6a00]" />
                   <span>Interactive pinout</span>
                 </button>
                 <button
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-['Space_Grotesk'] transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 text-[#edf0ff] text-xs font-heading transition-all active:scale-95 shadow-sm cursor-pointer border border-white/5"
                   onClick={() => handleSendPrompt(undefined, "Why is my ESP32 bootlooping with brownout detector error?")}
                 >
                   <Cpu className="w-3.5 h-3.5 text-[#ff6a00]" />
@@ -358,11 +358,11 @@ export default function ProjectsPage() {
                     </div>
                     <div className="flex-1 flex flex-col gap-3.5 bg-[#16171E] p-4 sm:p-5 rounded-2xl rounded-tl-none shadow-sm border border-white/5">
                       <div className="flex items-center justify-between">
-                        <span className="font-['Space_Grotesk'] text-xs font-semibold text-[#ffb694] flex items-center gap-1.5">
+                        <span className="font-heading text-xs font-semibold text-[#ffb694] flex items-center gap-1.5">
                           <Cpu className="w-4 h-4 text-[#ff6a00]" />
                           Hardware Studio Intelligence
                         </span>
-                        <span className="text-[11px] font-['Space_Grotesk'] text-[#dee2f2] bg-white/5 px-2 py-0.5 rounded">
+                        <span className="text-[11px] font-heading text-[#dee2f2] bg-white/5 px-2 py-0.5 rounded">
                           HARDWARE AGENT
                         </span>
                       </div>
@@ -391,7 +391,7 @@ export default function ProjectsPage() {
                       {/* Pinout Matrix Table */}
                       {msg.pinoutTable && msg.pinoutTable.length > 0 && (
                         <div className="bg-[#0B0C10] p-3.5 rounded-xl overflow-x-auto text-xs border border-white/5">
-                          <div className="font-['Space_Grotesk'] text-[11px] uppercase tracking-wider text-[#dee2f2] mb-2 flex items-center gap-1.5 font-bold">
+                          <div className="font-heading text-[11px] uppercase tracking-wider text-[#dee2f2] mb-2 flex items-center gap-1.5 font-bold">
                             <Cable className="w-4 h-4 text-[#ff6a00]" />
                             Verified Pin Hookup Matrix
                           </div>
@@ -420,7 +420,7 @@ export default function ProjectsPage() {
                           <div className="flex items-center justify-between pb-2 mb-2 border-b border-white/10 text-xs text-[#dee2f2]">
                             <div className="flex items-center gap-1.5">
                               <Code className="w-4 h-4 text-[#ff6a00]" />
-                              <span className="font-['Space_Grotesk'] font-semibold font-mono text-white">
+                              <span className="font-heading font-semibold font-mono text-white">
                                 {msg.codeSnippet.filename}
                               </span>
                             </div>
@@ -453,7 +453,7 @@ export default function ProjectsPage() {
                             </div>
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="font-['Space_Grotesk'] text-sm text-white font-bold">
+                                <span className="font-heading text-sm text-white font-bold">
                                   {msg.bomKit.title}
                                 </span>
                                 {msg.bomKit.savings && (
@@ -468,7 +468,7 @@ export default function ProjectsPage() {
                             </div>
                           </div>
                           <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-white/10">
-                            <span className="font-['Space_Grotesk'] text-xl text-white font-bold font-mono">
+                            <span className="font-heading text-xl text-white font-bold font-mono">
                               ₹{msg.bomKit.price}
                             </span>
                             <button
@@ -480,7 +480,7 @@ export default function ProjectsPage() {
                                   msg.bomKit!.specs
                                 )
                               }
-                              className="px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white font-['Space_Grotesk'] text-xs font-bold rounded-lg shadow-[0_0_15px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-1.5"
+                              className="px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white font-heading text-xs font-bold rounded-lg shadow-[0_0_15px_rgba(255,106,0,0.35)] active:scale-95 transition-all flex items-center gap-1.5"
                             >
                               <ShoppingCart className="w-4 h-4" />
                               <span>1-Click Add Kit</span>
@@ -492,7 +492,7 @@ export default function ProjectsPage() {
                       {/* Matched Products Strip */}
                       {msg.products && msg.products.length > 0 && (
                         <div className="flex flex-col gap-2 pt-1">
-                          <div className="text-[11px] font-['Space_Grotesk'] uppercase text-[#dee2f2]/60 font-bold">
+                          <div className="text-[11px] font-heading uppercase text-[#dee2f2]/60 font-bold">
                             Matching Catalog Parts
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -527,7 +527,7 @@ export default function ProjectsPage() {
                             <button
                               key={idx}
                               onClick={() => handleSendPrompt(undefined, sug)}
-                              className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#ff6a00]/20 hover:border-[#ff6a00]/40 border border-white/5 text-[11px] text-[#ffdbcc] font-['Space_Grotesk'] transition-all active:scale-95 text-left"
+                              className="px-2.5 py-1 rounded-full bg-white/5 hover:bg-[#ff6a00]/20 hover:border-[#ff6a00]/40 border border-white/5 text-[11px] text-[#ffdbcc] font-heading transition-all active:scale-95 text-left"
                             >
                               + {sug}
                             </button>
@@ -581,7 +581,7 @@ export default function ProjectsPage() {
                 <button
                   type="submit"
                   disabled={isTyping || !promptInput.trim()}
-                  className="flex items-center justify-center px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 disabled:opacity-50 text-white rounded-lg text-xs font-['Space_Grotesk'] font-bold transition-all active:scale-95 shadow-[0_0_20px_rgba(255,106,0,0.4)]"
+                  className="flex items-center justify-center px-4 py-2 bg-[#ff6a00] hover:bg-[#ff6a00]/90 disabled:opacity-50 text-white rounded-lg text-xs font-heading font-bold transition-all active:scale-95 shadow-[0_0_20px_rgba(255,106,0,0.4)]"
                 >
                   <span>Send</span>
                   <ArrowUp className="w-4 h-4 ml-1" />
@@ -603,12 +603,12 @@ export default function ProjectsPage() {
             <div className="bg-white p-6 rounded-2xl shadow-sm border border-[#dee2f2]/60 flex flex-col gap-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <div className="text-[11px] font-['Space_Grotesk'] text-[#a14000] uppercase tracking-wider font-bold">
+                  <div className="text-[11px] font-heading text-[#a14000] uppercase tracking-wider font-bold">
                     Hardware Blueprint Engine
                   </div>
-                  <h2 className="font-['Space_Grotesk'] text-2xl font-bold text-[#161c27]">Project Builder</h2>
+                  <h2 className="font-heading text-2xl font-bold text-[#161c27]">Project Builder</h2>
                 </div>
-                <span className="px-3 py-1 bg-[#e9edfe] text-[#161c27] text-xs font-['Space_Grotesk'] font-bold rounded-full">
+                <span className="px-3 py-1 bg-[#e9edfe] text-[#161c27] text-xs font-heading font-bold rounded-full">
                   {PROJECT_RECIPES.length} Bench-Tested Blueprints
                 </span>
               </div>
@@ -640,7 +640,7 @@ export default function ProjectsPage() {
                     <button
                       key={cat.id}
                       onClick={() => setActiveCategory(cat.id)}
-                      className={`px-3 py-1 rounded-full text-xs font-['Space_Grotesk'] font-semibold flex-shrink-0 transition-all ${
+                      className={`px-3 py-1 rounded-full text-xs font-heading font-semibold flex-shrink-0 transition-all ${
                         activeCategory === cat.id
                           ? "bg-[#ff6a00] text-white shadow-sm"
                           : "bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27]"
@@ -667,21 +667,21 @@ export default function ProjectsPage() {
                       </div>
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className={`text-[10px] font-['Space_Grotesk'] font-bold px-2 py-0.5 rounded ${recipe.badgeColor}`}>
+                          <span className={`text-[10px] font-heading font-bold px-2 py-0.5 rounded ${recipe.badgeColor}`}>
                             {recipe.tag}
                           </span>
                         </div>
-                        <h3 className="font-['Space_Grotesk'] text-base font-bold text-[#161c27] mt-1">{recipe.title}</h3>
+                        <h3 className="font-heading text-base font-bold text-[#161c27] mt-1">{recipe.title}</h3>
                         <div className="text-xs text-[#5e5e64]">{recipe.subtitle}</div>
                       </div>
                     </div>
                     <div className="text-right flex-shrink-0">
-                      <div className="font-['Space_Grotesk'] text-base font-bold text-[#161c27] font-mono">₹{recipe.price}</div>
+                      <div className="font-heading text-base font-bold text-[#161c27] font-mono">₹{recipe.price}</div>
                       {recipe.savings && (
-                        <div className="text-[10px] text-emerald-600 font-['Space_Grotesk'] font-semibold">{recipe.savings}</div>
+                        <div className="text-[10px] text-emerald-600 font-heading font-semibold">{recipe.savings}</div>
                       )}
                       {recipe.stockText && (
-                        <div className="text-[10px] text-[#5e5e64] font-['Space_Grotesk']">{recipe.stockText}</div>
+                        <div className="text-[10px] text-[#5e5e64] font-heading">{recipe.stockText}</div>
                       )}
                     </div>
                   </div>
@@ -713,14 +713,14 @@ export default function ProjectsPage() {
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleSendPrompt(undefined, `Explain hardware diagram, wiring pinout and code for ${recipe.title}`)}
-                        className="px-3 py-1.5 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-['Space_Grotesk'] font-semibold transition-colors flex items-center gap-1"
+                        className="px-3 py-1.5 bg-[#f1f3ff] hover:bg-[#e9edfe] text-[#161c27] rounded-lg text-xs font-heading font-semibold transition-colors flex items-center gap-1"
                       >
                         <Brain className="w-3.5 h-3.5 text-[#ff6a00]" />
                         <span>View Guide</span>
                       </button>
                       <button
                         onClick={() => handleAddKit(recipe.title, recipe.price, recipe.image, recipe.specs)}
-                        className="px-3 py-1.5 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white rounded-lg text-xs font-['Space_Grotesk'] font-bold shadow-sm active:scale-95 transition-transform flex items-center gap-1"
+                        className="px-3 py-1.5 bg-[#ff6a00] hover:bg-[#ff6a00]/90 text-white rounded-lg text-xs font-heading font-bold shadow-sm active:scale-95 transition-transform flex items-center gap-1"
                       >
                         <ShoppingCart className="w-3.5 h-3.5" />
                         <span>Add Kit</span>
@@ -736,13 +736,13 @@ export default function ProjectsPage() {
               <div className="flex items-center gap-3">
                 <Zap className="w-6 h-6" />
                 <div>
-                  <div className="font-['Space_Grotesk'] text-sm font-bold">1-Click Fast Assembly</div>
+                  <div className="font-heading text-sm font-bold">1-Click Fast Assembly</div>
                   <div className="text-xs opacity-90">All project kits include pinout stickers &amp; pre-soldered headers</div>
                 </div>
               </div>
               <button
                 onClick={() => setIsCartOpen(true)}
-                className="px-4 py-2 bg-white text-[#161c27] rounded-xl text-xs font-['Space_Grotesk'] font-bold shadow-sm hover:bg-[#f1f3ff] transition-colors"
+                className="px-4 py-2 bg-white text-[#161c27] rounded-xl text-xs font-heading font-bold shadow-sm hover:bg-[#f1f3ff] transition-colors"
               >
                 View Cart
               </button>
@@ -755,7 +755,7 @@ export default function ProjectsPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#dee2f2]/60 pb-3">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-[#ff6a00]" />
-              <h2 className="font-['Space_Grotesk'] text-xl font-bold text-[#161c27]">
+              <h2 className="font-heading text-xl font-bold text-[#161c27]">
                 Illustrative Engineering Use-Cases &amp; Problem Solvers
               </h2>
             </div>
@@ -774,14 +774,14 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   Scenario 01 &bull; Bus Collision
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h4 className="text-xs font-heading font-bold text-[#161c27]">
                   SPI Chip-Select (CS) Pin Arbitration
                 </h4>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Resolving SPI bus collisions when cascading multiple MCP2515 CAN transceivers and SD card modules on an ESP32 by isolating CS pins to distinct GPIOs and calculating required MISO pull-up resistances.
                 </p>
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-heading font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Simulated Blueprint: Formula Telemetry CAN</span>
               </div>
@@ -792,14 +792,14 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Scenario 02 &bull; Power Optimization
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h4 className="text-xs font-heading font-bold text-[#161c27]">
                   FreeRTOS Deep-Sleep Transition
                 </h4>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Refactoring polling sensor loops into FreeRTOS timer-driven task interrupts with ULP (Ultra-Low-Power) coprocessor wakeups, reducing idle current draw for solar remote nodes from 65mA to sub-15&micro;A.
                 </p>
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-heading font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Simulated Blueprint: Solar Inverter Sensor</span>
               </div>
@@ -810,14 +810,14 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                   Scenario 03 &bull; Voltage Safety
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h4 className="text-xs font-heading font-bold text-[#161c27]">
                   5V-to-3.3V Logic Level Translation
                 </h4>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Safely interfacing 5V legacy Arduino shields with 3.3V modern microcontrollers (ESP32 / RP2040) using bidirectional MOSFET level shifters to prevent overvoltage gate breakdown on 3.3V silicon inputs.
                 </p>
               </div>
-              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-['Space_Grotesk'] font-semibold pt-2 border-t border-black/5">
+              <div className="flex items-center gap-1 text-[11px] text-[#a14000] font-heading font-semibold pt-2 border-t border-black/5">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>Simulated Blueprint: Dual-Voltage Bridge</span>
               </div>
