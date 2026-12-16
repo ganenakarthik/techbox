@@ -86,14 +86,10 @@ button, a, input, select, textarea, [role="button"] {
   --mobile-dock-clearance: calc(var(--mobile-dock-total-height) + 1.25rem);
 }
 
-/* Universal mobile dock clearance: clears content completely above the floating dock on mobile, reverts to 0 on desktop */
-.pb-mobile-dock {
-  padding-bottom: var(--mobile-dock-clearance);
-}
-
-@media (min-width: 768px) {
+/* Universal mobile dock clearance: clears content completely above the floating dock on mobile only */
+@media (max-width: 767px) {
   .pb-mobile-dock {
-    padding-bottom: 0px !important;
+    padding-bottom: var(--mobile-dock-clearance);
   }
 }
 

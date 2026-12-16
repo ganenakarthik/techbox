@@ -27,10 +27,16 @@ export default function LoginPage() {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const err = params.get("error");
-      if (err === "google_unconfigured") {
+      if (err === "google_unconfigured" || err === "oauth_unconfigured") {
         setErrorMsg("Google Sign-In is awaiting configuration. Please set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in environment, or use Password sign in.");
       } else if (err === "access_denied") {
         setErrorMsg("Google sign-in was cancelled or your email is not authorized as a test user.");
+      } else if (err === "google_state_invalid") {
+        setErrorMsg("Google sign-in session expired or did not match. Please try Continue with Google again.");
+      } else if (err === "google_token_exchange_failed") {
+        setErrorMsg("Google sign-in could not be verified (OAuth callback mismatch or expired code). Please try again or use Email/Mobile & Password.");
+      } else if (err === "google_profile_failed") {
+        setErrorMsg("Could not retrieve your Google profile details. Please try again.");
       } else if (err === "google_auth_failed" || err === "google_auth_error") {
         setErrorMsg("Google authentication failed or was cancelled. You can sign in using Password credentials below.");
       }

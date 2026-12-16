@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getProductsFromDB } from "@/lib/neon";
+import { getProductByIdFromDB, queryCatalogProductsFromDB } from "@/lib/db";
 
 export async function GET(
   request: Request,
@@ -11,11 +11,17 @@ export async function GET(
       return NextResponse.json({ success: false, message: "Product ID required" }, { status: 400 });
     }
 
-    const cleanId = decodeURIComponent(id).trim().toLowerCase();
-    const allProducts = await getProductsFromDB();
-    const product = allProducts.find(
-      (p) => p.id.toLowerCase() === cleanId || p.sku.toLowerCase() === cleanId || p.name.toLowerCase().includes(cleanId)
-    );
+    const decoded = decodeURIComponent(id).trim();
+    const cleanId = decoded.toLowerCase();
+
+    let product = await getProductByIdFromDB(decoded);
+    if (!product && decoded !== cleanId) {
+      product = await getProductByIdFromDB(cleanId);
+    }
+    if (!product) {
+      const searchResult = await queryCatalogProductsFromDB({ query: decoded, limit: 1 });
+      product = searchResult.products[0] || null;
+    }
 
     if (!product) {
       return NextResponse.json({ success: false, message: `Product '${id}' not found` }, { status: 404 });

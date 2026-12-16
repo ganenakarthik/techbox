@@ -42,8 +42,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const triggerSessionExpired = (message?: string) => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem("partsly_user_session");
-    localStorage.removeItem("partsly_auth_token");
+    try {
+      localStorage.removeItem("partsly_user_session");
+      localStorage.removeItem("partsly_auth_token");
+    } catch {
+      // ignore storage errors
+    }
     setSessionExpiredMessage(message || "Your session has expired. Please sign in to resume.");
     setAuthModalMode("login");
     setIsAuthModalOpen(true);
@@ -108,7 +112,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ identifier, password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (data.success && data.user) {
         const userWithAvatar = {
@@ -117,8 +121,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
         setUser(userWithAvatar);
         setToken(data.token);
-        localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
-        localStorage.setItem("partsly_auth_token", data.token);
+        try {
+          localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
+          localStorage.setItem("partsly_auth_token", data.token);
+        } catch {
+          // ignore storage errors
+        }
         closeAuthModal();
         return { success: true, message: data.message || "Logged in successfully" };
       } else {
@@ -136,7 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, identifier, password }),
       });
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
       if (data.success && data.user) {
         const userWithAvatar = {
@@ -145,8 +153,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
         setUser(userWithAvatar);
         setToken(data.token);
-        localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
-        localStorage.setItem("partsly_auth_token", data.token);
+        try {
+          localStorage.setItem("partsly_user_session", JSON.stringify(userWithAvatar));
+          localStorage.setItem("partsly_auth_token", data.token);
+        } catch {
+          // ignore storage errors
+        }
         closeAuthModal();
         return { success: true, message: data.message || "Account created successfully" };
       } else {
@@ -186,8 +198,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = async () => {
     setUser(null);
     setToken(null);
-    localStorage.removeItem("partsly_user_session");
-    localStorage.removeItem("partsly_auth_token");
+    try {
+      localStorage.removeItem("partsly_user_session");
+      localStorage.removeItem("partsly_auth_token");
+    } catch {
+      // ignore storage errors
+    }
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } catch {

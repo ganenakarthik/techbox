@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/neon";
+import { insertWaitlistSubscriberInDB, getWaitlistSubscribersFromDB } from "@/lib/db";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
-
-// In-memory fallback if Neon is offline
-const memoryWaitlist: Array<{ id: string; contact: string; createdAt: string }> = [];
 
 export async function POST(req: Request) {
   try {
@@ -53,32 +50,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const newEntry = {
-      id: `VIP-${Math.floor(10000 + Math.random() * 90000)}`,
-      contact,
-      createdAt: new Date().toISOString(),
-    };
-
-    // Store in Neon DB if connected
-    if (sql) {
-      try {
-        await sql`
-          CREATE TABLE IF NOT EXISTS waitlist_subscribers (
-            id VARCHAR(64) PRIMARY KEY,
-            contact VARCHAR(255) NOT NULL,
-            created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-          )
-        `;
-        await sql`
-          INSERT INTO waitlist_subscribers (id, contact, created_at)
-          VALUES (${newEntry.id}, ${newEntry.contact}, ${newEntry.createdAt})
-        `;
-      } catch (dbErr) {
-        console.warn("Neon waitlist insert fallback:", dbErr);
-      }
-    }
-
-    memoryWaitlist.unshift(newEntry);
+    const newEntry = await insertWaitlistSubscriberInDB(contact);
     await recordSecurityEvent({
       eventType: "AUTH_SIGNUP",
       actorEmail: contact.includes("@") ? contact : null,
@@ -101,13 +73,6 @@ export async function POST(req: Request) {
 }
 
 export async function GET() {
-  if (sql) {
-    try {
-      const rows = await sql`SELECT * FROM waitlist_subscribers ORDER BY created_at DESC LIMIT 100`;
-      if (rows) return NextResponse.json({ success: true, count: rows.length, waitlist: rows });
-    } catch {
-      // ignore
-    }
-  }
-  return NextResponse.json({ success: true, count: memoryWaitlist.length, waitlist: memoryWaitlist });
+  const waitlist = await getWaitlistSubscribersFromDB().catch(() => []);
+  return NextResponse.json({ success: true, count: waitlist.length, waitlist });
 }

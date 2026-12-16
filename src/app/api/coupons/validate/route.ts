@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/neon";
+import { getCouponRuleFromDB } from "@/lib/db";
 import { sanitizeInput } from "@/lib/security";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 
@@ -80,30 +80,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: false, message: "Coupon code is required" }, { status: 400 });
     }
 
-    let coupon: CouponRule | null = null;
-
-    if (sql) {
-      try {
-        const rows = await sql`
-          SELECT * FROM coupons 
-          WHERE UPPER(code) = ${code} AND is_active = true 
-          LIMIT 1
-        `;
-        if (rows && rows.length > 0) {
-          const r = rows[0];
-          coupon = {
-            code: r.code,
-            discountType: r.discount_type || r.discountType,
-            discountValue: Number(r.discount_value || r.discountValue),
-            minOrderAmount: Number(r.min_order_amount || r.minOrderAmount || 0),
-            maxDiscountAmount: r.max_discount_amount ? Number(r.max_discount_amount) : undefined,
-            isActive: Boolean(r.is_active),
-          };
-        }
-      } catch (err) {
-        console.warn("Neon coupon query fallback:", err);
-      }
-    }
+    let coupon: CouponRule | null = await getCouponRuleFromDB(code).catch((err) => {
+      console.warn("D1 coupon query fallback:", err);
+      return null;
+    });
 
     if (!coupon && DEFAULT_COUPONS[code]) {
       coupon = DEFAULT_COUPONS[code];

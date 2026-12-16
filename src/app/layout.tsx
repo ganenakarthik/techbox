@@ -79,15 +79,15 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/favicon.png", type: "image/png" },
-      { url: "/icon.png", type: "image/png" },
-      { url: "/brand/partsly-logo.png", type: "image/png" },
-      { url: "/pa-logo.png", type: "image/png" },
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/favicon.png?v=2", type: "image/png" },
+      { url: "/icon.png?v=2", type: "image/png" },
+      { url: "/brand/partsly-logo.png?v=2", type: "image/png" },
+      { url: "/pa-logo.png?v=2", type: "image/png" },
     ],
-    shortcut: ["/favicon.ico"],
+    shortcut: ["/favicon.ico?v=2"],
     apple: [
-      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/apple-touch-icon.png?v=2", sizes: "180x180", type: "image/png" },
     ],
   },
   other: {
@@ -107,7 +107,7 @@ const businessProfileJsonLd = {
       "name": "Partsly Technologies",
       "alternateName": "Partsly",
       "url": "https://partsly.in",
-      "logo": "https://partsly.in/brand/partsly-logo.png",
+      "logo": "https://partsly.in/brand/partsly-logo.png?v=2",
       "image": "https://partsly.in/og-image.png",
       "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, custom PCB fabrication, and 3D printing.",
       "email": "karthik@partsly.in",

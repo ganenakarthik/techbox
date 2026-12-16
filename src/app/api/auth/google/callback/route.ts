@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, sql } from "@/lib/neon";
-import { createSessionToken } from "@/lib/auth";
+import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, markUserVerifiedInDB } from "@/lib/db";
+import { createSessionToken, resolveOAuthAppUrl, getOAuthStateSecret } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
 
@@ -23,7 +23,7 @@ function isStateValid(state: string | null, storedCookieState: string | undefine
       const timestamp = parseInt(timestampStr, 10);
       // Valid for 15 minutes
       if (!isNaN(timestamp) && Date.now() - timestamp < 15 * 60 * 1000) {
-        const hmacSecret = process.env.SESSION_SECRET || process.env.GOOGLE_CLIENT_SECRET;
+        const hmacSecret = getOAuthStateSecret();
         if (!hmacSecret || hmacSecret.length < 16) return false;
         const payload = `${nonce}_${timestampStr}`;
         const expectedSig = crypto.createHmac("sha256", hmacSecret).update(payload).digest("hex");
@@ -48,26 +48,23 @@ export async function GET(req: NextRequest) {
   const errorDescription = searchParams.get("error_description");
 
   const storedState = req.cookies.get("partsly_google_state")?.value;
-  const rawHost = req.headers.get("x-forwarded-host") || req.headers.get("host") || "";
-  const cleanHost = rawHost.split(":")[0].toLowerCase();
-  const isLocalHost = cleanHost === "localhost" || cleanHost === "127.0.0.1";
-
-  const appUrl = isLocalHost
-    ? `http://${rawHost}`
-    : (process.env.NEXT_PUBLIC_APP_URL || "https://partsly.in");
+  const appUrl = resolveOAuthAppUrl(req);
 
   if (error) {
     console.warn("Google OAuth callback returned error:", error, errorDescription);
-    const loginUrl = new URL("/login", req.url);
+    const loginUrl = new URL("/login", appUrl);
     loginUrl.searchParams.set("error", error === "access_denied" ? "access_denied" : "google_auth_failed");
     return NextResponse.redirect(loginUrl);
   }
 
   if (!code || !state || !isStateValid(state, storedState)) {
-    console.warn("Google OAuth callback state or code invalid:", { hasCode: !!code, state, storedState });
-    const loginUrl = new URL("/login", req.url);
-    loginUrl.searchParams.set("error", "google_auth_failed");
-    loginUrl.searchParams.set("reason", !code ? "missing_code" : "invalid_state");
+    console.warn("Google OAuth callback state or code invalid:", {
+      hasCode: !!code,
+      hasState: !!state,
+      hasStoredCookie: !!storedState,
+    });
+    const loginUrl = new URL("/login", appUrl);
+    loginUrl.searchParams.set("error", "google_state_invalid");
     return NextResponse.redirect(loginUrl);
   }
 
@@ -75,7 +72,7 @@ export async function GET(req: NextRequest) {
   const clientSecret = (process.env.GOOGLE_CLIENT_SECRET || "").trim();
 
   if (!clientId || !clientSecret) {
-    const loginUrl = new URL("/login", req.url);
+    const loginUrl = new URL("/login", appUrl);
     loginUrl.searchParams.set("error", "google_unconfigured");
     return NextResponse.redirect(loginUrl);
   }
@@ -98,8 +95,10 @@ export async function GET(req: NextRequest) {
 
     if (!tokenRes.ok) {
       const errText = await tokenRes.text();
-      console.error("Failed to exchange code with Google:", errText);
-      throw new Error(`Google token exchange failed: ${errText}`);
+      console.error("Failed to exchange code with Google:", { status: tokenRes.status, redirectUri, errText });
+      const loginUrl = new URL("/login", appUrl);
+      loginUrl.searchParams.set("error", "google_token_exchange_failed");
+      return NextResponse.redirect(loginUrl);
     }
 
     const tokenData = await tokenRes.json();
@@ -111,7 +110,10 @@ export async function GET(req: NextRequest) {
     });
 
     if (!userRes.ok) {
-      throw new Error("Failed to fetch Google user profile");
+      console.error("Failed to fetch Google user profile:", userRes.status);
+      const loginUrl = new URL("/login", appUrl);
+      loginUrl.searchParams.set("error", "google_profile_failed");
+      return NextResponse.redirect(loginUrl);
     }
 
     const googleUser = await userRes.json();
@@ -135,6 +137,7 @@ export async function GET(req: NextRequest) {
         email,
         role: isDesignatedAdmin ? "admin" : "customer",
         passwordHash: "GOOGLE_OAUTH_ACCOUNT",
+        isVerified: true,
       });
       await recordSecurityEvent({
         eventType: "AUTH_SIGNUP",
@@ -143,10 +146,10 @@ export async function GET(req: NextRequest) {
         details: isDesignatedAdmin ? "Executive Admin created via Google OAuth" : "User created via Google OAuth",
         severity: "LOW",
         ip: clientIp,
-      });
+      }).catch(() => {});
     } else {
       if (isDesignatedAdmin && user.role !== "admin") {
-        await setUserRoleInDB(email, "admin");
+        await setUserRoleInDB(email, "admin").catch(() => {});
         user.role = "admin";
       }
       await recordSecurityEvent({
@@ -156,11 +159,11 @@ export async function GET(req: NextRequest) {
         details: "User logged in via Google OAuth",
         severity: "LOW",
         ip: clientIp,
-      });
+      }).catch(() => {});
     }
 
-    if (sql && user?.id && !user.isVerified) {
-      await sql`UPDATE users SET is_verified = true WHERE id = ${user.id}`.catch(() => {});
+    if (user?.id && !user.isVerified) {
+      await markUserVerifiedInDB(user.id).catch(() => {});
       user.isVerified = true;
     }
 
@@ -169,9 +172,10 @@ export async function GET(req: NextRequest) {
       id: user.id,
       email: user.email,
       role: user.role,
+      updatedAt: user.updatedAt,
     });
 
-    const response = NextResponse.redirect(new URL("/", req.url));
+    const response = NextResponse.redirect(new URL("/", appUrl));
 
     // Clear state cookie & set 30-day session cookie
     response.cookies.delete("partsly_google_state");
@@ -185,14 +189,15 @@ export async function GET(req: NextRequest) {
 
     return response;
   } catch (err: any) {
+    console.error("[GOOGLE OAUTH CALLBACK ERROR]", err?.message || err);
     await recordSecurityEvent({
       eventType: "AUTH_LOGIN_FAILED",
       actorEmail: null,
-      details: `OAuth error: ${err.message}`,
+      details: `OAuth error: ${err?.message || String(err)}`,
       severity: "MEDIUM",
       ip: clientIp,
-    });
-    const loginUrl = new URL("/login", req.url);
+    }).catch(() => {});
+    const loginUrl = new URL("/login", appUrl);
     loginUrl.searchParams.set("error", "google_auth_error");
     return NextResponse.redirect(loginUrl);
   }

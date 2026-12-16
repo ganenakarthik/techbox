@@ -2,12 +2,12 @@ import { NextResponse } from "next/server";
 import { getUserByEmailFromDB } from "@/lib/neon";
 import { verifyPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
-import { checkRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } from "@/lib/rateLimit";
+import { checkAuthRateLimit, getClientIp, createRateLimitResponse, resetRateLimit } from "@/lib/rateLimit";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   try {
-    const rateLimit = await checkRateLimit({
+    const rateLimit = await checkAuthRateLimit({
       key: `login:${clientIp}`,
       limit: 10,
       windowMs: 5 * 60 * 1000, // 10 attempts per 5 minutes per IP
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     }
 
     // Account-level Brute Force Rate Limiting (Stops targeted password attacks)
-    const accountRateLimit = await checkRateLimit({
+    const accountRateLimit = await checkAuthRateLimit({
       key: `login_account:${identifier}`,
       limit: 5,
       windowMs: 5 * 60 * 1000, // 5 attempts per account per 5 minutes
@@ -77,7 +77,7 @@ export async function POST(req: Request) {
         details: "User account not found or invalid credentials",
         severity: "MEDIUM",
         metadata: { identifier },
-      });
+      }).catch(() => {});
       return NextResponse.json(
         { success: false, message: "Incorrect password or unregistered account. Please try again." },
         { status: 401 }
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
         ip: clientIp,
         details: "Invalid password attempt",
         severity: "HIGH",
-      });
+      }).catch(() => {});
       return NextResponse.json(
         { success: false, message: "Incorrect password or unregistered account. Please try again." },
         { status: 401 }
@@ -104,6 +104,8 @@ export async function POST(req: Request) {
     // Strict Role evaluation: database record role ONLY (No identifier guessing!)
     const verifiedRole: "admin" | "customer" = user.role === "admin" ? "admin" : "customer";
 
+    await resetRateLimit(`login_account:${identifier}`).catch(() => {});
+
     await recordSecurityEvent({
       eventType: "AUTH_LOGIN_SUCCESS",
       actorEmail: user.email,
@@ -111,13 +113,14 @@ export async function POST(req: Request) {
       ip: clientIp,
       details: `User authenticated with role [${verifiedRole}]`,
       severity: verifiedRole === "admin" ? "HIGH" : "LOW",
-    });
+    }).catch(() => {});
 
     // Cryptographically signed HMAC session token
     const token = await createSessionToken({
       id: user.id,
       email: user.email,
       role: verifiedRole,
+      updatedAt: user.updatedAt,
     });
 
     const response = NextResponse.json({
@@ -153,7 +156,7 @@ export async function POST(req: Request) {
       ip: clientIp,
       details: `Login exception: ${err.message}`,
       severity: "HIGH",
-    });
+    }).catch(() => {});
     return NextResponse.json(
       { success: false, message: "Server error during authentication." },
       { status: 500 }

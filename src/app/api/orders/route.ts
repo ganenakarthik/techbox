@@ -8,11 +8,11 @@ import {
   isPaymentIdRedeemed, 
   getOrderIntentFromDB, 
   updateOrderIntentStatusInDB,
+  getProductsByIdsInDB,
   getUserByIdFromDB,
   getUserByEmailFromDB
 } from "@/lib/neon";
 import { computeOrderPricing } from "@/lib/money";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { requireAuth, getSessionUser, verifyCheckoutToken } from "@/lib/auth";
 import { verifySignedQuote, isQuoteUsed, markQuoteAsUsed } from "@/lib/quotes";
@@ -148,9 +148,13 @@ export async function POST(request: Request) {
     }
 
     // SERVER-SIDE AUTHORITY: Recalculate and verify every item
+    const requestedIds = rawItems.map((i: any) => String(i?.id || "")).filter(Boolean);
+    const fetchedProducts = await getProductsByIdsInDB(requestedIds);
+    const catalogProductMap = new Map(fetchedProducts.map((p) => [p.id, p]));
+
     const verifiedItems = await Promise.all(
       rawItems.map(async (item: any) => {
-        const catalogMatch = COMPONENTS_CATALOG.find((p) => p.id === item.id);
+        const catalogMatch = catalogProductMap.get(String(item.id || ""));
         const safeQuantity = Math.max(1, Math.min(1000, Math.floor(Number(item.quantity) || 1)));
 
         // 1. Standard Catalog Products: Price and stock are strictly verified against server catalog

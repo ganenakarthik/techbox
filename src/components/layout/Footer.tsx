@@ -46,8 +46,8 @@ export const Footer: React.FC = () => {
   };
 
   return (
-    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-16 pb-mobile-dock md:pb-14 mt-20 select-none">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 space-y-12">
+    <footer className="w-full bg-[#F8F9FA] border-t border-[#E5E7EB] pt-10 sm:pt-14 lg:pt-16 pb-mobile-dock md:pb-12 mt-12 sm:mt-16 lg:mt-20 text-black select-none">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 lg:space-y-12">
         {/* Main Columns Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
           {/* 1. Brand Column (Col 4) */}
@@ -56,20 +56,20 @@ export const Footer: React.FC = () => {
               <Link href="/" className="inline-flex select-none">
                 <PartslyLogo />
               </Link>
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[16px] bg-white border border-[#E5E7EB] text-[12px] font-sans text-[#525252] shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[16px] bg-white border border-[#E5E7EB] text-[12px] font-sans text-black shadow-2xs">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#FF6B35]" />
                 <span>India&apos;s Hardware Procurement &amp; Rapid Fabrication Desk</span>
               </div>
             </div>
 
-            <p className="text-xs sm:text-sm text-[#525252] leading-relaxed max-w-sm font-sans">
+            <p className="text-xs sm:text-sm text-black leading-relaxed max-w-sm font-sans">
               India&apos;s dedicated engineering hardware marketplace. Maker-grade microcontrollers, essential sensors, precision motors, hardware components, and tracked courier dispatch across India.
             </p>
 
-            <div className="space-y-1.5 text-xs text-[#525252] font-sans">
+            <div className="space-y-1.5 text-xs text-black font-sans">
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-[#B33E00]" />
-                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-[#B33E00] font-bold underline hover:text-[#171717]">karthik@partsly.in</a></span>
+                <Mail className="w-3.5 h-3.5 text-black" />
+                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-black font-bold underline hover:text-[#FF6A00]">karthik@partsly.in</a></span>
               </div>
             </div>
 
@@ -80,7 +80,7 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Partsly on X (Twitter)"
-                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-[#525252] transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
                 title="X / Twitter (@partsly_in)"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -92,7 +92,7 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Partsly on LinkedIn"
-                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-[#525252] transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
                 title="LinkedIn (Partsly India)"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@ export const Footer: React.FC = () => {
                 target="_blank"
                 rel="noreferrer"
                 aria-label="Partsly on Instagram"
-                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-[#525252] transition-colors shadow-2xs"
+                className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
                 title="Instagram (@partsly.in)"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -114,11 +114,11 @@ export const Footer: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] text-[#171717] border border-[#171717]/15 text-[11px] font-bold font-heading">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#171717]" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#F3F4F6] text-black border border-[#171717]/15 text-[11px] font-bold font-heading">
+                <span className="w-1.5 h-1.5 rounded-full bg-black" />
                 Verified Hardware
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-[#B33E00] border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] text-black border border-[#FF6A00]/20 text-[11px] font-bold font-heading">
                 Commercial Order Receipt
               </span>
             </div>
@@ -126,10 +126,10 @@ export const Footer: React.FC = () => {
 
           {/* 2. Silicon Catalog (Col 2) */}
           <div className="lg:col-span-2 space-y-3">
-            <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
+            <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
               Components &amp; Sensors
             </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#525252] font-medium font-sans">
+            <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
                 <Link href="/catalog?category=Development+Boards" className="hover:text-[#FF6A00] transition-colors">
                   ESP32 &amp; NodeMCU
@@ -156,7 +156,7 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/catalog" className="text-[#B33E00] font-heading font-bold hover:underline transition-all">
+                <Link href="/catalog" className="text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
                   Browse All 4,460+ Components &rarr;
                 </Link>
               </li>
@@ -165,11 +165,11 @@ export const Footer: React.FC = () => {
 
           {/* 3. Manufacturing & Desks (Col 2) */}
           <details open className="lg:col-span-2 space-y-3 group">
-            <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] cursor-pointer list-none flex items-center justify-between sm:cursor-default">
+            <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-black cursor-pointer list-none flex items-center justify-between sm:cursor-default">
               <span>Manufacturing</span>
-              <span className="sm:hidden text-neutral-400 text-[10px]">▾</span>
+              <span className="sm:hidden text-black text-[10px]">▾</span>
             </summary>
-            <ul className="space-y-2 text-xs sm:text-sm text-[#525252] font-medium font-sans">
+            <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
                 <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
@@ -208,14 +208,14 @@ export const Footer: React.FC = () => {
                   <Mail className="w-4 h-4 text-[#FF6A00]" />
                 </span>
                 <div>
-                  <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717]">
+                  <h4 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
                     Maker Component Dispatch
                   </h4>
-                  <p className="text-[11px] text-[#525252] font-sans">Fresh component drops &amp; coupons</p>
+                  <p className="text-[11px] text-black font-sans">Fresh component drops &amp; coupons</p>
                 </div>
               </div>
 
-              <p className="text-xs text-[#525252] leading-relaxed font-sans">
+              <p className="text-xs text-black leading-relaxed font-sans">
                 Get notified of factory arrival lots, component drops, and custom PCB fabrication promotions.
               </p>
 
@@ -230,7 +230,7 @@ export const Footer: React.FC = () => {
                     value={emailSub}
                     onChange={(e) => setEmailSub(e.target.value)}
                     placeholder="engineer@college.edu"
-                    className="w-full bg-[#F8F9FA] border border-[#171717]/10 rounded-2xl pl-10 pr-3.5 py-2.5 text-xs text-[#171717] placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all font-sans"
+                    className="w-full bg-[#F8F9FA] border border-[#171717]/10 rounded-2xl pl-10 pr-3.5 py-2.5 text-xs text-black placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all font-sans"
                     required
                   />
                 </div>
@@ -248,13 +248,13 @@ export const Footer: React.FC = () => {
                     </>
                   )}
                 </button>
-                <p className="text-[10px] text-[#525252] font-sans leading-tight pt-1">
+                <p className="text-[10px] text-black font-sans leading-tight pt-1">
                   We’ll only use your email for component updates, unsubscribe anytime.
                 </p>
               </form>
 
               {subMessage && (
-                <p className="text-xs text-[#171717] font-bold font-heading flex items-center gap-1 animate-in fade-in">
+                <p className="text-xs text-black font-bold font-heading flex items-center gap-1 animate-in fade-in">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{subMessage}</span>
                 </p>
@@ -270,54 +270,51 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Statutory Address & Grievance Panel */}
-        <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-[#525252] font-sans space-y-3">
+        <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-black font-sans space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
+              <strong className="text-black font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
-              <strong className="text-[#171717] font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-[#B33E00] underline font-bold">karthik@partsly.in</a>)
+              <strong className="text-black font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-black underline font-bold hover:text-[#FF6A00]">karthik@partsly.in</a>)
             </div>
           </div>
         </div>
 
         {/* Bottom Divider & Legal Links */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#525252] font-heading text-center sm:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-black font-heading font-bold text-center lg:text-left">
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 whitespace-nowrap">
             <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
             <span className="hidden sm:inline">&bull;</span>
             <span>Hyderabad, Telangana, India</span>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-6 font-medium">
-            <Link href="/about" className="hover:text-[#171717] transition-colors font-bold text-[#B33E00]">
+          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-4 sm:gap-x-5 gap-y-2 font-bold text-black">
+            <Link href="/about" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               About Us
             </Link>
-            <Link href="/contact" className="hover:text-[#171717] transition-colors font-bold text-[#171717]">
+            <Link href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Contact Us
             </Link>
-            <Link href="/faq" className="hover:text-[#171717] transition-colors font-bold text-[#171717]">
+            <Link href="/faq" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               FAQ
             </Link>
-            <Link href="/build" className="hover:text-[#171717] transition-colors font-bold text-[#FF6A00]">
+            <Link href="/build" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Build Studio
             </Link>
-            <Link href="/projects" className="hover:text-[#171717] transition-colors">
-              Projects &amp; Kits
-            </Link>
-            <Link href="/shipping" className="hover:text-[#171717] transition-colors">
+            <Link href="/shipping" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Shipping Policy
             </Link>
-            <Link href="/returns" className="hover:text-[#171717] transition-colors">
+            <Link href="/returns" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Refund &amp; Cancellation
             </Link>
-            <Link href="/privacy" className="hover:text-[#171717] transition-colors">
+            <Link href="/privacy" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#171717] transition-colors">
+            <Link href="/terms" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Terms of Service
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-[#171717] transition-colors">
+            <Link href="/sitemap.xml" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Sitemap
             </Link>
           </div>

@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   Search,
   Truck,
@@ -67,17 +67,124 @@ const TAB_ICONS: Record<string, React.ElementType> = {
   rocket_launch: Rocket,
 };
 
-const HARDWARE_TABS = [
-  { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", icon: "developer_board", queryCat: "Raspberry Pi" },
-  { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", queryCat: "Arduino" },
-  { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", queryCat: "ESP32" },
+interface HardwareTab {
+  label: string;
+  href: string;
+  icon: string;
+  queryCat?: string;
+  querySearch?: string;
+}
+
+const HARDWARE_TABS: HardwareTab[] = [
+  { label: "Raspberry Pi", href: "/catalog?search=Raspberry+Pi", icon: "developer_board", querySearch: "Raspberry Pi" },
+  { label: "Arduino", href: "/catalog?search=Arduino", icon: "developer_board", querySearch: "Arduino" },
+  { label: "ESP32", href: "/catalog?search=ESP32", icon: "memory", querySearch: "ESP32" },
   { label: "Dev Boards", href: "/catalog?category=Development+Boards", icon: "developer_board", queryCat: "Development Boards" },
   { label: "Sensors & IoT", href: "/catalog?category=Sensors", icon: "sensors", queryCat: "Sensors" },
   { label: "Motors", href: "/catalog?category=Motors", icon: "precision_manufacturing", queryCat: "Motors" },
-  { label: "Drones", href: "/catalog?search=drone", icon: "rocket_launch" },
+  { label: "Drones", href: "/catalog?search=drone", icon: "rocket_launch", querySearch: "drone" },
   { label: "Power", href: "/catalog?category=Power", icon: "bolt", queryCat: "Power" },
   { label: "Displays", href: "/catalog?category=Displays", icon: "tv", queryCat: "Displays" },
 ];
+
+function isHardwareTabActive(
+  tab: HardwareTab,
+  pathname: string,
+  categoryParam: string | null,
+  searchParam: string | null
+): boolean {
+  if (pathname !== "/catalog") {
+    return pathname.startsWith(tab.href);
+  }
+  const normalizedCat = (categoryParam || "").trim().toLowerCase();
+  const normalizedSearch = (searchParam || "").trim().toLowerCase();
+
+  if (tab.querySearch) {
+    return (
+      (!normalizedCat || normalizedCat === "all categories") &&
+      normalizedSearch === tab.querySearch.toLowerCase()
+    );
+  }
+  if (tab.queryCat) {
+    return !normalizedSearch && normalizedCat === tab.queryCat.toLowerCase();
+  }
+  return false;
+}
+
+function DesktopCategoryTabs({
+  pathname,
+  onOpenCart,
+}: {
+  pathname: string;
+  onOpenCart: () => void;
+}) {
+  const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+  const [clientSearch, setClientSearch] = useState(searchParamsString);
+
+  useEffect(() => {
+    setClientSearch(searchParamsString);
+  }, [searchParamsString]);
+
+  useEffect(() => {
+    const syncFromWindow = () => {
+      if (typeof window !== "undefined") {
+        setClientSearch(window.location.search.replace(/^\?/, ""));
+      }
+    };
+    window.addEventListener("popstate", syncFromWindow);
+    window.addEventListener("partsly:urlchange", syncFromWindow);
+    return () => {
+      window.removeEventListener("popstate", syncFromWindow);
+      window.removeEventListener("partsly:urlchange", syncFromWindow);
+    };
+  }, []);
+
+  const params = new URLSearchParams(clientSearch);
+  const activeCategoryParam = params.get("category");
+  const activeSearchParam =
+    params.get("search") ?? params.get("q") ?? params.get("query");
+
+  useEffect(() => {
+    if (params.get("cart") === "open") {
+      onOpenCart();
+    }
+  }, [clientSearch]);
+
+  return (
+    <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+      {HARDWARE_TABS.map((tab) => {
+        const isActive = isHardwareTabActive(
+          tab,
+          pathname,
+          activeCategoryParam,
+          activeSearchParam
+        );
+        const TabIcon = TAB_ICONS[tab.icon] || Cpu;
+
+        return (
+          <Link
+            key={tab.label}
+            href={tab.href}
+            aria-current={isActive ? "page" : undefined}
+            className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
+              isActive
+                ? "bg-[#FF6A00] text-white font-extrabold border border-[#FF6A00] shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
+                : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+            }`}
+          >
+            <TabIcon
+              className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${
+                isActive ? "text-white" : "text-[#94A3B8]"
+              }`}
+            />
+            <span>{tab.label}</span>
+          </Link>
+        );
+      })}
+    </div>
+  );
+}
 
 export const Navbar: React.FC = () => {
   const pathname = usePathname();
@@ -89,7 +196,6 @@ export const Navbar: React.FC = () => {
   const [isCategoryMenuOpen, setIsCategoryMenuOpen] = useState(false);
   const [isMobileCategoryDrawerOpen, setIsMobileCategoryDrawerOpen] = useState(false);
   const [isDevBypass, setIsDevBypass] = useState(false);
-  const [activeCategoryParam, setActiveCategoryParam] = useState<string | null>(null);
 
   // Active slot for mobile floating liquid glass dock:
   // 0: Home, 1: Catalog, 2: Labs (PCB & 3D Print), 3: Profile
@@ -157,18 +263,6 @@ export const Navbar: React.FC = () => {
       setIsDevBypass(document.cookie.includes("partsly_dev_bypass=true"));
     }
 
-    const updateActiveParam = () => {
-      if (typeof window !== "undefined") {
-        const params = new URLSearchParams(window.location.search);
-        setActiveCategoryParam(params.get("category"));
-        if (params.get("cart") === "open") {
-          setIsCartOpen(true);
-        }
-      }
-    };
-    updateActiveParam();
-    window.addEventListener("popstate", updateActiveParam);
-
     const handleKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
@@ -178,7 +272,6 @@ export const Navbar: React.FC = () => {
     window.addEventListener("keydown", handleKeyDown);
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      window.removeEventListener("popstate", updateActiveParam);
     };
   }, [pathname]);
 
@@ -192,7 +285,7 @@ export const Navbar: React.FC = () => {
     <>
       {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
       <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
-        <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 relative z-10">
+        <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 relative z-10">
           <div className="flex items-center gap-3 flex-shrink-0">
             {/* Mobile Menu / Category Drawer Trigger */}
             <button
@@ -232,7 +325,7 @@ export const Navbar: React.FC = () => {
             {user?.role === "admin" && (
               <Link
                 href="/admin"
-                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs"
+                className="hidden lg:flex items-center gap-1.5 h-10 lg:h-11 px-3 lg:px-3.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs"
                 title="Executive Control Panel"
               >
                 <Shield className="w-3.5 h-3.5 text-red-600" />
@@ -244,7 +337,7 @@ export const Navbar: React.FC = () => {
             {user && (
               <Link
                 href="/orders"
-                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
+                className="hidden lg:flex items-center gap-1.5 h-10 lg:h-11 px-3 lg:px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
                 title="View & Track Your Orders"
               >
                 <Truck className="w-4 h-4 text-[#737373]" />
@@ -265,7 +358,7 @@ export const Navbar: React.FC = () => {
                   size="sm"
                   ring={true}
                 />
-                <div className="hidden 2xl:flex flex-col text-left">
+                <div className="hidden xl:flex flex-col text-left">
                   <span className="text-[10px] text-[#525252] leading-none">Hello,</span>
                   <span className="text-xs font-heading font-bold text-[#171717] truncate max-w-[80px]">
                     {user.name?.split(" ")[0]}
@@ -283,10 +376,10 @@ export const Navbar: React.FC = () => {
               </button>
             )}
 
-            {/* Wishlist Pill (Hidden on narrow desktop to give Search & Cart breathing room; accessible in mobile dock & 2xl displays) */}
+            {/* Wishlist Pill */}
             <Link
               href="/catalog?wishlist=true"
-              className="hidden 2xl:flex relative h-11 w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
+              className="hidden xl:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
               title="Wishlist (Saved Components)"
               aria-label="Wishlist (Saved Components)"
             >
@@ -319,9 +412,9 @@ export const Navbar: React.FC = () => {
           </div>
         </div>
 
-        {/* Desktop Category Bar: Precision Hardware Discovery & On-Demand Labs Dock */}
+        {/* Desktop Category Bar: Precision Hardware Discovery */}
         <div className="hidden md:block w-full liquid-glass-subrail py-2 select-none">
-          <div className="max-w-[1360px] mx-auto px-6 flex items-center justify-between gap-4">
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
             {/* 1. All Departments Obsidian Capsule Trigger */}
             <div className="relative flex-shrink-0">
               <button
@@ -350,9 +443,9 @@ export const Navbar: React.FC = () => {
               {isCategoryMenuOpen && (
                 <div
                   onMouseLeave={() => setIsCategoryMenuOpen(false)}
-                  className="absolute top-11 left-0 w-[720px] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150 signature-surface"
+                  className="absolute top-11 left-0 w-[520px] max-w-[calc(100vw-2rem)] bg-white/98 backdrop-blur-2xl rounded-3xl border border-[#FF6A00]/25 shadow-[0_24px_60px_rgba(255,106,0,0.18),0_4px_16px_rgba(0,0,0,0.06)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150 signature-surface"
                 >
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Column 1: Compute & Ecosystems */}
                     <div className="space-y-2">
                       <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
@@ -430,94 +523,45 @@ export const Navbar: React.FC = () => {
                         })}
                       </div>
                     </div>
+                  </div>
 
-                    {/* Column 3: On-Demand Engineering Desks */}
-                    <div className="space-y-2">
-                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#FF6A00] flex items-center gap-1.5 pb-1 border-b border-[#171717]/8">
-                        <Rocket className="w-3.5 h-3.5" />
-                        <span>Engineering Labs</span>
-                      </div>
-                      <div className="space-y-0.5">
-                        {[
-                          { label: "Partsly Build Studio", href: "/build", desc: "Turnkey project builder & BOM", icon: "precision_manufacturing", badge: "Studio" },
-                          { label: "Custom PCB Fab", href: "/pcb", desc: "Gerber DRC & instant fabrication", icon: "layers", badge: "Instant" },
-                          { label: "3D Print Lab", href: "/3d-printing", desc: "STL volume & precision resin", icon: "view_in_ar", badge: "Rapid 3D" },
-                          { label: "BOM Sourcing RFQ", href: "/sourcing", desc: "Volume Excel/CSV discount", icon: "assignment", badge: "Bulk" },
-                          { label: "Project Recipes", href: "/projects", desc: "Pinouts & circuit guides", icon: "auto_awesome", badge: "Guides" },
-                        ].map((lab) => {
-                          const IconComp = TAB_ICONS[lab.icon] || Cpu;
-                          return (
-                            <Link
-                              key={lab.label}
-                              href={lab.href}
-                              onClick={() => {
-                                setIsCategoryMenuOpen(false);
-                              }}
-                              className="flex items-center gap-2 p-1.5 rounded-xl hover:bg-[#FFF4EC] transition-all group cursor-pointer"
-                            >
-                              <div className="w-6 h-6 rounded-lg bg-[#FFF0E4] border border-[#FF6A00]/25 flex items-center justify-center text-[#FF6A00] shrink-0">
-                                <IconComp className="w-3.5 h-3.5" />
-                              </div>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-1.5">
-                                  <span className="text-xs font-heading font-bold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                                    {lab.label}
-                                  </span>
-                                  <span className="px-1.5 py-0.5 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8px] font-heading font-extrabold text-[#FF6A00] whitespace-nowrap shrink-0">
-                                    {lab.badge}
-                                  </span>
-                                </div>
-                                <div className="text-[9px] text-[#525252] truncate leading-tight">
-                                  {lab.desc}
-                                </div>
-                              </div>
-                            </Link>
-                          );
-                        })}
-                      </div>
-
-                      {/* Assurance Footer in Flyout */}
-                      <div className="mt-3 p-2.5 rounded-2xl bg-gradient-to-r from-[#FFFBF8] to-[#FFF0E4] border border-[#FF6A00]/20 text-[10px] text-[#525252] flex items-center gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>100% Genuine Components &bull; GST Invoicing</span>
-                      </div>
-                    </div>
+                  {/* Green Assurance Banner in Flyout */}
+                  <div className="mt-4 px-3.5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-heading font-bold text-emerald-900 flex items-center justify-center gap-2 shadow-2xs">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>100% Genuine Components &bull; GST Invoicing</span>
                   </div>
                 </div>
               )}
             </div>
 
             {/* 2. Middle: Hardware Component Categories Rail with Gradient Edge Mask */}
-            <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
-              {HARDWARE_TABS.map((tab) => {
-                const isActive = tab.queryCat
-                  ? pathname === "/catalog" && activeCategoryParam === tab.queryCat
-                  : tab.href === "/catalog"
-                  ? pathname === "/catalog" && !activeCategoryParam
-                  : pathname.startsWith(tab.href);
+            <Suspense
+              fallback={
+                <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+                  {HARDWARE_TABS.map((tab) => {
+                    const TabIcon = TAB_ICONS[tab.icon] || Cpu;
+                    return (
+                      <Link
+                        key={tab.label}
+                        href={tab.href}
+                        className="rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
+                      >
+                        <TabIcon className="w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 text-[#94A3B8]" />
+                        <span>{tab.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              }
+            >
+              <DesktopCategoryTabs
+                pathname={pathname}
+                onOpenCart={() => setIsCartOpen(true)}
+              />
+            </Suspense>
 
-                return (
-                  <Link
-                    key={tab.label}
-                    href={tab.href}
-                    className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
-                      isActive
-                        ? "bg-[#FFF0E4] text-[#B33E00] font-extrabold border border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(255,106,0,0.18)] ring-1 ring-[#FF6A00]/25"
-                        : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/8 font-semibold"
-                    }`}
-                  >
-                    {(() => {
-                      const TabIcon = TAB_ICONS[tab.icon] || Cpu;
-                      return <TabIcon className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${isActive ? "text-[#B33E00]" : "text-[#94A3B8]"}`} />;
-                    })()}
-                    <span>{tab.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* 3. Right: On-Demand Fabrication Desks Dock (Visible on widescreen displays) */}
-            <div className="hidden 2xl:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
+            {/* 3. Right: Build Studio Shortcut (Visible on laptop & widescreen displays) */}
+            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-[#171717]/8 flex-shrink-0">
               <Link
                 href="/build"
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
@@ -528,43 +572,6 @@ export const Navbar: React.FC = () => {
               >
                 <Cpu className="w-3.5 h-3.5 leading-none shrink-0" />
                 <span>Build Studio</span>
-              </Link>
-
-              <Link
-                href="/pcb"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
-                  pathname === "/pcb"
-                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
-                    : "bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#B33E00] border border-[#FF6A00]/30 shadow-2xs hover:shadow-xs"
-                }`}
-              >
-                <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
-                <Layers className="w-3.5 h-3.5 leading-none shrink-0" />
-                <span>PCB Desk</span>
-              </Link>
-
-              <Link
-                href="/3d-printing"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${
-                  pathname === "/3d-printing"
-                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)] font-extrabold"
-                    : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/10"
-                }`}
-              >
-                <Box className="w-3.5 h-3.5 leading-none text-[#737373] shrink-0" />
-                <span>3D Print</span>
-              </Link>
-
-              <Link
-                href="/sourcing"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-bold transition-all cursor-pointer ${
-                  pathname === "/sourcing"
-                    ? "bg-[#FF6A00] text-white shadow-[0_2px_12px_rgba(255,106,0,0.4)] font-extrabold"
-                    : "text-[#525252] hover:text-[#171717] hover:bg-[#F8F9FA] border border-transparent hover:border-[#171717]/10"
-                }`}
-              >
-                <FileSpreadsheet className="w-3.5 h-3.5 leading-none text-[#737373] shrink-0" />
-                <span>BOM Sourcing</span>
               </Link>
             </div>
           </div>

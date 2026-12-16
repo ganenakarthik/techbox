@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { sql, inMemoryUsers } from "@/lib/neon";
+import { updateUserProfileInDB } from "@/lib/db";
 import { requireAuth } from "@/lib/auth";
 import { sanitizeInput } from "@/lib/security";
 
@@ -33,29 +33,16 @@ export async function PATCH(req: Request) {
 
     const userId = session.user.id;
 
-    if (sql) {
-      try {
-        if (avatar) {
-          await sql`UPDATE users SET avatar = ${avatar}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
-        }
-        if (name && phone) {
-          await sql`UPDATE users SET name = ${name}, phone = ${phone}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
-        } else if (name) {
-          await sql`UPDATE users SET name = ${name}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
-        } else if (phone) {
-          await sql`UPDATE users SET phone = ${phone}, gstin = ${gstin || null}, updated_at = CURRENT_TIMESTAMP WHERE id = ${userId}`;
-        }
-      } catch (err) {
-        console.warn("Neon user profile update fallback:", err);
-      }
-    }
-
-    const inMem = inMemoryUsers.find((u) => u.id === userId || u.email.toLowerCase() === session.user.email.toLowerCase());
-    if (inMem) {
-      if (name) inMem.name = name;
-      if (phone) inMem.phone = phone;
-      if (avatar) inMem.avatar = avatar;
-    }
+    await updateUserProfileInDB({
+      userId,
+      userEmail: session.user.email,
+      name,
+      phone,
+      gstin,
+      avatar,
+    }).catch((err) => {
+      console.warn("D1 user profile update fallback:", err);
+    });
 
     return NextResponse.json({
       success: true,
@@ -66,7 +53,7 @@ export async function PATCH(req: Request) {
         email: session.user.email,
         phone: phone || session.user.phone,
         role: session.user.role,
-        avatar: avatar || inMem?.avatar || (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
+        avatar: avatar || (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
         gstin,
       },
     });

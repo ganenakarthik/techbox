@@ -3,8 +3,9 @@ import { POST as loginPost } from "./login/route";
 import { POST as signupPost } from "./signup/route";
 import { GET as meGet } from "./me/route";
 import { GET as googleGet } from "./google/route";
+import { GET as googleCallbackGet } from "./google/callback/route";
 import { requireAuth, requireAdmin } from "@/lib/auth";
-import { resetRateLimit } from "@/lib/rateLimit";
+import { resetRateLimit, clearRateLimitStore, resetRedisClientForTesting } from "@/lib/rateLimit";
 import { NextRequest } from "next/server";
 
 describe("Phase 4.1A: Authentication Security Containment", () => {
@@ -257,5 +258,142 @@ describe("Phase 4.1A: Authentication Security Containment", () => {
     const anonCheck = await requireAuth(anonReq);
     expect(anonCheck.errorResponse).not.toBeNull();
     expect(anonCheck.errorResponse?.status).toBe(401);
+  });
+
+  it("8. Production signup and login work when Upstash Redis is unconfigured (local fallback)", async () => {
+    (process.env as any).NODE_ENV = "production";
+    process.env.SESSION_SECRET = "PARTSLY_PROD_TEST_SESSION_SECRET_32_CHARS_LONG";
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    resetRedisClientForTesting(null);
+    clearRateLimitStore();
+
+    const testEmail = `prod_fallback_${Date.now()}@partsly.in`;
+    const password = "ProdFallbackPassword@2026";
+
+    const signupReq = new NextRequest("https://partsly.in/api/auth/signup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-real-ip": "203.0.113.10",
+      },
+      body: JSON.stringify({
+        name: "Prod Fallback Maker",
+        identifier: testEmail,
+        password,
+      }),
+    });
+    const signupRes = await signupPost(signupReq);
+    const signupData = await signupRes.json();
+    expect(signupRes.status).toBe(200);
+    expect(signupData.success).toBe(true);
+
+    const loginReq = new NextRequest("https://partsly.in/api/auth/login", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-real-ip": "203.0.113.10",
+      },
+      body: JSON.stringify({
+        identifier: testEmail,
+        password,
+      }),
+    });
+    const loginRes = await loginPost(loginReq);
+    const loginData = await loginRes.json();
+    expect(loginRes.status).toBe(200);
+    expect(loginData.success).toBe(true);
+  });
+
+  it("9. Phone signup with +91 prefix allows login with 10-digit mobile number", async () => {
+    clearRateLimitStore();
+    const tenDigit = `97${Math.floor(10000000 + Math.random() * 90000000)}`;
+    const password = "PhoneLoginSecret@2026";
+
+    const signupReq = new NextRequest("http://localhost:3000/api/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: "Phone Maker",
+        identifier: `+91 ${tenDigit}`,
+        password,
+      }),
+    });
+    const signupRes = await signupPost(signupReq);
+    const signupData = await signupRes.json();
+    expect(signupRes.status).toBe(200);
+    expect(signupData.user.phone).toBe(tenDigit);
+
+    const loginReq = new NextRequest("http://localhost:3000/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        identifier: tenDigit,
+        password,
+      }),
+    });
+    const loginRes = await loginPost(loginReq);
+    const loginData = await loginRes.json();
+    expect(loginRes.status).toBe(200);
+    expect(loginData.success).toBe(true);
+    expect(loginData.user.phone).toBe(tenDigit);
+  });
+
+  it("10. Google OAuth full flow succeeds in production even with trailing-slash APP_URL or short SESSION_SECRET", async () => {
+    const origFetch = global.fetch;
+    try {
+      (process.env as any).NODE_ENV = "production";
+      delete process.env.SESSION_SECRET;
+      process.env.GOOGLE_CLIENT_ID = "test-google-client-id.apps.googleusercontent.com";
+      process.env.GOOGLE_CLIENT_SECRET = "GOCSPX-test-google-client-secret-2026";
+      process.env.NEXT_PUBLIC_APP_URL = "https://partsly.in/";
+
+      const initReq = new NextRequest("https://partsly.in/api/auth/google", {
+        headers: { host: "partsly.in" },
+      });
+      const initRes = await googleGet(initReq);
+      expect(initRes.status).toBe(307);
+
+      const authLocation = new URL(initRes.headers.get("location")!);
+      expect(authLocation.searchParams.get("redirect_uri")).toBe("https://partsly.in/api/auth/google/callback");
+      const state = authLocation.searchParams.get("state")!;
+      expect(state).toBeTruthy();
+
+      const oauthEmail = `google_maker_${Date.now()}@gmail.com`;
+      global.fetch = vi.fn().mockImplementation(async (url: string) => {
+        if (String(url).includes("oauth2.googleapis.com/token")) {
+          return new Response(JSON.stringify({ access_token: "mock-access-token" }), { status: 200 });
+        }
+        if (String(url).includes("googleapis.com/oauth2/v3/userinfo")) {
+          return new Response(JSON.stringify({ email: oauthEmail, name: "Google Maker" }), { status: 200 });
+        }
+        return new Response("Not Found", { status: 404 });
+      }) as any;
+
+      const cbReq = new NextRequest(
+        `https://partsly.in/api/auth/google/callback?code=mock-auth-code&state=${encodeURIComponent(state)}`,
+        { headers: { host: "partsly.in" } }
+      );
+      const cbRes = await googleCallbackGet(cbReq);
+      expect(cbRes.status).toBe(307);
+      expect(cbRes.headers.get("location")).toBe("https://partsly.in/");
+
+      const cookieHeader = cbRes.headers.get("set-cookie") || "";
+      const tokenMatch = cookieHeader.match(/partsly_session=([^;]+)/);
+      expect(tokenMatch).not.toBeNull();
+
+      const meReq = new NextRequest("https://partsly.in/api/auth/me", {
+        headers: { cookie: `partsly_session=${tokenMatch![1]}` },
+      });
+      const meRes = await meGet(meReq);
+      const meData = await meRes.json();
+      expect(meRes.status).toBe(200);
+      expect(meData.success).toBe(true);
+      expect(meData.user.email).toBe(oauthEmail);
+    } finally {
+      global.fetch = origFetch;
+    }
   });
 });

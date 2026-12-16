@@ -1,63 +1,79 @@
 import { NextResponse } from "next/server";
-import { getProductsFromDB } from "@/lib/neon";
+import { getProductsByIdsInDB, queryCatalogProductsFromDB } from "@/lib/db";
 import { ProductFilterSchema, type ProductFilterInput } from "@/lib/validation";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const idsParam = (searchParams.get("ids") || "").trim();
+    if (idsParam) {
+      const ids = idsParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+        .slice(0, 100);
+      const products = await getProductsByIdsInDB(ids);
+      return NextResponse.json({
+        success: true,
+        totalCount: products.length,
+        page: 1,
+        limit: 100,
+        totalPages: 1,
+        count: products.length,
+        products,
+      });
+    }
+
     const parsedParams = ProductFilterSchema.safeParse({
       category: searchParams.get("category") || undefined,
-      query: searchParams.get("query") || undefined,
+      brand: searchParams.get("brand") || searchParams.get("brands") || undefined,
+      query: searchParams.get("query") || searchParams.get("search") || searchParams.get("q") || undefined,
       minPrice: searchParams.get("minPrice") || undefined,
       maxPrice: searchParams.get("maxPrice") || undefined,
       inStockOnly: searchParams.get("inStockOnly") || undefined,
+      minRating: searchParams.get("minRating") || undefined,
       sort: searchParams.get("sort") || undefined,
       page: searchParams.get("page") || undefined,
       limit: searchParams.get("limit") || undefined,
     });
 
     const filter: Partial<ProductFilterInput> = parsedParams.success ? parsedParams.data : {};
-    let products = await getProductsFromDB(filter.category, filter.query);
+    const normalizedSort =
+      filter.sort === "price-asc"
+        ? "price_asc"
+        : filter.sort === "price-desc"
+          ? "price_desc"
+          : (filter.sort as "price_asc" | "price_desc" | "rating" | "newest" | "popular" | undefined) || "popular";
 
-    // Apply Price and Stock Filters
-    if (filter.minPrice !== undefined) {
-      products = products.filter((p) => p.price >= filter.minPrice!);
-    }
-    if (filter.maxPrice !== undefined) {
-      products = products.filter((p) => p.price <= filter.maxPrice!);
-    }
-    if (filter.inStockOnly) {
-      products = products.filter((p) => p.stock.toLowerCase().includes("in stock"));
-    }
-
-    // Apply Sorting
-    if (filter.sort === "price_asc") {
-      products = [...products].sort((a, b) => a.price - b.price);
-    } else if (filter.sort === "price_desc") {
-      products = [...products].sort((a, b) => b.price - a.price);
-    } else if (filter.sort === "rating") {
-      products = [...products].sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    }
-
-    const totalCount = products.length;
-    const page = filter.page || 1;
-    const limit = filter.limit || 300;
-    const startIndex = (page - 1) * limit;
-    const paginatedProducts = products.slice(startIndex, startIndex + limit);
-
-    return NextResponse.json({
-      success: true,
-      totalCount,
-      page,
-      limit,
-      totalPages: Math.ceil(totalCount / limit),
-      count: paginatedProducts.length,
-      products: paginatedProducts,
-    }, {
-      headers: {
-        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
-      },
+    const result = await queryCatalogProductsFromDB({
+      category: filter.category,
+      brand: filter.brand,
+      query: filter.query,
+      minPrice: filter.minPrice,
+      maxPrice: filter.maxPrice,
+      inStockOnly: filter.inStockOnly,
+      minRating: filter.minRating,
+      sort: normalizedSort,
+      page: filter.page || 1,
+      limit: filter.limit || 48,
     });
+
+    return NextResponse.json(
+      {
+        success: true,
+        totalCount: result.totalCount,
+        page: result.page,
+        limit: result.limit,
+        totalPages: result.totalPages,
+        count: result.products.length,
+        products: result.products,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+        },
+      }
+    );
   } catch (error: any) {
     return NextResponse.json(
       { success: false, message: "Error fetching catalog products", error: error.message },

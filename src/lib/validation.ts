@@ -107,13 +107,15 @@ export type OrderCreateInput = z.infer<typeof OrderCreateSchema>;
  */
 export const ProductFilterSchema = z.object({
   category: z.string().trim().optional(),
+  brand: z.string().trim().max(200).optional(),
   query: z.string().trim().max(100).optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
   inStockOnly: z.coerce.boolean().optional(),
-  sort: z.enum(["price_asc", "price_desc", "rating", "newest", "popular"]).optional().default("popular"),
+  minRating: z.coerce.number().min(0).max(5).optional(),
+  sort: z.enum(["price_asc", "price_desc", "price-asc", "price-desc", "rating", "newest", "popular"]).optional().default("popular"),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(500).optional().default(300),
+  limit: z.coerce.number().int().min(1).max(100).optional().default(48),
 });
 
 export type ProductFilterInput = z.infer<typeof ProductFilterSchema>;

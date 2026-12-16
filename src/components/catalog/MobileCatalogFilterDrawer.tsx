@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Check, SlidersHorizontal, Sparkles } from "lucide-react";
-import { ComponentItem, filterProducts } from "@/data/componentsCatalog";
+import { type ComponentItem, filterProducts } from "@/lib/catalogTypes";
 
 export interface MobileCatalogFilterValues {
   category: string;

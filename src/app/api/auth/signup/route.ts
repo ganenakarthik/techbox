@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
-import { getUserByEmailFromDB, createUserInDB, createEmailVerificationTokenInDB } from "@/lib/neon";
+import { getUserByEmailFromDB, createUserInDB, createEmailVerificationTokenInDB, normalizePhoneIdentifier } from "@/lib/neon";
 import { hashPassword, sanitizeInput, recordSecurityEvent } from "@/lib/security";
 import { createSessionToken } from "@/lib/auth";
-import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
+import { checkAuthRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { sendEmailVerificationEmail } from "@/lib/email";
 
 export async function POST(req: Request) {
   const clientIp = getClientIp(req);
   try {
-    const rateLimit = await checkRateLimit({
+    const rateLimit = await checkAuthRateLimit({
       key: `signup:${clientIp}`,
       limit: 5,
       windowMs: 10 * 60 * 1000, // 5 signups per 10 minutes per IP
@@ -37,15 +37,26 @@ export async function POST(req: Request) {
 
     const name = sanitizeInput(rawName.trim());
     const rawClean = rawIdentifier.trim().toLowerCase();
-    const digitsOnly = rawClean.replace(/\D/g, "");
-    const isPhoneNumber = digitsOnly.length >= 10 && !rawClean.includes("@");
+    const normalizedPhone = normalizePhoneIdentifier(rawClean);
+    const isPhoneNumber = normalizedPhone.length >= 10 && !rawClean.includes("@");
 
-    const email = isPhoneNumber ? `${digitsOnly}@customer.partsly.in` : sanitizeInput(rawClean);
-    const phone = isPhoneNumber ? digitsOnly : body.phone ? sanitizeInput(String(body.phone)) : undefined;
+    const email = isPhoneNumber ? `${normalizedPhone}@customer.partsly.in` : sanitizeInput(rawClean);
+    const phone = isPhoneNumber
+      ? normalizedPhone
+      : body.phone
+      ? sanitizeInput(normalizePhoneIdentifier(String(body.phone)))
+      : undefined;
 
     if (!name || !rawClean || !rawPassword) {
       return NextResponse.json(
         { success: false, message: "Name, Email or Mobile Number, and Password are required fields." },
+        { status: 400 }
+      );
+    }
+
+    if (!isPhoneNumber && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawClean)) {
+      return NextResponse.json(
+        { success: false, message: "Please enter a valid email address or 10-digit mobile phone number." },
         { status: 400 }
       );
     }
@@ -57,8 +68,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Check if user already exists
-    const existingUser = await getUserByEmailFromDB(rawClean);
+    // Check if user already exists (by raw identifier or normalized email)
+    const existingUser =
+      (await getUserByEmailFromDB(rawClean)) ||
+      (email !== rawClean ? await getUserByEmailFromDB(email) : null);
     if (existingUser) {
       return NextResponse.json(
         { success: false, message: "An account with this Email or Mobile Number already exists. Please sign in." },
@@ -99,13 +112,14 @@ export async function POST(req: Request) {
       ip: clientIp,
       details: "User signed up with role [customer]",
       severity: "LOW",
-    });
+    }).catch(() => {});
 
     // Cryptographically signed HMAC session token
     const token = await createSessionToken({
       id: newUser.id,
       email: newUser.email,
       role: newUser.role,
+      updatedAt: newUser.updatedAt,
     });
 
     const response = NextResponse.json({
@@ -133,13 +147,19 @@ export async function POST(req: Request) {
 
     return response;
   } catch (err: any) {
+    if (err?.code === "23505") {
+      return NextResponse.json(
+        { success: false, message: "An account with this Email or Mobile Number already exists. Please sign in." },
+        { status: 409 }
+      );
+    }
     await recordSecurityEvent({
       eventType: "AUTH_LOGIN_FAILED",
       actorEmail: null,
       ip: clientIp,
       details: `Signup exception: ${err.message}`,
       severity: "HIGH",
-    });
+    }).catch(() => {});
     return NextResponse.json(
       { success: false, message: "Server error during registration." },
       { status: 500 }

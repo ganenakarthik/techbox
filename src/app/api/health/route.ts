@@ -1,25 +1,19 @@
 import { NextResponse } from "next/server";
-import { sql } from "@/lib/neon";
+import { checkDatabaseHealthFromDB } from "@/lib/db";
 
 export async function GET() {
   const startTime = Date.now();
-  let dbStatus = "disconnected";
-  let dbLatencyMs = -1;
-
-  if (sql) {
-    try {
-      const dbStart = Date.now();
-      await sql`SELECT 1`;
-      dbLatencyMs = Date.now() - dbStart;
-      dbStatus = "connected";
-    } catch {
-      dbStatus = "error";
-    }
-  }
+  const health = await checkDatabaseHealthFromDB();
+  const dbStatus = health.connected
+    ? "connected"
+    : health.provider.includes("unconfigured")
+      ? "disconnected"
+      : "error";
 
   const totalDurationMs = Date.now() - startTime;
   const isProduction = process.env.NODE_ENV === "production";
-  const overallStatus = dbStatus === "error" || (isProduction && dbStatus !== "connected") ? "degraded" : "healthy";
+  const overallStatus =
+    dbStatus === "error" || (isProduction && dbStatus !== "connected") ? "degraded" : "healthy";
 
   return NextResponse.json(
     {
@@ -30,8 +24,8 @@ export async function GET() {
         api: "operational",
         database: {
           status: dbStatus,
-          provider: "Neon PostgreSQL",
-          latencyMs: dbLatencyMs,
+          provider: health.provider,
+          latencyMs: health.latencyMs,
         },
       },
       latencyMs: totalDurationMs,
