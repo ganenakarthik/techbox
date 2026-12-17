@@ -290,12 +290,9 @@ export const Navbar: React.FC = () => {
           data-testid="top-announcement-bar"
           className="w-full bg-[#171717] text-white border-b border-[#FF6A00]/30 py-1.5 px-3 text-center select-none"
         >
-          <p className="max-w-[1360px] mx-auto text-[10.5px] sm:text-xs font-heading font-semibold tracking-wide text-neutral-100 leading-snug">
-            Flat 10% off orders above ₹499 with code{" "}
-            <strong className="font-mono font-extrabold text-[#FF6A00] bg-[#FF6A00]/15 border border-[#FF6A00]/40 px-1.5 py-0.5 rounded mx-0.5">
-              PARTSLY10
-            </strong>{" "}
-            &bull; Free express shipping above ₹1,000 &bull; Fast Hyderabad Dispatch
+          <p className="max-w-[1360px] mx-auto text-[10.5px] sm:text-xs font-heading font-semibold tracking-wide text-white leading-snug">
+            <span className="text-[#FF6A00] font-extrabold">Fast Hyderabad Dispatch</span>{" "}
+            &bull; Safe &amp; Secure Delivery &bull; 100% Tested Hardware
           </p>
         </div>
 

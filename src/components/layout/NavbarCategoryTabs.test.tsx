@@ -123,13 +123,16 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getByText(/GST Invoicing/i)).toBeInTheDocument();
   });
 
-  it("renders the slim top announcement bar with PARTSLY10 offer and all 10 desktop category nav items including Power and Displays", () => {
+  it("renders the slim top announcement bar with orange Fast Hyderabad Dispatch highlight and all 10 desktop category nav items", () => {
     render(<Navbar />);
 
     const bar = screen.getByTestId("top-announcement-bar");
     expect(bar).toHaveTextContent(
-      "Flat 10% off orders above ₹499 with code PARTSLY10 • Free express shipping above ₹1,000 • Fast Hyderabad Dispatch"
+      "Fast Hyderabad Dispatch • Safe & Secure Delivery • 100% Tested Hardware"
     );
+    expect(bar).not.toHaveTextContent(/PARTSLY10/i);
+    expect(bar).not.toHaveTextContent(/Free express shipping above ₹1,000/i);
+    expect(screen.getByText("Fast Hyderabad Dispatch").className).toContain("text-[#FF6A00]");
 
     const expectedTabs = [
       "Raspberry Pi",
