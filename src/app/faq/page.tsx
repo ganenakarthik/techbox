@@ -66,9 +66,9 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "counterfeit-protection",
     category: "quality",
-    question: "How does Partsly ensure silicon components are 100% genuine?",
+    question: "How does Partsly verify silicon component quality?",
     answer:
-      "We eliminate gray-market channels entirely. All microcontrollers (Espressif ESP32, STMicroelectronics STM32, Microchip AVR, Raspberry Pi), power ICs, and precision sensors are sourced directly from authorized franchised distributors and factory representatives. Every reel and tray lot code is verified prior to stocking.",
+      "We source microcontrollers (Espressif ESP32, STMicroelectronics STM32, Microchip AVR, Raspberry Pi), power ICs, and precision sensors directly from authorized franchised distributors and factory representatives. Every reel and tray lot code undergoes incoming electrical quality checks prior to stocking.",
   },
   {
     id: "esd-packaging",

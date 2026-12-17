@@ -843,7 +843,7 @@ export default function CartPage() {
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#171717]/6 text-center text-[10px] text-[#737373] font-heading font-medium">
                   <div className="flex items-center justify-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
-                    <span>100% Genuine</span>
+                    <span>ESD Safe</span>
                   </div>
                   <div className="flex items-center justify-center gap-1">
                     <Truck className="w-3.5 h-3.5 text-[#FF6A00]" />

@@ -278,7 +278,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             onFocus={() => setIsOpen(true)}
             onClick={() => setIsOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search genuine parts, ESP32, Raspberry Pi, sensors, SKUs..."
+            placeholder="Search parts, ESP32, Raspberry Pi, sensors, SKUs..."
             className="w-full bg-transparent px-1.5 sm:px-2 py-1 text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] focus:outline-none font-sans font-medium min-w-0"
             autoComplete="off"
             spellCheck="false"
@@ -298,14 +298,6 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             </button>
           )}
         </div>
-
-        {/* Keyboard shortcut hint (hidden when input is active or on smaller screens) */}
-        {!hasQuery && (
-          <div className="hidden lg:flex items-center gap-0.5 bg-white border border-[#171717]/10 px-2 py-0.5 rounded-full text-[10px] font-mono text-[#737373] select-none shadow-2xs flex-shrink-0">
-            <span>⌘</span>
-            <span>K</span>
-          </div>
-        )}
 
         {/* Voice Search (Mic) Button */}
         <button

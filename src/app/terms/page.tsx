@@ -33,9 +33,9 @@ export default function TermsPage() {
         </section>
 
         <section className="space-y-2">
-          <h2 className="text-base font-bold text-[var(--text)]">2. 100% Genuine Silicon & Component Sourcing</h2>
+          <h2 className="text-base font-bold text-[var(--text)]">2. Component Sourcing &amp; Quality Checks</h2>
           <p className="text-[var(--muted)]">
-            All ICs, sensors, development boards, and modules sold on Partsly are sourced directly from authorized factory distributors (including Espressif, STMicroelectronics, Raspberry Pi Foundation, and Microchip). Every component undergoes incoming electrical quality checks.
+            All ICs, sensors, development boards, and modules sold on Partsly are sourced from authorized factory distributors (including Espressif, STMicroelectronics, Raspberry Pi Foundation, and Microchip) and undergo incoming electrical quality checks.
           </p>
         </section>
 

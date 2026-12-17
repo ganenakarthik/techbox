@@ -98,7 +98,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).not.toContain("bg-[#FF6A00]");
   });
 
-  it("omits Engineering Labs, PCB Desk, 3D Print, and BOM Sourcing and shows green GST box in All Departments", () => {
+  it("omits Engineering Labs, PCB Desk, 3D Print, and BOM Sourcing and shows white All Departments card without 100% Genuine Components", () => {
     render(<Navbar />);
 
     expect(screen.queryByText("PCB Desk")).toBeNull();
@@ -119,7 +119,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getAllByText("Sensors & IoT").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("Build Studio").length).toBeGreaterThanOrEqual(2);
 
-    const gstText = screen.getByText(/100% Genuine Components/i);
-    expect(gstText.closest("div")?.className).toContain("bg-emerald-50");
+    expect(screen.queryByText(/100% Genuine Components/i)).toBeNull();
+    expect(screen.getByText(/GST Invoicing/i)).toBeInTheDocument();
   });
 });

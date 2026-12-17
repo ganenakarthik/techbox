@@ -146,8 +146,8 @@ export default function AccountPage() {
 
           <div className="pt-6 border-t border-[#171717]/8 text-[11px] text-[#737373] flex items-center justify-center gap-4">
             <span className="flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              100% Genuine Silicon
+              <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
+              ESD Safe Packaging
             </span>
             <span className="flex items-center gap-1">
               <Receipt className="w-3.5 h-3.5 text-[#FF6A00]" />

@@ -287,15 +287,15 @@ export const Navbar: React.FC = () => {
       <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
         <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 relative z-10">
           <div className="flex items-center gap-3 flex-shrink-0">
-            {/* Mobile Menu / Category Drawer Trigger */}
+            {/* Mobile Menu / Category Drawer Trigger (White & Black) */}
             <button
               onClick={() => setIsMobileCategoryDrawerOpen(true)}
               aria-label="Open mobile category drawer"
               data-testid="mobile-category-drawer-trigger"
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 text-neutral-800 transition-colors active:scale-95 cursor-pointer flex-shrink-0"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-white hover:bg-neutral-100 border border-[#171717] text-black transition-colors active:scale-95 cursor-pointer flex-shrink-0"
               title="Departments & Categories"
             >
-              <Menu className="w-5 h-5 text-neutral-800" />
+              <Menu className="w-5 h-5 text-black" />
             </button>
 
             {/* Brand Logo Lockup */}
@@ -315,10 +315,10 @@ export const Navbar: React.FC = () => {
             <button
               onClick={() => setIsSearchOpen(true)}
               aria-label="Search components"
-              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200 border border-neutral-200 text-neutral-900 active:scale-95 transition-all cursor-pointer shadow-2xs"
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-xl bg-white hover:bg-neutral-100 border border-[#171717] text-black active:scale-95 transition-all cursor-pointer shadow-2xs"
               title="Search components"
             >
-              <Search className="w-4.5 h-4.5 text-neutral-900 stroke-[2.2]" />
+              <Search className="w-4.5 h-4.5 text-black stroke-[2.2]" />
             </button>
 
             {/* Staff Admin Portal Pill */}
@@ -526,9 +526,9 @@ export const Navbar: React.FC = () => {
                   </div>
 
                   {/* Assurance Banner in Flyout */}
-                  <div className="mt-4 px-3.5 py-2.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-heading font-bold text-emerald-900 flex items-center justify-center gap-2 shadow-2xs">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>100% Genuine Components &bull; GST Invoicing</span>
+                  <div className="mt-4 px-3.5 py-2.5 rounded-2xl bg-neutral-50 border border-neutral-200 text-xs font-heading font-bold text-[#171717] flex items-center justify-center gap-2 shadow-2xs">
+                    <CheckCircle2 className="w-4 h-4 text-[#171717] shrink-0" />
+                    <span>GST Invoicing &bull; Express Hardware Dispatch</span>
                   </div>
                 </div>
               )}

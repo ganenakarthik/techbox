@@ -29,8 +29,9 @@ describe("MobileCategoryDrawer", () => {
     expect(screen.getByText("Business Solutions")).toBeDefined();
     expect(screen.getByText("GST Invoiced")).toBeDefined();
 
-    // Verify operational evidence in footer: truthful component handling, no unsupported dispatch claim
-    expect(screen.getByText("100% Genuine Silicon")).toBeDefined();
+    // Verify operational evidence in footer: truthful component handling, no unsupported dispatch or 100% genuine claim
+    expect(screen.queryByText(/100% Genuine/i)).toBeNull();
+    expect(screen.getByText("Official GST Invoices")).toBeDefined();
     expect(screen.getByText("ESD Safe Handling")).toBeDefined();
     expect(screen.queryByText(/Same-Day Dispatch/i)).toBeNull();
     expect(screen.queryByText(/by 2 PM/i)).toBeNull();
@@ -39,8 +40,10 @@ describe("MobileCategoryDrawer", () => {
   it("proves drawer footer displays truthful component handling and never displays unsupported 2 PM dispatch promise", () => {
     render(<MobileCategoryDrawer isOpen={true} onClose={vi.fn()} />);
 
-    // Truthful component protection
-    expect(screen.getByText("100% Genuine Silicon")).toBeDefined();
+    // Truthful component protection and black-and-white drawer styling
+    expect(screen.queryByText(/100% Genuine/i)).toBeNull();
+    expect(screen.getByText("Official GST Invoices")).toBeDefined();
+    expect(screen.getByText("Input Tax Credit")).toBeDefined();
     expect(screen.getByText("ESD Safe Handling")).toBeDefined();
     expect(screen.getByText("Antistatic Protection")).toBeDefined();
     expect(screen.getByText("Partsly Hardware Procurement")).toBeDefined();

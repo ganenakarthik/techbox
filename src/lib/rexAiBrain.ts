@@ -313,7 +313,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("clone")
   ) {
     return {
-      reply: `Authenticity & Return Policy Report, Captain!\n\n### Return Policy (No Returns):\n• Partsly does **not accept returns**. All component and custom fabrication sales are final once dispatched or delivered due to ESD sensitivity and silicon integrity controls.\n\n### 100% Genuine Silicon:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments).\n\n### Order Support:\n• Standard catalog orders can only be cancelled prior to warehouse dispatch from your Orders desk.\n• For technical or order queries, reach out to \`karthik@partsly.in\` with your Order ID.`,
+      reply: `Quality & Return Policy Report, Captain!\n\n### Return Policy (No Returns):\n• Partsly does **not accept returns**. All component and custom fabrication sales are final once dispatched or delivered due to ESD sensitivity and silicon integrity controls.\n\n### Silicon Sourcing:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments).\n\n### Order Support:\n• Standard catalog orders can only be cancelled prior to warehouse dispatch from your Orders desk.\n• For technical or order queries, reach out to \`karthik@partsly.in\` with your Order ID.`,
       suggestions: [
         "Track Order Status",
         "Contact Human Support",
