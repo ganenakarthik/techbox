@@ -313,73 +313,70 @@ export default function HomePage() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full min-w-0">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center w-full min-w-0">
             {/* Left Column (Platform Value Proposition, Clear Unified CTAs, Trust Guarantees) */}
-            <div className="lg:col-span-7 space-y-4 text-left relative z-10 flex flex-col font-sans w-full min-w-0">
+            <div className="lg:col-span-6 space-y-4 text-left relative z-10 flex flex-col font-sans w-full min-w-0">
               {/* Punchy Platform Heading */}
-              <h1 className="font-heading text-2xl sm:text-4xl lg:text-[46px] font-black text-[#171717] tracking-tight leading-[1.2] sm:leading-[1.16] break-words">
-                Electronic Components. <br className="hidden sm:inline" />
-                <span className="text-[#FF6B35]">Engineering, Made On-Demand.</span>
+              <h1 className="font-heading text-2xl sm:text-3xl lg:text-[40px] font-black text-[#171717] tracking-tight leading-[1.12] max-w-lg break-words">
+                Electronic Components.{" "}
+                <span className="text-[#FF6B35] font-extrabold block sm:inline">Engineering, Made On-Demand.</span>
               </h1>
 
               {/* 1-Line Tagline per Specification */}
-              <p className="text-xs sm:text-sm text-[#525252] font-sans">
+              <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md">
                 All electronic components + PCB + 3D printing in one place.
               </p>
 
               {/* Clear Primary Action & Secondary Action */}
               <div className="pt-1 flex items-center gap-3 flex-wrap">
-                {/* Primary Action: Big Orange Explore 4,460+ Components CTA */}
+                {/* Primary Action */}
                 <Link
                   href="/catalog"
-                  className="w-full sm:w-auto px-7 py-3.5 rounded-[16px] bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_14px_rgba(255,107,53,0.28)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <ShoppingCart className="w-4 h-4" />
                   <span>Shop components</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
 
-                {/* Secondary Action: Rapid Fabrication Labs */}
+                {/* Secondary Action: Quieter */}
                 <Link
                   href="/pcb"
-                  className="w-full sm:w-auto px-5 py-3.5 rounded-[16px] bg-white hover:bg-neutral-50 text-[#171717] hover:text-[#FF6B35] border border-neutral-200 font-sans font-semibold text-xs sm:text-sm shadow-2xs active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  className="w-full sm:w-auto h-11 px-5 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-[#171717] border border-neutral-200 font-sans font-semibold text-xs sm:text-sm active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Layers className="w-4 h-4 text-[#FF6B35]" />
                   <span>Rapid PCB &amp; 3D Labs</span>
                 </Link>
               </div>
 
-              {/* Bulk BOM RFQ Interactive Chip */}
-              <div className="w-full min-w-0">
+              {/* Compact Bulk Order Strip */}
+              <div className="pt-0.5">
                 <Link
                   href="/sourcing"
-                  className="group inline-flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-[16px] bg-[#FAF8F5] hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6B35]/40 transition-all cursor-pointer shadow-2xs max-w-full sm:max-w-md w-full sm:w-auto"
+                  className="group inline-flex items-center gap-2 text-xs font-sans font-medium text-[#525252] hover:text-[#FF6B35] transition-colors"
                 >
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className="w-6 h-6 rounded-lg bg-white border border-[#FF6B35]/25 text-[#FF6B35] flex items-center justify-center shrink-0">
-                      <FileSpreadsheet className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="text-[11px] sm:text-xs font-sans font-semibold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
-                      Have a volume BOM? Upload Excel/CSV for Bulk RFQ
-                    </span>
-                  </div>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#FF6B35] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#FF6B35] shrink-0" />
+                  <span>Need bulk parts?</span>
+                  <span className="font-bold text-[#171717] group-hover:text-[#FF6B35] underline underline-offset-2">
+                    Upload BOM (Excel/CSV) &rarr;
+                  </span>
                 </Link>
               </div>
 
-              {/* 3 Inline Trust Chips with Check Icons */}
-              <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-sans text-[#171717] w-full min-w-0">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+              {/* Clean Inline Trust Indicators (No Pill Backgrounds) */}
+              <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-sans text-[#525252]">
+                <span className="inline-flex items-center gap-1.5 font-medium">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>Express Shipping</span>
-                </div>
-                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                </span>
+                <span className="text-neutral-300" aria-hidden="true">&bull;</span>
+                <span className="inline-flex items-center gap-1.5 font-medium">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                   <span>GST Invoicing</span>
-                </div>
+                </span>
               </div>
             </div>
 
             {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Tappable Category Cards with "Browse >" Arrow) */}
-            <div className="lg:col-span-5 relative z-10 w-full min-w-0">
+            <div className="lg:col-span-6 relative z-10 w-full min-w-0">
               <h2 className="sr-only">Featured Prototyping Pillars</h2>
               <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full min-w-0">
                 {/* Pillar 1: Development Boards & MCUs ("28+ Platforms" Category Card) */}

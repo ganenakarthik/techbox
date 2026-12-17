@@ -192,7 +192,7 @@ export const Navbar: React.FC = () => {
     <>
       {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
       <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
-        <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 relative z-10">
+        <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 sm:gap-6 lg:gap-8 relative z-10">
           <div className="flex items-center gap-3 flex-shrink-0">
             {/* Mobile Menu / Category Drawer Trigger */}
             <button
@@ -212,7 +212,7 @@ export const Navbar: React.FC = () => {
           </div>
 
           {/* Seamless Integrated Search Capsule with Live Autocomplete */}
-          <div className="flex-1 max-w-lg lg:max-w-xl hidden md:block relative z-50">
+          <div className="flex-1 max-w-xl lg:max-w-2xl hidden md:block relative z-50">
             <SearchAutocomplete initialCategory={searchCategory} />
           </div>
 
@@ -232,7 +232,7 @@ export const Navbar: React.FC = () => {
             {user?.role === "admin" && (
               <Link
                 href="/admin"
-                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs"
+                className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-2xs"
                 title="Executive Control Panel"
               >
                 <Shield className="w-3.5 h-3.5 text-red-600" />
@@ -244,7 +244,7 @@ export const Navbar: React.FC = () => {
             {user && (
               <Link
                 href="/orders"
-                className="hidden xl:flex items-center gap-1.5 h-11 px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
+                className="hidden xl:flex items-center gap-1.5 h-9 px-3 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
                 title="View & Track Your Orders"
               >
                 <Truck className="w-4 h-4 text-[#737373]" />
