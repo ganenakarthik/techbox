@@ -112,8 +112,9 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getByText("Hardware & Parts")).toBeInTheDocument();
     expect(screen.queryByText("Engineering Labs")).toBeNull();
 
-    const dropdownMenu = screen.getByText("Boards & Silicon").closest(".bg-\\[\\#171717\\]");
+    const dropdownMenu = screen.getByText("Boards & Silicon").closest(".bg-white");
     expect(dropdownMenu).not.toBeNull();
+    expect(dropdownMenu?.className).toContain("text-[#171717]");
     expect(screen.getAllByText("Raspberry Pi").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("Sensors & IoT").length).toBeGreaterThanOrEqual(2);
     expect(screen.getAllByText("Build Studio").length).toBeGreaterThanOrEqual(2);

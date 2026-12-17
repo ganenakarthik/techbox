@@ -461,7 +461,7 @@ export default function ContactPage() {
               Shipping &amp; Fulfillment SLA &rarr;
             </Link>
             <Link href="/returns" className="text-[#FF6A00] hover:underline">
-              7-Day Returns Policy &rarr;
+              Return Policy &rarr;
             </Link>
             <Link href="/terms" className="text-[#FF6A00] hover:underline">
               Terms of Service &rarr;

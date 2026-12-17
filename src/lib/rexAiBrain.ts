@@ -7,7 +7,7 @@
  * Features:
  * - High-tech AI Co-Pilot / Chief Hardware Engineer persona (Addresses user as "Captain")
  * - 100% Partsly Platform Knowledge: Cart, checkout, coupons (PARTSLY10), campus delivery,
- *   UPI payments, 7-day returns, GST invoices, PCB fabrication desk, and 3D printing.
+ *   UPI payments, no-returns policy, GST invoices, PCB fabrication desk, and 3D printing.
  * - Hardware Keyword & Slang Normalizer: Handles "raspi", "rpi", "pi 4", "pico", "uno", "esp" etc.
  * - Live Price & Outside Market MRP Comparison Engine
  * - Hardware Pinouts & Interactive Visualizer Triggers (ESP32, RP2040, Arduino, STM32)
@@ -313,7 +313,7 @@ export function queryRexAgent(inputMessage: string): RexResponse {
     query.includes("clone")
   ) {
     return {
-      reply: `Authenticity & Quality Report, Captain!\n\n### 100% Genuine Silicon:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments).\n\n### Order Support:\n• Standard catalog orders can be cancelled prior to warehouse dispatch from your Orders desk.\n• For technical or order queries, reach out to \`karthik@partsly.in\` with your Order ID.`,
+      reply: `Authenticity & Return Policy Report, Captain!\n\n### Return Policy (No Returns):\n• Partsly does **not accept returns**. All component and custom fabrication sales are final once dispatched or delivered due to ESD sensitivity and silicon integrity controls.\n\n### 100% Genuine Silicon:\n• Every microcontroller, sensor, and IC is sourced directly from authorized manufacturers (Espressif, STMicroelectronics, Raspberry Pi, Arduino, Texas Instruments).\n\n### Order Support:\n• Standard catalog orders can only be cancelled prior to warehouse dispatch from your Orders desk.\n• For technical or order queries, reach out to \`karthik@partsly.in\` with your Order ID.`,
       suggestions: [
         "Track Order Status",
         "Contact Human Support",
