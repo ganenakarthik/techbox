@@ -1,4 +1,5 @@
 import { getProductById } from "@/data/componentsCatalog";
+import { buildFaqPageJsonLd, buildProductFaqs } from "@/lib/faqSchema";
 
 export default async function ProductLayout({
   children,
@@ -109,12 +110,22 @@ export default async function ProductLayout({
       }
     : null;
 
+  const productFaqJsonLd = product
+    ? buildFaqPageJsonLd(`https://partsly.in/product/${product.id}`, buildProductFaqs(product))
+    : null;
+
   return (
     <>
       {productJsonLd && (
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+        />
+      )}
+      {productFaqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productFaqJsonLd) }}
         />
       )}
       {children}

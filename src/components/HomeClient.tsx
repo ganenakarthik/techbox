@@ -34,6 +34,9 @@ import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
+import { POPULAR_HARDWARE_SEARCHES } from "@/lib/seoKeywords";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { HOME_FAQS } from "@/lib/faqSchema";
 import dynamic from "next/dynamic";
 const QuickViewModal = dynamic(() => import("@/components/QuickViewModal").then((m) => m.QuickViewModal), { ssr: false });
 
@@ -786,6 +789,63 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
       </section>
 
 
+
+      {/* ========================================================================= */}
+      {/* 8. POPULAR SEARCHES & ENGINEERING APPLICATIONS (BROAD SEO DISCOVERY)     */}
+      {/* ========================================================================= */}
+      <section className="py-8 sm:py-12 bg-[#FAF8F5] border-b border-[#171717]/8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+                Browse By Use Case
+              </span>
+              <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
+                Popular Searches Across Robotics, IoT &amp; Power
+              </h2>
+            </div>
+            <Link
+              href="/catalog"
+              className="text-xs font-heading font-bold text-[#C44D00] hover:underline shrink-0"
+            >
+              Explore full catalog &rarr;
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {POPULAR_HARDWARE_SEARCHES.map((topic) => (
+              <Link
+                key={topic.label}
+                href={topic.href}
+                className="group p-3.5 rounded-2xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/40 shadow-2xs transition-all flex items-center justify-between gap-2"
+              >
+                <div className="min-w-0">
+                  <div className="font-heading text-xs font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                    {topic.label}
+                  </div>
+                  <div className="text-[10.5px] text-[#525252] truncate mt-0.5">
+                    {topic.intent}
+                  </div>
+                </div>
+                <ArrowRight className="w-3.5 h-3.5 text-[#FF6A00] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 8B. FREQUENTLY ASKED QUESTIONS (AEO QUESTION & ANSWER COVERAGE)          */}
+      {/* ========================================================================= */}
+      <div className="bg-white border-b border-[#171717]/8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
+          <PageFaqSection
+            title="Questions Engineers & Makers Ask About Partsly?"
+            subtitle="Direct answers on finding parts by use case, India-wide courier dispatch, GST invoicing, and prototyping."
+            items={HOME_FAQS}
+          />
+        </div>
+      </div>
 
       {/* ========================================================================= */}
       {/* 9. TRUST SECTION (CREDIBLE HYDERABAD HARDWARE PROCUREMENT DESK)           */}

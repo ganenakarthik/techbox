@@ -13,6 +13,8 @@ import HardwareLoader from "@/components/ui/HardwareLoader";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { POPULAR_HARDWARE_SEARCHES } from "@/lib/seoKeywords";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { CATALOG_FAQS } from "@/lib/faqSchema";
 import {
   Eye,
   ShoppingCart,
@@ -1241,6 +1243,12 @@ function CatalogContent() {
                 ))}
               </div>
             </div>
+
+            <PageFaqSection
+              title="Questions About Ordering Components From Our Catalog?"
+              items={CATALOG_FAQS}
+              className="mt-6 border-t border-[#171717]/8"
+            />
           </section>
         </div>
       </div>

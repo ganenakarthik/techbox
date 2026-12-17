@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildFaqPageJsonLd, CATALOG_FAQS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
   title: "Electronic Components & Sensors Catalog | Partsly",
@@ -42,12 +43,18 @@ const catalogJsonLd = {
   url: "https://partsly.in/catalog",
 };
 
+const catalogFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/catalog", CATALOG_FAQS);
+
 export default function CatalogLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(catalogFaqJsonLd) }}
       />
       {children}
     </>

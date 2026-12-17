@@ -5,6 +5,8 @@ import Link from "next/link";
 import { Print3DCalculator } from "@/components/Print3DCalculator";
 import { useCart } from "@/context/CartContext";
 import { Box, ShieldCheck, Truck, Layers, Wrench } from "lucide-react";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { PRINT3D_FAQS } from "@/lib/faqSchema";
 
 export default function Print3DPage() {
   const { addToCart } = useCart();
@@ -89,6 +91,11 @@ export default function Print3DPage() {
             </Link>
           </div>
         </div>
+
+        <PageFaqSection
+          title="Questions About On-Demand 3D Printing?"
+          items={PRINT3D_FAQS}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildFaqPageJsonLd, FAQ_PAGE_SCHEMA_ITEMS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
   title: "Engineering Hardware & Order FAQ | Partsly",
@@ -17,6 +18,16 @@ export const metadata: Metadata = {
   },
 };
 
+const faqJsonLd = buildFaqPageJsonLd("https://partsly.in/faq", FAQ_PAGE_SCHEMA_ITEMS);
+
 export default function FAQLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

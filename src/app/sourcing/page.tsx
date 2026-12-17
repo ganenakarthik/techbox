@@ -2,6 +2,8 @@
 
 import React from "react";
 import { BOMSourcingTool } from "@/components/BOMSourcingTool";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { SOURCING_FAQS } from "@/lib/faqSchema";
 
 export default function SourcingPage() {
   return (
@@ -21,6 +23,11 @@ export default function SourcingPage() {
         </div>
 
         <BOMSourcingTool />
+
+        <PageFaqSection
+          title="Questions About BOM Excel Sourcing & Bulk RFQs?"
+          items={SOURCING_FAQS}
+        />
       </div>
     </div>
   );

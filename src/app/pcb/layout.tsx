@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildFaqPageJsonLd, PCB_FAQS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
   title: "Custom PCB Fabrication Desk | Instant Gerber DRC & Quote | Partsly",
@@ -18,6 +19,16 @@ export const metadata: Metadata = {
   },
 };
 
+const pcbFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/pcb", PCB_FAQS);
+
 export default function PCBLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pcbFaqJsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

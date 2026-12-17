@@ -5,6 +5,8 @@ import Link from "next/link";
 import { PCBQuoteCalculator } from "@/components/PCBQuoteCalculator";
 import { useCart } from "@/context/CartContext";
 import { Layers, Cpu, ShieldCheck, Zap, Truck, CheckCircle2 } from "lucide-react";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { PCB_FAQS } from "@/lib/faqSchema";
 
 export default function PCBPage() {
   const { addToCart } = useCart();
@@ -90,6 +92,11 @@ export default function PCBPage() {
             </Link>
           </div>
         </div>
+
+        <PageFaqSection
+          title="Questions About Custom PCB Fabrication?"
+          items={PCB_FAQS}
+        />
       </div>
     </div>
   );

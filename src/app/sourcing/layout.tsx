@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildFaqPageJsonLd, SOURCING_FAQS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
   title: "Bill of Materials (BOM) Excel Procurement Desk | Partsly",
@@ -17,6 +18,16 @@ export const metadata: Metadata = {
   },
 };
 
+const sourcingFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/sourcing", SOURCING_FAQS);
+
 export default function SourcingLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(sourcingFaqJsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

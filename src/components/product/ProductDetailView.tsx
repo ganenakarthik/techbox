@@ -26,6 +26,8 @@ import {
   extractProductTechnicalSpecs,
 } from "@/lib/productPresentation";
 import { getProductUseCaseTags } from "@/lib/seoKeywords";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { buildProductFaqs } from "@/lib/faqSchema";
 
 export function ProductDetailView({
   product,
@@ -68,6 +70,7 @@ export function ProductDetailView({
   const parsedOverview = useMemo(() => parseProductOverview(product), [product]);
   const technicalSpecs = useMemo(() => extractProductTechnicalSpecs(product), [product]);
   const useCaseTags = useMemo(() => getProductUseCaseTags(product), [product]);
+  const productFaqs = useMemo(() => buildProductFaqs(product), [product]);
   const specSplitIndex = Math.ceil(technicalSpecs.length / 2);
   const leftSpecs = technicalSpecs.slice(0, specSplitIndex);
   const rightSpecs = technicalSpecs.slice(specSplitIndex);
@@ -811,6 +814,12 @@ export function ProductDetailView({
             )}
           </div>
         </section>
+
+        <PageFaqSection
+          title={`Questions About ${product.name}?`}
+          items={productFaqs}
+          className="mt-10 pt-6 border-t border-neutral-200"
+        />
 
         {/* You May Also Like Section */}
         {relatedProducts.length > 0 && (

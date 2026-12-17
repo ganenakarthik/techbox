@@ -36,6 +36,34 @@ describe("Production SEO & Crawl Indexing Audit Suite", () => {
     expect(allow).toContain("/catalog");
     expect(allow).toContain("/product/*");
     expect(allow).toContain("/datasheets/*");
+    expect(allow).toContain("/faq");
+    expect(allow).toContain("/llms.txt");
+
+    // Must explicitly allow ChatGPT-User, anthropic-ai, Diffbot, Mistralai-User, Baiduspider, PetalBot, Firecrawl, and major AI search/browsing crawlers for GEO visibility
+    for (const bot of [
+      "ChatGPT-User",
+      "anthropic-ai",
+      "Diffbot",
+      "Mistralai-User",
+      "Baiduspider",
+      "PetalBot",
+      "Firecrawl",
+      "ClaudeBot",
+      "PerplexityBot",
+      "OAI-SearchBot",
+    ]) {
+      const botRule = Array.isArray(rob.rules)
+        ? rob.rules.find((r) =>
+            Array.isArray(r.userAgent) ? r.userAgent.includes(bot) : r.userAgent === bot
+          )
+        : undefined;
+      expect(botRule).toBeDefined();
+      const botAllow = Array.isArray(botRule?.allow) ? botRule?.allow : [botRule?.allow];
+      expect(botAllow).toContain("/");
+      expect(botRule?.crawlDelay).toBeGreaterThanOrEqual(1);
+    }
+
+    expect(defaultRule?.crawlDelay).toBeGreaterThanOrEqual(1);
   });
 
   it("generates comprehensive sitemap with all 228 catalog SKUs, category hubs, and zero private session routes", () => {

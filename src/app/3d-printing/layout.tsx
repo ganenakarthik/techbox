@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildFaqPageJsonLd, PRINT3D_FAQS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
   title: "On-Demand 3D Printing & STL Slicing Desk | Partsly",
@@ -17,6 +18,16 @@ export const metadata: Metadata = {
   },
 };
 
+const print3dFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/3d-printing", PRINT3D_FAQS);
+
 export default function Print3DLayout({ children }: { children: React.ReactNode }) {
-  return <>{children}</>;
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(print3dFaqJsonLd) }}
+      />
+      {children}
+    </>
+  );
 }

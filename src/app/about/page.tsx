@@ -2,6 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { Cpu, ShieldCheck, Truck, Layers, FileSpreadsheet, Mail, ArrowRight, CheckCircle2 } from "lucide-react";
 import { POPULAR_HARDWARE_SEARCHES, SITE_SEO_KEYWORDS } from "@/lib/seoKeywords";
+import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import { ABOUT_FAQS } from "@/lib/faqSchema";
 
 export const metadata = {
   title: "About Us | Partsly — Electronic Components, PCB & 3D Printing",
@@ -184,7 +186,17 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 5. DIRECT CONTACT */}
+      {/* 5. FREQUENTLY ASKED QUESTIONS (AEO) */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-10">
+        <PageFaqSection
+          title="Questions About Partsly Hardware Procurement?"
+          items={ABOUT_FAQS}
+          pageUrl="https://partsly.in/about"
+          includeSchema
+        />
+      </section>
+
+      {/* 6. DIRECT CONTACT */}
       <section className="max-w-[900px] mx-auto px-4 sm:px-8 pb-20">
         <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">

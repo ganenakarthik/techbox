@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { HomeClient } from "@/components/HomeClient";
+import { buildFaqPageJsonLd, HOME_FAQS } from "@/lib/faqSchema";
+
+const homeFaqJsonLd = buildFaqPageJsonLd("https://partsly.in", HOME_FAQS);
 
 export const metadata: Metadata = {
   title: "Partsly — All Electronic Components In One Place",
@@ -36,10 +39,16 @@ export default function HomePage() {
   ).slice(0, 8);
 
   return (
-    <HomeClient
-      dealProducts={dealProducts}
-      devBoardProducts={devBoardProducts}
-      sensorProducts={sensorProducts}
-    />
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(homeFaqJsonLd) }}
+      />
+      <HomeClient
+        dealProducts={dealProducts}
+        devBoardProducts={devBoardProducts}
+        sensorProducts={sensorProducts}
+      />
+    </>
   );
 }

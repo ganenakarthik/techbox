@@ -289,21 +289,23 @@ export default function FAQPage() {
                   key={item.id}
                   className="bg-white rounded-2xl border border-[#171717]/10 shadow-2xs overflow-hidden transition-colors"
                 >
-                  <button
-                    type="button"
-                    onClick={() => toggleItem(item.id)}
-                    aria-expanded={isOpen}
-                    className="w-full text-left px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-neutral-50/50 transition-colors"
-                  >
-                    <span className="font-heading font-bold text-xs sm:text-sm text-[#171717] leading-snug">
-                      {item.question}
-                    </span>
-                    <ChevronDown
-                      className={`w-4 h-4 text-[#737373] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#FF6A00]" : ""
-                      }`}
-                    />
-                  </button>
+                  <h2 className="m-0 font-inherit">
+                    <button
+                      type="button"
+                      onClick={() => toggleItem(item.id)}
+                      aria-expanded={isOpen}
+                      className="w-full text-left px-5 sm:px-6 py-4 sm:py-5 flex items-center justify-between gap-4 cursor-pointer hover:bg-neutral-50/50 transition-colors"
+                    >
+                      <span className="font-heading font-bold text-xs sm:text-sm text-[#171717] leading-snug">
+                        {item.question}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#737373] shrink-0 transition-transform duration-200 ${
+                          isOpen ? "rotate-180 text-[#FF6A00]" : ""
+                        }`}
+                      />
+                    </button>
+                  </h2>
                   {isOpen && (
                     <div className="px-5 sm:px-6 pb-5 pt-1 text-xs sm:text-sm text-[#525252] font-sans leading-relaxed border-t border-[#171717]/5 animate-in fade-in duration-150">
                       {item.answer}

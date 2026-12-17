@@ -1,22 +1,32 @@
 # Partsly (https://partsly.in/)
 
-> India's electronic components procurement, BOM sourcing, custom PCB fabrication, and 3D printing platform for students, makers, startups, and industrial hardware teams.
+> Partsly is an Indian electronics components marketplace, BOM sourcing desk, custom PCB fabrication service, and on-demand 3D printing platform based in Hyderabad, Telangana, India. Built for students, hobbyists, robotics teams, startups, and R&D hardware engineers.
 
-## Core Offerings
-- **Electronic Components Catalog (4,460+ Verified SKUs):** Microcontrollers (ESP32, Arduino, Raspberry Pi, STM32), IoT sensors, motor drivers, power modules, displays, relays, and connectors with transparent INR pricing and 18% GST tax invoices.
-- **BOM Excel/CSV Sourcing:** Upload Bills of Materials at https://partsly.in/sourcing for automated part matching, volume price breaks, and consolidated GST invoicing.
-- **Custom PCB Fabrication:** Instant online PCB quote and Gerber upload at https://partsly.in/pcb.
-- **On-Demand 3D Printing:** Instant STL/OBJ prototyping quote at https://partsly.in/3d-printing.
+## What Customers Source on Partsly
+- **Electronic Components & Robotics Parts (4,460+ Verified SKUs):** Buy electronic components online in India including Wi-Fi & Bluetooth IoT boards (ESP32, ESP8266, NodeMCU), Arduino-compatible boards, Raspberry Pi & Pico, STM32 microcontrollers, temperature/humidity/gas/ultrasonic/motion sensors, robot DC/stepper/servo motors and motor drivers, drone brushless motors & ESCs, OLED/LCD/TFT displays, LiPo/18650 batteries, BMS & buck/boost voltage regulators, relays, breadboards, jumper wires, and soldering tools.
+- **Custom PCB Fabrication:** Instant online FR4 1–6 layer PCB prototyping quotes and Gerber DRC checks at https://partsly.in/pcb.
+- **On-Demand 3D Printing:** Instant STL/STEP volumetric slicing and FDM/SLA 3D printing (PLA, PETG, ABS, Tough Resin) for enclosures and robotics brackets at https://partsly.in/3d-printing.
+- **BOM Excel/CSV Sourcing & Bulk RFQ:** Upload Bills of Materials at https://partsly.in/sourcing for automated part matching, volume pricing, and GST-compliant invoicing.
+- **Hardware Studio & Project Recipes:** Interactive pinouts, circuit guides, and starter BOM kits at https://partsly.in/projects.
 
-## Key Pages
-- [Catalog](https://partsly.in/catalog): Browse 4,460+ electronic components
-- [BOM Sourcing](https://partsly.in/sourcing): Upload Excel/CSV BOM for volume quotes
-- [Custom PCB](https://partsly.in/pcb): Instant PCB fabrication quotes
-- [3D Printing](https://partsly.in/3d-printing): On-demand 3D printing
-- [About Partsly](https://partsly.in/about): Company overview & Hyderabad dispatch center
-- [FAQ](https://partsly.in/faq): Shipping, GST invoicing, and returns
+## Popular Category & Use-Case Hubs
+- [All Electronic Components](https://partsly.in/catalog): Search by part name, application, or category
+- [Development Boards & Wi-Fi IoT MCUs](https://partsly.in/catalog?category=Development+Boards): ESP32, Arduino, Raspberry Pi, STM32
+- [IoT, Environmental & Obstacle Sensors](https://partsly.in/catalog?category=Sensors): Temperature, humidity, gas, ultrasonic, IMU, IR
+- [Robotics Motors, Servos & Drone Parts](https://partsly.in/catalog?category=Motors): Stepper, servo, DC gear motors, BLDC, ESCs
+- [OLED, LCD & TFT Displays](https://partsly.in/catalog?category=Displays): I2C OLED, 16x2 LCD, SPI TFT screens
+- [Batteries, BMS & Power Converters](https://partsly.in/catalog?category=Power): LiPo, 18650, TP4056, buck/boost converters
+- [Prototyping Tools & Connectors](https://partsly.in/catalog?category=Tools+%26+Accessories): Breadboards, jumper wires, JST/XT60 connectors
+- [BOM Sourcing Desk](https://partsly.in/sourcing): Bulk Excel/CSV RFQ quotes
+- [Custom PCB Fabrication](https://partsly.in/pcb): Instant Gerber quotes
+- [On-Demand 3D Printing](https://partsly.in/3d-printing): Instant STL/STEP quotes
+- [About Partsly](https://partsly.in/about): Company overview & popular engineering searches
+- [FAQ](https://partsly.in/faq): Dispatch times, ESD protection, GST invoicing, and 7-day DOA returns
+- [Contact & Support](https://partsly.in/contact): karthik@partsly.in
 
-## Shipping & Payments
-- **Dispatch:** Hyderabad, Telangana, India (pan-India courier delivery)
-- **Shipping Rate:** Flat ₹100
-- **Payments:** Razorpay (UPI, Cards, NetBanking) with GST-compliant tax invoices
+## Shipping, Pricing & Payments
+- **Origin Hub:** Hyderabad, Telangana, India (express courier dispatch across India)
+- **Pricing & Tax:** Transparent INR pricing with 18% GST-compliant tax invoices
+- **Shipping Rate:** Flat ₹100 express courier shipping
+- **Payments:** Razorpay (UPI, Cards, NetBanking)
+- **Returns:** 7-Day Defective on Arrival (DOA) replacement or full refund policy (https://partsly.in/returns)
