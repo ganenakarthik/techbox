@@ -29,7 +29,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
@@ -219,7 +219,7 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
           {/* Manufacturer */}
           <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
             <span className="font-mono font-bold text-[#525252] uppercase tracking-wider truncate">
-              {getDisplayManufacturer(product)}
+              {product.manufacturer}
             </span>
           </div>
 

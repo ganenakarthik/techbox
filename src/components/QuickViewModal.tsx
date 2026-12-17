@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
+import { ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { decodeHtmlEntities } from "@/lib/sanitize";
@@ -149,7 +149,7 @@ export const QuickViewModal: React.FC<QuickViewModalProps> = ({
               <div>
                 {/* Manufacturer */}
                 <div className="text-[10.5px] font-mono font-bold text-[#737373] uppercase tracking-wider">
-                  {getDisplayManufacturer(product)}
+                  {product.manufacturer}
                 </div>
 
                 {/* Title */}

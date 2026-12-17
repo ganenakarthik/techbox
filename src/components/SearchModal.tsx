@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { COMPONENTS_CATALOG, ComponentItem } from "../data/componentsCatalog";
-import { getDisplayManufacturer } from "@/lib/catalogTypes";
 import { searchComponents } from "@/lib/search";
 import { useCart } from "@/context/CartContext";
 import {
@@ -516,7 +515,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
                             {item.specs}
                           </p>
                           <div className="flex items-center gap-2 text-[10px] font-heading font-semibold text-[#737373] mt-1">
-                            <span className="text-[#171717]">{getDisplayManufacturer(item)}</span>
+                            <span className="text-[#171717]">{item.manufacturer}</span>
                             <span>&bull;</span>
                             <span className="font-mono bg-[#F1F3F5] px-1.5 py-0.2 rounded text-[#525252]">
                               {item.sku}

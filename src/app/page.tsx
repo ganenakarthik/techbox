@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
-import { isHomepageDevBoardOrShield, isHomepageSensor } from "@/lib/catalogTypes";
 import { HomeClient } from "@/components/HomeClient";
 import { buildFaqPageJsonLd, HOME_FAQS } from "@/lib/faqSchema";
 
@@ -32,10 +31,12 @@ export default function HomePage() {
   ).slice(0, 4);
 
   const devBoardProducts = COMPONENTS_CATALOG.filter(
-    isHomepageDevBoardOrShield
+    (p) => p.category === "Development Boards"
   ).slice(0, 8);
 
-  const sensorProducts = COMPONENTS_CATALOG.filter(isHomepageSensor).slice(0, 8);
+  const sensorProducts = COMPONENTS_CATALOG.filter(
+    (p) => p.category === "Sensors"
+  ).slice(0, 8);
 
   return (
     <>
