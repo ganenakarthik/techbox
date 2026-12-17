@@ -55,12 +55,12 @@ describe("Catalog Sidebar Faceted Filters", () => {
     // Real catalog manufacturers
     expect(screen.getByText("7Semi")).toBeInTheDocument();
     expect(screen.getByText("SmartElex")).toBeInTheDocument();
-    expect(screen.queryByText("Raspberry Pi")).toBeNull();
+    expect(screen.queryByText("Cytron")).toBeNull();
 
     // Expand all brands
     const seeMoreBtn = screen.getByRole("button", { name: /See more/i });
     fireEvent.click(seeMoreBtn);
-    expect(screen.getByText("Waveshare")).toBeInTheDocument();
+    expect(screen.getByText("Cytron")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /See less/i })).toBeInTheDocument();
   });
 
