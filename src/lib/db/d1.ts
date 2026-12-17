@@ -35,16 +35,21 @@ export async function getD1(): Promise<D1DatabaseLike | null> {
   const g = globalThis as any;
   if (g.__D1_TEST_DB__) return g.__D1_TEST_DB__ as D1DatabaseLike;
 
+  // 1. Fast synchronous lookup from active OpenNext/Cloudflare AsyncLocalStorage context.
+  // Checking sync first avoids triggering getCloudflareContextFromWrangler() in production Workers.
   try {
-    const ctx = await getCloudflareContext({ async: true });
+    const ctx = getCloudflareContext();
     const env = ctx?.env as unknown as Record<string, unknown> | undefined;
     if (env && env.DB && typeof (env.DB as D1DatabaseLike).prepare === "function") {
       return env.DB as D1DatabaseLike;
     }
   } catch {
-    // Synchronous fallback check if already inside active request async context
+    // Context not available synchronously; only attempt async Wrangler bridge outside production.
+  }
+
+  if (process.env.NODE_ENV !== "production") {
     try {
-      const ctx = getCloudflareContext();
+      const ctx = await getCloudflareContext({ async: true });
       const env = ctx?.env as unknown as Record<string, unknown> | undefined;
       if (env && env.DB && typeof (env.DB as D1DatabaseLike).prepare === "function") {
         return env.DB as D1DatabaseLike;

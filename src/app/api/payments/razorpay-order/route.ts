@@ -9,7 +9,6 @@ import {
   createOrderIntentInDB,
   getOrderProductPaymentUnlockAtFromDB,
   getProductsByIdsInDB,
-  getUserByIdFromDB,
   getUserByEmailFromDB,
 } from "@/lib/db";
 import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
@@ -17,32 +16,24 @@ import { getSessionUser, generateCheckoutToken } from "@/lib/auth";
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
-    const session = await getSessionUser(req);
-    const userId = session?.user?.id || null;
+    const [session, body] = await Promise.all([
+      getSessionUser(req),
+      req.json().catch(() => null),
+    ]);
 
-    const body = await req.json();
+    if (!body || typeof body !== "object") {
+      return NextResponse.json(
+        { success: false, message: "Invalid JSON request body." },
+        { status: 400 }
+      );
+    }
+
+    const userId = session?.user?.id || null;
     const rawItems = Array.isArray(body.items) ? body.items : [];
     const requestedProductIds = rawItems.map((i: any) => String(i?.id || "")).filter(Boolean);
-    const fetchedProducts = await getProductsByIdsInDB(requestedProductIds);
-    const catalogProductMap = new Map(fetchedProducts.map((p) => [p.id, p]));
     const couponCode = body.couponCode ? sanitizeInput(String(body.couponCode).trim().toUpperCase()) : null;
     const paymentPhase = body.paymentPhase === "DELIVERY" || body.paymentPhase === "PRODUCT" ? body.paymentPhase : "FULL";
     const orderId = body.orderId ? sanitizeInput(String(body.orderId).trim()) : null;
-
-    if (paymentPhase === "PRODUCT" && orderId) {
-      const unlockAt = await getOrderProductPaymentUnlockAtFromDB(orderId).catch(() => null);
-      if (unlockAt && Date.now() < new Date(unlockAt).getTime()) {
-        const remainingSec = Math.ceil((new Date(unlockAt).getTime() - Date.now()) / 1000);
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Dispatch verification in progress. Final payment unlocks in ${remainingSec}s.`,
-            remainingSeconds: remainingSec,
-          },
-          { status: 403 }
-        );
-      }
-    }
 
     if (rawItems.length === 0) {
       return NextResponse.json(
@@ -51,14 +42,30 @@ export async function POST(req: Request) {
       );
     }
 
-    // Strict Rule: Allow browsing, require email verification before checkout
-    let customerUser = null;
+    const [fetchedProducts, unlockAt, guestCustomer] = await Promise.all([
+      getProductsByIdsInDB(requestedProductIds),
+      paymentPhase === "PRODUCT" && orderId
+        ? getOrderProductPaymentUnlockAtFromDB(orderId).catch(() => null)
+        : Promise.resolve(null),
+      !userId && body.email ? getUserByEmailFromDB(String(body.email)) : Promise.resolve(null),
+    ]);
 
-    if (userId) {
-      customerUser = await getUserByIdFromDB(userId);
-    } else if (body.email) {
-      customerUser = await getUserByEmailFromDB(String(body.email));
+    const catalogProductMap = new Map(fetchedProducts.map((p) => [p.id, p]));
+
+    if (unlockAt && Date.now() < new Date(unlockAt).getTime()) {
+      const remainingSec = Math.ceil((new Date(unlockAt).getTime() - Date.now()) / 1000);
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Dispatch verification in progress. Final payment unlocks in ${remainingSec}s.`,
+          remainingSeconds: remainingSec,
+        },
+        { status: 403 }
+      );
     }
+
+    // Strict Rule: Allow browsing, require email verification before checkout
+    const customerUser = userId ? session?.user || null : guestCustomer;
 
     if (customerUser && customerUser.isVerified === false) {
       return NextResponse.json(
@@ -174,8 +181,8 @@ export async function POST(req: Request) {
     // 2. Authoritative integer paise computation
     const pricing = computeOrderPricing(verifiedItems, couponCode);
 
-    const keyId = process.env.RAZORPAY_KEY_ID;
-    const keySecret = process.env.RAZORPAY_KEY_SECRET;
+    const keyId = process.env.RAZORPAY_KEY_ID?.trim();
+    const keySecret = process.env.RAZORPAY_KEY_SECRET?.trim();
 
     // 3. Connect to Razorpay Live/Test API if credentials are provided in env
     if (keyId && keySecret && !keyId.includes("placeholder")) {
@@ -187,35 +194,73 @@ export async function POST(req: Request) {
           ? Math.max(100, pricing.grandTotalPaise - shippingPaise)
           : pricing.grandTotalPaise;
 
-      const basicAuth = Buffer.from(`${keyId}:${keySecret}`).toString("base64");
-      const rzpResponse = await fetch("https://api.razorpay.com/v1/orders", {
-        method: "POST",
-        headers: {
-          Authorization: `Basic ${basicAuth}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          amount: chargeAmountPaise,
-          currency: "INR",
-          receipt: `RCP-${Date.now()}`,
-          notes: {
-            itemCount: verifiedItems.length.toString(),
-            paymentPhase,
-            clientIp,
-          },
-        }),
-      });
+      const credentials = `${keyId}:${keySecret}`;
+      const basicAuth =
+        typeof btoa === "function"
+          ? btoa(credentials)
+          : Buffer.from(credentials).toString("base64");
 
-      if (!rzpResponse.ok) {
-        const errorData = await rzpResponse.json();
-        console.error("Razorpay order creation error:", errorData);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      let rzpResponse: Response;
+      try {
+        rzpResponse = await fetch("https://api.razorpay.com/v1/orders", {
+          method: "POST",
+          headers: {
+            Authorization: `Basic ${basicAuth}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            amount: chargeAmountPaise,
+            currency: "INR",
+            receipt: `RCP-${Date.now()}`,
+            notes: {
+              itemCount: verifiedItems.length.toString(),
+              paymentPhase,
+              clientIp,
+            },
+          }),
+          signal: controller.signal,
+        });
+      } catch (fetchErr: any) {
+        const isTimeout = fetchErr?.name === "AbortError";
+        console.error("Razorpay API network error:", fetchErr?.message || fetchErr);
         return NextResponse.json(
-          { success: false, message: errorData.error?.description || "Failed to create Razorpay order." },
+          {
+            success: false,
+            message: isTimeout
+              ? "Payment gateway timed out. Please try again."
+              : "Unable to reach payment gateway. Please try again.",
+          },
+          { status: isTimeout ? 504 : 502 }
+        );
+      } finally {
+        clearTimeout(timeoutId);
+      }
+
+      const rawBody = await rzpResponse.text();
+      let parsedBody: any = null;
+      try {
+        parsedBody = rawBody ? JSON.parse(rawBody) : null;
+      } catch {
+        parsedBody = null;
+      }
+
+      if (!rzpResponse.ok || !parsedBody?.id) {
+        console.error("Razorpay order creation error:", {
+          status: rzpResponse.status,
+          error: parsedBody?.error || rawBody?.slice(0, 300),
+        });
+        return NextResponse.json(
+          {
+            success: false,
+            message: parsedBody?.error?.description || "Failed to create Razorpay order.",
+          },
           { status: 502 }
         );
       }
 
-      const rzpOrder = await rzpResponse.json();
+      const rzpOrder = parsedBody;
 
       const checkoutToken = generateCheckoutToken({
         gatewayOrderId: rzpOrder.id,
@@ -225,22 +270,25 @@ export async function POST(req: Request) {
       const checkoutTokenHash = crypto.createHash("sha256").update(checkoutToken).digest("hex");
       const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
-      await createOrderIntentInDB({
-        gatewayOrderId: rzpOrder.id,
-        userId,
-        items: verifiedItems,
-        subtotal: pricing.subtotalRupees,
-        discountAmount: pricing.discountRupees,
-        couponCode: couponCode || null,
-        gstAmount: pricing.gstRupees,
-        shippingFee: pricing.shippingRupees,
-        grandTotal: pricing.grandTotalRupees,
-        grandTotalPaise: pricing.grandTotalPaise,
-        currency: "INR",
-        status: "CREATED",
-        checkoutTokenHash,
-        expiresAt,
-      });
+      await createOrderIntentInDB(
+        {
+          gatewayOrderId: rzpOrder.id,
+          userId,
+          items: verifiedItems,
+          subtotal: pricing.subtotalRupees,
+          discountAmount: pricing.discountRupees,
+          couponCode: couponCode || null,
+          gstAmount: pricing.gstRupees,
+          shippingFee: pricing.shippingRupees,
+          grandTotal: pricing.grandTotalRupees,
+          grandTotalPaise: pricing.grandTotalPaise,
+          currency: "INR",
+          status: "CREATED",
+          checkoutTokenHash,
+          expiresAt,
+        },
+        { skipStockCheck: true }
+      );
 
       return NextResponse.json({
         success: true,
@@ -275,22 +323,25 @@ export async function POST(req: Request) {
     const checkoutTokenHash = crypto.createHash("sha256").update(checkoutToken).digest("hex");
     const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
 
-    await createOrderIntentInDB({
-      gatewayOrderId: simulatedOrderId,
-      userId,
-      items: verifiedItems,
-      subtotal: pricing.subtotalRupees,
-      discountAmount: pricing.discountRupees,
-      couponCode: couponCode || null,
-      gstAmount: pricing.gstRupees,
-      shippingFee: pricing.shippingRupees,
-      grandTotal: pricing.grandTotalRupees,
-      grandTotalPaise: pricing.grandTotalPaise,
-      currency: "INR",
-      status: "CREATED",
-      checkoutTokenHash,
-      expiresAt,
-    });
+    await createOrderIntentInDB(
+      {
+        gatewayOrderId: simulatedOrderId,
+        userId,
+        items: verifiedItems,
+        subtotal: pricing.subtotalRupees,
+        discountAmount: pricing.discountRupees,
+        couponCode: couponCode || null,
+        gstAmount: pricing.gstRupees,
+        shippingFee: pricing.shippingRupees,
+        grandTotal: pricing.grandTotalRupees,
+        grandTotalPaise: pricing.grandTotalPaise,
+        currency: "INR",
+        status: "CREATED",
+        checkoutTokenHash,
+        expiresAt,
+      },
+      { skipStockCheck: true }
+    );
 
     return NextResponse.json({
       success: true,

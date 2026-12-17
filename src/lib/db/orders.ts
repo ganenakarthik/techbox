@@ -413,7 +413,8 @@ export async function createOrderInDB(
 }
 
 export async function createOrderIntentInDB(
-  intent: Omit<DBOrderIntent, "createdAt" | "updatedAt" | "expiresAt"> & { expiresAt?: string }
+  intent: Omit<DBOrderIntent, "createdAt" | "updatedAt" | "expiresAt"> & { expiresAt?: string },
+  options: { skipStockCheck?: boolean } = {}
 ): Promise<DBOrderIntent> {
   const expiresAt = intent.expiresAt || new Date(Date.now() + 30 * 60 * 1000).toISOString();
   const now = new Date().toISOString();
@@ -427,23 +428,25 @@ export async function createOrderIntentInDB(
 
   const db = await getD1();
   if (db) {
-    const items = Array.isArray(intent.items) ? intent.items : [];
-    const catalogIds = [...new Set(items.map((it: any) => it.id).filter(Boolean))].filter(
-      (id) => !String(id).startsWith("quote_") && !String(id).startsWith("pcb_") && !String(id).startsWith("print3d_")
-    );
-    if (catalogIds.length > 0) {
-      const placeholders = catalogIds.map(() => "?").join(", ");
-      const rows = await d1All<{ id: string; name: string; stock_quantity: number }>(
-        `SELECT id, name, stock_quantity FROM products WHERE id IN (${placeholders})`,
-        catalogIds
+    if (!options.skipStockCheck) {
+      const items = Array.isArray(intent.items) ? intent.items : [];
+      const catalogIds = [...new Set(items.map((it: any) => it.id).filter(Boolean))].filter(
+        (id) => !String(id).startsWith("quote_") && !String(id).startsWith("pcb_") && !String(id).startsWith("print3d_")
       );
-      const stockMap = new Map(rows.map((r) => [r.id, { qty: Number(r.stock_quantity), name: r.name }]));
-      for (const it of items) {
-        if (!it.id || String(it.id).startsWith("quote_") || String(it.id).startsWith("pcb_") || String(it.id).startsWith("print3d_")) continue;
-        const prod = stockMap.get(it.id);
-        const reqQty = Math.max(1, Math.floor(it.quantity || 1));
-        if (prod && prod.qty < reqQty) {
-          throw new Error(`Insufficient warehouse stock for '${prod.name}'. Available: ${prod.qty}, requested: ${reqQty}.`);
+      if (catalogIds.length > 0) {
+        const placeholders = catalogIds.map(() => "?").join(", ");
+        const rows = await d1All<{ id: string; name: string; stock_quantity: number }>(
+          `SELECT id, name, stock_quantity FROM products WHERE id IN (${placeholders})`,
+          catalogIds
+        );
+        const stockMap = new Map(rows.map((r) => [r.id, { qty: Number(r.stock_quantity), name: r.name }]));
+        for (const it of items) {
+          if (!it.id || String(it.id).startsWith("quote_") || String(it.id).startsWith("pcb_") || String(it.id).startsWith("print3d_")) continue;
+          const prod = stockMap.get(it.id);
+          const reqQty = Math.max(1, Math.floor(it.quantity || 1));
+          if (prod && prod.qty < reqQty) {
+            throw new Error(`Insufficient warehouse stock for '${prod.name}'. Available: ${prod.qty}, requested: ${reqQty}.`);
+          }
         }
       }
     }
