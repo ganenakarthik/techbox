@@ -4,7 +4,14 @@ export const metadata: Metadata = {
   title: "On-Demand 3D Printing & STL Slicing Desk | Partsly",
   description:
     "Upload 3D CAD STL or STEP files for instant volumetric slicing, density calculations, and rapid FDM/SLA prototyping in PLA, PETG, ABS, and Tough Resin.",
-  keywords: ["3D printing service India", "STL slicing quote", "rapid prototyping CAD", "FDM SLA 3D print"],
+  keywords: [
+    "online 3D printing service India",
+    "custom 3D print enclosures Hyderabad",
+    "STL STEP slicing instant quote",
+    "PLA PETG ABS tough resin 3D printing",
+    "robotics chassis 3D printing",
+    "rapid prototyping CAD manufacturing",
+  ],
   alternates: {
     canonical: "https://partsly.in/3d-printing",
   },

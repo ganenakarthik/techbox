@@ -4,7 +4,15 @@ export const metadata: Metadata = {
   title: "Custom PCB Fabrication Desk | Instant Gerber DRC & Quote | Partsly",
   description:
     "Industrial 2 to 4-layer FR4 PCB manufacturing desk with automated Gerber archive validation, design rule check (DRC), and rapid 48–72 hour fabrication across India.",
-  keywords: ["PCB fabrication India", "custom PCB quote", "Gerber DRC check", "FR4 PCB prototype"],
+  keywords: [
+    "custom PCB fabrication India",
+    "online PCB printing service",
+    "2 layer 4 layer 6 layer PCB prototype",
+    "instant PCB quote India",
+    "Gerber DRC check",
+    "FR4 HASL ENIG circuit board manufacturing",
+    "college project PCB manufacturing",
+  ],
   alternates: {
     canonical: "https://partsly.in/pcb",
   },

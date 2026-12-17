@@ -7,6 +7,7 @@ import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
 import { StoreShell } from "@/components/layout/StoreShell";
 import { Analytics as GoogleAnalytics } from "@/components/Analytics";
+import { SITE_SEO_KEYWORDS } from "@/lib/seoKeywords";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -51,6 +52,7 @@ export const metadata: Metadata = {
   },
   title: "Partsly — All Electronic Components In One Place",
   description: "4,460+ genuine parts. Express shipping across India. GST bill.",
+  keywords: SITE_SEO_KEYWORDS,
   openGraph: {
     title: "Partsly — All Electronic Components In One Place",
     description: "4,460+ genuine parts. Express shipping across India. GST bill.",

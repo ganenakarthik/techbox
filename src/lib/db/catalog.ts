@@ -1,5 +1,6 @@
 import type { ComponentItem } from "@/lib/catalogTypes";
 import { filterProducts } from "@/lib/catalogTypes";
+import { expandSearchToken } from "@/lib/seoKeywords";
 import { d1All, d1Batch, d1First, d1Run, getD1, type D1BindValue } from "./d1";
 import { setInMemoryProductStock } from "./state";
 import {
@@ -69,11 +70,16 @@ function buildCatalogWhereClause(options: CatalogQueryOptions): {
   if (cleanQ) {
     const tokens = cleanQ.split(/\s+/).filter(Boolean).slice(0, 6);
     for (const token of tokens) {
-      const like = `%${token}%`;
-      conditions.push(
-        "(lower(name) LIKE ? OR lower(sku) LIKE ? OR lower(manufacturer) LIKE ? OR lower(specs) LIKE ?)"
-      );
-      params.push(like, like, like, like);
+      const variants = expandSearchToken(token).slice(0, 6);
+      const orClauses: string[] = [];
+      for (const variant of variants) {
+        const like = `%${variant}%`;
+        orClauses.push(
+          "(lower(name) LIKE ? OR lower(sku) LIKE ? OR lower(manufacturer) LIKE ? OR lower(specs) LIKE ? OR lower(category_name) LIKE ?)"
+        );
+        params.push(like, like, like, like, like);
+      }
+      conditions.push(`(${orClauses.join(" OR ")})`);
     }
   }
 

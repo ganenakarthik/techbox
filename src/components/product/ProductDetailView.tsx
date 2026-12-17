@@ -25,6 +25,7 @@ import {
   parseProductOverview,
   extractProductTechnicalSpecs,
 } from "@/lib/productPresentation";
+import { getProductUseCaseTags } from "@/lib/seoKeywords";
 
 export function ProductDetailView({
   product,
@@ -66,6 +67,7 @@ export function ProductDetailView({
 
   const parsedOverview = useMemo(() => parseProductOverview(product), [product]);
   const technicalSpecs = useMemo(() => extractProductTechnicalSpecs(product), [product]);
+  const useCaseTags = useMemo(() => getProductUseCaseTags(product), [product]);
   const specSplitIndex = Math.ceil(technicalSpecs.length / 2);
   const leftSpecs = technicalSpecs.slice(0, specSplitIndex);
   const rightSpecs = technicalSpecs.slice(specSplitIndex);
@@ -559,6 +561,25 @@ export function ProductDetailView({
                   <li key={idx}>{note}</li>
                 ))}
               </ul>
+            </div>
+          )}
+
+          {useCaseTags.length > 0 && (
+            <div className="pt-2 space-y-2">
+              <h3 className="text-[11px] font-heading font-bold uppercase tracking-wider text-neutral-500">
+                Common Applications &amp; Related Searches
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {useCaseTags.map((tag) => (
+                  <Link
+                    key={tag}
+                    href={`/catalog?q=${encodeURIComponent(tag)}`}
+                    className="px-3 py-1 rounded-full bg-neutral-100 hover:bg-[#FFF0E4] border border-neutral-200 hover:border-[#FF6A00]/35 text-[11px] font-sans font-medium text-[#171717] hover:text-[#FF6A00] transition-colors"
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </section>

@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductById, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
+import { getProductSeoKeywords } from "@/lib/seoKeywords";
 
 export const revalidate = 3600;
 
@@ -42,6 +43,7 @@ export async function generateMetadata({
   return {
     title,
     description,
+    keywords: getProductSeoKeywords(product),
     alternates: {
       canonical: canonicalUrl,
     },

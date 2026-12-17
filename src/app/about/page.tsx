@@ -1,11 +1,13 @@
 import React from "react";
 import Link from "next/link";
 import { Cpu, ShieldCheck, Truck, Layers, FileSpreadsheet, Mail, ArrowRight, CheckCircle2 } from "lucide-react";
+import { POPULAR_HARDWARE_SEARCHES, SITE_SEO_KEYWORDS } from "@/lib/seoKeywords";
 
 export const metadata = {
   title: "About Us | Partsly — Electronic Components, PCB & 3D Printing",
   description:
     "Partsly is an Indian hardware procurement platform offering 4,460+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
+  keywords: SITE_SEO_KEYWORDS,
   alternates: {
     canonical: "https://partsly.in/about",
   },
@@ -152,7 +154,37 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 4. DIRECT CONTACT */}
+      {/* 4. POPULAR HARDWARE SEARCHES & PRODUCT APPLICATIONS */}
+      <section className="max-w-[1100px] mx-auto px-4 sm:px-8 pb-16 space-y-6">
+        <div className="text-center space-y-2 max-w-2xl mx-auto">
+          <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#111827]">
+            What Makers &amp; Engineers Source Most
+          </h2>
+          <p className="text-xs sm:text-sm text-[#525252]">
+            Explore electronic components by project goal, circuit function, or application—no exact part number required.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {POPULAR_HARDWARE_SEARCHES.map((topic) => (
+            <Link
+              key={topic.label}
+              href={topic.href}
+              className="group p-4 rounded-2xl bg-white border border-neutral-200/80 hover:border-[#FF6A00]/45 shadow-2xs hover:shadow-sm transition-all flex items-center justify-between gap-3"
+            >
+              <div className="min-w-0">
+                <div className="font-heading font-bold text-xs sm:text-sm text-[#111827] group-hover:text-[#FF6A00] transition-colors truncate">
+                  {topic.label}
+                </div>
+                <p className="text-[11px] text-[#6B7280] truncate mt-0.5">{topic.intent}</p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-[#FF6A00] shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 5. DIRECT CONTACT */}
       <section className="max-w-[900px] mx-auto px-4 sm:px-8 pb-20">
         <div className="p-6 sm:p-8 rounded-3xl bg-white border border-neutral-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">

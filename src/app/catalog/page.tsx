@@ -12,6 +12,7 @@ import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
+import { POPULAR_HARDWARE_SEARCHES } from "@/lib/seoKeywords";
 import {
   Eye,
   ShoppingCart,
@@ -1151,9 +1152,9 @@ function CatalogContent() {
                             )}
                           </div>
                           <Link href={`/product/${item.id}`}>
-                            <h3 className="font-heading text-base font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                            <h2 className="font-heading text-base font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                               {decodeHtmlEntities(item.name)}
-                            </h3>
+                            </h2>
                           </Link>
                           <p className="text-xs text-[#737373] font-sans line-clamp-1">{decodeHtmlEntities(item.specs || item.description)}</p>
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-heading font-extrabold text-emerald-800 border border-emerald-500/20">
@@ -1223,6 +1224,23 @@ function CatalogContent() {
                 </button>
               </div>
             )}
+            {/* Popular Non-Model Searches & Engineering Applications */}
+            <div className="mt-10 pt-6 border-t border-[#171717]/8 space-y-3">
+              <h2 className="font-heading text-sm font-extrabold text-[#171717]">
+                Popular Hardware Searches &amp; Project Applications
+              </h2>
+              <div className="flex flex-wrap gap-2">
+                {POPULAR_HARDWARE_SEARCHES.map((topic) => (
+                  <Link
+                    key={topic.label}
+                    href={topic.href}
+                    className="px-3 py-1.5 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#171717]/10 hover:border-[#FF6A00]/40 text-xs font-sans font-semibold text-[#171717] hover:text-[#FF6A00] transition-colors"
+                  >
+                    {topic.label}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </section>
         </div>
       </div>
