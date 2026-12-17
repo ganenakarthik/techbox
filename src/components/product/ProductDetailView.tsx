@@ -19,7 +19,7 @@ import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { CopyChip } from "@/components/ui/CopyChip";
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import {
   parseProductOverview,
@@ -233,7 +233,7 @@ export function ProductDetailView({
           </div>
           <div className="flex items-center gap-2.5 flex-wrap shrink-0">
             <span className="px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-xs font-mono font-bold text-[#171717]">
-              {product.manufacturer || "Partsly Verified"}
+              {getDisplayManufacturer(product)}
             </span>
             <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -285,7 +285,7 @@ export function ProductDetailView({
               <div className="flex items-center justify-between gap-4 py-3">
                 <span className="text-neutral-500 font-medium">Manufacturer</span>
                 <span className="font-semibold text-[#171717] text-right">
-                  {product.manufacturer || "Partsly Verified"}
+                  {getDisplayManufacturer(product)}
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4 py-3">
@@ -743,7 +743,7 @@ export function ProductDetailView({
                 <div className="divide-y divide-neutral-200">
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-neutral-500 font-medium">Original Manufacturer</span>
-                    <span className="text-[#171717] font-bold font-mono text-right">{product.manufacturer}</span>
+                    <span className="text-[#171717] font-bold font-mono text-right">{getDisplayManufacturer(product)}</span>
                   </div>
                   <div className="flex justify-between gap-4 py-2.5">
                     <span className="text-neutral-500 font-medium">Supply Channel</span>

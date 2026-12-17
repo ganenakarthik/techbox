@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFilterDrawer";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
@@ -1022,7 +1022,7 @@ function CatalogContent() {
                       <div className="flex-1 flex flex-col pt-2 sm:pt-3">
                         {/* Manufacturer Brand */}
                         <span className="font-mono text-[9px] sm:text-[10.5px] font-bold text-[#737373] uppercase tracking-wider truncate block">
-                          {item.manufacturer || "Partsly"}
+                          {getDisplayManufacturer(item)}
                         </span>
 
                         {/* Clear Product Name with Decoded Entities & Uniform Height */}
@@ -1138,7 +1138,7 @@ function CatalogContent() {
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-[10px] font-heading font-extrabold text-[#737373] uppercase tracking-wider">
-                              {item.manufacturer || "Partsly"}
+                              {getDisplayManufacturer(item)}
                             </span>
                             {item.reviewCount && item.reviewCount > 0 ? (
                               <>

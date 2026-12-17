@@ -29,7 +29,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { CopyChip } from "@/components/ui/CopyChip";
@@ -131,7 +131,7 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
   };
 
   const formatShortSpec = (specs?: string) => {
-    if (!specs) return "Verified Genuine SKU";
+    if (!specs) return "Verified Hardware";
     const parts = specs.split(",").map((s) => s.trim()).filter(Boolean);
     if (parts.length <= 1) return specs;
     return parts.slice(0, 3).join(" · ");
@@ -219,7 +219,7 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
           {/* Manufacturer */}
           <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
             <span className="font-mono font-bold text-[#525252] uppercase tracking-wider truncate">
-              {product.manufacturer}
+              {getDisplayManufacturer(product)}
             </span>
           </div>
 

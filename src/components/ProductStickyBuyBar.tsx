@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { ShoppingCart, Check, Cpu } from "lucide-react";
-import { ComponentItem } from "@/data/componentsCatalog";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 
 interface ProductStickyBuyBarProps {
@@ -63,7 +63,7 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5">
               <span className="text-[9px] sm:text-[10px] font-sans font-extrabold uppercase tracking-wider text-[#FF6B35] bg-[#FFF0E4] px-1.5 py-0.5 rounded border border-[#FF6B35]/20 flex-shrink-0 truncate max-w-[120px] sm:max-w-none">
-                {product.manufacturer}
+                {getDisplayManufacturer(product)}
               </span>
               <span className="hidden sm:inline-flex text-[10px] font-mono font-medium text-[#737373]">
                 {product.sku || `PRT-${product.id.slice(0, 8).toUpperCase()}`}

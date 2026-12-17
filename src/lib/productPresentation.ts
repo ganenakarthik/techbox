@@ -1,4 +1,4 @@
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 
 export interface ParsedProductOverview {
   paragraphs: string[];
@@ -92,8 +92,9 @@ export function parseProductOverview(product: ComponentItem): ParsedProductOverv
 
   if (paragraphs.length === 0) {
     const fallbackType = product.techSpecs?.Category || product.specs || product.category;
+    const brandName = getDisplayManufacturer(product);
     paragraphs.push(
-      `${product.name} is an OEM-verified ${fallbackType} component supplied by ${product.manufacturer || "Partsly"} for prototyping, embedded engineering, and production hardware builds.`
+      `${product.name} is an OEM-verified ${fallbackType} component supplied by ${brandName} for prototyping, embedded engineering, and production hardware builds.`
     );
   }
 
@@ -104,7 +105,7 @@ export function parseProductOverview(product: ComponentItem): ParsedProductOverv
     if (product.specs && normalizeForComparison(product.specs) !== normalizeForComparison(product.category)) {
       features.push(`Component Classification: ${product.specs}`);
     }
-    features.push(`Manufacturer: ${product.manufacturer || "Partsly Verified"}`);
+    features.push(`Manufacturer: ${getDisplayManufacturer(product)}`);
     features.push(`Catalog Part SKU: ${product.sku || product.id.toUpperCase()}`);
     features.push("Inspected inventory with full GST tax invoice");
   }
@@ -153,7 +154,7 @@ export function extractProductTechnicalSpecs(product: ComponentItem): ProductSpe
     (product.inStockCount ?? 1) > 0 &&
     !product.stock?.toLowerCase().includes("out of stock");
 
-  addRow("Manufacturer", product.manufacturer || "Partsly Verified");
+  addRow("Manufacturer", getDisplayManufacturer(product));
   addRow("Manufacturer Part No", product.sku || product.id.toUpperCase());
   addRow("Category", product.category);
 

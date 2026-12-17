@@ -131,3 +131,115 @@ export function filterProducts(
 
   return result;
 }
+
+const PLACEHOLDER_MANUFACTURERS = new Set([
+  "partsly",
+  "partsly verified",
+  "generic",
+  "generic / oem",
+  "oem",
+  "unknown",
+  "n/a",
+  "none",
+]);
+
+const KNOWN_BRAND_RULES: Array<{ pattern: RegExp; brand: string }> = [
+  { pattern: /^tyfy\b|\btyfy\b/i, brand: "TYFY" },
+  { pattern: /^7semi\b|\b7semi\b/i, brand: "7Semi" },
+  { pattern: /^smartelex\b|\bsmartelex\b/i, brand: "SmartElex" },
+  { pattern: /\b(stm32|stm8|stmicroelectronics)\b/i, brand: "STMicroelectronics" },
+  { pattern: /^raspberry pi\b/i, brand: "Raspberry Pi" },
+  { pattern: /^waveshare\b|\bwaveshare\b/i, brand: "Waveshare" },
+  { pattern: /^seeed studio\b|\bseeed studio\b/i, brand: "Seeed Studio" },
+  { pattern: /^df\s?robot\b/i, brand: "DFRobot" },
+  { pattern: /^mornsun\b|\bmornsun\b/i, brand: "Mornsun" },
+  { pattern: /^witty fox\b|\bwitty fox\b/i, brand: "Witty Fox" },
+  { pattern: /^pro-range\b/i, brand: "Pro-Range" },
+  { pattern: /^neurofly\b/i, brand: "NeuroFLY" },
+  { pattern: /^acebott\b|\bacebott\b/i, brand: "ACEBOTT" },
+  { pattern: /^creality\b/i, brand: "Creality" },
+  { pattern: /^elecrow\b/i, brand: "Elecrow" },
+  { pattern: /^cytron\b/i, brand: "Cytron" },
+  { pattern: /^espressif\b/i, brand: "Espressif" },
+  { pattern: /^texas instruments\b/i, brand: "Texas Instruments" },
+];
+
+/**
+ * Resolves the customer-facing manufacturer/brand label for a product card or detail view.
+ * Avoids defaulting unknown items to "Partsly"; infers explicit OEM names or falls back to "Generic / OEM".
+ */
+export function getDisplayManufacturer(
+  product: Pick<ComponentItem, "manufacturer" | "name"> & { specs?: string }
+): string {
+  const raw = (product.manufacturer || "").trim();
+  if (raw && !PLACEHOLDER_MANUFACTURERS.has(raw.toLowerCase())) {
+    return raw;
+  }
+
+  const name = (product.name || "").trim();
+  const specs = (product.specs || "").trim();
+
+  if (/^stm boards$/i.test(specs)) {
+    return "STMicroelectronics";
+  }
+  if (/^boards raspberry pi$/i.test(specs)) {
+    return "Raspberry Pi";
+  }
+
+  for (const rule of KNOWN_BRAND_RULES) {
+    if (rule.pattern.test(name)) {
+      return rule.brand;
+    }
+  }
+
+  if (/^arduino\b/i.test(name) && !/\bcompatible\b/i.test(name)) {
+    return "Arduino";
+  }
+
+  return "Generic / OEM";
+}
+
+/**
+ * Filters out standalone cables, cases, reference cards, and boardless starter kits
+ * so only actual development boards, expansion boards, HATs, and shields appear on the homepage.
+ */
+export function isHomepageDevBoardOrShield(item: ComponentItem): boolean {
+  if (item.category !== "Development Boards") return false;
+  const specs = (item.specs || "").toLowerCase();
+  const name = (item.name || "").toLowerCase();
+
+  if (/cable|kit|case|heat sink|sd card|keyboard|mouse/.test(specs)) {
+    return false;
+  }
+  if (
+    /\b(cable|adapter cable|without .* board|starter kit|reference card|enclosure|case for|heatsink|heat sink)\b/.test(
+      name
+    )
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
+ * Ensures only genuine sensing components appear in the homepage Sensors showcase.
+ */
+export function isHomepageSensor(item: ComponentItem): boolean {
+  if (item.category !== "Sensors") return false;
+  const specs = (item.specs || "").toLowerCase();
+  const name = (item.name || "").toLowerCase();
+
+  if (
+    /stm boards|xiao boards|drone|propeller|kit|wheel|switch|transformer|battery charger|soldering|7 segment|buzzer/.test(
+      specs
+    )
+  ) {
+    return false;
+  }
+  if (/\b(development board|humidifier|mist maker|atomizer)\b/.test(name)) {
+    return false;
+  }
+
+  return true;
+}

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { Search, X, Check, ShoppingCart, ArrowRight, Sparkles, Cpu, Clock, History, Mic } from "lucide-react";
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { getDisplayManufacturer, type ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { useVoiceSearch } from "@/hooks/useVoiceSearch";
 
@@ -405,7 +405,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
                             {/* Brand & SKU pill */}
                             <div className="flex items-center gap-2 mb-0.5">
                               <span className="text-[10px] font-bold tracking-wider uppercase text-[#64748B] truncate">
-                                {product.manufacturer}
+                                {getDisplayManufacturer(product)}
                               </span>
                               {product.sku && (
                                 <span className="text-[9px] font-mono text-[#FF6A00] bg-[#FFF0E4] px-1.5 py-0.5 rounded border border-[#FF6A00]/25 flex-shrink-0 font-bold">
