@@ -29,8 +29,8 @@ export async function GET(request: Request) {
   if (orderId && email) {
     const clientIp = getClientIp(request);
     const rateLimit = await checkRateLimit({
-      key: `guest_order_lookup:${clientIp}`,
-      limit: 15,
+      key: `guest_order_lookup:${clientIp}:${orderId.slice(0, 16)}`,
+      limit: 60,
       windowMs: 5 * 60 * 1000,
     });
     if (!rateLimit.allowed) {

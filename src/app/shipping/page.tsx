@@ -156,7 +156,7 @@ export default function ShippingPage() {
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3 text-xs">
           <ul className="list-disc pl-5 space-y-2 text-[var(--muted)]">
             <li>
-              <strong className="text-[var(--text)]">Flat-Rate Express Shipping:</strong> ₹49 across all 19,000+ serviceable Indian pincodes.
+              <strong className="text-[var(--text)]">Flat-Rate Express Shipping:</strong> ₹100 across all 19,000+ serviceable Indian pincodes (free above ₹1,000).
             </li>
             <li>
               <strong className="text-[var(--text)]">Free Shipping Threshold:</strong> 100% FREE express shipping on all orders valued at <strong>₹1,000 or above</strong>.

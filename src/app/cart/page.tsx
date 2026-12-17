@@ -879,7 +879,7 @@ export default function CartPage() {
                 </div>
                 <div className="text-[11px] font-heading font-extrabold text-[#171717] bg-[#F3F4F6] px-2.5 py-1 rounded-full border border-[#171717]/15 flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" />
-                  <span>Warehouse Ready • 4 PM Cutoff</span>
+                  <span>Warehouse Ready • 2 PM Cutoff</span>
                 </div>
               </div>
 

@@ -9,87 +9,53 @@ import {
   ShoppingCart,
   ShieldCheck,
   FileText,
+  Download,
   Star,
-  Cpu,
-  SlidersHorizontal,
-  ExternalLink,
 } from "lucide-react";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
-import { CopyChip } from "@/components/ui/CopyChip";
-import type { ComponentItem } from "@/lib/catalogTypes";
+import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
-import {
-  parseProductOverview,
-  extractProductTechnicalSpecs,
-} from "@/lib/productPresentation";
-import { getProductUseCaseTags } from "@/lib/seoKeywords";
-import { PageFaqSection } from "@/components/seo/PageFaqSection";
-import { buildProductFaqs } from "@/lib/faqSchema";
 
-export function ProductDetailView({
-  product,
-  relatedProducts = [],
-}: {
-  product: ComponentItem;
-  relatedProducts?: ComponentItem[];
-}) {
+export function ProductDetailView({ product }: { product: ComponentItem }) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
-  const [activeTab, setActiveTab] = useState<
-    "overview" | "specs" | "authenticity" | "pinout" | "reviews"
-  >("overview");
-  const [activeDetailTab, setActiveDetailTab] = useState<
-    "authenticity" | "pinout" | "reviews"
-  >("authenticity");
+  const [activeTab, setActiveTab] = useState<"overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews">("overview");
+  const [selectedThumb, setSelectedThumb] = useState(0);
   const [qty, setQty] = useState(1);
   const [showToast, setShowToast] = useState(false);
   const [bundleAdded, setBundleAdded] = useState(false);
   const [isAdded, setIsAdded] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
   const mainBuySectionRef = useRef<HTMLDivElement>(null);
-  const overviewSectionRef = useRef<HTMLElement>(null);
-  const specsSectionRef = useRef<HTMLElement>(null);
-  const detailsSectionRef = useRef<HTMLElement>(null);
 
-  const isInStock =
-    (product.inStockCount ?? 1) > 0 &&
-    !product.stock?.toLowerCase().includes("out of stock");
-  const isLowStock =
-    isInStock &&
-    product.inStockCount !== undefined &&
-    product.inStockCount > 0 &&
-    product.inStockCount <= 10;
-  const maxQty = Math.min(99, product.inStockCount || 99);
+  // Variant Selection State (Package Footprint & PCB Substrate Color)
+  const isSensorCategory = product?.category === "Sensors";
+  const [selectedPackage, setSelectedPackage] = useState<string>(isSensorCategory ? "dip-pin" : "dip-30");
+  const [selectedColor, setSelectedColor] = useState<string>("Black PCB");
 
-  const currentUnitPrice = product?.price || 0;
-  const currentMrp = product?.originalPrice || Math.round(currentUnitPrice * 1.3);
-
-  const parsedOverview = useMemo(() => parseProductOverview(product), [product]);
-  const technicalSpecs = useMemo(() => extractProductTechnicalSpecs(product), [product]);
-  const useCaseTags = useMemo(() => getProductUseCaseTags(product), [product]);
-  const productFaqs = useMemo(() => buildProductFaqs(product), [product]);
-  const specSplitIndex = Math.ceil(technicalSpecs.length / 2);
-  const leftSpecs = technicalSpecs.slice(0, specSplitIndex);
-  const rightSpecs = technicalSpecs.slice(specSplitIndex);
-
-  const jumpToSection = (
-    tab: "overview" | "specs" | "authenticity" | "pinout" | "reviews"
-  ) => {
-    setActiveTab(tab);
-    if (tab === "overview") {
-      overviewSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
+  const packageOptions = useMemo(() => {
+    if (isSensorCategory) {
+      return [
+        { id: "dip-pin", label: "Pre-Soldered Pins (DIP)", outOfStock: false, delta: 0 },
+        { id: "loose-header", label: "Loose Straight Headers", outOfStock: false, delta: -10 },
+        { id: "smd-bare", label: "SMD Bare Module", outOfStock: true, delta: -25 },
+      ];
     }
-    if (tab === "specs") {
-      specsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      return;
-    }
-    setActiveDetailTab(tab);
-    detailsSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+    return [
+      { id: "dip-30", label: "DIP-30 (Breadboard Friendly)", outOfStock: false, delta: 0 },
+      { id: "smd-32", label: "SMD-32 (High Density)", outOfStock: false, delta: 20 },
+      { id: "module-only", label: "Module Only (Bare IC)", outOfStock: true, delta: -30 },
+    ];
+  }, [isSensorCategory]);
+
+  const activePackage = packageOptions.find((p) => p.id === selectedPackage) || packageOptions[0];
+  const currentUnitPrice = (product?.price || 0) + (activePackage?.delta || 0);
+  const currentMrp = product?.originalPrice
+    ? product.originalPrice + (activePackage?.delta || 0)
+    : Math.round(currentUnitPrice * 1.3);
 
   // Monitor when main purchase section scrolls out of view
   useEffect(() => {
@@ -110,12 +76,11 @@ export function ProductDetailView({
   const thumbnails = [product.image || "/products/esp32-clean.png?v=2"];
 
   const handleAddToCart = () => {
-    if (!isInStock) return;
     addToCart({
       id: product.id,
-      name: product.name,
+      name: `${product.name} (${activePackage.label.split(" ")[0]}, ${selectedColor})`,
       price: currentUnitPrice,
-      specs: product.specs || product.category,
+      specs: `${activePackage.label} · ${selectedColor} · ${product.specs || ""}`,
       image: product.image,
       quantity: qty,
     }, false);
@@ -127,19 +92,19 @@ export function ProductDetailView({
     }, 2400);
   };
 
-  // Complementary maker accessories for the 1-click bundle (real in-stock catalog SKUs)
+  // Complementary maker accessories for the 1-click bundle
   const companion1 = {
-    id: "rc-1233-syb-46-270-points-solderless-breadboard-for-prototyping-ardu",
-    name: "SYB-46 270 Points Solderless Breadboard",
-    price: 56,
+    id: "prt-214-breadboard-400830-point",
+    name: "Breadboard 400/830 point",
+    price: 140,
     specs: "Solderless Prototyping Base",
     image: "/products/items/prt-214-breadboard-400830-point.jpg",
   };
 
   const companion2 = {
-    id: "rc-1242-560pcs-breadboard-jumper-wire-kit-for-diy-electronics-protot",
-    name: "560PCS Breadboard Jumper Wire Kit",
-    price: 322,
+    id: "prt-216-jumper-wires-dupont",
+    name: "Jumper wires Dupont (Pack of 40)",
+    price: 85,
     specs: "Male/Female Jumper Ribbon",
     image: "/products/items/prt-216-jumper-wires-dupont.jpg",
   };
@@ -180,17 +145,53 @@ export function ProductDetailView({
 
   // Only MCUs and Dev Boards have hardware pinout diagrams
   const hasPinout = product.category === "Development Boards" || product.category === "Microcontrollers";
+  const hasDatasheet = Boolean(product.datasheetUrl);
 
-  const availableTabs: {
-    id: "overview" | "specs" | "authenticity" | "pinout" | "reviews";
-    label: string;
-  }[] = [
-    { id: "overview", label: "Product Overview" },
-    { id: "specs", label: "Technical Specifications" },
-    { id: "authenticity", label: "Authenticity & Origin" },
+  const availableTabs: { id: "overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews"; label: string }[] = [
+    { id: "overview", label: "Overview" },
+    { id: "specs", label: "Specifications" },
+    { id: "authenticity", label: "Authenticity & Warranty" },
     ...(hasPinout ? [{ id: "pinout" as const, label: "Pinout" }] : []),
+    ...(hasDatasheet ? [{ id: "datasheet" as const, label: "Datasheet" }] : []),
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
+
+  // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
+  const relatedProducts = useMemo(() => {
+    const list: ComponentItem[] = [];
+    const seen = new Set<string>([product.id]);
+
+    // 1. Explicit compatible accessories
+    if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
+      for (const compId of product.compatibleWith) {
+        const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
+        if (item && !seen.has(item.id)) {
+          seen.add(item.id);
+          list.push(item);
+        }
+      }
+    }
+
+    // 2. Same category items
+    for (const item of COMPONENTS_CATALOG) {
+      if (list.length >= 4) break;
+      if (item.category === product.category && !seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+
+    // 3. Fallback popular essentials
+    for (const item of COMPONENTS_CATALOG) {
+      if (list.length >= 4) break;
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        list.push(item);
+      }
+    }
+
+    return list.slice(0, 4);
+  }, [product]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
@@ -202,240 +203,181 @@ export function ProductDetailView({
           name: product.name,
           price: currentUnitPrice * qty,
           image: product.image,
-          specs: product.specs || product.category,
+          specs: activePackage.label,
         }}
         onClose={() => setShowToast(false)}
         onOpenCart={() => setIsCartOpen(true)}
       />
 
       {/* Main Content Container */}
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-12 w-full">
-        {/* Breadcrumb: Home > Category > Product Name */}
-        <nav aria-label="Breadcrumb" className="flex items-center flex-wrap gap-2 text-xs text-neutral-500 mb-5 font-sans">
-          <Link href="/" className="hover:text-[#171717] transition-colors">Home</Link>
-          <span>/</span>
-          <Link href={`/catalog?category=${encodeURIComponent(product.category)}`} className="hover:text-[#171717] transition-colors">
+      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 pt-6 pb-12 w-full">
+        {/* Exact Breadcrumb matching Reference: Home > Category > Product Name */}
+        <div className="flex items-center gap-2 text-xs text-[#5e5e64] mb-6 font-['Space_Grotesk']">
+          <Link href="/" className="hover:text-[#ff6a00] transition-colors">Home</Link>
+          <span>&gt;</span>
+          <Link href={`/catalog?category=${encodeURIComponent(product.category)}`} className="hover:text-[#ff6a00] transition-colors">
             {product.category}
           </Link>
-          <span>/</span>
-          <span className="text-[#171717] font-semibold truncate max-w-[260px] sm:max-w-none">{product.name}</span>
-        </nav>
-
-        {/* Component Header Row (Matching Reference Component Header) */}
-        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-6 border-b border-neutral-200">
-          <div className="space-y-1.5 max-w-3xl">
-            <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight leading-snug">
-              {product.name}
-            </h1>
-            <p className="text-xs sm:text-sm font-sans text-neutral-600">
-              {product.specs || "Authentic electronic component verified for prototyping and manufacturing."}
-            </p>
-          </div>
-          <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-            <span className="px-3 py-1 rounded-full bg-neutral-100 border border-neutral-200 text-xs font-mono font-bold text-[#171717]">
-              {product.manufacturer || "Partsly Verified"}
-            </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span>OEM Verified</span>
-            </span>
-          </div>
+          <span>&gt;</span>
+          <span className="text-[#101010] font-bold">{product.name}</span>
         </div>
 
-        {/* Top Product Shell: 3-Column Industrial Component View (Image | Component Details | Buy Box) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start pt-6">
-          {/* Column 1 (4 cols): Clean Unobstructed Photo Canvas */}
-          <div className="lg:col-span-4 flex flex-col gap-3">
-            <div className="w-full relative bg-white border border-neutral-200 rounded-[20px] p-5 sm:p-6 flex items-center justify-center min-h-[300px] sm:min-h-[340px] shadow-2xs overflow-hidden">
+        {/* Top Product Shell: 2-Column Split (Clean Minimalist Photo & High-Conversion Buy Box) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column (7 cols): Clean Unobstructed Photo Canvas */}
+          <div className="lg:col-span-7 flex flex-col gap-4 items-start">
+            {/* Clean Interactive Stage: Only Back Link + Wishlist Heart */}
+            <div className="w-full relative bg-white border border-neutral-200/90 rounded-[24px] p-6 sm:p-10 flex items-center justify-center min-h-[380px] sm:min-h-[460px] shadow-xs overflow-hidden">
+              {/* Back to Catalog Pill */}
               <Link
                 href="/catalog"
-                className="absolute top-3.5 left-3.5 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-neutral-100 border border-neutral-200 text-xs font-sans font-medium text-[#171717] transition-colors shadow-2xs"
+                className="absolute top-4 left-4 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-white/95 hover:bg-neutral-100 border border-neutral-200 text-xs font-sans font-medium text-neutral-700 transition-colors shadow-2xs"
               >
                 <span>&larr;</span>
-                <span>Catalog</span>
+                <span className="hidden sm:inline">Back to Catalog</span>
+                <span className="sm:hidden">Back</span>
               </Link>
 
+              {/* Floating Wishlist Heart */}
               <FavoriteHeartButton
                 isSaved={isWishlisted}
                 onToggle={() => toggleWishlist(product.id)}
                 size="lg"
-                className="absolute top-3.5 right-3.5 z-20"
+                className="absolute top-4 right-4 z-20"
               />
 
+              {/* Unobstructed High-Resolution Component Image */}
               <div className="w-full h-full flex items-center justify-center p-4">
                 <Image
                   src={thumbnails[0] || "/products/items/prt-001-arduino-uno-r3.jpg"}
                   alt={product.name}
-                  width={420}
-                  height={420}
+                  width={480}
+                  height={480}
                   priority
-                  sizes="(max-width: 768px) 100vw, 420px"
-                  className="max-h-[190px] sm:max-h-[250px] max-w-full object-contain transition-transform duration-300 hover:scale-105"
+                  sizes="(max-width: 768px) 100vw, 480px"
+                  className="max-h-[190px] sm:max-h-[320px] max-w-full object-contain transition-transform duration-300 hover:scale-105"
                 />
               </div>
             </div>
-            <p className="text-[11px] text-neutral-500 text-center font-sans">
-              Image is for illustrative purposes. Refer to Technical Specifications below.
-            </p>
           </div>
 
-          {/* Column 2 (4 cols): Component Reference Table & Technical Links */}
-          <div className="lg:col-span-4 font-sans">
-            <div className="border-t border-neutral-200 divide-y divide-neutral-200 text-xs sm:text-[13px]">
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Manufacturer</span>
-                <span className="font-semibold text-[#171717] text-right">
-                  {product.manufacturer || "Partsly Verified"}
+          {/* Right Column (5 cols): Commercial Buy Box & Variant Matrix */}
+          <div className="lg:col-span-5 flex flex-col gap-4 font-sans">
+            {/* 1. Title & OEM Verified Checkmark */}
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
+                  {product.name}
+                </h1>
+                <span className="inline-flex items-center gap-1 text-[11px] font-sans font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200 shadow-2xs">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>OEM Verified</span>
                 </span>
               </div>
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Manufacturer Part No</span>
-                <CopyChip
-                  textToCopy={product.sku || product.id.toUpperCase()}
-                  title="Copy component SKU"
-                  className="bg-neutral-100 border border-neutral-200 hover:border-[#171717] text-[#171717]"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Category</span>
-                <Link
-                  href={`/catalog?category=${encodeURIComponent(product.category)}`}
-                  className="font-semibold text-[#171717] hover:text-[#FF6B35] underline decoration-neutral-300 underline-offset-2 text-right"
-                >
-                  {product.category}
-                </Link>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Component Type</span>
-                <span className="font-semibold text-[#171717] text-right">
-                  {product.techSpecs?.Category || product.specs || product.category}
-                </span>
-              </div>
-              {product.whatsIncluded && product.whatsIncluded.length > 0 && (
-                <div className="flex items-start justify-between gap-4 py-3">
-                  <span className="text-neutral-500 font-medium shrink-0">Package Contents</span>
-                  <span className="font-medium text-[#171717] text-right line-clamp-2">
-                    {product.whatsIncluded[0]}
-                  </span>
-                </div>
-              )}
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Availability</span>
-                <span className={`font-semibold text-right ${isInStock ? "text-emerald-700" : "text-red-700"}`}>
-                  {isInStock
-                    ? `In Stock (${product.inStockCount ?? "Ready"} units)`
-                    : "Out of Stock"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-4 py-3">
-                <span className="text-neutral-500 font-medium">Technical Datasheet</span>
-                <Link
-                  href={`/datasheets/${product.id}`}
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#171717] hover:text-[#FF6B35] transition-colors"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#FF6B35]" />
-                  <span>Technical Datasheet</span>
-                  <ExternalLink className="w-3 h-3 text-neutral-400" />
-                </Link>
-              </div>
+              <p className="text-xs sm:text-sm font-sans text-neutral-500">
+                {product.specs || "Authentic electronic component verified for prototyping and manufacturing."}
+              </p>
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-4">
-              <button
-                type="button"
-                onClick={() => jumpToSection("specs")}
-                className="px-3.5 py-2 rounded-xl text-xs font-sans font-semibold bg-[#171717] hover:bg-neutral-800 text-white transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>View Full Specs</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => jumpToSection("overview")}
-                className="px-3.5 py-2 rounded-xl text-xs font-sans font-semibold bg-white text-[#171717] border border-neutral-300 hover:border-[#171717] transition-colors cursor-pointer"
-              >
-                Product Overview
-              </button>
-              {hasPinout && (
-                <button
-                  type="button"
-                  onClick={() => jumpToSection("pinout")}
-                  className="px-3.5 py-2 rounded-xl text-xs font-sans font-semibold bg-white text-[#171717] border border-neutral-300 hover:border-[#171717] transition-colors cursor-pointer flex items-center gap-1.5"
-                >
-                  <Cpu className="w-3.5 h-3.5" />
-                  <span>View Pinout</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Column 3 (4 cols): Commercial Buy Box Card */}
-          <div className="lg:col-span-4 flex flex-col gap-4 font-sans bg-white border border-neutral-200 rounded-[20px] p-5 shadow-xs">
-            {/* Availability Header */}
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-neutral-200">
-              <div>
-                <div className="text-sm font-bold text-[#171717]">
-                  {isInStock ? "Available to Order" : "Currently Out of Stock"}
-                </div>
-                <div className="text-[11px] text-neutral-500">
-                  {isInStock ? "Express Shipping • GST Invoice Included" : "Check back soon for restock"}
-                </div>
-              </div>
-              {!isInStock ? (
-                <span className="px-2.5 py-1 rounded-full bg-red-50 border border-red-200 text-[11px] font-semibold text-red-800">
-                  Out of Stock
+            {/* 2. Price Block & Green In-Stock Pill */}
+            <div className="space-y-2 pt-2 border-t border-neutral-200/80">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="font-mono text-3xl sm:text-4xl font-extrabold text-[#171717]">
+                  ₹{currentUnitPrice}
                 </span>
-              ) : isLowStock ? (
-                <span className="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-900">
-                  Only {product.inStockCount} left
-                </span>
-              ) : (
-                <span className="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-semibold text-emerald-800">
-                  In Stock
-                </span>
-              )}
-            </div>
-
-            {/* Pricing Breakdown Table */}
-            <div className="rounded-xl border border-neutral-200 overflow-hidden text-xs">
-              <div className="grid grid-cols-2 bg-neutral-50 px-3.5 py-2 font-semibold text-neutral-600 border-b border-neutral-200">
-                <span>Quantity</span>
-                <span className="text-right">Unit Price</span>
-              </div>
-              <div className="grid grid-cols-2 items-center px-3.5 py-2.5 bg-white">
-                <span className="font-mono font-semibold text-[#171717]">1+</span>
-                <div className="text-right flex items-center justify-end gap-2">
-                  <span className="font-mono text-lg font-extrabold text-[#171717]">
-                    ₹{currentUnitPrice}
-                  </span>
-                  {currentMrp > currentUnitPrice && (
-                    <span className="text-[11px] text-neutral-400 font-mono line-through">
-                      ₹{currentMrp}
+                {currentMrp > currentUnitPrice && (
+                  <>
+                    <span className="text-xs sm:text-sm text-neutral-400 font-mono line-through">
+                      ₹{currentMrp} MRP
                     </span>
-                  )}
+                    <span className="text-[11px] font-bold text-[#FF6B35] bg-[#FFF0E4] px-2 py-0.5 rounded-full">
+                      {Math.round(((currentMrp - currentUnitPrice) / currentMrp) * 100)}% OFF
+                    </span>
+                  </>
+                )}
+              </div>
+
+              {/* Small Green Pill under price */}
+              <div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>In Stock &bull; Express Shipping</span>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-neutral-600">
-              <span>
-                Price for: <strong className="text-[#171717]">Each</strong> (incl. 18% GST)
-              </span>
-              {currentMrp > currentUnitPrice && (
-                <span className="text-[11px] font-bold text-[#FF6B35] bg-[#FFF0E4] px-2 py-0.5 rounded-full">
-                  {Math.round(((currentMrp - currentUnitPrice) / currentMrp) * 100)}% OFF
-                </span>
-              )}
+            {["Development Boards", "Microcontrollers", "Sensors", "Modules"].includes(product?.category || "") && (
+              <>
+            {/* 3. Variant Selectors: Package Type Chips */}
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-sans font-bold text-[#171717]">Package Footprint:</span>
+                <span className="text-neutral-500 text-[11px] font-mono">{activePackage.label}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {packageOptions.map((pkg) => {
+                  const isSelected = selectedPackage === pkg.id;
+                  const isOOS = pkg.outOfStock;
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      disabled={isOOS}
+                      onClick={() => !isOOS && setSelectedPackage(pkg.id)}
+                      className={`px-3.5 py-2 rounded-[16px] text-xs font-sans font-semibold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        isSelected
+                          ? "bg-[#FF6B35] text-white shadow-xs"
+                          : isOOS
+                          ? "bg-neutral-100 text-neutral-400 border border-neutral-200 line-through cursor-not-allowed opacity-60"
+                          : "bg-white text-neutral-800 border border-neutral-200 hover:border-[#FF6B35]/60 hover:bg-[#FFF9F5]"
+                      }`}
+                    >
+                      <span>{pkg.label}</span>
+                      {isSelected && <span className="text-[10px] opacity-90">[Selected]</span>}
+                      {isOOS && <span className="text-[9.5px] font-normal no-underline">(OOS)</span>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Quantity Stepper */}
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="flex items-center bg-[#F8F9FA] rounded-[14px] border border-neutral-200 p-1">
+            {/* 4. Variant Selectors: PCB Substrate / Color */}
+            <div className="space-y-2 pt-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="font-sans font-bold text-[#171717]">PCB Substrate / Color:</span>
+                <span className="text-neutral-500 text-[11px] font-mono">{selectedColor}</span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {["Black PCB", "Blue PCB"].map((color) => {
+                  const isSelected = selectedColor === color;
+                  return (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setSelectedColor(color)}
+                      className={`px-3.5 py-1.5 rounded-[16px] text-xs font-sans font-semibold transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-[#171717] text-white shadow-xs"
+                          : "bg-white text-neutral-800 border border-neutral-200 hover:border-neutral-400"
+                      }`}
+                    >
+                      {color}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+              </>
+            )}
+
+            {/* 5. Quantity Stepper */}
+            <div className="flex items-center gap-4 pt-2">
+              <span className="text-xs font-sans font-bold text-[#171717]">Quantity:</span>
+              <div className="flex items-center bg-[#F8F9FA] rounded-[16px] border border-neutral-200 p-1">
                 <button
                   type="button"
                   onClick={() => setQty(Math.max(1, qty - 1))}
-                  disabled={!isInStock || qty <= 1}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 disabled:opacity-40 font-bold active:scale-95 transition-transform"
+                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 font-bold active:scale-95 transition-transform"
                   aria-label="Decrease quantity"
                 >
                   -
@@ -443,54 +385,44 @@ export function ProductDetailView({
                 <input
                   type="number"
                   min="1"
-                  max={maxQty}
-                  disabled={!isInStock}
+                  max="999"
                   value={qty}
                   onChange={(e) => {
                     const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val >= 1) setQty(Math.min(maxQty, val));
+                    if (!isNaN(val) && val >= 1) setQty(val);
                   }}
-                  className="w-12 text-center font-sans font-bold text-xs font-mono bg-transparent focus:outline-none disabled:opacity-50"
+                  className="w-12 text-center font-sans font-bold text-xs font-mono bg-transparent focus:outline-none"
                   aria-label="Quantity amount"
                 />
                 <button
                   type="button"
-                  onClick={() => setQty(Math.min(maxQty, qty + 1))}
-                  disabled={!isInStock || qty >= maxQty}
-                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 disabled:opacity-40 font-bold active:scale-95 transition-transform"
+                  onClick={() => setQty(qty + 1)}
+                  className="w-8 h-8 flex items-center justify-center rounded-xl bg-white text-[#171717] hover:bg-neutral-100 font-bold active:scale-95 transition-transform"
                   aria-label="Increase quantity"
                 >
                   +
                 </button>
               </div>
-              <span className="text-[11px] text-neutral-500 font-sans text-right">
-                {qty * currentUnitPrice >= 999 ? "✓ Free shipping unlocked" : "Free shipping over ₹999"}
+              <span className="text-[11px] text-neutral-500 font-sans">
+                {qty * currentUnitPrice >= 999 ? "✓ Free shipping unlocked" : `Free shipping over ₹999`}
               </span>
             </div>
 
-            {/* Single Primary Action: Add to Cart */}
-            <div ref={mainBuySectionRef} className="pt-1">
+            {/* 6. Single Primary Action: One Add to Cart Button (No Competing 3-Button Row) */}
+            <div ref={mainBuySectionRef} className="space-y-2 pt-2">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                disabled={!isInStock}
-                className={`w-full py-3.5 px-6 rounded-[14px] font-sans text-sm font-bold transition-all flex items-center justify-center gap-2 ${
+                className={`w-full py-3.5 px-6 rounded-[16px] font-sans text-sm font-bold shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer ${
                   isAdded
-                    ? "bg-emerald-600 text-white shadow-[0_4px_16px_rgba(16,185,129,0.3)] cursor-pointer"
-                    : isInStock
-                    ? "bg-[#FF6B35] hover:bg-[#E55A27] text-white shadow-[0_4px_16px_rgba(255,107,53,0.3)] hover:shadow-[0_6px_22px_rgba(255,107,53,0.4)] active:scale-[0.98] cursor-pointer"
-                    : "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-[#FF6B35] hover:bg-[#E55A27] text-white"
                 }`}
               >
                 {isAdded ? (
                   <>
                     <Check className="w-5 h-5 stroke-[2.5]" />
                     <span>Added to Cart!</span>
-                  </>
-                ) : !isInStock ? (
-                  <>
-                    <ShoppingCart className="w-5 h-5" />
-                    <span>Out of Stock</span>
                   </>
                 ) : (
                   <>
@@ -502,179 +434,49 @@ export function ProductDetailView({
             </div>
 
             {/* Delivery & Pincode Serviceability Estimator */}
-            <PincodeDeliveryEstimator compact className="mt-1" />
+            <PincodeDeliveryEstimator className="mt-2" />
           </div>
         </div>
-
-        {/* Black & White Component Section Tabs Bar (Matching Reference Bar) */}
-        <div className="mt-10 bg-[#171717] text-white rounded-2xl p-1.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none shadow-xs">
-          {availableTabs.map((tab) => {
-            const isTabActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => jumpToSection(tab.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-sans font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                  isTabActive
-                    ? "bg-white text-[#171717] font-bold shadow-2xs"
-                    : "text-neutral-200 hover:text-white hover:bg-white/10"
-                }`}
-              >
-                {tab.label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Bottom In-View Section 1: Product Overview (Always Visible & Component-Specific) */}
-        <section
-          id="product-overview"
-          ref={overviewSectionRef}
-          className="mt-10 scroll-mt-24 space-y-5"
-        >
-          <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#171717] pb-3 border-b border-neutral-200">
-            Product Overview
-          </h2>
-
-          <div className="space-y-3 text-sm text-neutral-700 leading-relaxed font-sans max-w-none">
-            {parsedOverview.paragraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
-          </div>
-
-          {parsedOverview.features.length > 0 && (
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-2.5 pt-2 text-xs sm:text-[13px] text-neutral-700 font-sans">
-              {parsedOverview.features.map((feature, idx) => (
-                <li key={idx} className="flex items-start gap-2.5 leading-relaxed">
-                  <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#171717] shrink-0" />
-                  <span>{feature}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {parsedOverview.precautions.length > 0 && (
-            <div className="rounded-xl bg-neutral-50 border border-neutral-200 p-4 space-y-1.5 text-xs text-neutral-700">
-              <div className="font-bold text-[#171717] uppercase tracking-wider text-[11px]">
-                Operating &amp; Safety Notes
-              </div>
-              <ul className="list-disc pl-4 space-y-1">
-                {parsedOverview.precautions.map((note, idx) => (
-                  <li key={idx}>{note}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {useCaseTags.length > 0 && (
-            <div className="pt-2 space-y-2">
-              <h3 className="text-[11px] font-heading font-bold uppercase tracking-wider text-neutral-500">
-                Common Applications &amp; Related Searches
-              </h3>
-              <div className="flex flex-wrap gap-2">
-                {useCaseTags.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={`/catalog?q=${encodeURIComponent(tag)}`}
-                    className="px-3 py-1 rounded-full bg-neutral-100 hover:bg-[#FFF0E4] border border-neutral-200 hover:border-[#FF6A00]/35 text-[11px] font-sans font-medium text-[#171717] hover:text-[#FF6A00] transition-colors"
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-
-        {/* Bottom In-View Section 2: Technical Specifications (Always Visible 2-Column Matrix) */}
-        <section
-          id="technical-specifications"
-          ref={specsSectionRef}
-          className="mt-12 pt-8 border-t border-neutral-200 scroll-mt-24 space-y-5"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-200">
-            <h2 className="font-heading text-xl sm:text-2xl font-bold text-[#171717]">
-              Technical Specifications
-            </h2>
-            <Link
-              href={`/datasheets/${product.id}`}
-              className="inline-flex items-center gap-1.5 text-xs font-sans font-semibold text-[#171717] hover:text-[#FF6B35] transition-colors"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#FF6B35]" />
-              <span>Open Full Technical Datasheet</span>
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10">
-            <div className="lg:border-r lg:border-neutral-200 lg:pr-10 divide-y divide-neutral-200/80 border-b border-neutral-200/80 lg:border-b-0">
-              {leftSpecs.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-baseline justify-between gap-4 py-2.5 text-xs sm:text-[13px]"
-                >
-                  <span className="text-neutral-500 font-medium">{row.label}</span>
-                  <span className="text-[#171717] font-semibold text-right font-mono">
-                    {row.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="divide-y divide-neutral-200/80">
-              {rightSpecs.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-baseline justify-between gap-4 py-2.5 text-xs sm:text-[13px]"
-                >
-                  <span className="text-neutral-500 font-medium">{row.label}</span>
-                  <span className="text-[#171717] font-semibold text-right font-mono">
-                    {row.value}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
 
         {/* Frequently Bought Together Bundle Card */}
-        <div className="mt-12 bg-neutral-50 border border-neutral-200 rounded-2xl p-6 sm:p-8">
+        <div className="mt-12 bg-[#f8f9fb] border border-[#e7e9ed] rounded-3xl p-6 sm:p-8">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div className="space-y-3">
-              <span className="text-[10px] font-sans text-[#171717] font-bold uppercase tracking-wider">
+              <span className="text-[10px] font-['Space_Grotesk'] text-[#ff6a00] font-bold uppercase tracking-wider">
                 MAKER ESSENTIAL PACK
               </span>
-              <h3 className="font-heading text-lg font-bold text-[#171717]">
+              <h3 className="font-['Space_Grotesk'] text-lg font-bold text-[#101010]">
                 Frequently Bought Together
               </h3>
               <div className="flex flex-wrap items-center gap-3">
-                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={thumbnails[0]} alt={product.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#171717]">{product.name} (₹{product.price})</span>
+                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
+                  <img src={thumbnails[0]} alt={product.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{product.name} (₹{product.price})</span>
                 </div>
-                <span className="text-lg font-bold text-[#171717]">+</span>
-                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion1.image} alt={companion1.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#171717]">{companion1.name} (₹{companion1.price})</span>
+                <span className="text-lg font-bold text-[#ff6a00]">+</span>
+                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
+                  <img src={companion1.image} alt={companion1.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{companion1.name} (₹{companion1.price})</span>
                 </div>
-                <span className="text-lg font-bold text-[#171717]">+</span>
-                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-neutral-200">
-                  <img src={companion2.image} alt={companion2.name} width={32} height={32} loading="lazy" decoding="async" className="w-8 h-8 object-contain" />
-                  <span className="text-xs font-bold text-[#171717]">{companion2.name} (₹{companion2.price})</span>
+                <span className="text-lg font-bold text-[#ff6a00]">+</span>
+                <div className="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-[#e7e9ed]">
+                  <img src={companion2.image} alt={companion2.name} className="w-8 h-8 object-contain" />
+                  <span className="text-xs font-bold text-[#101010]">{companion2.name} (₹{companion2.price})</span>
                 </div>
               </div>
             </div>
 
             <div className="flex flex-col sm:flex-row md:flex-col items-end gap-3 w-full md:w-auto">
               <div className="text-right">
-                <div className="text-xs text-neutral-500">Bundle Price:</div>
-                <div className="font-heading text-2xl font-bold text-[#171717] font-mono">
+                <div className="text-xs text-[#5e5e64]">Bundle Price:</div>
+                <div className="font-['Space_Grotesk'] text-2xl font-bold text-[#101010] font-mono">
                   ₹{bundleFinalPrice}
                 </div>
                 <div className="text-[10px] text-emerald-700 font-bold">Save ₹{bundleDiscount} with pack</div>
               </div>
               <button
                 onClick={handleAddPrototypingBundle}
-                className="w-full sm:w-auto px-6 py-2.5 bg-[#171717] hover:bg-[#FF6B35] text-white rounded-xl font-sans text-xs font-bold shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto px-6 py-2.5 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl font-['Space_Grotesk'] text-xs font-bold shadow transition-all active:scale-95 cursor-pointer"
               >
                 {bundleAdded ? "Bundle Added!" : "1-Click Add All 3 to Cart"}
               </button>
@@ -682,130 +484,218 @@ export function ProductDetailView({
           </div>
         </div>
 
-        {/* Engineering Verification, Pinout & Reviews (Black & White Tab Panel) */}
-        <section
-          id="engineering-details"
-          ref={detailsSectionRef}
-          className="mt-12 scroll-mt-24"
-        >
-          <div className="bg-[#171717] text-white rounded-t-2xl px-3 py-2 flex items-center gap-2 overflow-x-auto scrollbar-none">
-            <button
-              type="button"
-              onClick={() => setActiveDetailTab("authenticity")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                activeDetailTab === "authenticity"
-                  ? "bg-white text-[#171717] font-bold"
-                  : "text-neutral-200 hover:text-white hover:bg-white/10"
-              }`}
-            >
-              Authenticity &amp; Origin
-            </button>
-            {hasPinout && (
+        {/* Developer Tabs: Overview, Specifications, Pinout, Datasheet, Reviews */}
+        <div className="mt-14">
+          <div className="flex items-center gap-6 border-b border-[#e7e9ed] text-xs font-['Space_Grotesk'] font-bold overflow-x-auto scrollbar-none">
+            {availableTabs.map((tab) => (
               <button
-                type="button"
-                onClick={() => setActiveDetailTab("pinout")}
-                className={`px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                  activeDetailTab === "pinout"
-                    ? "bg-white text-[#171717] font-bold"
-                    : "text-neutral-200 hover:text-white hover:bg-white/10"
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id as any)}
+                className={`py-3 transition-colors relative whitespace-nowrap cursor-pointer ${
+                  activeTab === tab.id
+                    ? "text-[#ff6a00] border-b-2 border-[#ff6a00]"
+                    : "text-[#5e5e64] hover:text-[#101010]"
                 }`}
               >
-                Pinout
+                {tab.label}
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setActiveDetailTab("reviews")}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-sans font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                activeDetailTab === "reviews"
-                  ? "bg-white text-[#171717] font-bold"
-                  : "text-neutral-200 hover:text-white hover:bg-white/10"
-              }`}
-            >
-              {product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews"}
-            </button>
+            ))}
           </div>
 
-          <div className="bg-white border border-t-0 border-neutral-200 rounded-b-2xl p-6">
-            {activeDetailTab === "authenticity" && (
-              <div className="max-w-3xl space-y-4 text-xs">
-                <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-200">
-                  <ShieldCheck className="w-5 h-5 text-[#171717]" />
-                  <div>
-                    <h4 className="font-heading font-bold text-[#171717] text-sm">
-                      Authenticity, Origin &amp; Inspection Standards
+          <div className="py-6">
+            {activeTab === "overview" && (
+              <div className="space-y-5 max-w-3xl text-xs text-[#5e5e64] leading-relaxed font-['Inter']">
+                <p className="text-sm text-[#101010] leading-relaxed font-normal">
+                  {product.description || product.specs}
+                </p>
+                {product.whatsIncluded && product.whatsIncluded.length > 0 && (
+                  <div className="bg-[#f8f9fb] p-4 rounded-2xl border border-[#e7e9ed] space-y-2">
+                    <h4 className="font-['Space_Grotesk'] text-xs font-bold uppercase tracking-wider text-[#101010]">
+                      What&apos;s Included in the Box
                     </h4>
-                    <p className="text-[11px] text-neutral-500">
+                    <ul className="list-disc pl-5 space-y-1 text-xs text-[#5e5e64]">
+                      {product.whatsIncluded.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <div className="p-4 rounded-2xl bg-[#FFF8F2] border border-[#FF6A00]/20 flex items-start gap-3">
+                  <ShieldCheck className="w-5 h-5 text-[#ff6a00] shrink-0 mt-0.5" />
+                  <div className="text-xs space-y-0.5">
+                    <p className="font-['Space_Grotesk'] font-bold text-[#101010]">Partsly Genuine Hardware Assurance</p>
+                    <p className="text-[#5e5e64]">
+                      Procured through verified authorized distribution channels and inspected inventory reels. Shipped from our fulfillment hub in Hyderabad (36 TG) with full GST tax invoice.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "authenticity" && (
+              <div className="max-w-2xl bg-white rounded-2xl border border-[#e7e9ed] overflow-hidden text-xs">
+                <div className="p-4 bg-[#FFF8F2] border-b border-[#e7e9ed] flex items-center gap-2">
+                  <ShieldCheck className="w-5 h-5 text-[#ff6a00]" />
+                  <div>
+                    <h4 className="font-['Space_Grotesk'] font-bold text-[#101010]">
+                      Authenticity, Origin &amp; Warranty Standards
+                    </h4>
+                    <p className="text-[11px] text-[#5e5e64]">
                       Every component sold on Partsly adheres to verified semiconductor procurement protocols.
                     </p>
                   </div>
                 </div>
-                <div className="divide-y divide-neutral-200">
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <span className="text-neutral-500 font-medium">Original Manufacturer</span>
-                    <span className="text-[#171717] font-bold font-mono text-right">{product.manufacturer}</span>
+                <div className="divide-y divide-[#e7e9ed]">
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Original Manufacturer</span>
+                    <span className="text-[#101010] font-bold font-mono">{product.manufacturer}</span>
                   </div>
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <span className="text-neutral-500 font-medium">Supply Channel</span>
-                    <span className="text-[#171717] font-semibold text-right">Authorized Franchised Distributors &amp; Factory Reels</span>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Supply Channel</span>
+                    <span className="text-[#101010] font-bold">Authorized Franchised Distributors &amp; Factory Reels</span>
                   </div>
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <span className="text-neutral-500 font-medium">Incoming Testing Protocol</span>
-                    <span className="text-[#171717] font-semibold text-right">40x Optical Laser Marking Check &amp; Pin Continuity Audit</span>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Hardware Classification</span>
+                    <span className="text-[#101010] font-bold">Genuine Silicon IC on Verified Production DevKit</span>
                   </div>
-                  <div className="flex justify-between gap-4 py-2.5">
-                    <span className="text-neutral-500 font-medium">Statutory Tax Invoice</span>
-                    <span className="text-[#171717] font-bold font-mono text-right">Commercial Order Receipt &bull; State Code: 36 (Telangana)</span>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Incoming Testing Protocol</span>
+                    <span className="text-[#101010] font-bold">40x Optical Laser Marking Check &amp; Pin Continuity Audit</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Warranty Provider</span>
+                    <span className="text-[#101010] font-bold text-[#ff6a00]">7-Day Dead-On-Arrival (DOA) Replacement by Partsly</span>
+                  </div>
+                  <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                    <span className="text-[#5e5e64] font-['Space_Grotesk'] font-medium">Statutory Tax Invoice</span>
+                    <span className="text-[#101010] font-bold font-mono">Commercial Order Receipt &bull; State Code: 36 (Telangana)</span>
                   </div>
                 </div>
               </div>
             )}
 
-            {activeDetailTab === "pinout" && hasPinout && (
+            {activeTab === "specs" && (
+              <div className="space-y-4 max-w-2xl">
+                <div className="bg-white rounded-[16px] border border-[#e7e9ed] overflow-hidden text-xs">
+                  <div className="divide-y divide-[#e7e9ed]">
+                    <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                      <span className="text-[#5e5e64] font-sans font-medium">Manufacturer</span>
+                      <span className="text-[#101010] font-bold font-mono">{product.manufacturer}</span>
+                    </div>
+                    <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                      <span className="text-[#5e5e64] font-sans font-medium">SKU</span>
+                      <span className="text-[#101010] font-bold font-mono">{product.sku}</span>
+                    </div>
+                    <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                      <span className="text-[#5e5e64] font-sans font-medium">Category</span>
+                      <span className="text-[#101010] font-bold font-mono">{product.category}</span>
+                    </div>
+                    {product.techSpecs && Object.keys(product.techSpecs).length > 0 ? (
+                      Object.entries(product.techSpecs).map(([key, val], idx) => (
+                        <div key={idx} className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                          <span className="text-[#5e5e64] font-sans font-medium">{key}</span>
+                          <span className="text-[#101010] font-bold font-mono">{String(val)}</span>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                        <span className="text-[#5e5e64] font-sans font-medium">Core Specs</span>
+                        <span className="text-[#101010] font-bold font-mono">{product.specs}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between p-3.5 hover:bg-[#f8f9fb]">
+                      <span className="text-[#5e5e64] font-sans font-medium">Warranty</span>
+                      <span className="text-[#101010] font-bold font-mono">7-Day Replacement Guarantee</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Inline Datasheet Download Link under Technical Specs */}
+                <div className="p-4 rounded-[16px] bg-[#F8F9FA] border border-neutral-200 flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-neutral-200 text-[#FF6B35] flex items-center justify-center">
+                      <FileText className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-sans font-bold text-[#171717]">Technical Datasheet (PDF)</h4>
+                      <p className="text-[11px] text-neutral-500 font-sans">Official pinouts, voltage tolerances, and mechanical dimensions</p>
+                    </div>
+                  </div>
+                  <Link
+                    href={`/datasheets/${product.id}`}
+                    className="px-4 py-2 rounded-[16px] bg-white hover:bg-[#FFF0E4] text-[#171717] border border-neutral-200 text-xs font-sans font-semibold flex items-center gap-1.5 shadow-2xs hover:border-[#FF6B35] hover:text-[#FF6B35] transition-colors"
+                  >
+                    <FileText className="w-3.5 h-3.5 text-[#FF6B35]" />
+                    <span>View Datasheet Specs</span>
+                  </Link>
+                </div>
+              </div>
+            )}
+
+            {activeTab === "pinout" && hasPinout && (
               <div className="space-y-3 max-w-3xl">
-                <p className="text-xs text-neutral-600">
-                  Hardware pin assignments and standard bus configurations for {product.name}:
-                </p>
-                <div className="bg-neutral-50 p-4 rounded-xl border border-neutral-200 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                  <div className="p-3 bg-white rounded-xl border border-neutral-200">
-                    <div className="font-bold text-[#171717] font-heading">Power Rails</div>
-                    <div className="font-mono text-[11px] mt-1 text-neutral-600">VCC: 3.3V / 5.0V<br />GND: Common Ground</div>
+                <p className="text-xs text-[#5e5e64]">Hardware pin assignments and standard bus configurations for {product.name}:</p>
+                <div className="bg-[#f8f9fb] p-4 rounded-2xl border border-[#e7e9ed] grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                  <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
+                    <div className="font-bold text-[#ff6a00] font-['Space_Grotesk']">Power Rails</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">VCC: 3.3V / 5.0V<br />GND: Common Ground</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border border-neutral-200">
-                    <div className="font-bold text-[#171717] font-heading">Serial / UART</div>
-                    <div className="font-mono text-[11px] mt-1 text-neutral-600">TX: Serial Data Out<br />RX: Serial Data In</div>
+                  <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
+                    <div className="font-bold text-blue-600 font-['Space_Grotesk']">Serial / UART</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">TX: Serial Data Out<br />RX: Serial Data In</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border border-neutral-200">
-                    <div className="font-bold text-[#171717] font-heading">I2C / SPI Bus</div>
-                    <div className="font-mono text-[11px] mt-1 text-neutral-600">SDA / MOSI: Data<br />SCL / SCK: Clock</div>
+                  <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
+                    <div className="font-bold text-emerald-600 font-['Space_Grotesk']">I2C / SPI Bus</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">SDA / MOSI: Data<br />SCL / SCK: Clock</div>
                   </div>
-                  <div className="p-3 bg-white rounded-xl border border-neutral-200">
-                    <div className="font-bold text-[#171717] font-heading">Analog / ADC</div>
-                    <div className="font-mono text-[11px] mt-1 text-neutral-600">Multi-channel ADC<br />PWM Timers</div>
+                  <div className="p-3 bg-white rounded-xl border border-[#e7e9ed]">
+                    <div className="font-bold text-amber-600 font-['Space_Grotesk']">Analog / ADC</div>
+                    <div className="font-mono text-[11px] mt-1 text-[#5e5e64]">Multi-channel ADC<br />PWM Timers</div>
                   </div>
                 </div>
               </div>
             )}
 
-            {activeDetailTab === "reviews" && (
+            {activeTab === "datasheet" && hasDatasheet && (
+              <div className="max-w-xl bg-[#f8f9fb] p-6 rounded-2xl border border-[#e7e9ed] space-y-3">
+                <div className="flex items-center gap-3">
+                  <FileText className="w-8 h-8 text-red-600" />
+                  <div>
+                    <h4 className="font-['Space_Grotesk'] text-sm font-bold text-[#101010]">
+                      {product.name} Technical Datasheet
+                    </h4>
+                    <p className="text-[11px] text-[#5e5e64]">Pin definitions, operating voltages, electrical characteristics, and mechanical dimensions.</p>
+                  </div>
+                </div>
+                <Link
+                  href={`/datasheets/${product.id}`}
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#ff6a00] hover:bg-[#ff7b1a] text-white rounded-xl text-xs font-['Space_Grotesk'] font-bold transition-all cursor-pointer shadow-xs"
+                >
+                  <FileText className="w-3.5 h-3.5" />
+                  <span>Open Interactive Technical Datasheet</span>
+                </Link>
+              </div>
+            )}
+
+            {activeTab === "reviews" && (
               <div className="space-y-4 max-w-2xl">
                 {product.reviewCount && product.reviewCount > 0 ? (
-                  <div className="flex items-center gap-4 bg-neutral-50 p-5 rounded-xl border border-neutral-200">
-                    <div className="text-center pr-4 border-r border-neutral-200">
-                      <div className="font-heading text-3xl font-bold text-[#171717]">{product.rating}</div>
+                  <div className="flex items-center gap-4 bg-[#f8f9fb] p-5 rounded-2xl border border-[#e7e9ed]">
+                    <div className="text-center pr-4 border-r border-[#e7e9ed]">
+                      <div className="font-['Space_Grotesk'] text-3xl font-bold text-[#101010]">{product.rating}</div>
                       <div className="text-amber-500 text-xs">★</div>
-                      <div className="text-[10px] text-neutral-500">{product.reviewCount} verified ratings</div>
+                      <div className="text-[10px] text-[#5e5e64]">{product.reviewCount} verified ratings</div>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-6 text-center space-y-2">
-                    <div className="w-10 h-10 mx-auto rounded-full bg-[#171717] text-white flex items-center justify-center">
+                  <div className="rounded-2xl border border-[#171717]/10 bg-[#FAF9F6] p-6 text-center space-y-2">
+                    <div className="w-10 h-10 mx-auto rounded-full bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center">
                       <Star className="w-5 h-5" />
                     </div>
                     <h4 className="font-heading font-extrabold text-sm text-[#171717]">
                       No Customer Reviews Yet
                     </h4>
-                    <p className="text-xs text-neutral-600 max-w-md mx-auto leading-relaxed">
+                    <p className="text-xs text-[#737373] max-w-md mx-auto leading-relaxed">
                       Partsly only publishes verified customer feedback following confirmed hardware dispatch. Order this component to leave the first verified review after delivery!
                     </p>
                   </div>
@@ -813,18 +703,11 @@ export function ProductDetailView({
               </div>
             )}
           </div>
-        </section>
+        </div>
 
-        <PageFaqSection
-          title={`Questions About ${product.name}?`}
-          items={productFaqs}
-          className="mt-10 pt-6 border-t border-neutral-200"
-        />
-
-        {/* You May Also Like Section */}
-        {relatedProducts.length > 0 && (
-        <div className="mt-12 pt-8 border-t border-neutral-200">
-          <h3 className="font-heading text-xl font-bold text-[#171717] mb-6">
+        {/* You May Also Like Section (Exact from Reference Mockup) */}
+        <div className="mt-12 pt-8 border-t border-[#e7e9ed]">
+          <h3 className="font-['Space_Grotesk'] text-xl font-bold text-[#101010] mb-6">
             You May Also Like
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -832,9 +715,9 @@ export function ProductDetailView({
               <Link
                 key={p.id}
                 href={`/product/${p.id}`}
-                className="group bg-white p-4 rounded-2xl border border-neutral-200 shadow-2xs hover:border-[#171717] hover:shadow-md transition-all flex flex-col justify-between"
+                className="group bg-white p-4 rounded-2xl border border-[#e7e9ed] shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
               >
-                <div className="h-28 w-full flex items-center justify-center p-2 mb-3 bg-neutral-50 rounded-xl overflow-hidden relative">
+                <div className="h-28 w-full flex items-center justify-center p-2 mb-3 bg-[#f8f9fb] rounded-xl overflow-hidden relative">
                   <Image
                     src={p.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
                     alt={p.name}
@@ -847,10 +730,10 @@ export function ProductDetailView({
                   />
                 </div>
                 <div>
-                  <h4 className="font-heading text-xs font-bold text-[#171717] truncate group-hover:text-[#FF6B35] transition-colors">
+                  <h4 className="font-['Space_Grotesk'] text-xs font-bold text-[#101010] truncate group-hover:text-[#ff6a00] transition-colors">
                     {p.name}
                   </h4>
-                  <div className="font-heading font-bold text-xs text-[#171717] mt-1 font-mono">
+                  <div className="font-['Space_Grotesk'] font-bold text-xs text-[#101010] mt-1 font-mono">
                     ₹{p.price}
                   </div>
                 </div>
@@ -858,10 +741,13 @@ export function ProductDetailView({
             ))}
           </div>
         </div>
-        )}
       </div>
       <ProductStickyBuyBar
-        product={product}
+        product={{
+          ...product,
+          price: currentUnitPrice,
+          name: `${product.name} (${activePackage.label.split(" ")[0]})`,
+        }}
         qty={qty}
         onQtyChange={setQty}
         onAddToCart={handleAddToCart}
