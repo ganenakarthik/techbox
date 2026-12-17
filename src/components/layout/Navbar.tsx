@@ -152,7 +152,7 @@ function DesktopCategoryTabs({
   }, [clientSearch]);
 
   return (
-    <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+    <div className="flex-1 flex items-center justify-start xl:justify-between gap-0.5 lg:gap-0.5 xl:gap-1 overflow-x-auto xl:overflow-visible no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
       {HARDWARE_TABS.map((tab) => {
         const isActive = isHardwareTabActive(
           tab,
@@ -167,14 +167,14 @@ function DesktopCategoryTabs({
             key={tab.label}
             href={tab.href}
             aria-current={isActive ? "page" : undefined}
-            className={`rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer ${
+            className={`rounded-full px-2 lg:px-1.5 xl:px-2.5 py-1 text-[11px] xl:text-xs font-heading transition-all flex items-center gap-1 flex-shrink-0 cursor-pointer ${
               isActive
                 ? "bg-[#FF6A00] text-white font-extrabold border border-[#FF6A00] shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
                 : "text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
             }`}
           >
             <TabIcon
-              className={`w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 ${
+              className={`w-3 xl:w-3.5 h-3 xl:h-3.5 shrink-0 ${
                 isActive ? "text-white" : "text-neutral-400"
               }`}
             />
@@ -285,6 +285,20 @@ export const Navbar: React.FC = () => {
     <>
       {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
       <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
+        {/* Slim Top Announcement Bar */}
+        <div
+          data-testid="top-announcement-bar"
+          className="w-full bg-[#171717] text-white border-b border-[#FF6A00]/30 py-1.5 px-3 text-center select-none"
+        >
+          <p className="max-w-[1360px] mx-auto text-[10.5px] sm:text-xs font-heading font-semibold tracking-wide text-neutral-100 leading-snug">
+            Flat 10% off orders above ₹499 with code{" "}
+            <strong className="font-mono font-extrabold text-[#FF6A00] bg-[#FF6A00]/15 border border-[#FF6A00]/40 px-1.5 py-0.5 rounded mx-0.5">
+              PARTSLY10
+            </strong>{" "}
+            &bull; Free express shipping above ₹1,000 &bull; Fast Hyderabad Dispatch
+          </p>
+        </div>
+
         <div className="h-16 sm:h-18 max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 relative z-10">
           <div className="flex items-center gap-3 flex-shrink-0">
             {/* Mobile Menu / Category Drawer Trigger (White & Black) */}
@@ -414,14 +428,14 @@ export const Navbar: React.FC = () => {
 
         {/* Desktop Category Bar: Sleek Black & White Hardware Discovery Rail */}
         <div className="hidden md:block w-full bg-[#171717] text-white border-t border-neutral-800 border-b border-neutral-900 py-2 select-none">
-          <div className="max-w-[1360px] mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2.5 sm:gap-4">
+          <div className="max-w-[1360px] mx-auto px-3 sm:px-5 xl:px-6 flex items-center justify-between gap-2 xl:gap-3">
             {/* 1. All Departments Capsule Trigger */}
             <div className="relative flex-shrink-0">
               <button
                 onClick={() => setIsCategoryMenuOpen(!isCategoryMenuOpen)}
                 aria-expanded={isCategoryMenuOpen}
                 aria-label="Toggle All Departments Menu"
-                className={`flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs ${
+                className={`flex items-center gap-1.5 rounded-full px-3 xl:px-3.5 py-1.5 text-[11px] xl:text-xs font-heading font-extrabold transition-all cursor-pointer shadow-xs whitespace-nowrap ${
                   isCategoryMenuOpen
                     ? "bg-white text-[#171717] border border-white shadow-sm"
                     : "bg-white/10 hover:bg-white/20 text-white border border-white/15"
@@ -534,19 +548,19 @@ export const Navbar: React.FC = () => {
               )}
             </div>
 
-            {/* 2. Middle: Hardware Component Categories Rail with Gradient Edge Mask */}
+            {/* 2. Middle: Hardware Component Categories Rail */}
             <Suspense
               fallback={
-                <div className="flex-1 flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
+                <div className="flex-1 flex items-center justify-start xl:justify-between gap-0.5 lg:gap-0.5 xl:gap-1 overflow-x-auto xl:overflow-visible no-scrollbar scroll-smooth py-0.5 whitespace-nowrap min-w-0">
                   {HARDWARE_TABS.map((tab) => {
                     const TabIcon = TAB_ICONS[tab.icon] || Cpu;
                     return (
                       <Link
                         key={tab.label}
                         href={tab.href}
-                        className="rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-heading transition-all flex items-center gap-1 sm:gap-1.5 flex-shrink-0 cursor-pointer text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
+                        className="rounded-full px-2 lg:px-1.5 xl:px-2.5 py-1 text-[11px] xl:text-xs font-heading transition-all flex items-center gap-1 flex-shrink-0 cursor-pointer text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
                       >
-                        <TabIcon className="w-3 sm:w-3.5 h-3 sm:h-3.5 shrink-0 text-neutral-400" />
+                        <TabIcon className="w-3 xl:w-3.5 h-3 xl:h-3.5 shrink-0 text-neutral-400" />
                         <span>{tab.label}</span>
                       </Link>
                     );
@@ -560,11 +574,11 @@ export const Navbar: React.FC = () => {
               />
             </Suspense>
 
-            {/* 3. Right: Build Studio Shortcut (Visible on laptop & widescreen displays) */}
-            <div className="hidden lg:flex items-center gap-1.5 pl-3 border-l border-white/15 flex-shrink-0">
+            {/* 3. Right: Build Studio Shortcut (Visible on desktop displays) */}
+            <div className="hidden lg:flex items-center gap-1.5 pl-2.5 xl:pl-3 border-l border-white/15 flex-shrink-0">
               <Link
                 href="/build"
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-heading font-extrabold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-heading font-extrabold transition-all cursor-pointer whitespace-nowrap ${
                   pathname === "/build"
                     ? "bg-white text-[#171717] shadow-sm"
                     : "bg-white/10 hover:bg-white/20 text-white border border-white/20"

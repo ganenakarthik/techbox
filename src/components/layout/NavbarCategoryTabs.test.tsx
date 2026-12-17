@@ -122,4 +122,32 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.queryByText(/100% Genuine Components/i)).toBeNull();
     expect(screen.getByText(/GST Invoicing/i)).toBeInTheDocument();
   });
+
+  it("renders the slim top announcement bar with PARTSLY10 offer and all 10 desktop category nav items including Power and Displays", () => {
+    render(<Navbar />);
+
+    const bar = screen.getByTestId("top-announcement-bar");
+    expect(bar).toHaveTextContent(
+      "Flat 10% off orders above ₹499 with code PARTSLY10 • Free express shipping above ₹1,000 • Fast Hyderabad Dispatch"
+    );
+
+    const expectedTabs = [
+      "Raspberry Pi",
+      "Arduino",
+      "ESP32",
+      "Dev Boards",
+      "Sensors & IoT",
+      "Motors",
+      "Drones",
+      "Power",
+      "Displays",
+      "Build Studio",
+    ];
+    for (const label of expectedTabs) {
+      expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
+    }
+
+    const rail = screen.getByRole("link", { name: "Displays" }).parentElement;
+    expect(rail?.className).toContain("xl:overflow-visible");
+  });
 });
