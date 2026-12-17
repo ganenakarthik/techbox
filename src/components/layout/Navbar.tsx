@@ -690,8 +690,8 @@ export const Navbar: React.FC = () => {
                 aria-label="Profile and account"
                 className="relative z-10 w-1/4 h-full flex items-center justify-center cursor-pointer active:scale-90 transition-transform duration-150"
               >
-                <div
-                  className={`w-[25px] h-[25px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
+                <span
+                  className={`block w-[25px] h-[25px] rounded-full overflow-hidden flex-shrink-0 transition-all duration-200 ${
                     activeSlot === 3
                       ? "ring-2 ring-[#FF6B35] shadow-[0_2px_8px_rgba(255,107,53,0.35)] scale-105"
                       : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
@@ -706,7 +706,7 @@ export const Navbar: React.FC = () => {
                     loading="lazy"
                     decoding="async"
                   />
-                </div>
+                </span>
               </button>
             </div>
           </nav>
@@ -742,7 +742,9 @@ export const Navbar: React.FC = () => {
       )}
 
       {/* Global Modals */}
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      {isSearchOpen && (
+        <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      )}
       <AuthModal />
       <MobileCategoryDrawer
         isOpen={isMobileCategoryDrawerOpen}

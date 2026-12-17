@@ -1203,20 +1203,20 @@ export const BOMSourcingTool: React.FC = () => {
                       : "bg-white/70 hover:bg-white border-[#171717]/8 hover:border-[#171717]/20"
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-1 mb-1">
+                  <span className="flex items-center justify-between gap-1 mb-1">
                     <span className="text-[10px] font-heading font-extrabold uppercase text-[#FF6A00] tracking-wider">
                       {preset.category}
                     </span>
                     <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-[#171717]/5 text-[#525252]">
                       {preset.partsCount} SKUs
                     </span>
-                  </div>
-                  <div className="font-heading font-bold text-xs text-[#171717] truncate">
+                  </span>
+                  <span className="block font-heading font-bold text-xs text-[#171717] truncate">
                     {preset.name}
-                  </div>
-                  <div className="text-[10px] text-[#737373] truncate mt-0.5">
+                  </span>
+                  <span className="block text-[10px] text-[#737373] truncate mt-0.5">
                     {preset.tagline}
-                  </div>
+                  </span>
                 </button>
               );
             })}

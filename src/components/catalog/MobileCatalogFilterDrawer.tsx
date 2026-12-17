@@ -389,8 +389,8 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
                         : "bg-[#FAF8F5] border-[#171717]/6 text-[#525252] hover:bg-[#F2ECE4]"
                     }`}
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <div
+                    <span className="flex items-center gap-2 min-w-0">
+                      <span
                         className={`w-4 h-4 rounded-md border flex items-center justify-center flex-shrink-0 transition-colors ${
                           isChecked
                             ? "bg-[#FF6A00] border-[#FF6A00] text-white shadow-2xs"
@@ -398,11 +398,11 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
                         }`}
                       >
                         {isChecked && <Check className="w-3 h-3 stroke-[3]" />}
-                      </div>
+                      </span>
                       <span className="text-xs font-heading font-bold truncate">
                         {brand}
                       </span>
-                    </div>
+                    </span>
                     <span className="text-[10px] font-mono text-[#94A3B8] ml-1 flex-shrink-0">
                       {count}
                     </span>
