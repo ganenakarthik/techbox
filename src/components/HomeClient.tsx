@@ -368,11 +368,15 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
               <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-sans text-[#171717] w-full min-w-0">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Express Shipping</span>
+                  <span>4,460+ In-Stock SKUs</span>
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>GST Invoicing</span>
+                  <span>Same-Day Dispatch (Orders before 4 PM IST)</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>GST Tax Invoices</span>
                 </div>
               </div>
             </div>
