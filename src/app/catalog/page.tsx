@@ -39,18 +39,34 @@ const CATEGORIES_LIST = [
 ];
 
 const BRANDS_LIST = [
-  "Espressif Systems",
+  "Partsly",
+  "7Semi",
+  "SmartElex",
+  "Mornsun",
+  "Waveshare",
+  "Witty Fox",
+  "Pludo",
+  "Seeed Studio",
+  "Core Raspberry Pi",
   "Arduino",
+  "DF Robot",
+  "eSun",
   "Raspberry Pi",
-  "STMicroelectronics",
-  "Bosch Sensortec",
-  "InvenSense",
-  "Ai-Thinker",
-  "Aosong Electronics",
-  "TowerPro",
-  "StepperOnline",
-  "Texas Instruments",
-  "Maxim Integrated",
+  "Elecrow",
+  "Cytron",
+  "M5 Stack",
+  "ACEBOTT",
+  "Soldron",
+  "Radiolink",
+];
+
+const POPULAR_IDEAS = [
+  "ESP32",
+  "Raspberry Pi",
+  "Arduino",
+  "Sensors",
+  "LiPo Battery",
+  "OLED Display",
 ];
 
 const SORT_OPTIONS = [
@@ -92,6 +108,7 @@ function CatalogContent() {
   const sortRef = useRef<HTMLDivElement>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [showAllBrands, setShowAllBrands] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
@@ -237,7 +254,11 @@ function CatalogContent() {
     return () => controller.abort();
   }, [page, searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly, wishlist]);
 
-  const syncCatalogUrlParams = (updates: { category?: string | null; clearSearch?: boolean }) => {
+  const syncCatalogUrlParams = (updates: {
+    category?: string | null;
+    query?: string | null;
+    clearSearch?: boolean;
+  }) => {
     try {
       const url = new URL(window.location.href);
       if (updates.category !== undefined) {
@@ -251,12 +272,27 @@ function CatalogContent() {
         url.searchParams.delete("search");
         url.searchParams.delete("q");
         url.searchParams.delete("query");
+      } else if (updates.query !== undefined) {
+        url.searchParams.delete("search");
+        url.searchParams.delete("query");
+        if (updates.query && updates.query.trim()) {
+          url.searchParams.set("q", updates.query.trim());
+        } else {
+          url.searchParams.delete("q");
+        }
       }
       window.history.replaceState({}, "", url.toString());
       window.dispatchEvent(new Event("partsly:urlchange"));
     } catch {
       // ignore
     }
+  };
+
+  const handleSelectPopularIdea = (idea: string) => {
+    const isSame = searchQuery.trim().toLowerCase() === idea.toLowerCase();
+    const nextQ = isSame ? "" : idea;
+    setSearchQuery(nextQ);
+    syncCatalogUrlParams(nextQ ? { query: nextQ } : { clearSearch: true });
   };
 
   const handleSelectCategory = (cat: string) => {
@@ -369,18 +405,15 @@ function CatalogContent() {
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 w-full">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* ========================================================================= */}
-          {/* LEFT SIDEBAR: FACETED ARCHITECTURAL FILTERS                               */}
+          {/* LEFT SIDEBAR: CLEAN AMAZON-STYLE FACETED CATALOG FILTERS                  */}
           {/* ========================================================================= */}
-          <aside className="lg:col-span-3 hidden lg:flex flex-col gap-6 sticky top-24 pr-2">
-            <div className="rounded-[28px] p-6 bg-white border border-[#FF6A00]/15 shadow-[0_4px_24px_rgba(0,0,0,0.03)] space-y-6">
-              {/* Filter Header */}
-              <div className="flex items-center justify-between pb-3.5 border-b border-[#171717]/8">
-                <div className="flex items-center gap-2 font-heading font-extrabold text-sm text-[#171717]">
-                  <div className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center shadow-2xs">
-                    <SlidersHorizontal className="w-4 h-4" />
-                  </div>
-                  <span>Refine Catalog</span>
-                </div>
+          <aside className="lg:col-span-3 hidden lg:block sticky top-24 pr-5 border-r border-neutral-200/80">
+            <div className="bg-white divide-y divide-neutral-200 text-xs font-sans">
+              {/* Header */}
+              <div className="flex items-center justify-between pb-3">
+                <span className="font-heading font-extrabold text-sm text-[#171717]">
+                  Refine Catalog
+                </span>
                 {(selectedCategory !== "All Categories" ||
                   selectedBrands.length > 0 ||
                   maxPrice < 200000 ||
@@ -389,191 +422,248 @@ function CatalogContent() {
                   minRating > 0 ||
                   searchQuery) && (
                   <button
+                    type="button"
                     onClick={handleResetAllFilters}
-                    className="text-xs font-heading text-[#FF6A00] hover:text-[#FF8A24] font-extrabold cursor-pointer transition-colors"
+                    className="text-xs font-semibold text-[#FF6A00] hover:underline cursor-pointer"
                   >
-                    Reset All
+                    Clear all
                   </button>
                 )}
               </div>
 
-              {/* Department / Category Tree with Glow */}
-              <div className="space-y-2.5">
-                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
+              {/* 1. Popular Hardware Ideas (Quick Picks) */}
+              <div className="py-4 space-y-2">
+                <h2 className="text-[13px] font-bold text-[#171717]">
+                  Popular Hardware Ideas
+                </h2>
+                <ul className="space-y-1.5">
+                  {POPULAR_IDEAS.map((idea) => {
+                    const isIdeaActive = searchQuery.trim().toLowerCase() === idea.toLowerCase();
+                    return (
+                      <li key={idea}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectPopularIdea(idea)}
+                          className={`text-left text-[13px] transition-colors cursor-pointer ${
+                            isIdeaActive
+                              ? "font-bold text-[#FF6A00]"
+                              : "text-[#171717] hover:text-[#FF6A00]"
+                          }`}
+                        >
+                          {idea}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+
+              {/* 2. Department / Categories */}
+              <div className="py-4 space-y-2">
+                <h2 className="text-[13px] font-bold text-[#171717]">
                   Department
                 </h2>
-                <div className="space-y-1 text-xs font-heading">
+                <ul className="space-y-1.5">
                   {CATEGORIES_LIST.map((cat) => {
                     const isSelected = selectedCategory.toLowerCase().trim() === cat.toLowerCase().trim();
                     return (
-                      <button
-                        key={cat}
-                        onClick={() => handleSelectCategory(cat)}
-                        className={`w-full text-left py-2 px-3 rounded-xl transition-all flex items-center justify-between cursor-pointer ${
-                          isSelected
-                            ? "bg-[#FFF0E4] text-[#FF6A00] font-extrabold shadow-[0_2px_12px_rgba(255,106,0,0.18)] border border-[#FF6A00]/30"
-                            : "text-[#525252] hover:text-[#171717] hover:bg-[#FAF8F5]"
-                        }`}
-                      >
-                        <span>{cat}</span>
-                        {isSelected && (
-                          <Check className="w-3.5 h-3.5 font-bold text-[#FF6A00]" />
-                        )}
-                      </button>
+                      <li key={cat}>
+                        <button
+                          type="button"
+                          onClick={() => handleSelectCategory(cat)}
+                          className={`w-full text-left text-[13px] flex items-center justify-between transition-colors cursor-pointer ${
+                            isSelected
+                              ? "font-bold text-[#171717]"
+                              : "text-neutral-700 hover:text-[#FF6A00]"
+                          }`}
+                        >
+                          <span className="flex items-center gap-1.5">
+                            {isSelected && <span className="text-[#FF6A00] font-bold">›</span>}
+                            <span>{cat}</span>
+                          </span>
+                          {isSelected && <Check className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />}
+                        </button>
+                      </li>
                     );
                   })}
+                </ul>
+              </div>
+
+              {/* 3. Availability & Free Shipping */}
+              <div className="py-4 space-y-3">
+                <div className="space-y-2">
+                  <h2 className="text-[13px] font-bold text-[#171717]">
+                    Availability &amp; Dispatch
+                  </h2>
+                  <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#171717] hover:text-[#FF6A00]">
+                    <input
+                      type="checkbox"
+                      checked={inStockOnly}
+                      onChange={(e) => setInStockOnly(e.target.checked)}
+                      className="w-4 h-4 rounded border-neutral-300 accent-[#171717] cursor-pointer"
+                    />
+                    <span>In Stock Only (Express Dispatch)</span>
+                  </label>
+                </div>
+
+                <div className="space-y-1.5 pt-1">
+                  <h2 className="text-[13px] font-bold text-[#171717]">
+                    Eligible for Free Delivery
+                  </h2>
+                  <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#171717] hover:text-[#FF6A00]">
+                    <input
+                      type="checkbox"
+                      checked={minPrice >= 999}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setMinPrice(999);
+                        } else {
+                          setMinPrice(0);
+                        }
+                      }}
+                      className="w-4 h-4 rounded border-neutral-300 accent-[#171717] cursor-pointer"
+                    />
+                    <span>Free Shipping (₹999+)</span>
+                  </label>
+                  <p className="text-[11px] text-neutral-500 pl-6 leading-snug">
+                    Get FREE Express Shipping on orders ₹999 or above across India
+                  </p>
                 </div>
               </div>
 
-              {/* Price Filter Slider & Quick Brackets */}
-              <div className="space-y-3 pt-4 border-t border-[#171717]/8">
+              {/* 4. Price */}
+              <div className="py-4 space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
-                    Price Ceiling
-                  </h2>
-                  <span className="text-xs font-mono font-bold text-[#FF6A00] bg-[#FFF0E4] px-2.5 py-0.5 rounded-lg border border-[#FF6A00]/20">
+                  <h2 className="text-[13px] font-bold text-[#171717]">Price</h2>
+                  <span className="text-[11px] font-mono text-neutral-600">
                     Up to ₹{maxPrice.toLocaleString("en-IN")}
                   </span>
                 </div>
+                <ul className="space-y-1.5 text-[13px]">
+                  {[
+                    { label: "Any Price", min: 0, max: 200000 },
+                    { label: "Under ₹200", min: 0, max: 200 },
+                    { label: "₹200 – ₹500", min: 200, max: 500 },
+                    { label: "₹500 – ₹2,000", min: 500, max: 2000 },
+                    { label: "₹2,000 – ₹10,000", min: 2000, max: 10000 },
+                    { label: "Over ₹10,000", min: 10000, max: 200000 },
+                  ].map((range) => {
+                    const isRangeActive = minPrice === range.min && maxPrice === range.max;
+                    return (
+                      <li key={range.label}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMinPrice(range.min);
+                            setMaxPrice(range.max);
+                          }}
+                          className={`text-left transition-colors cursor-pointer ${
+                            isRangeActive
+                              ? "font-bold text-[#171717]"
+                              : "text-neutral-700 hover:text-[#FF6A00]"
+                          }`}
+                        >
+                          {range.label}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
                 <input
                   type="range"
                   min="0"
                   max="200000"
                   step="250"
                   value={maxPrice}
+                  aria-label="Maximum price ceiling"
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
-                  className="w-full accent-[#FF6A00] cursor-pointer"
+                  className="w-full accent-[#171717] cursor-pointer pt-1"
                 />
-                <div className="flex flex-wrap gap-1.5 pt-1">
-                  {[
-                    { label: "Under ₹200", min: 0, max: 200 },
-                    { label: "₹200 - ₹500", min: 200, max: 500 },
-                    { label: "₹500 - ₹2k", min: 500, max: 2000 },
-                    { label: "₹2k - ₹10k", min: 2000, max: 10000 },
-                    { label: "High-End & AI", min: 10000, max: 200000 },
-                  ].map((range) => (
-                    <button
-                      key={range.label}
-                      onClick={() => {
-                        setMinPrice(range.min);
-                        setMaxPrice(range.max);
-                      }}
-                      className={`text-[10px] font-heading font-semibold px-2.5 py-1 rounded-lg border transition-all cursor-pointer ${
-                        minPrice === range.min && maxPrice === range.max
-                          ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white border-transparent shadow-xs"
-                          : "bg-[#FAF8F5] border-[#171717]/8 text-[#525252] hover:bg-[#FFF0E4]/60"
-                      }`}
-                    >
-                      {range.label}
-                    </button>
-                  ))}
-                </div>
               </div>
 
-              {/* In-Stock Only Custom Switch */}
-              <div className="pt-4 border-t border-[#171717]/8">
-                <label className="group flex items-center justify-between cursor-pointer text-xs font-heading font-bold text-[#171717]">
-                  <div className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>In-Stock Only</span>
-                  </div>
-                  <div
-                    onClick={(e) => {
-                      e.preventDefault();
-                      setInStockOnly(!inStockOnly);
-                    }}
-                    className={`w-11 h-6 rounded-full transition-colors relative flex items-center px-0.5 cursor-pointer ${
-                      inStockOnly ? "bg-[#FF6A00]" : "bg-[#E5E7EB]"
-                    }`}
-                  >
-                    <div
-                      className={`w-5 h-5 rounded-full bg-white shadow-xs transition-transform ${
-                        inStockOnly ? "translate-x-5" : "translate-x-0"
-                      }`}
-                    />
-                  </div>
-                </label>
-              </div>
-
-              {/* Customer Rating Filter */}
-              <div className="space-y-2 pt-4 border-t border-[#171717]/8">
-                <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
-                  Minimum Rating
+              {/* 5. Customer Reviews */}
+              <div className="py-4 space-y-2">
+                <h2 className="text-[13px] font-bold text-[#171717]">
+                  Customer Reviews
                 </h2>
-                <div className="space-y-1.5 text-xs font-heading">
-                  {[4, 3].map((stars) => (
-                    <button
-                      key={stars}
-                      onClick={() => setMinRating(minRating === stars ? 0 : stars)}
-                      className={`flex items-center justify-between w-full text-left py-1.5 px-2.5 rounded-xl transition-all cursor-pointer ${
-                        minRating === stars
-                          ? "bg-[#FFF0E4] font-bold border border-[#FF6A00]/25 text-[#FF6A00]"
-                          : "hover:bg-[#FAF8F5] text-[#525252]"
-                      }`}
-                    >
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-amber-500 font-bold">
+                <div className="space-y-1.5">
+                  {[4, 3].map((stars) => {
+                    const isRatingActive = minRating === stars;
+                    return (
+                      <button
+                        key={stars}
+                        type="button"
+                        onClick={() => setMinRating(isRatingActive ? 0 : stars)}
+                        className={`flex items-center gap-1.5 w-full text-left py-0.5 transition-colors cursor-pointer ${
+                          isRatingActive ? "font-bold text-[#171717]" : "text-neutral-700 hover:text-[#FF6A00]"
+                        }`}
+                      >
+                        <span className="text-[#FF9900] text-sm tracking-tight leading-none">
                           {"★".repeat(stars)}{"☆".repeat(5 - stars)}
                         </span>
                         <span className="text-xs">&amp; Up</span>
-                      </div>
-                      {minRating === stars && (
-                        <Check className="w-3.5 h-3.5 font-bold text-[#FF6A00]" />
-                      )}
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Brand Custom Checkboxes */}
-              <div className="space-y-2 pt-4 border-t border-[#171717]/8">
+              {/* 6. Brands */}
+              <div className="py-4 space-y-2">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#737373]">
-                    Manufacturer / Brand
+                  <h2 className="text-[13px] font-bold text-[#171717]">
+                    Brands
                   </h2>
                   {selectedBrands.length > 0 && (
                     <button
+                      type="button"
                       onClick={() => setSelectedBrands([])}
-                      className="text-[10px] font-heading font-bold text-[#FF6A00]"
+                      className="text-[11px] font-semibold text-[#FF6A00] hover:underline cursor-pointer"
                     >
                       Clear ({selectedBrands.length})
                     </button>
                   )}
                 </div>
-                <div className="space-y-1 text-xs font-heading max-h-56 overflow-y-auto pr-1">
-                  {BRANDS_LIST.map((brand) => {
+                <div className="space-y-1.5">
+                  {(showAllBrands ? BRANDS_LIST : BRANDS_LIST.slice(0, 7)).map((brand) => {
                     const isChecked = selectedBrands.includes(brand);
-                    const brandCount = productsList.filter((p) => p.manufacturer === brand).length;
+                    const brandCount = productsList.filter(
+                      (p) => p.manufacturer?.toLowerCase() === brand.toLowerCase()
+                    ).length;
                     return (
                       <label
                         key={brand}
-                        onClick={() => toggleBrand(brand)}
-                        className="group flex items-center justify-between p-1.5 rounded-xl hover:bg-[#FAF8F5] cursor-pointer transition-colors"
+                        className="flex items-center justify-between gap-2 cursor-pointer text-[13px] text-[#171717] hover:text-[#FF6A00]"
                       >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          {/* Custom Orange Checkbox */}
-                          <div
-                            className={`w-4.5 h-4.5 rounded-lg border flex items-center justify-center transition-all ${
-                              isChecked
-                                ? "bg-[#FF6A00] border-[#FF6A00] text-white shadow-xs"
-                                : "bg-[#FAF8F5] border-[#171717]/15 group-hover:border-[#FF6A00]/40"
-                            }`}
-                          >
-                            {isChecked && (
-                              <Check className="w-3 h-3 text-white stroke-[3]" />
-                            )}
-                          </div>
-                          <span className={`truncate text-xs ${isChecked ? "font-bold text-[#171717]" : "text-[#525252]"}`}>
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={() => toggleBrand(brand)}
+                            className="w-4 h-4 rounded border-neutral-300 accent-[#171717] cursor-pointer shrink-0"
+                          />
+                          <span className={`truncate ${isChecked ? "font-bold" : ""}`}>
                             {brand}
                           </span>
-                        </div>
-                        <span className="text-[10px] font-mono text-[#94A3B8]">
-                          {brandCount}
                         </span>
+                        {brandCount > 0 && (
+                          <span className="text-[11px] font-mono text-neutral-400 shrink-0">
+                            {brandCount}
+                          </span>
+                        )}
                       </label>
                     );
                   })}
                 </div>
+                {BRANDS_LIST.length > 7 && (
+                  <button
+                    type="button"
+                    onClick={() => setShowAllBrands((prev) => !prev)}
+                    className="text-xs font-semibold text-[#007185] hover:text-[#FF6A00] hover:underline pt-1 cursor-pointer"
+                  >
+                    {showAllBrands ? "See less" : `See more (${BRANDS_LIST.length - 7})`}
+                  </button>
+                )}
               </div>
             </div>
           </aside>
@@ -929,7 +1019,7 @@ function CatalogContent() {
                       <div className="flex-1 flex flex-col pt-2 sm:pt-3">
                         {/* Manufacturer Brand */}
                         <span className="font-mono text-[9px] sm:text-[10.5px] font-bold text-[#737373] uppercase tracking-wider truncate block">
-                          Partsly
+                          {item.manufacturer || "Partsly"}
                         </span>
 
                         {/* Clear Product Name with Decoded Entities & Uniform Height */}
@@ -1045,7 +1135,7 @@ function CatalogContent() {
                         <div className="min-w-0 space-y-1">
                           <div className="flex items-center gap-2">
                             <span className="text-[10px] font-heading font-extrabold text-[#737373] uppercase tracking-wider">
-                              Partsly
+                              {item.manufacturer || "Partsly"}
                             </span>
                             {item.reviewCount && item.reviewCount > 0 ? (
                               <>
