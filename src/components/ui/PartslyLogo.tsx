@@ -55,7 +55,7 @@ export const PartslyLogo: React.FC<PartslyLogoProps> = ({
       {!markOnly && (
         <div className="flex items-baseline leading-none">
           <span
-            className={`font-heading ${textClasses[size]} font-black text-[#171717] leading-none tracking-tight group-hover:text-[#FF6A00] transition-colors`}
+            className={`font-logo ${textClasses[size]} font-black text-[#171717] leading-none tracking-tight group-hover:text-[#FF6A00] transition-colors`}
           >
             Partsly
           </span>
