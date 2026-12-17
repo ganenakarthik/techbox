@@ -69,11 +69,11 @@ export const Footer: React.FC = () => {
             <div className="space-y-1.5 text-xs text-black font-sans">
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-black shrink-0" />
-                <span>Customer Support: <a href="mailto:support@partsly.in" className="text-black font-bold underline hover:text-[#FF6A00]">support@partsly.in</a></span>
+                <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-black font-bold underline hover:text-[#FF6A00]">karthik@partsly.in</a></span>
               </div>
               <div className="flex items-center gap-2">
                 <Phone className="w-3.5 h-3.5 text-black shrink-0" />
-                <span>WhatsApp / Phone: <span className="font-bold text-black">+91 XXXXX XXXXX</span></span>
+                <span>WhatsApp / Phone: <a href="tel:+918247751290" className="text-black font-bold underline hover:text-[#FF6A00]">+91 8247751290</a></span>
               </div>
             </div>
 

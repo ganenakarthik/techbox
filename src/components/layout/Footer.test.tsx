@@ -28,17 +28,13 @@ describe("Footer Component", () => {
     expect(instagramLink).toHaveAttribute("target", "_blank");
     expect(instagramLink).toHaveAttribute("rel", "noopener noreferrer");
 
-    expect(screen.getByRole("link", { name: "support@partsly.in" })).toHaveAttribute(
+    expect(screen.getAllByRole("link", { name: "karthik@partsly.in" }).length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByRole("link", { name: "+91 8247751290" })).toHaveAttribute(
       "href",
-      "mailto:support@partsly.in"
+      "tel:+918247751290"
     );
     expect(screen.getByText(/WhatsApp \/ Phone:/i)).toBeInTheDocument();
-    expect(screen.getByText(/\+91 XXXXX XXXXX/i)).toBeInTheDocument();
 
     expect(screen.getByText(/Ganena Karthik/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "karthik@partsly.in" })).toHaveAttribute(
-      "href",
-      "mailto:karthik@partsly.in"
-    );
   });
 });
