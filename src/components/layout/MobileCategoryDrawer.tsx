@@ -437,7 +437,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     </div>
                   </Link>
 
-                  {/* Catalog - Derived real count from COMPONENTS_CATALOG */}
+                  {/* Catalog - Derived count from CATALOG_TOTAL_COUNT */}
                   <Link
                     href="/catalog"
                     onClick={onClose}
@@ -452,7 +452,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <span className="text-xs font-heading font-bold">Browse All 4,460+ Components</span>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-black border border-white/25">
-                      {COMPONENTS_CATALOG.length} Parts
+                      {CATALOG_TOTAL_COUNT} Parts
                     </span>
                   </Link>
 
@@ -647,7 +647,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   Electronic Components
                 </h3>
                 <p className="text-[11px] text-[#FF6A00]/85">
-                  {COMPONENTS_CATALOG.length} Verified Hardware SKUs in stock for express dispatch
+                  {CATALOG_TOTAL_COUNT} Verified Hardware SKUs in stock for express dispatch
                 </p>
               </div>
 
