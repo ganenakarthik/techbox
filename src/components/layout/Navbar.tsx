@@ -439,16 +439,16 @@ export const Navbar: React.FC = () => {
                 </svg>
               </button>
 
-              {/* Mega-Flyout Hardware Architecture Menu (Matched to Tabs Bar Colour & Text) */}
+              {/* Mega-Flyout Hardware Architecture Menu */}
               {isCategoryMenuOpen && (
                 <div
                   onMouseLeave={() => setIsCategoryMenuOpen(false)}
-                  className="absolute top-11 left-0 w-[540px] max-w-[calc(100vw-2rem)] bg-[#171717] text-white rounded-3xl border border-neutral-800 shadow-[0_24px_60px_rgba(0,0,0,0.45)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150"
+                  className="absolute top-11 left-0 w-[540px] max-w-[calc(100vw-2rem)] bg-white text-[#171717] rounded-3xl border border-neutral-200 shadow-[0_24px_60px_rgba(0,0,0,0.12)] p-5 z-50 animate-in fade-in zoom-in-95 duration-150"
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {/* Column 1: Boards & Silicon */}
                     <div className="space-y-2">
-                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 pb-1.5 border-b border-neutral-800">
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#171717] flex items-center gap-1.5 pb-1.5 border-b border-neutral-200">
                         <Cpu className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>Boards & Silicon</span>
                       </div>
@@ -466,16 +466,16 @@ export const Navbar: React.FC = () => {
                               key={cat.label}
                               href={cat.href}
                               onClick={() => setIsCategoryMenuOpen(false)}
-                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-white transition-all group cursor-pointer"
+                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-[#171717] hover:text-white transition-all group cursor-pointer"
                             >
-                              <div className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-white/20 border border-white/15 group-hover:border-white/30 flex items-center justify-center text-neutral-300 group-hover:text-white transition-colors shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-neutral-100 group-hover:bg-white/20 border border-neutral-200 group-hover:border-white/30 flex items-center justify-center text-[#171717] group-hover:text-white transition-colors shrink-0">
                                 <IconComp className="w-3.5 h-3.5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-heading font-bold text-white truncate">
+                                <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-white truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[10px] text-neutral-400 group-hover:text-white/90 truncate leading-tight">
+                                <div className="text-[10px] text-neutral-500 group-hover:text-white/90 truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>
@@ -487,7 +487,7 @@ export const Navbar: React.FC = () => {
 
                     {/* Column 2: Hardware & Parts */}
                     <div className="space-y-2">
-                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-white flex items-center gap-1.5 pb-1.5 border-b border-neutral-800">
+                      <div className="text-[10px] font-heading font-extrabold uppercase tracking-wider text-[#171717] flex items-center gap-1.5 pb-1.5 border-b border-neutral-200">
                         <Layers className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>Hardware & Parts</span>
                       </div>
@@ -505,16 +505,16 @@ export const Navbar: React.FC = () => {
                               key={cat.label}
                               href={cat.href}
                               onClick={() => setIsCategoryMenuOpen(false)}
-                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-white transition-all group cursor-pointer"
+                              className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-[#FF6A00] text-[#171717] hover:text-white transition-all group cursor-pointer"
                             >
-                              <div className="w-7 h-7 rounded-lg bg-white/10 group-hover:bg-white/20 border border-white/15 group-hover:border-white/30 flex items-center justify-center text-neutral-300 group-hover:text-white transition-colors shrink-0">
+                              <div className="w-7 h-7 rounded-lg bg-neutral-100 group-hover:bg-white/20 border border-neutral-200 group-hover:border-white/30 flex items-center justify-center text-[#171717] group-hover:text-white transition-colors shrink-0">
                                 <IconComp className="w-3.5 h-3.5" />
                               </div>
                               <div className="flex-1 min-w-0">
-                                <div className="text-xs font-heading font-bold text-white truncate">
+                                <div className="text-xs font-heading font-bold text-[#171717] group-hover:text-white truncate">
                                   {cat.label}
                                 </div>
-                                <div className="text-[10px] text-neutral-400 group-hover:text-white/90 truncate leading-tight">
+                                <div className="text-[10px] text-neutral-500 group-hover:text-white/90 truncate leading-tight">
                                   {cat.desc}
                                 </div>
                               </div>

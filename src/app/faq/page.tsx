@@ -145,13 +145,20 @@ const FAQ_DATA: FAQItem[] = [
       "Invoices are attached as downloadable PDFs in your order confirmation email and accessible anytime from your Account Orders dashboard or the public order status link.",
   },
 
-  // 5. Order Cancellations
+  // 5. Return & Cancellation Policy
+  {
+    id: "return-policy",
+    category: "ordering",
+    question: "What is your return policy? Do you accept returns?",
+    answer:
+      "We do not accept returns. All sales at Partsly are final once dispatched or delivered due to ESD sensitivity and silicon authenticity controls. Please review datasheets, pinouts, and specifications carefully before ordering. Standard catalog orders can only be cancelled prior to warehouse dispatch.",
+  },
   {
     id: "cancel-order-policy",
     category: "ordering",
     question: "Can I cancel an order prior to dispatch?",
     answer:
-      "Standard catalog component orders can be cancelled prior to warehouse dispatch from your Orders dashboard. Once dispatched with a carrier AWB, orders cannot be cancelled or intercepted in transit.",
+      "Standard catalog component orders can be cancelled prior to warehouse dispatch from your Orders dashboard. Once dispatched with a carrier AWB, orders cannot be cancelled, intercepted in transit, or returned.",
   },
 ];
 

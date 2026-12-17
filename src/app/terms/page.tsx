@@ -70,12 +70,15 @@ export default function TermsPage() {
           </p>
         </section>
 
-        <div className="pt-4 border-t border-[var(--line)] flex gap-4">
+        <div className="pt-4 border-t border-[var(--line)] flex flex-wrap gap-4">
           <Link href="/privacy" className="text-[var(--accent)] hover:underline font-bold">
             Privacy Policy →
           </Link>
           <Link href="/shipping" className="text-[var(--accent)] hover:underline font-bold">
             Shipping Policy →
+          </Link>
+          <Link href="/returns" className="text-[var(--accent)] hover:underline font-bold">
+            Return Policy →
           </Link>
         </div>
       </div>
