@@ -286,14 +286,8 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Divider & Legal Links */}
-        <div className="pt-4 border-t border-[#E5E7EB] flex flex-col lg:flex-row items-center justify-between gap-4 text-xs text-black font-heading font-bold text-center lg:text-left">
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 whitespace-nowrap">
-            <span>&copy; {new Date().getFullYear()} Partsly Technologies. All rights reserved.</span>
-            <span className="hidden sm:inline">&bull;</span>
-            <span>Hyderabad, Telangana, India</span>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center lg:justify-end gap-x-4 sm:gap-x-5 gap-y-2 font-bold text-black">
+        <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-center text-xs text-black font-heading font-bold text-center">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 font-bold text-black">
             <Link href="/about" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               About Us
             </Link>

@@ -173,6 +173,6 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     const launchTicker = screen.getByTestId("launch-ticker");
     expect(launchTicker.className).toContain("border-l");
     expect(launchTicker.className).toContain("border-r");
-    expect(launchTicker).toHaveTextContent("Website Launch on Jan 1st");
+    expect(launchTicker).toHaveTextContent("Official Launch on Jan 1st");
   });
 });
