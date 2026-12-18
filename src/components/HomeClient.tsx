@@ -31,7 +31,7 @@ import {
 import { useCart } from "@/context/CartContext";
 import type { ComponentItem } from "@/lib/catalogTypes";
 import { CircuitTraceAccent } from "@/components/ui/SignatureVisuals";
-import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
+import { ProductCard } from "@/components/product/ProductCard";
 import { CopyChip } from "@/components/ui/CopyChip";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { POPULAR_HARDWARE_SEARCHES } from "@/lib/seoKeywords";
@@ -130,166 +130,17 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
     setTimeout(() => setAddedCardId(null), 1800);
   };
 
-  const formatShortSpec = (specs?: string) => {
-    if (!specs) return "Verified Genuine SKU";
-    const parts = specs.split(",").map((s) => s.trim()).filter(Boolean);
-    if (parts.length <= 1) return specs;
-    return parts.slice(0, 3).join(" · ");
-  };
-
-  const renderProductCard = (product: ComponentItem) => {
-    const discountPercent = product.originalPrice
-      ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
-      : null;
-
-    const isSaved = wishlist.includes(product.id);
-    const isJustAdded = addedCardId === product.id;
-    const isLowStock = product.inStockCount !== undefined && product.inStockCount > 0 && product.inStockCount <= 10;
-    const operatingVoltage = product.techSpecs?.["Operating Voltage"];
-
-    return (
-      <div
-        key={product.id}
-        className="group relative h-full flex flex-col justify-between rounded-2xl sm:rounded-[28px] bg-white p-3 sm:p-5 border border-[#171717]/8 hover:border-[#FF6A00]/50 shadow-[0_2px_16px_rgba(0,0,0,0.03)] product-card-lift signature-surface select-none"
-      >
-        {/* Hardware Stage Container */}
-        <div className="relative w-full h-36 sm:h-56 rounded-xl sm:rounded-[22px] bg-gradient-to-b from-[#FBFBFC] via-[#F8F8FA] to-[#F3F4F6] p-2.5 sm:p-4 flex items-center justify-center transition-all duration-300 group-hover:bg-[#FFF6EF] border border-[#171717]/5 overflow-hidden">
-          {/* Ambient Orange Diffuse Glow */}
-          <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/14 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-          {/* Stock Status Badge (Top-Left) */}
-          <div className="absolute top-2 sm:top-3 left-2 sm:left-3 z-10 flex flex-col gap-1 items-start">
-            {isLowStock ? (
-              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[9px] sm:text-[10px] font-heading font-extrabold shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping" />
-                <span>Only {product.inStockCount} left</span>
-              </span>
-            ) : (
-              <span className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-emerald-500/20 text-[9px] sm:text-[10px] font-heading font-extrabold text-emerald-800 shadow-2xs">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 pulse-status" />
-                <span>In Stock</span>
-              </span>
-            )}
-            {product.badge && (
-              <span className="hidden sm:inline-block px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[9px] font-heading font-extrabold text-[#171717] shadow-2xs">
-                {product.badge}
-              </span>
-            )}
-          </div>
-
-          {/* Floating Wishlist Heart (Top-Right) */}
-          <FavoriteHeartButton
-            isSaved={isSaved}
-            onToggle={() => toggleWishlist(product.id)}
-            className="absolute top-2 sm:top-3 right-2 sm:right-3 z-10"
-          />
-
-          {/* Quick View Button (Desktop Hover Only — Hidden on mobile to keep images unobstructed) */}
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              setQuickViewProduct(product);
-            }}
-            aria-label={`Quick View ${product.name}`}
-            className="hidden sm:flex absolute bottom-3 left-1/2 -translate-x-1/2 z-20 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-3.5 py-1.5 rounded-full border border-[#171717]/10 text-[11px] font-heading font-extrabold shadow-sm items-center gap-1.5 cursor-pointer backdrop-blur-xs active:scale-95"
-            title="Quick View Specs"
-          >
-            <Eye className="w-3.5 h-3.5" />
-            <span>Quick View</span>
-          </button>
-
-          {/* Clean Floating Centered Hardware Image */}
-          <Link href={`/product/${product.id}`} className="w-full h-full flex items-center justify-center p-1 sm:p-2">
-            <Image
-              src={product.image.replace(/\?v=\d+/, "")}
-              alt={product.name}
-              width={240}
-              height={180}
-              sizes="(max-width: 640px) 120px, (max-width: 1024px) 180px, 220px"
-              loading="lazy"
-              className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md group-hover:scale-106 transition-all duration-300 ease-out"
-            />
-          </Link>
-        </div>
-
-        {/* Product Information */}
-        <div className="flex-1 flex flex-col pt-2.5 sm:pt-4">
-          {/* Manufacturer */}
-          <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
-            <span className="font-mono font-bold text-[#525252] uppercase tracking-wider truncate">
-              {product.manufacturer}
-            </span>
-          </div>
-
-          {/* Product Name */}
-          <Link href={`/product/${product.id}`} className="mt-1 block">
-            <h3 className="font-heading font-black text-xs sm:text-[15px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem]">
-              {product.name}
-            </h3>
-          </Link>
-
-          {/* Hardware Specs Chips */}
-          <div className="mt-1.5 flex flex-wrap items-center gap-1">
-            {operatingVoltage && (
-              <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-[#FFF0E4] border border-[#FF6A00]/20 text-[9px] sm:text-[10px] font-heading font-bold text-[#C2410C]">
-                <Zap className="w-2.5 h-2.5" /> {operatingVoltage}
-              </span>
-            )}
-            <span className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#F4F4F6] border border-[#E4E4E7] text-[10px] font-sans font-medium text-[#404040]">
-              {formatShortSpec(product.specs)}
-            </span>
-          </div>
-
-          {/* Pricing Row */}
-          <div className="mt-auto pt-2.5 sm:pt-3 flex items-baseline justify-between gap-1 flex-wrap">
-            <div className="flex items-baseline gap-1">
-              <span className="font-heading text-base sm:text-2xl font-black text-[#171717] tracking-tight tabular-nums">
-                ₹{product.price.toLocaleString("en-IN")}
-              </span>
-              {product.originalPrice && (
-                <span className="text-[10px] sm:text-xs text-[#525252] line-through font-mono font-medium">
-                  ₹{product.originalPrice.toLocaleString("en-IN")}
-                </span>
-              )}
-            </div>
-
-            {discountPercent && (
-              <span className="text-[9px] sm:text-[10px] font-heading font-extrabold text-white bg-emerald-800 px-1.5 sm:px-2 py-0.5 rounded-full shadow-2xs">
-                {discountPercent}% OFF
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Add to Cart Button */}
-        <div className="pt-2.5 mt-2.5 border-t border-[#171717]/6">
-          <button
-            onClick={() => handleAddToCart(product)}
-            aria-label={`Add ${product.name} to cart`}
-            className={`w-full h-9 sm:h-11 rounded-xl sm:rounded-2xl font-heading text-[11px] sm:text-xs font-extrabold transition-all duration-300 ease-out flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer shadow-xs active:scale-[0.98] ${
-              isJustAdded
-                ? "bg-emerald-600 text-white shadow-emerald-500/25 animate-btn-success"
-                : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_6px_20px_rgba(255,106,0,0.35)]"
-            }`}
-          >
-            {isJustAdded ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-white" />
-                <span>Added!</span>
-              </>
-            ) : (
-              <>
-                <ShoppingCart className="w-3.5 h-3.5 text-white" />
-                <span>Add to Cart</span>
-              </>
-            )}
-          </button>
-        </div>
-      </div>
-    );
-  };
+  const renderProductCard = (product: ComponentItem) => (
+    <ProductCard
+      key={product.id}
+      product={product}
+      isAdded={addedCardId === product.id}
+      onAddToCart={handleAddToCart}
+      isWishlisted={wishlist.includes(product.id)}
+      onToggleWishlist={toggleWishlist}
+      imageSizes="(max-width: 640px) 160px, (max-width: 1024px) 220px, 260px"
+    />
+  );
 
   return (
     <div className="relative min-h-screen bg-white text-[#171717] overflow-x-clip selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
@@ -368,11 +219,15 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
               <div className="pt-2 flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-sans text-[#171717] w-full min-w-0">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Express Shipping</span>
+                  <span>4,460+ In-Stock SKUs</span>
                 </div>
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
                   <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>GST Invoicing</span>
+                  <span>Same-Day Dispatch (Orders before 4 PM IST)</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[16px] bg-neutral-50 border border-neutral-200/80 font-medium shrink-0">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>GST Tax Invoices</span>
                 </div>
               </div>
             </div>

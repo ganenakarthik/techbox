@@ -7,7 +7,7 @@ import { useSearchParams } from "next/navigation";
 import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { MobileCatalogFilterDrawer } from "@/components/catalog/MobileCatalogFilterDrawer";
-import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
+import { ProductCard } from "@/components/product/ProductCard";
 import { QuickViewModal } from "@/components/QuickViewModal";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 import { decodeHtmlEntities } from "@/lib/sanitize";
@@ -943,166 +943,17 @@ function CatalogContent() {
             ) : viewMode === "grid" ? (
               /* Elevated Grid View (Proportional Cards, Zero Waste Image Stage, Clean Line Limits) */
               <div className="mt-3 grid grid-cols-1 min-[390px]:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
-                {filtered.map((item, idx) => {
-                  const discount = item.originalPrice
-                    ? Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100)
-                    : null;
-                  const isWish = wishlist.includes(item.id);
-                  const isJustAdded = addedCardId === item.id;
-                  const isLowStock = item.inStockCount !== undefined && item.inStockCount > 0 && item.inStockCount <= 10;
-                  const operatingVoltage = item.techSpecs?.["Operating Voltage"];
-
-                  return (
-                    <div
-                      key={item.id}
-                      className="group relative flex flex-col h-full bg-white rounded-[18px] sm:rounded-[24px] p-2.5 sm:p-4 border border-[#171717]/8 hover:border-[#FF6A00]/40 shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:shadow-[0_12px_28px_rgba(255,106,0,0.12)] transition-all duration-300 product-card-lift select-none"
-                    >
-                      {/* Product Inset Image Stage - Aspect Square for Zero Wasted Space */}
-                      <div className="relative w-full aspect-square rounded-[14px] sm:rounded-[18px] bg-[#FAF8F5] p-2 sm:p-3 flex items-center justify-center overflow-hidden transition-all duration-300 group-hover:bg-[#FFF4EB]">
-                        {/* Subtle Ambient Orange Glow behind hardware */}
-                        <div className="pointer-events-none absolute inset-0 bg-radial from-[#FF6A00]/8 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-
-                        {/* Floating Wishlist Heart */}
-                        <FavoriteHeartButton
-                          isSaved={isWish}
-                          onToggle={() => toggleWishlist(item.id)}
-                          size="sm"
-                          className="absolute top-2 right-2 sm:top-2.5 sm:right-2.5 z-10"
-                        />
-
-                        {/* Category / Stock Badge (Top-Left) */}
-                        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 flex flex-col gap-1 items-start pointer-events-none">
-                          {isLowStock ? (
-                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-300 text-[8.5px] sm:text-[9.5px] font-heading font-extrabold shadow-2xs">
-                              Only {item.inStockCount} left!
-                            </span>
-                          ) : item.badge ? (
-                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-white/95 backdrop-blur-md border border-[#171717]/10 text-[8.5px] sm:text-[9.5px] font-heading font-extrabold text-[#171717] shadow-2xs">
-                              {item.badge}
-                            </span>
-                          ) : (
-                            <span className="px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200/60 text-[8.5px] sm:text-[9.5px] font-heading font-extrabold text-emerald-800 shadow-2xs">
-                              In Stock
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Quick View Button (Shows on Desktop Hover) */}
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setQuickViewProduct(item);
-                          }}
-                          className="hidden sm:flex absolute bottom-2.5 right-2.5 z-20 opacity-0 group-hover:opacity-100 transition-all duration-200 bg-white/95 hover:bg-[#FF6A00] text-[#171717] hover:text-white px-2.5 py-1 rounded-full border border-[#171717]/10 text-[10px] font-heading font-extrabold shadow-sm items-center gap-1 cursor-pointer backdrop-blur-xs active:scale-95"
-                          title="Quick View"
-                        >
-                          <Eye className="w-3 h-3" />
-                          <span>Quick View</span>
-                        </button>
-
-                        {/* Clean Centered Image filling prominent area */}
-                        <Link href={`/product/${item.id}`} className="w-full h-full flex items-center justify-center p-1 relative">
-                          <Image
-                            src={item.image || "/products/items/prt-001-arduino-uno-r3.jpg"}
-                            alt={item.name}
-                            width={240}
-                            height={240}
-                            sizes="(max-width: 640px) 180px, (max-width: 1024px) 240px, 280px"
-                            priority={idx < 4}
-                            loading={idx < 4 ? undefined : "lazy"}
-                            decoding="async"
-                            className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out"
-                          />
-                        </Link>
-                      </div>
-
-                      {/* Product Details Section */}
-                      <div className="flex-1 flex flex-col pt-2 sm:pt-3">
-                        {/* Manufacturer Brand */}
-                        <span className="font-mono text-[9px] sm:text-[10.5px] font-bold text-[#737373] uppercase tracking-wider truncate block">
-                          {item.manufacturer || "Partsly"}
-                        </span>
-
-                        {/* Clear Product Name with Decoded Entities & Uniform Height */}
-                        <Link href={`/product/${item.id}`} className="mt-0.5 sm:mt-1 block">
-                          <h3 className="font-heading font-extrabold text-[12px] sm:text-[14px] text-[#171717] group-hover:text-[#FF6A00] transition-colors leading-snug line-clamp-2 h-[2.1rem] sm:h-[2.4rem]">
-                            {decodeHtmlEntities(item.name)}
-                          </h3>
-                        </Link>
-
-                        {/* Specifications with Strict 1-Line Limit */}
-                        <div className="mt-1 flex items-center gap-1 overflow-hidden h-4 sm:h-5">
-                          {operatingVoltage && (
-                            <span className="inline-flex items-center gap-0.5 px-1 py-0.2 rounded bg-[#FFF0E4] border border-[#FF6A00]/25 text-[8.5px] sm:text-[9px] font-heading font-extrabold text-[#FF6A00] shrink-0">
-                              <Zap className="w-2.5 h-2.5" /> {operatingVoltage}
-                            </span>
-                          )}
-                          <span className="text-[9.5px] sm:text-[11px] text-[#525252] font-medium font-sans truncate" title={item.specs || item.description}>
-                            {formatShortSpec(decodeHtmlEntities(item.specs || item.description))}
-                          </span>
-                        </div>
-
-                        {/* Pricing Row: Strikethrough + Discount + Main Price */}
-                        <div className="mt-auto pt-2 sm:pt-2.5">
-                          <div className="flex items-center gap-1.5 h-3.5 sm:h-4">
-                            {item.originalPrice && item.originalPrice > item.price ? (
-                              <>
-                                <span className="text-[10px] sm:text-[11px] text-[#71717A] line-through font-mono">
-                                  ₹{item.originalPrice.toLocaleString("en-IN")}
-                                </span>
-                                {discount && (
-                                  <span className="text-[8.5px] sm:text-[9.5px] font-heading font-extrabold text-white bg-emerald-700 px-1.5 py-0.2 rounded-full">
-                                    {discount}%
-                                  </span>
-                                )}
-                              </>
-                            ) : null}
-                          </div>
-
-                          <div className="flex items-baseline justify-between mt-0.5">
-                            <div className="flex items-baseline gap-1">
-                              <span className="price-scannable font-heading text-sm sm:text-lg font-extrabold text-[#FF6A00] tracking-tight tabular-nums">
-                                ₹{item.price.toLocaleString("en-IN")}
-                              </span>
-                              <span className="text-[9px] sm:text-[10px] text-[#737373] font-heading font-medium">/ unit</span>
-                            </div>
-                            {item.badge && (
-                              <span className="text-[8.5px] sm:text-[9.5px] font-heading font-extrabold text-[#FF6A00] bg-[#FFF0E4] px-1.5 py-0.5 rounded-full border border-[#FF6A00]/25 hidden sm:inline">
-                                {item.badge}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Add to Cart Button (Compact & Obscurity-Proof) */}
-                      <div className="pt-2 sm:pt-2.5 mt-1.5 border-t border-[#171717]/6">
-                        <button
-                          onClick={() => handleAddToCart(item)}
-                          className={`w-full h-8 sm:h-9.5 rounded-full font-heading text-[11px] sm:text-xs font-extrabold transition-all duration-200 flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer shadow-xs active:scale-95 ${
-                            isJustAdded
-                              ? "bg-emerald-600 text-white shadow-emerald-500/25"
-                              : "bg-[#171717] hover:bg-[#FF6A00] text-white hover:shadow-[0_4px_16px_rgba(255,106,0,0.3)]"
-                          }`}
-                        >
-                          {isJustAdded ? (
-                            <>
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Added!</span>
-                            </>
-                          ) : (
-                            <>
-                              <ShoppingCart className="w-3.5 h-3.5" />
-                              <span>Add to cart</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                {filtered.map((item, idx) => (
+                  <ProductCard
+                    key={item.id}
+                    product={item}
+                    isAdded={addedCardId === item.id}
+                    onAddToCart={handleAddToCart}
+                    isWishlisted={wishlist.includes(item.id)}
+                    onToggleWishlist={toggleWishlist}
+                    priorityImage={idx < 4}
+                  />
+                ))}
               </div>
             ) : (
               /* Elevated List View Matching Reference */

@@ -122,4 +122,35 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.queryByText(/100% Genuine Components/i)).toBeNull();
     expect(screen.getByText(/GST Invoicing/i)).toBeInTheDocument();
   });
+
+  it("renders the slim top announcement bar with orange Fast Hyderabad Dispatch highlight and all 10 desktop category nav items", () => {
+    render(<Navbar />);
+
+    const bar = screen.getByTestId("top-announcement-bar");
+    expect(bar).toHaveTextContent(
+      "Fast Hyderabad Dispatch • Safe & Secure Delivery • 100% Tested Hardware"
+    );
+    expect(bar).not.toHaveTextContent(/PARTSLY10/i);
+    expect(bar).not.toHaveTextContent(/Free express shipping above ₹1,000/i);
+    expect(screen.getByText("Fast Hyderabad Dispatch").className).toContain("text-[#FF6A00]");
+
+    const expectedTabs = [
+      "Raspberry Pi",
+      "Arduino",
+      "ESP32",
+      "Dev Boards",
+      "Sensors & IoT",
+      "Motors",
+      "Drones",
+      "Power",
+      "Displays",
+      "Build Studio",
+    ];
+    for (const label of expectedTabs) {
+      expect(screen.getByRole("link", { name: label })).toBeInTheDocument();
+    }
+
+    const rail = screen.getByRole("link", { name: "Displays" }).parentElement;
+    expect(rail?.className).toContain("xl:overflow-visible");
+  });
 });

@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Mail, ArrowRight, AtSign, CheckCircle2 } from "lucide-react";
+import { Mail, Phone, ArrowRight, AtSign, CheckCircle2 } from "lucide-react";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 import { usePathname } from "next/navigation";
 
@@ -68,29 +68,33 @@ export const Footer: React.FC = () => {
 
             <div className="space-y-1.5 text-xs text-black font-sans">
               <div className="flex items-center gap-2">
-                <Mail className="w-3.5 h-3.5 text-black" />
+                <Mail className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>Customer Support: <a href="mailto:karthik@partsly.in" className="text-black font-bold underline hover:text-[#FF6A00]">karthik@partsly.in</a></span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-3.5 h-3.5 text-black shrink-0" />
+                <span>WhatsApp / Phone: <a href="tel:+918247751290" className="text-black font-bold underline hover:text-[#FF6A00]">+91 8247751290</a></span>
               </div>
             </div>
 
             {/* Social Links Row (Official Verified Profiles) */}
             <div className="flex items-center gap-2.5 pt-1">
               <a
-                href="https://x.com/partsly_in"
+                href="https://x.com/partsly_"
                 target="_blank"
-                rel="noreferrer"
-                aria-label="Partsly on X (Twitter)"
+                rel="noopener noreferrer"
+                aria-label="Partsly on X"
                 className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
-                title="X / Twitter (@partsly_in)"
+                title="X (@partsly_)"
               >
                 <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
                 </svg>
               </a>
               <a
-                href="https://www.linkedin.com/company/partsly-in"
+                href="https://www.linkedin.com/in/partsly-in-9b26a3446"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Partsly on LinkedIn"
                 className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
                 title="LinkedIn (Partsly India)"
@@ -102,7 +106,7 @@ export const Footer: React.FC = () => {
               <a
                 href="https://www.instagram.com/partsly.in"
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 aria-label="Partsly on Instagram"
                 className="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs"
                 title="Instagram (@partsly.in)"
@@ -229,7 +233,7 @@ export const Footer: React.FC = () => {
                     aria-label="Email address for component dispatch updates"
                     value={emailSub}
                     onChange={(e) => setEmailSub(e.target.value)}
-                    placeholder="engineer@college.edu"
+                    placeholder="name@college.ac.in"
                     className="w-full bg-[#F8F9FA] border border-[#171717]/10 rounded-2xl pl-10 pr-3.5 py-2.5 text-xs text-black placeholder:text-[#94A3B8] focus:border-[#FF6A00] focus:ring-4 focus:ring-[#FF6A00]/15 focus:bg-white focus:outline-none transition-all font-sans"
                     required
                   />
