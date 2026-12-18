@@ -398,10 +398,6 @@ function CatalogContent() {
             </h1>
             <span className="hidden sm:inline text-[#737373] font-normal">({totalCount} verified components)</span>
           </div>
-          <div className="hidden sm:flex items-center gap-2 text-emerald-700 font-semibold text-[11px] bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex-shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>4,460+ Verified SKUs</span>
-          </div>
         </div>
       </div>
 

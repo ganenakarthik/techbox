@@ -1128,11 +1128,27 @@ body {
   .animate-water-ripple-1,
   .animate-water-ripple-2,
   .animate-liquid-top-progress,
+  .animate-launch-ticker,
   .shimmer-loading,
   .pulse-status,
   .page-enter {
     animation: none !important;
   }
+}
+
+@keyframes launchTickerScroll {
+  0% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}
+
+.animate-launch-ticker {
+  display: inline-block;
+  white-space: nowrap;
+  animation: launchTickerScroll 8s linear infinite;
 }
 
 

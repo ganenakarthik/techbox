@@ -278,7 +278,7 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
             onFocus={() => setIsOpen(true)}
             onClick={() => setIsOpen(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search 4,460+ parts: ESP32, Raspberry Pi, sensors, SKUs..."
+            placeholder="Search"
             className="w-full bg-transparent px-1.5 sm:px-2 py-1 text-xs sm:text-sm text-[#171717] placeholder:text-[#94A3B8] focus:outline-none font-sans font-medium min-w-0"
             autoComplete="off"
             spellCheck="false"

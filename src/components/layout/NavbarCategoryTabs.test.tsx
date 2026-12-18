@@ -159,5 +159,20 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getByRole("button", { name: "Sign In to Partsly" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Wishlist (Saved Components)" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Shopping Cart with 0 items/i })).toBeInTheDocument();
+
+    // Top bar social links and launch ticker between white vertical lines
+    expect(screen.getByRole("link", { name: "Partsly on X" })).toHaveAttribute("href", "https://x.com/partsly_");
+    expect(screen.getByRole("link", { name: "Partsly on LinkedIn" })).toHaveAttribute(
+      "href",
+      "https://www.linkedin.com/in/partsly-in-9b26a3446"
+    );
+    expect(screen.getByRole("link", { name: "Partsly on Instagram" })).toHaveAttribute(
+      "href",
+      "https://www.instagram.com/partsly.in"
+    );
+    const launchTicker = screen.getByTestId("launch-ticker");
+    expect(launchTicker.className).toContain("border-l");
+    expect(launchTicker.className).toContain("border-r");
+    expect(launchTicker).toHaveTextContent("Website Launch on Jan 1st");
   });
 });
