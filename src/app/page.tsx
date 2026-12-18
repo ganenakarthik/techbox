@@ -1,28 +1,45 @@
 import type { Metadata } from "next";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
 import { HomeClient } from "@/components/HomeClient";
 import { buildFaqPageJsonLd, HOME_FAQS } from "@/lib/faqSchema";
+import { HOMEPAGE_SEO } from "@/lib/productSeo";
 
 const homeFaqJsonLd = buildFaqPageJsonLd("https://partsly.in", HOME_FAQS);
 
+const ESSENTIAL_INTERNAL_LINK_IDS = [
+  "rc-1786-bambu-lab-a1-mini-combo-3d-printer",
+  "rc-4824-9v-battery",
+  "rc-4736-aa-battery",
+  "rc-1785-bambu-lab-a1-combo-3d-printer",
+  "rc-0479-9v-battery-snap-connector-pack-of-5",
+  "rc-0801-bambu-lab-a1-series-extruder-motor-for-a1-mini-a1",
+  "rc-0338-7semi-esp32-devkit-e-n16-wifi-ble-development-board",
+  "rc-0042-arduino-uno-smd-r3-development-board-with-atmega328pb-ft232-",
+];
+
 export const metadata: Metadata = {
-  title: "Partsly — All Electronic Components In One Place",
-  description:
-    "Shop 4,460+ genuine electronic components, ESP32, Raspberry Pi, Arduino, sensors, custom PCB fabrication, and 3D printing in India with GST invoicing.",
+  title: HOMEPAGE_SEO.title,
+  description: HOMEPAGE_SEO.description,
   alternates: {
     canonical: "https://partsly.in",
   },
   openGraph: {
-    title: "Partsly — All Electronic Components In One Place",
-    description:
-      "4,460+ genuine parts. Express shipping across India. GST bill included.",
+    title: HOMEPAGE_SEO.ogTitle,
+    description: HOMEPAGE_SEO.ogDescription,
     url: "https://partsly.in",
     type: "website",
     images: [{ url: "/og-image.png" }],
   },
+  twitter: {
+    card: "summary_large_image",
+    title: HOMEPAGE_SEO.ogTitle,
+    description: HOMEPAGE_SEO.ogDescription,
+    images: ["/og-image.png"],
+  },
 };
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { COMPONENTS_CATALOG, getProductById } = await import("@/data/componentsCatalog");
+
   const dealProducts = COMPONENTS_CATALOG.filter(
     (p) =>
       p.badge === "Bestseller" ||
@@ -38,6 +55,10 @@ export default function HomePage() {
     (p) => p.category === "Sensors"
   ).slice(0, 8);
 
+  const essentialProducts = ESSENTIAL_INTERNAL_LINK_IDS.map((id) => getProductById(id)).filter(
+    (item): item is NonNullable<typeof item> => Boolean(item)
+  );
+
   return (
     <>
       <script
@@ -48,6 +69,7 @@ export default function HomePage() {
         dealProducts={dealProducts}
         devBoardProducts={devBoardProducts}
         sensorProducts={sensorProducts}
+        essentialProducts={essentialProducts}
       />
     </>
   );

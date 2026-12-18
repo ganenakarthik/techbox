@@ -8,6 +8,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { StoreShell } from "@/components/layout/StoreShell";
 import { Analytics as GoogleAnalytics } from "@/components/Analytics";
 import { SITE_SEO_KEYWORDS } from "@/lib/seoKeywords";
+import { HOMEPAGE_SEO } from "@/lib/productSeo";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -50,12 +51,12 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  title: "Partsly — All Electronic Components In One Place",
-  description: "4,460+ genuine parts. Express shipping across India. GST bill.",
+  title: HOMEPAGE_SEO.title,
+  description: HOMEPAGE_SEO.description,
   keywords: SITE_SEO_KEYWORDS,
   openGraph: {
-    title: "Partsly — All Electronic Components In One Place",
-    description: "4,460+ genuine parts. Express shipping across India. GST bill.",
+    title: HOMEPAGE_SEO.ogTitle,
+    description: HOMEPAGE_SEO.ogDescription,
     url: "https://partsly.in",
     siteName: "Partsly",
     locale: "en_IN",
@@ -65,15 +66,15 @@ export const metadata: Metadata = {
         url: "https://partsly.in/og-image.png",
         width: 1200,
         height: 630,
-        alt: "Partsly — All Electronic Components In One Place",
+        alt: HOMEPAGE_SEO.ogTitle,
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Partsly — All Electronic Components In One Place",
-    description: "4,460+ genuine parts. Express shipping across India. GST bill.",
+    title: HOMEPAGE_SEO.ogTitle,
+    description: HOMEPAGE_SEO.ogDescription,
     images: ["https://partsly.in/og-image.png"],
   },
   icons: {

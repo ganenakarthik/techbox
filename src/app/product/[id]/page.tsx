@@ -1,12 +1,17 @@
 import { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getProductById, COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { notFound, permanentRedirect } from "next/navigation";
 import { ProductDetailView } from "@/components/product/ProductDetailView";
 import { getProductSeoKeywords } from "@/lib/seoKeywords";
+import {
+  buildProductSeoMetadata,
+  getDiscontinuedProductRedirect,
+  isCatalogProductInStock,
+} from "@/lib/productSeo";
 
 export const revalidate = 3600;
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
   return COMPONENTS_CATALOG.slice(0, 50).map((p) => ({
     id: p.id,
   }));
@@ -18,6 +23,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
+  const { getProductById } = await import("@/data/componentsCatalog");
   const product = getProductById(id);
 
   if (!product) {
@@ -27,12 +33,9 @@ export async function generateMetadata({
     };
   }
 
-  // Format:
-  // Title: "[Product Name] - ₹[Price] | Partsly"
-  // Description: "In stock. Express shipping across India. GST bill included."
-  const title = `${product.name} - ₹${product.price} | Partsly`;
-  const description = "In stock. Express shipping across India. GST bill included.";
+  const { title, description, imageAlt } = buildProductSeoMetadata(product);
   const canonicalUrl = `https://partsly.in/product/${product.id}`;
+  const inStock = isCatalogProductInStock(product);
 
   const imageUrl = product.image
     ? product.image.startsWith("http")
@@ -59,7 +62,7 @@ export async function generateMetadata({
           url: imageUrl,
           width: 800,
           height: 800,
-          alt: `${product.name} — Partsly Genuine Silicon`,
+          alt: imageAlt,
         },
       ],
     },
@@ -72,10 +75,7 @@ export async function generateMetadata({
     other: {
       "product:price:amount": String(product.price),
       "product:price:currency": "INR",
-      "product:availability":
-        product.inStockCount !== undefined && product.inStockCount > 0
-          ? "in stock"
-          : "out of stock",
+      "product:availability": inStock ? "in stock" : "out of stock",
     },
   };
 }
@@ -86,9 +86,14 @@ export default async function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  const { getProductById, COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
   const product = getProductById(id);
 
   if (!product) {
+    const redirectTarget = getDiscontinuedProductRedirect(id);
+    if (redirectTarget) {
+      permanentRedirect(redirectTarget);
+    }
     notFound();
   }
 

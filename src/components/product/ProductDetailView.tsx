@@ -719,11 +719,27 @@ export function ProductDetailView({
           </div>
         </div>
 
-        {/* You May Also Like Section (Exact from Reference Mockup) */}
+        {/* You May Also Like Section */}
         <div className="mt-12 pt-8 border-t border-[#e7e9ed]">
-          <h3 className="font-['Space_Grotesk'] text-xl font-bold text-[#101010] mb-6">
-            You May Also Like
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+            <h3 className="font-['Space_Grotesk'] text-xl font-bold text-[#101010]">
+              You May Also Like
+            </h3>
+            <div className="flex items-center gap-4 text-xs font-sans font-semibold">
+              <Link
+                href={`/catalog?category=${encodeURIComponent(product.category)}`}
+                className="text-[#C44D00] hover:underline"
+              >
+                Explore {product.category} &rarr;
+              </Link>
+              <Link
+                href="/catalog?category=Power"
+                className="text-[#525252] hover:text-[#FF6A00] transition-colors"
+              >
+                Batteries &amp; Power &rarr;
+              </Link>
+            </div>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {relatedProducts.map((p) => (
               <Link

@@ -113,9 +113,15 @@ interface HomeClientProps {
   dealProducts: ComponentItem[];
   devBoardProducts: ComponentItem[];
   sensorProducts: ComponentItem[];
+  essentialProducts?: ComponentItem[];
 }
 
-export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: HomeClientProps) {
+export function HomeClient({
+  dealProducts,
+  devBoardProducts,
+  sensorProducts,
+  essentialProducts = [],
+}: HomeClientProps) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [toastProduct, setToastProduct] = useState<ComponentItem | null>(null);
@@ -644,6 +650,33 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
       </section>
 
 
+
+      {essentialProducts.length > 0 && (
+        <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/60 border-b border-[#FF6A00]/10 overflow-hidden">
+          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+                  High-Demand Lab Essentials
+                </span>
+                <h2 className="font-heading text-lg sm:text-3xl font-black text-[#171717]">
+                  Power Batteries, 3D Printing &amp; Maker Staples
+                </h2>
+              </div>
+              <Link
+                href="/catalog?category=Power"
+                className="text-xs font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
+              >
+                Shop Power &amp; Batteries &rarr;
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+              {essentialProducts.map(renderProductCard)}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* ========================================================================= */}
       {/* 8. POPULAR SEARCHES & ENGINEERING APPLICATIONS (BROAD SEO DISCOVERY)     */}
