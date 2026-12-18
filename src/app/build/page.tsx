@@ -468,7 +468,7 @@ export default function BuildPage() {
   };
 
   return (
-    <div className="w-full bg-[#FAF9F6] min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans antialiased text-[#171717] selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="w-full bg-white min-h-screen py-8 px-4 sm:px-6 lg:px-8 font-sans antialiased text-[#171717] selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-8">
         
         {/* =================================================================== */}

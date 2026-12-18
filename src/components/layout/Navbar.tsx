@@ -166,9 +166,9 @@ function DesktopCategoryTabs({
             key={tab.label}
             href={tab.href}
             aria-current={isActive ? "page" : undefined}
-            className={`rounded-full px-2 lg:px-1.5 xl:px-2.5 py-1 text-[11px] xl:text-xs font-heading transition-all flex items-center gap-1 flex-shrink-0 cursor-pointer ${
+              className={`rounded-full px-2 lg:px-1.5 xl:px-2.5 py-1 text-[11px] xl:text-xs font-heading transition-all flex items-center gap-1 flex-shrink-0 cursor-pointer ${
               isActive
-                ? "bg-[#FF6A00] text-white font-extrabold border border-[#FF6A00] shadow-[0_2px_12px_rgba(255,106,0,0.4)]"
+                ? "bg-[#2C2C2C] text-white font-extrabold border border-white/25 shadow-xs"
                 : "text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
             }`}
           >
@@ -283,7 +283,7 @@ export const Navbar: React.FC = () => {
   return (
     <>
       {/* Sleek Modern Industrial Header (High-contrast, zero gaudy halos) */}
-      <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
+      <header className="sticky top-0 left-0 right-0 w-full z-40 bg-white border-b border-neutral-200/80 transition-all overflow-visible shadow-xs">
         {/* Slim Top Announcement Bar */}
         <div
           data-testid="top-announcement-bar"
@@ -342,7 +342,7 @@ export const Navbar: React.FC = () => {
               className="border-l-2 border-r-2 border-white px-3 h-5 overflow-hidden w-48 sm:w-56 shrink-0 leading-none flex items-center"
             >
               <span className="animate-launch-ticker whitespace-nowrap inline-block text-[10.5px] sm:text-xs font-heading font-bold tracking-wide text-white">
-                Official Launch on Jan 1st
+                <span className="text-[#FF6A00]">Official Launch</span> on Jan 1st
               </span>
             </div>
           </div>
@@ -603,10 +603,11 @@ export const Navbar: React.FC = () => {
             <div className="hidden lg:flex items-center gap-1.5 pl-2.5 xl:pl-3 border-l border-white/15 flex-shrink-0">
               <Link
                 href="/build"
-                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1.5 rounded-full text-[11px] xl:text-xs font-heading font-extrabold transition-all cursor-pointer whitespace-nowrap ${
+                aria-current={pathname === "/build" ? "page" : undefined}
+                className={`flex items-center gap-1.5 px-2.5 xl:px-3 py-1 rounded-full text-[11px] xl:text-xs font-heading transition-all cursor-pointer whitespace-nowrap ${
                   pathname === "/build"
-                    ? "bg-white text-[#171717] shadow-sm"
-                    : "bg-white/10 hover:bg-white/20 text-white border border-white/20"
+                    ? "bg-[#2C2C2C] text-white font-extrabold border border-white/25 shadow-xs"
+                    : "text-neutral-200 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/15 font-semibold"
                 }`}
               >
                 <Cpu className="w-3.5 h-3.5 leading-none shrink-0" />

@@ -20,7 +20,7 @@ export function StoreShell({ children }: { children: React.ReactNode }) {
   // On the standalone maintenance page, isolate completely: zero store navbars, zero cart, zero duplicate headers
   if (isMaintenance) {
     return (
-      <div className="min-h-screen bg-[#FFFDF9] flex flex-col justify-between">
+      <div className="min-h-screen bg-white flex flex-col justify-between">
         <main>{children}</main>
       </div>
     );

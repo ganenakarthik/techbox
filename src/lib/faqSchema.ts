@@ -116,9 +116,9 @@ export const ABOUT_FAQS: FaqSchemaItem[] = [
 
 export const FAQ_PAGE_SCHEMA_ITEMS: FaqSchemaItem[] = [
   {
-    question: "When is the daily dispatch cutoff for component orders?",
+    question: "How quickly are component orders dispatched from Hyderabad?",
     answer:
-      "Standard catalog orders placed before 2:00 PM IST (Monday through Saturday) are verified, ESD-shielded, and handed to express couriers the same business day from our Hyderabad hub.",
+      "Standard in-stock catalog orders (Monday through Saturday) are verified, ESD-shielded, and handed promptly to express couriers from our Hyderabad hub.",
   },
   {
     question: "What are the delivery timelines across India?",

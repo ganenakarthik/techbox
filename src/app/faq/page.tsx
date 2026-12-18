@@ -29,9 +29,9 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "dispatch-cutoff",
     category: "ordering",
-    question: "When is the daily dispatch cutoff for component orders?",
+    question: "How quickly are component orders dispatched?",
     answer:
-      "All standard catalog orders placed before 2:00 PM IST (Monday through Saturday) are verified, ESD-shielded, and handed over to our express logistics partners on the exact same business day from our Hyderabad central hub. Orders placed after 2:00 PM IST dispatch the following business day.",
+      "All standard in-stock catalog orders placed Monday through Saturday are verified, ESD-shielded, and handed over promptly to our express logistics partners from our Hyderabad central hub.",
   },
   {
     id: "delivery-slas",
@@ -200,7 +200,7 @@ export default function FAQPage() {
   }, [activeCategory, searchQuery]);
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen py-10 sm:py-16">
+    <div className="bg-white min-h-screen py-10 sm:py-16">
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 space-y-10">
         
         {/* Header Breadcrumb & Title */}

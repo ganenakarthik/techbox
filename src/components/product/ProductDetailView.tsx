@@ -214,7 +214,7 @@ export function ProductDetailView({
   }, [cleanSpecs]);
 
   return (
-    <div className="bg-[#FAFAFA] min-h-screen pb-16">
+    <div className="bg-white min-h-screen pb-16">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
         {/* Top Breadcrumb Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 pb-4 border-b border-neutral-200">
@@ -440,7 +440,7 @@ export function ProductDetailView({
                 </h2>
                 <p className="text-xs text-neutral-500">
                   {inStock
-                    ? "Same-day dispatch from Hyderabad before 2:00 PM IST"
+                    ? "Fast dispatch from Hyderabad"
                     : "Currently unavailable for immediate dispatch"}
                 </p>
               </div>

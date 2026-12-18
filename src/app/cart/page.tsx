@@ -433,7 +433,7 @@ export default function CartPage() {
   // =========================================================================
   if (cart.length === 0) {
     return (
-      <div className="w-full bg-[#FAFAFA] min-h-[82vh] text-[#171717] py-14 sm:py-20 px-4 flex items-center justify-center selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+      <div className="w-full bg-white min-h-[82vh] text-[#171717] py-14 sm:py-20 px-4 flex items-center justify-center selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <div className="max-w-xl w-full bg-white rounded-3xl p-8 sm:p-11 text-center border border-neutral-200 shadow-xs space-y-6">
           <div className="relative w-20 h-20 mx-auto rounded-3xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/20">
             <ShoppingCart className="w-9 h-9" />
@@ -499,7 +499,7 @@ export default function CartPage() {
   // MAIN CART & CHECKOUT PAGE
   // =========================================================================
   return (
-    <div className="w-full min-h-screen bg-[#FAFAFA] text-[#171717] pb-28 lg:pb-20 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="w-full min-h-screen bg-white text-[#171717] pb-28 lg:pb-20 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8 space-y-6">
         {/* Top Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-neutral-200">
@@ -514,7 +514,7 @@ export default function CartPage() {
             </div>
             <p className="text-xs text-[#525252] flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
-              <span>Orders placed before 2:00 PM IST dispatch same day &middot; 18% GST invoice included</span>
+              <span>Fast Hyderabad dispatch &middot; 18% GST invoice included</span>
             </p>
           </div>
 
@@ -1090,7 +1090,7 @@ export default function CartPage() {
                   </div>
                   <span className="text-[10.5px] font-heading font-bold text-white bg-white/10 px-2.5 py-1 rounded-full border border-white/15 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#FF6A00]" />
-                    <span>2 PM Cutoff</span>
+                    <span>Express Dispatch</span>
                   </span>
                 </div>
                 <div className="p-5 sm:p-6 space-y-5">

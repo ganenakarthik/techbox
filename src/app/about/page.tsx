@@ -17,7 +17,7 @@ export const metadata = {
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-[#111827] selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="min-h-screen bg-white text-[#111827] selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       {/* 1. HERO SECTION */}
       <section className="relative overflow-hidden pt-12 sm:pt-20 pb-14 sm:pb-20 px-4 sm:px-8 max-w-[1200px] mx-auto text-center space-y-6">
         <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[500px] h-[500px] rounded-full bg-[#FF6A00]/10 blur-[120px]" />

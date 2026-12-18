@@ -16,7 +16,7 @@ describe("FAQ Knowledge Base Page Component", () => {
     fireEvent.click(pcbButton);
 
     expect(screen.getByText(/What file formats and specs are accepted for Custom PCB fabrication/i)).toBeDefined();
-    expect(screen.queryByText(/When is the daily dispatch cutoff for component orders/i)).toBeNull();
+    expect(screen.queryByText(/How quickly are component orders dispatched/i)).toBeNull();
   });
 
   it("filters questions by text search in real time", () => {

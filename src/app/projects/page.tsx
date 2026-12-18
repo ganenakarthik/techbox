@@ -216,7 +216,7 @@ export default function ProjectsPage() {
   });
 
   return (
-    <div className="w-full bg-[#f9f9ff] min-h-screen text-[#161c27] pb-24 font-body-md antialiased">
+    <div className="w-full bg-white min-h-screen text-[#161c27] pb-24 font-body-md antialiased">
       {addedKitToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-[#161c27] text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 border border-white/10 animate-in fade-in slide-in-from-bottom duration-300">
           <CheckCircle className="w-5 h-5 text-[#ff6a00]" />

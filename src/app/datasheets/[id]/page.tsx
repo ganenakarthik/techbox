@@ -74,7 +74,7 @@ export default async function TechnicalDatasheetPage({
   const manufacturerDocSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`${manufacturer} ${product.name} ${sku} official datasheet pdf`)}`;
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#171717] py-8 sm:py-12 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
+    <div className="min-h-screen bg-white text-[#171717] py-8 sm:py-12 selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-8">
         
         {/* Breadcrumb Navigation */}
@@ -232,7 +232,7 @@ export default async function TechnicalDatasheetPage({
                 )}
                 <tr className="hover:bg-[#FFFBF8] transition-colors">
                   <td className="py-2.5 px-4 font-heading font-semibold text-[#171717]">Lead Time &amp; Dispatch Hub</td>
-                  <td className="py-2.5 px-4 font-mono text-[#171717]">Immediate dispatch from Hyderabad, Telangana (Same-day before 2 PM IST)</td>
+                  <td className="py-2.5 px-4 font-mono text-[#171717]">Fast dispatch from Hyderabad, Telangana</td>
                 </tr>
                 <tr className="hover:bg-[#FFFBF8] transition-colors">
                   <td className="py-2.5 px-4 font-heading font-semibold text-[#171717]">RoHS / Environmental Compliance</td>

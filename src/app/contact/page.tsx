@@ -80,7 +80,7 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="bg-[#FAF9F6] min-h-screen py-10 sm:py-16">
+    <div className="bg-white min-h-screen py-10 sm:py-16">
       <div className="max-w-[1100px] mx-auto px-4 sm:px-6 space-y-10">
         
         {/* Header Breadcrumb & Title */}
@@ -177,7 +177,7 @@ export default function ContactPage() {
             </div>
             <div className="pt-3 border-t border-[#171717]/8 text-[11px] text-[#737373] font-sans flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-              <span>Same-Day Dispatch Cutoff: 2:00 PM IST</span>
+              <span>Dispatch Hub: Hyderabad Express Logistics</span>
             </div>
           </div>
 

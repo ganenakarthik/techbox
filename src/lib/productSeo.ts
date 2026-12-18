@@ -4,7 +4,7 @@ import { getProductUseCaseTags } from "@/lib/seoKeywords";
 export const HOMEPAGE_SEO = {
   title: "Buy Electronic Components Online India | GST Invoice — Partsly",
   description:
-    "Shop 4,460+ genuine ESP32, Arduino, Raspberry Pi, sensors, batteries & custom PCBs in India. Same-day 4 PM dispatch, GST invoices & bulk quotes. Order now!",
+    "Shop 4,460+ ESP32, Arduino, Raspberry Pi, sensors, batteries & custom PCBs in India. Fast Hyderabad dispatch, GST invoices & bulk quotes. Order now!",
   ogTitle: "Buy Electronic Components Online India | Partsly",
   ogDescription:
     "Shop 4,460+ genuine ESP32, Arduino, Raspberry Pi, sensors, batteries & custom PCBs in India. Same-day dispatch & GST invoice included.",

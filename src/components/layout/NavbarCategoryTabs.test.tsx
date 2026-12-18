@@ -50,11 +50,11 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     const arduinoLink = screen.getByRole("link", { name: "Arduino" });
 
     expect(rpiLink.getAttribute("aria-current")).toBe("page");
-    expect(rpiLink.className).toContain("bg-[#FF6A00]");
+    expect(rpiLink.className).toContain("bg-[#2C2C2C]");
     expect(rpiLink.className).toContain("text-white");
 
     expect(arduinoLink.getAttribute("aria-current")).toBeNull();
-    expect(arduinoLink.className).not.toContain("bg-[#FF6A00]");
+    expect(arduinoLink.className).not.toContain("bg-[#2C2C2C]");
   });
 
   it("highlights category-based tabs in orange when ?category=... is active", () => {
@@ -65,7 +65,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
 
     const sensorsLink = screen.getByRole("link", { name: "Sensors & IoT" });
     expect(sensorsLink.getAttribute("aria-current")).toBe("page");
-    expect(sensorsLink.className).toContain("bg-[#FF6A00]");
+    expect(sensorsLink.className).toContain("bg-[#2C2C2C]");
     expect(sensorsLink.className).toContain("text-white");
   });
 
@@ -77,7 +77,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
 
     const dronesLink = screen.getByRole("link", { name: "Drones" });
     expect(dronesLink.getAttribute("aria-current")).toBe("page");
-    expect(dronesLink.className).toContain("bg-[#FF6A00]");
+    expect(dronesLink.className).toContain("bg-[#2C2C2C]");
   });
 
   it("updates active orange tab when partsly:urlchange fires after replaceState", () => {
@@ -85,7 +85,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     window.history.replaceState({}, "", "/catalog?search=Raspberry+Pi");
 
     render(<Navbar />);
-    expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).toContain("bg-[#FF6A00]");
+    expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).toContain("bg-[#2C2C2C]");
 
     act(() => {
       window.history.replaceState({}, "", "/catalog?category=Motors");
@@ -94,8 +94,8 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
 
     const motorsLink = screen.getByRole("link", { name: "Motors" });
     expect(motorsLink.getAttribute("aria-current")).toBe("page");
-    expect(motorsLink.className).toContain("bg-[#FF6A00]");
-    expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).not.toContain("bg-[#FF6A00]");
+    expect(motorsLink.className).toContain("bg-[#2C2C2C]");
+    expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).not.toContain("bg-[#2C2C2C]");
   });
 
   it("omits Engineering Labs, PCB Desk, 3D Print, and BOM Sourcing and shows white All Departments card without 100% Genuine Components", () => {
@@ -174,5 +174,7 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(launchTicker.className).toContain("border-l");
     expect(launchTicker.className).toContain("border-r");
     expect(launchTicker).toHaveTextContent("Official Launch on Jan 1st");
+    const orangeLaunchPhrase = screen.getByText("Official Launch");
+    expect(orangeLaunchPhrase.className).toContain("text-[#FF6A00]");
   });
 });

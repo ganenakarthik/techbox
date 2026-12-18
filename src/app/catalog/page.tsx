@@ -1093,7 +1093,7 @@ export default function CatalogPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#FAF7F2]/40 flex items-center justify-center p-12">
+        <div className="min-h-screen bg-white flex items-center justify-center p-12">
           <HardwareLoader
             size="md"
             label="Loading hardware catalog..."

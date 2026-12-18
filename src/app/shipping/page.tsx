@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import { Truck, Clock, ShieldCheck, Layers, Box, CheckCircle } from "lucide-react";
 import {
-  DAILY_DISPATCH_CUTOFF_IST,
   FULFILLMENT_SERVICE_LEVELS,
 } from "@/lib/fulfillmentConstants";
 
@@ -63,8 +62,8 @@ export default function ShippingPage() {
                 <td className="p-3">1–2 hrs (ESD pick &amp; pack)</td>
                 <td className="p-3 text-emerald-600 font-medium">None (In-Stock)</td>
                 <td className="p-3">
-                  <span className="font-semibold text-[var(--text)]">Same-Day</span>
-                  <div className="text-[10px]">if ordered before {DAILY_DISPATCH_CUTOFF_IST}</div>
+                  <span className="font-semibold text-[var(--text)]">Express Dispatch</span>
+                  <div className="text-[10px]">Monday through Saturday</div>
                 </td>
                 <td className="p-3">
                   <div>Metro: 24–48h</div>
@@ -125,23 +124,23 @@ export default function ShippingPage() {
         </div>
       </section>
 
-      {/* Section 2: Daily Dispatch Cutoff */}
+      {/* Section 2: Dispatch & Logistics Hub */}
       <section className="space-y-3">
         <h2 className="text-base font-bold text-[var(--text)] flex items-center gap-2">
           <Truck className="w-4 h-4 text-[#FF6A00]" />
-          2. Daily Dispatch Cutoff &amp; Logistics Hub
+          2. Express Dispatch &amp; Logistics Hub
         </h2>
         
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold text-[#FF6A00]">
             <CheckCircle className="w-4 h-4" />
-            <span>Authoritative Cutoff: {DAILY_DISPATCH_CUTOFF_IST} (Monday through Saturday)</span>
+            <span>Hyderabad Dispatch Schedule (Monday through Saturday)</span>
           </div>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            All in-stock component orders placed before <strong>{DAILY_DISPATCH_CUTOFF_IST}</strong> on business days are packaged in ESD-safe protective shielding and handed over to courier hubs on the <strong>same day</strong> from our Hyderabad, Telangana logistics center.
+            All in-stock component orders placed on business days are packaged in ESD-safe protective shielding and handed over promptly to courier hubs from our Hyderabad, Telangana logistics center.
           </p>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            Orders placed after {DAILY_DISPATCH_CUTOFF_IST} or on Sundays/national holidays are queued for expedited handover on the immediate next business morning.
+            Orders placed on Sundays or national holidays are queued for expedited handover on the immediate next business morning.
           </p>
         </div>
       </section>

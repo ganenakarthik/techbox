@@ -66,7 +66,6 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     alt: "Raspberry Pi Single Board Computers",
     colSpan: "lg:col-span-5",
     imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
-    featured: true,
   },
   {
     id: "drones",
@@ -103,7 +102,6 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     alt: "Custom 3D Printed Enclosures and Parts",
     colSpan: "lg:col-span-5",
     imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
-    warmOutline: true,
   },
   {
     id: "pcb-designing",
@@ -390,10 +388,10 @@ export function HomeClient({
               </div>
             </div>
 
-            {/* Daily Operational Cutoff Badge */}
+            {/* Dispatch Hub Badge */}
             <div className="flex items-center gap-2 bg-[#F8F9FA] px-3.5 py-2 rounded-2xl border border-[#171717]/8 text-xs font-heading font-bold text-[#171717] shadow-2xs">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Daily Dispatch Cutoff: <strong className="text-[#C44D00]">4:00 PM IST</strong></span>
+              <span>Fast Hyderabad Dispatch</span>
             </div>
           </div>
 
