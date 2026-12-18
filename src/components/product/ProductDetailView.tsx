@@ -16,7 +16,7 @@ import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 
 export function ProductDetailView({
@@ -162,50 +162,9 @@ export function ProductDetailView({
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
 
-  // Dynamic intelligent related products prioritizing compatibleWith, then server-provided or category items, deduplicated
   const relatedProducts = useMemo(() => {
-    if (
-      initialRelatedProducts &&
-      initialRelatedProducts.length > 0 &&
-      !(product.compatibleWith && product.compatibleWith.length > 0)
-    ) {
-      return initialRelatedProducts.slice(0, 4);
-    }
-
-    const list: ComponentItem[] = [];
-    const seen = new Set<string>([product.id]);
-
-    // 1. Explicit compatible accessories
-    if (product.compatibleWith && Array.isArray(product.compatibleWith)) {
-      for (const compId of product.compatibleWith) {
-        const item = COMPONENTS_CATALOG.find((p) => p.id === compId || p.sku === compId);
-        if (item && !seen.has(item.id)) {
-          seen.add(item.id);
-          list.push(item);
-        }
-      }
-    }
-
-    // 2. Same category items
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (item.category === product.category && !seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    // 3. Fallback popular essentials
-    for (const item of COMPONENTS_CATALOG) {
-      if (list.length >= 4) break;
-      if (!seen.has(item.id)) {
-        seen.add(item.id);
-        list.push(item);
-      }
-    }
-
-    return list.slice(0, 4);
-  }, [product, initialRelatedProducts]);
+    return (initialRelatedProducts || []).filter((item) => item && item.id !== product.id).slice(0, 4);
+  }, [product.id, initialRelatedProducts]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">

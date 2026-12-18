@@ -1,10 +1,8 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  getProductById,
-  COMPONENTS_CATALOG,
-} from "@/data/componentsCatalog";
+import { loadCatalogSync } from "@/lib/catalogLoader";
+import { getProductByIdFromDB } from "@/lib/db/catalog";
 import {
   FileText,
   Download,
@@ -22,6 +20,7 @@ import {
 export const revalidate = 3600;
 
 export function generateStaticParams() {
+  const COMPONENTS_CATALOG = loadCatalogSync();
   return COMPONENTS_CATALOG.slice(0, 50).map((p) => ({
     id: p.id,
   }));
@@ -33,7 +32,7 @@ export async function generateMetadata({
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await getProductByIdFromDB(id);
 
   if (!product) {
     return {
@@ -57,7 +56,7 @@ export default async function TechnicalDatasheetPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const product = getProductById(id);
+  const product = await getProductByIdFromDB(id);
 
   if (!product) {
     notFound();

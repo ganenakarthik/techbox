@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HomeClient } from "@/components/HomeClient";
 import { buildFaqPageJsonLd, HOME_FAQS } from "@/lib/faqSchema";
 import { HOMEPAGE_SEO } from "@/lib/productSeo";
+import { findCatalogProductById, loadCatalogData } from "@/lib/catalogLoader";
 
 const homeFaqJsonLd = buildFaqPageJsonLd("https://partsly.in", HOME_FAQS);
 
@@ -38,7 +39,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const { COMPONENTS_CATALOG, getProductById } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
 
   const dealProducts = COMPONENTS_CATALOG.filter(
     (p) =>
@@ -55,9 +56,9 @@ export default async function HomePage() {
     (p) => p.category === "Sensors"
   ).slice(0, 8);
 
-  const essentialProducts = ESSENTIAL_INTERNAL_LINK_IDS.map((id) => getProductById(id)).filter(
-    (item): item is NonNullable<typeof item> => Boolean(item)
-  );
+  const essentialProducts = (
+    await Promise.all(ESSENTIAL_INTERNAL_LINK_IDS.map((id) => findCatalogProductById(id)))
+  ).filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
     <>

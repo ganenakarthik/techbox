@@ -1,4 +1,4 @@
-import { ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { expandSearchToken } from "@/lib/seoKeywords";
 
 export interface SearchResult {

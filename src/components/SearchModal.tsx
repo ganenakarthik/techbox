@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { COMPONENTS_CATALOG, ComponentItem } from "../data/componentsCatalog";
-import { searchComponents } from "@/lib/search";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import {
   ShoppingCart,
@@ -58,6 +57,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const [addedIds, setAddedIds] = useState<Record<string, boolean>>({});
+  const [results, setResults] = useState<ComponentItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -148,9 +148,39 @@ export const SearchModal: React.FC<SearchModalProps> = ({ isOpen, onClose, onSel
     }
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  // Fetch live search matches from backend catalog API when query changes
+  useEffect(() => {
+    if (!isOpen) return;
+    const clean = query.trim();
+    if (!clean) {
+      setResults([]);
+      return;
+    }
 
-  const { results } = searchComponents(COMPONENTS_CATALOG, query, "all", 8);
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(
+          `/api/products?q=${encodeURIComponent(clean)}&limit=8`,
+          { signal: controller.signal }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as { products?: ComponentItem[] };
+        if (Array.isArray(data.products)) {
+          setResults(data.products);
+        }
+      } catch {
+        // Ignore aborted or transient fetch errors
+      }
+    }, 150);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOpen, query]);
+
+  if (!isOpen) return null;
 
   const handleQuickAddToCart = (e: React.MouseEvent, product: ComponentItem) => {
     e.stopPropagation();

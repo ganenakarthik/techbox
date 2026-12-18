@@ -1,5 +1,6 @@
 import type { ComponentItem } from "@/lib/catalogTypes";
 import { filterProducts } from "@/lib/catalogTypes";
+import { findCatalogProductById, loadCatalogData } from "@/lib/catalogLoader";
 import { expandSearchToken } from "@/lib/seoKeywords";
 import { d1All, d1Batch, d1First, d1Run, getD1, type D1BindValue } from "./d1";
 import { setInMemoryProductStock } from "./state";
@@ -170,7 +171,7 @@ export async function queryCatalogProductsFromDB(
   }
 
   // Fallback for pure Node unit tests when D1 binding is absent
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
   let filtered = filterProducts(
     COMPONENTS_CATALOG,
     options.query || "",
@@ -240,7 +241,7 @@ export async function getCatalogSummaryStatsFromDB(): Promise<{
       categories: catRows.map((r) => r.category_name).filter(Boolean),
     };
   }
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
   return {
     totalCatalog: COMPONENTS_CATALOG.length,
     categories: Array.from(new Set(COMPONENTS_CATALOG.map((p) => p.category).filter(Boolean))).sort(),
@@ -297,11 +298,10 @@ export async function getProductByIdFromDB(id: string): Promise<ComponentItem | 
       `SELECT * FROM products WHERE id = ? OR slug = ? LIMIT 1`,
       [cleanId, cleanId]
     );
-    return row ? mapDBRowToComponentItem(row) : null;
+    if (row) return mapDBRowToComponentItem(row);
   }
 
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
-  return COMPONENTS_CATALOG.find((p) => p.id === cleanId) || null;
+  return (await findCatalogProductById(cleanId)) || null;
 }
 
 export async function getProductsByIdsInDB(ids: string[]): Promise<ComponentItem[]> {
@@ -323,7 +323,7 @@ export async function getProductsByIdsInDB(ids: string[]): Promise<ComponentItem
     return chunks;
   }
 
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
   return COMPONENTS_CATALOG.filter((p) => uniqueIds.includes(p.id));
 }
 
@@ -335,7 +335,7 @@ export async function getCatalogIdsFromDB(): Promise<string[]> {
     );
     if (rows.length > 0) return rows.map((r) => r.id);
   }
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
   return COMPONENTS_CATALOG.map((p) => p.id);
 }
 
@@ -442,7 +442,7 @@ export async function deleteProductFromDB(id: string): Promise<boolean> {
 export async function seedProductsInDB(
   customClient?: any
 ): Promise<{ inserted: number; updated: number; total: number }> {
-  const { COMPONENTS_CATALOG } = await import("@/data/componentsCatalog");
+  const COMPONENTS_CATALOG = await loadCatalogData();
 
   if (customClient && typeof customClient.query === "function") {
     let inserted = 0;

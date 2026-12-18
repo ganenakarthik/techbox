@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { ShoppingCart, Check, Cpu } from "lucide-react";
-import { ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 
 interface ProductStickyBuyBarProps {

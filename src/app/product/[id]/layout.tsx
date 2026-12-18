@@ -1,5 +1,6 @@
 import { buildFaqPageJsonLd, buildProductFaqs } from "@/lib/faqSchema";
 import { buildProductJsonLd } from "@/lib/productSeo";
+import { getProductByIdFromDB } from "@/lib/db/catalog";
 
 export default async function ProductLayout({
   children,
@@ -9,8 +10,7 @@ export default async function ProductLayout({
   params: Promise<{ id: string }>;
 }) {
   const resolved = await params;
-  const { getProductById } = await import("@/data/componentsCatalog");
-  const product = getProductById(resolved.id);
+  const product = await getProductByIdFromDB(resolved.id);
 
   const productJsonLd = product ? buildProductJsonLd(product) : null;
 
