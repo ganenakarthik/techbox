@@ -62,12 +62,26 @@ interface CartContextType {
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function normalizeItemKey(raw: CartItem): string {
+  const isCustom = Boolean(raw.type || raw.uploadFileId || (raw as { quote?: unknown }).quote);
+  if (isCustom) return `id:${raw.id}`;
+  const cleanName = String(raw.name || "")
+    .replace(/&#x2F;/gi, "/")
+    .replace(/&amp;/gi, "&")
+    .trim()
+    .toLowerCase();
+  return cleanName ? `catalog:${cleanName}::${Number(raw.price) || 0}` : `id:${raw.id}`;
+}
+
 function deduplicateCartItems(items: CartItem[]): CartItem[] {
   const byId = new Map<string, CartItem>();
   for (const raw of items) {
     if (!raw || typeof raw !== "object" || !raw.id) continue;
     const qty = Math.min(99, Math.max(1, Math.floor(Number(raw.quantity) || 1)));
-    const existing = byId.get(raw.id);
+    const key = byId.has(raw.id) ? raw.id : normalizeItemKey(raw);
+    const existing =
+      byId.get(raw.id) ||
+      Array.from(byId.values()).find((item) => normalizeItemKey(item) === key);
     if (existing) {
       existing.quantity = Math.min(99, existing.quantity + qty);
     } else {
@@ -119,7 +133,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
               for (const serverItem of data.items) {
                 if (!serverItem?.id) continue;
                 const serverQty = Math.min(99, Math.max(1, Math.floor(Number(serverItem.quantity) || 1)));
-                const idx = merged.findIndex((i) => i.id === serverItem.id);
+                const serverKey = normalizeItemKey(serverItem);
+                const idx = merged.findIndex(
+                  (i) => i.id === serverItem.id || normalizeItemKey(i) === serverKey
+                );
                 if (idx >= 0) {
                   merged[idx] = {
                     ...merged[idx],
@@ -229,10 +246,17 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     openDrawer: boolean = false
   ) => {
     const qtyToAdd = item.quantity || 1;
+    const incomingKey = normalizeItemKey({ ...item, quantity: qtyToAdd });
     setCart((prev) => {
-      const existing = prev.find((c) => c.id === item.id);
+      const existing = prev.find(
+        (c) => c.id === item.id || normalizeItemKey(c) === incomingKey
+      );
       if (existing) {
-        return prev.map((c) => (c.id === item.id ? { ...c, quantity: c.quantity + qtyToAdd } : c));
+        return prev.map((c) =>
+          c.id === existing.id
+            ? { ...c, quantity: Math.min(99, c.quantity + qtyToAdd) }
+            : c
+        );
       }
       return [...prev, { ...item, quantity: qtyToAdd }];
     });

@@ -90,18 +90,18 @@ export const CartDrawerGlobal: React.FC = () => {
         <div className="pointer-events-none absolute -left-20 top-1/4 w-40 h-80 rounded-full bg-[#FF6A00]/10 blur-3xl" />
 
         {/* ===================================================================== */}
-        {/* DRAWER HEADER                                                         */}
+        {/* DRAWER HEADER (Jet Black & Electric Orange Theme)                     */}
         {/* ===================================================================== */}
-        <div className="flex items-center justify-between gap-2 px-4 py-3.5 sm:px-5 sm:py-4 bg-white border-b border-[#171717]/8 relative z-10 shrink-0">
+        <div className="flex items-center justify-between gap-2 px-4 py-3.5 sm:px-5 sm:py-4 bg-[#171717] text-white border-b border-neutral-800 relative z-10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#FFF0E4] to-[#FFE2CE] text-[#FF6A00] flex items-center justify-center border border-[#FF6A00]/25 shadow-xs shrink-0">
-              <ShoppingCart className="w-5 h-5 text-[#FF6A00]" />
+            <div className="w-10 h-10 rounded-2xl bg-[#FF6A00] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,106,0,0.35)] shrink-0">
+              <ShoppingCart className="w-5 h-5 text-white" />
             </div>
             <div className="min-w-0">
-              <h3 className="font-heading text-base sm:text-lg font-extrabold text-[#171717] tracking-tight truncate">
+              <h3 className="font-heading text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
                 Your Hardware Cart
               </h3>
-              <p className="text-[11px] text-[#737373] font-mono truncate">
+              <p className="text-[11px] text-neutral-400 font-mono truncate">
                 {totalItems} component{totalItems !== 1 ? "s" : ""} &middot; Express dispatch
               </p>
             </div>
@@ -112,7 +112,7 @@ export const CartDrawerGlobal: React.FC = () => {
               <button
                 type="button"
                 onClick={clearCart}
-                className="text-[11px] font-heading font-bold text-[#737373] hover:text-rose-600 px-2.5 py-1.5 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
+                className="text-[11px] font-heading font-bold text-neutral-300 hover:text-[#FF6A00] px-2.5 py-1.5 rounded-lg hover:bg-white/10 transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
                 title="Empty Entire Cart"
               >
                 <Trash2 className="w-3.5 h-3.5 shrink-0" />
@@ -123,7 +123,7 @@ export const CartDrawerGlobal: React.FC = () => {
               type="button"
               onClick={() => setIsCartOpen(false)}
               aria-label="Close cart"
-              className="w-9 h-9 rounded-full bg-[#171717]/5 hover:bg-[#FFF0E4] hover:text-[#FF6A00] text-[#737373] flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0"
+              className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#FF6A00] text-white flex items-center justify-center transition-colors cursor-pointer active:scale-95 shrink-0"
               title="Close Cart"
             >
               <X className="w-5 h-5" />
@@ -134,46 +134,46 @@ export const CartDrawerGlobal: React.FC = () => {
         {/* ===================================================================== */}
         {/* DRAWER ITEMS BODY (Independent Scrolling)                              */}
         {/* ===================================================================== */}
-        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 relative z-10 bg-[#FAFAFA]">
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 relative z-10 bg-[#F5F5F5]">
           {/* Free Shipping Dynamic Progress Indicator */}
           <div
             className={`rounded-2xl border p-3 space-y-2 shadow-2xs ${
               amountNeededForFreeShipping === 0
-                ? "bg-emerald-50/70 border-emerald-200"
-                : "bg-gradient-to-br from-[#FFFBF8] to-[#FFF4EB] border-[#FF6A00]/20"
+                ? "bg-[#171717] border-[#171717] text-white"
+                : "bg-white border-[#FF6A00]/25 text-[#171717]"
             }`}
           >
-            <div className="flex items-center justify-between gap-2 text-xs font-heading text-[#171717]">
+            <div className="flex items-center justify-between gap-2 text-xs font-heading">
               <span className="flex items-center gap-1.5 font-bold min-w-0">
-                <Truck
-                  className={`w-4 h-4 shrink-0 ${
-                    amountNeededForFreeShipping === 0 ? "text-emerald-600" : "text-[#FF6A00]"
-                  }`}
-                />
+                <Truck className="w-4 h-4 shrink-0 text-[#FF6A00]" />
                 {amountNeededForFreeShipping === 0 ? (
-                  <span className="text-emerald-700 font-extrabold uppercase tracking-wider text-[11px] flex items-center gap-1 truncate">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span className="text-white font-extrabold uppercase tracking-wider text-[11px] flex items-center gap-1 truncate">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
                     <span className="truncate">Unlocked FREE Express Shipping</span>
                   </span>
                 ) : (
-                  <span className="truncate text-[11.5px]">
+                  <span className="truncate text-[11.5px] text-[#171717]">
                     Add <strong className="text-[#FF6A00] font-mono">₹{amountNeededForFreeShipping.toLocaleString("en-IN")}</strong> for FREE shipping
                   </span>
                 )}
               </span>
-              <span className="text-[11px] text-[#737373] font-mono font-bold whitespace-nowrap shrink-0">
+              <span
+                className={`text-[11px] font-mono font-bold whitespace-nowrap shrink-0 ${
+                  amountNeededForFreeShipping === 0 ? "text-[#FF8A33]" : "text-[#737373]"
+                }`}
+              >
                 {amountNeededForFreeShipping === 0
                   ? "₹1,000+ qualified"
                   : `₹${subtotal.toLocaleString("en-IN")} / ₹1,000`}
               </span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-[#171717]/10 overflow-hidden">
+            <div
+              className={`w-full h-1.5 rounded-full overflow-hidden ${
+                amountNeededForFreeShipping === 0 ? "bg-white/15" : "bg-[#171717]/10"
+              }`}
+            >
               <div
-                className={`h-full transition-all duration-300 rounded-full ${
-                  amountNeededForFreeShipping === 0
-                    ? "bg-gradient-to-r from-emerald-500 to-emerald-600"
-                    : "bg-gradient-to-r from-[#FF6A00] via-[#FF8A24] to-[#FFA756]"
-                }`}
+                className="h-full transition-all duration-300 rounded-full bg-gradient-to-r from-[#FF6A00] via-[#FF8A24] to-[#FFA756]"
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -332,9 +332,9 @@ export const CartDrawerGlobal: React.FC = () => {
                     </button>
                   </div>
                   {promoCode && removeCoupon && (
-                    <div className="flex items-center justify-between text-[11px] font-mono bg-emerald-50 text-emerald-800 px-2.5 py-1 rounded-lg border border-emerald-200">
+                    <div className="flex items-center justify-between text-[11px] font-mono bg-[#171717] text-white px-2.5 py-1.5 rounded-lg border border-[#171717]">
                       <span className="flex items-center gap-1 font-bold">
-                        <Tag className="w-3 h-3" />
+                        <Tag className="w-3 h-3 text-[#FF6A00]" />
                         <span>{promoCode} applied</span>
                       </span>
                       <button
@@ -343,7 +343,7 @@ export const CartDrawerGlobal: React.FC = () => {
                           removeCoupon();
                           setCouponFeedback(null);
                         }}
-                        className="text-emerald-700 hover:text-rose-600 font-bold underline cursor-pointer"
+                        className="text-[#FF8A33] hover:text-white font-bold underline cursor-pointer"
                       >
                         Remove
                       </button>
@@ -352,7 +352,7 @@ export const CartDrawerGlobal: React.FC = () => {
                   {couponFeedback && (
                     <p
                       className={`text-[11px] font-heading font-bold pl-1 ${
-                        couponFeedback.isError ? "text-rose-600" : "text-emerald-700"
+                        couponFeedback.isError ? "text-rose-600" : "text-[#C44D00]"
                       }`}
                     >
                       {couponFeedback.text}
@@ -370,7 +370,7 @@ export const CartDrawerGlobal: React.FC = () => {
                   </div>
 
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-bold">
+                    <div className="flex justify-between text-[#FF6A00] font-bold">
                       <span className="font-sans">Maker Promo Discount ({promoCode || "Applied"})</span>
                       <span className="tabular-nums">-₹{discountAmount.toLocaleString("en-IN")}</span>
                     </div>
@@ -379,7 +379,7 @@ export const CartDrawerGlobal: React.FC = () => {
                   <div className="flex justify-between text-[#737373] text-[11px]">
                     <span className="font-sans flex items-center gap-1.5">
                       <span>GST (18% inclusive)</span>
-                      <span className="text-[10px] text-emerald-700 font-extrabold bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                      <span className="text-[10px] text-[#171717] font-extrabold bg-[#F5F5F5] px-1.5 py-0.2 rounded border border-neutral-300">
                         Included in prices
                       </span>
                     </span>
@@ -390,7 +390,7 @@ export const CartDrawerGlobal: React.FC = () => {
 
                   <div className="flex justify-between text-[#525252]">
                     <span className="font-sans">Hyderabad Express Delivery</span>
-                    <span className="tabular-nums text-emerald-700 font-extrabold">
+                    <span className="tabular-nums text-[#FF6A00] font-extrabold">
                       {shippingFee === 0 ? "FREE" : `₹${shippingFee.toLocaleString("en-IN")}`}
                     </span>
                   </div>
@@ -398,8 +398,8 @@ export const CartDrawerGlobal: React.FC = () => {
 
                 {/* Assurance footer inside breakdown */}
                 <div className="pt-2 border-t border-[#171717]/6 flex items-center justify-between text-[10px] text-[#737373]">
-                  <span className="flex items-center gap-1 text-emerald-700 font-bold">
-                    <ShieldCheck className="w-3.5 h-3.5" />
+                  <span className="flex items-center gap-1 text-[#171717] font-bold">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#FF6A00]" />
                     <span>Razorpay 256-Bit SSL Encrypted</span>
                   </span>
                   <span>Tracked Delivery</span>
@@ -415,7 +415,7 @@ export const CartDrawerGlobal: React.FC = () => {
                     ₹{grandTotal.toLocaleString("en-IN")}
                   </span>
                   {shippingFee === 0 && (
-                    <span className="text-[9.5px] font-heading font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                    <span className="text-[9.5px] font-heading font-extrabold text-[#FF8A33] bg-[#171717] px-1.5 py-0.5 rounded">
                       FREE Ship
                     </span>
                   )}
@@ -424,7 +424,7 @@ export const CartDrawerGlobal: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsPriceBreakdownOpen(!isPriceBreakdownOpen)}
-                  className="text-[11px] font-heading font-extrabold text-[#C44D00] hover:text-[#A83D00] flex items-center gap-0.5 cursor-pointer transition-colors mt-0.5"
+                  className="text-[11px] font-heading font-extrabold text-[#C44D00] hover:text-[#171717] flex items-center gap-0.5 cursor-pointer transition-colors mt-0.5"
                 >
                   <span>{isPriceBreakdownOpen ? "Hide Breakdown" : "View Breakdown & GST"}</span>
                   <ChevronUp
@@ -438,7 +438,7 @@ export const CartDrawerGlobal: React.FC = () => {
               {/* Direct Checkout CTA Button */}
               <button
                 onClick={handleProceedToCheckout}
-                className="btn-electric-sweep flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#E65F00] text-white py-3 px-5 sm:px-6 rounded-2xl font-heading text-xs sm:text-sm font-extrabold shadow-[0_4px_16px_rgba(255,106,0,0.32)] active:scale-95 transition-all cursor-pointer shrink-0"
+                className="btn-electric-sweep flex items-center justify-center gap-2 bg-[#FF6A00] hover:bg-[#171717] text-white py-3 px-5 sm:px-6 rounded-2xl font-heading text-xs sm:text-sm font-extrabold shadow-[0_4px_16px_rgba(255,106,0,0.32)] active:scale-95 transition-all cursor-pointer shrink-0"
               >
                 <span>Proceed to Checkout</span>
                 <ArrowRight className="w-4 h-4" />
