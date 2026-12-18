@@ -26,23 +26,28 @@ const sampleBoard: ComponentItem = {
   description: "Compact single-board computer.",
 };
 
-describe("ProductCard Swiss Industrial design", () => {
-  it("renders sharp 0px corners, hairline border, hover scale classes, top SKU & stock row, unobstructed image, typography, price row, and + ADD button", () => {
+describe("ProductCard Hardware UI design", () => {
+  it("renders rounded-xl border, hover lift/border expansion, top SKU & stock row, bare outline wishlist heart, typography, and rounded-md + ADD footer", () => {
     const onAdd = vi.fn();
+    const onWishlist = vi.fn();
     const { container } = render(
-      <ProductCard product={sampleBoard} onAddToCart={onAdd} />
+      <ProductCard
+        product={sampleBoard}
+        onAddToCart={onAdd}
+        isWishlisted={false}
+        onToggleWishlist={onWishlist}
+      />
     );
 
     const card = container.querySelector("article");
     expect(card).not.toBeNull();
-    expect(card?.className).toContain("rounded-none");
-    expect(card?.className).toContain("border-[#E0E0E0]");
+    expect(card?.className).toContain("rounded-xl");
+    expect(card?.className).toContain("border-neutral-200");
     expect(card?.className).toContain("hover:border-[#FF5500]");
     expect(card?.className).toContain("hover:scale-[1.02]");
 
     expect(screen.getByText("TIFC00460")).toBeInTheDocument();
     expect(screen.getByText("IN STOCK")).toBeInTheDocument();
-    expect(screen.getByText("Raspberry Pi")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: /Raspberry Pi Zero V1\.3/i }).className
     ).toContain("text-neutral-900");
@@ -52,9 +57,14 @@ describe("ProductCard Swiss Industrial design", () => {
 
     expect(screen.queryByText(/Quick View/i)).toBeNull();
 
+    const heartBtn = screen.getByRole("button", { name: /save .* to wishlist/i });
+    expect(heartBtn.className).toContain("bg-transparent");
+    fireEvent.click(heartBtn);
+    expect(onWishlist).toHaveBeenCalledWith(sampleBoard.id);
+
     const addBtn = screen.getByRole("button", { name: /add to cart/i });
     expect(addBtn).toHaveTextContent("+ ADD");
-    expect(addBtn.className).toContain("rounded-none");
+    expect(addBtn.className).toContain("rounded-md");
     expect(addBtn.className).toContain("bg-[#FF5500]");
 
     fireEvent.click(addBtn);

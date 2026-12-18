@@ -136,6 +136,8 @@ export function HomeClient({ dealProducts, devBoardProducts, sensorProducts }: H
       product={product}
       isAdded={addedCardId === product.id}
       onAddToCart={handleAddToCart}
+      isWishlisted={wishlist.includes(product.id)}
+      onToggleWishlist={toggleWishlist}
       imageSizes="(max-width: 640px) 160px, (max-width: 1024px) 220px, 260px"
     />
   );

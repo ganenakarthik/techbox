@@ -949,6 +949,8 @@ function CatalogContent() {
                     product={item}
                     isAdded={addedCardId === item.id}
                     onAddToCart={handleAddToCart}
+                    isWishlisted={wishlist.includes(item.id)}
+                    onToggleWishlist={toggleWishlist}
                     priorityImage={idx < 4}
                   />
                 ))}
