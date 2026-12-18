@@ -16,7 +16,8 @@
  * - Production-ready Firmware Generation
  */
 
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
+import { loadCatalogData, loadCatalogSync } from "@/lib/catalogLoader";
 
 export interface PinoutRow {
   pin: string;
@@ -181,9 +182,18 @@ function extractHardwareIntent(rawQuery: string): {
 }
 
 /**
- * Main Rex AI Reasoner
+ * Main Rex AI Reasoner (synchronous wrapper for Node/tests + async loader for Workers)
  */
 export function queryRexAgent(inputMessage: string): RexResponse {
+  return queryRexAgentWithCatalog(inputMessage, loadCatalogSync());
+}
+
+export async function queryRexAgentAsync(inputMessage: string): Promise<RexResponse> {
+  const catalog = await loadCatalogData();
+  return queryRexAgentWithCatalog(inputMessage, catalog);
+}
+
+function queryRexAgentWithCatalog(inputMessage: string, catalog: ComponentItem[]): RexResponse {
   const query = String(inputMessage || "").trim().toLowerCase();
 
   // 0. Empty Query
@@ -660,7 +670,7 @@ void loop() {
   const { normalizedQuery, searchTokens, isPriceQuery } = extractHardwareIntent(query);
 
   // Score products based on exact matches or keyword tokens
-  const scoredProducts = COMPONENTS_CATALOG.map((p) => {
+  const scoredProducts = catalog.map((p) => {
     let score = 0;
     const pName = p.name.toLowerCase();
     const pCat = p.category.toLowerCase();

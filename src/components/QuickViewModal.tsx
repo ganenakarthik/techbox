@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { decodeHtmlEntities } from "@/lib/sanitize";

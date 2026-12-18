@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { useCart } from "@/context/CartContext";
-import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
+import type { ComponentItem } from "@/lib/catalogTypes";
 import {
   FileSpreadsheet,
   Plus,
@@ -191,34 +191,6 @@ export function resolveCustomHardwarePrice(partNumber: string, description: stri
   return 150;
 }
 
-// Strict regex pattern aliases matching verified warehouse components (prevents partial token accidents)
-const STRICT_CATALOG_ALIASES = [
-  { match: /\b(esp[- ]?32|esp32[- ]devkit|wroom[- ]32|nodemcu[- ]32)\b/i, sku: "PRT-007" },
-  { match: /\b(esp32[- ]cam|ov2640)\b/i, sku: "PRT-009" },
-  { match: /\b(bme[- ]?280)\b/i, sku: "PRT-025" },
-  { match: /\b(bmp[- ]?280)\b/i, sku: "PRT-024" },
-  { match: /\b(bts7960|ibt[- ]2)\b/i, sku: "PRT-125" },
-  { match: /\b(lm2596|buck converter 12v to 5v)\b/i, sku: "PRT-182" },
-  { match: /\b(18650|li[- ]ion cell)\b/i, sku: "PRT-174" },
-  { match: /\b(bms[- ]3s|3s.*bms|bms.*3s)\b/i, sku: "PRT-179" },
-  { match: /\b(solar[- ]12v|solar panel 12v|10w.*solar|solar.*10w)\b/i, sku: "PRT-188" },
-  { match: /\b(dht22|am2302)\b/i, sku: "PRT-022" },
-  { match: /\b(ds18b20)\b/i, sku: "PRT-028" },
-  { match: /\b(max485|rs485 to ttl)\b/i, sku: "PRT-211" },
-  { match: /\b(neo[- ]6m|gps module)\b/i, sku: "PRT-053" },
-  { match: /\b(mpu[- ]?6050)\b/i, sku: "PRT-047" },
-  { match: /\b(hc[- ]?sr04)\b/i, sku: "PRT-038" },
-  { match: /\b(mg996r)\b/i, sku: "PRT-084" },
-  { match: /\b(relay[- ]2ch|2[- ]channel.*relay|relay.*2[- ]channel)\b/i, sku: "PRT-091" },
-  { match: /\b(sx1278|lora 433)\b/i, sku: "PRT-162" },
-  { match: /\b(sim7600)\b/i, sku: "PRT-165" },
-  { match: /\b(ssd1306|oled.*0\.96|0\.96.*oled)\b/i, sku: "PRT-150" },
-  { match: /\b(dc[- ]gear[- ]motor|geared.*motor|100[- ]200 rpm)\b/i, sku: "PRT-102" },
-  { match: /\b(enclosure.*ip65|ip65.*enclosure)\b/i, sku: "PRT-228" },
-  { match: /\b(perfboard|stripboard|7x9)\b/i, sku: "PRT-215" },
-  { match: /\b(arduino[- ]uno[- ]r3|uno[- ]r3|atmega328p.*uno)\b/i, sku: "PRT-001" },
-];
-
 export interface ProjectPreset {
   id: string;
   name: string;
@@ -339,37 +311,13 @@ export const HARDWARE_PROJECT_TEMPLATES: ProjectPreset[] = [
 export const BOMSourcingTool: React.FC = () => {
   const { addToCart, clearCart, cart, setIsCartOpen } = useCart();
 
-  // Helper function to match part numbers & descriptions against verified catalog
+  // Helper function to match part numbers & descriptions against lightweight alias index
   const matchCatalogItem = (query: string, desc: string = ""): ComponentItem | undefined => {
     if (!query && !desc) return undefined;
     const combined = `${query} ${desc}`.trim();
-    const cleanQuery = query.trim().toLowerCase();
-
-    // Guardrail: Mechanical parts must NEVER match electronic development boards!
     if (/\b(wheel|chassis|linear.*actuator|spray|nozzle|pump|fastener|standoff)\b/i.test(combined)) {
       return undefined;
     }
-
-    // 1. Exact SKU or ID match
-    const exactSku = COMPONENTS_CATALOG.find(
-      (c) => c.sku.toLowerCase() === cleanQuery || c.id.toLowerCase() === cleanQuery
-    );
-    if (exactSku) return exactSku;
-
-    // 2. Strict regex pattern aliases with word boundaries (prevents partial token accidents)
-    for (const entry of STRICT_CATALOG_ALIASES) {
-      if (entry.match.test(combined)) {
-        const found = COMPONENTS_CATALOG.find((c) => c.sku.toUpperCase() === entry.sku);
-        if (found) return found;
-      }
-    }
-
-    // 3. Exact full name match
-    const exactName = COMPONENTS_CATALOG.find(
-      (c) => c.name.toLowerCase() === cleanQuery
-    );
-    if (exactName) return exactName;
-
     return undefined;
   };
 

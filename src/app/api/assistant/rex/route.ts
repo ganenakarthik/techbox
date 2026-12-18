@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrdersFromDB, getOrderByIdFromDB } from "@/lib/neon";
 import { getSessionUser } from "@/lib/auth";
-import { queryRexAgent } from "@/lib/rexAiBrain";
+import { queryRexAgentAsync } from "@/lib/rexAiBrain";
 import { checkRateLimit, getClientIp, createRateLimitResponse } from "@/lib/rateLimit";
 import { sanitizeInput, recordSecurityEvent } from "@/lib/security";
 
@@ -123,7 +123,7 @@ export async function POST(req: Request) {
     }
 
     // 3. Delegate to Rex AI Hardware Brain Engine
-    const rexResponse = queryRexAgent(query);
+    const rexResponse = await queryRexAgentAsync(query);
     return NextResponse.json(rexResponse);
   } catch (error: any) {
     return NextResponse.json({

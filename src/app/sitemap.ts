@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { loadCatalogSync } from "@/lib/catalogLoader";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const COMPONENTS_CATALOG = loadCatalogSync();
   const baseUrl = "https://partsly.in";
   const stableReleaseDate = new Date("2026-11-28T00:00:00.000Z");
 

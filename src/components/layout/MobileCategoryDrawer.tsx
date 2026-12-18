@@ -27,7 +27,7 @@ import {
   Settings,
   LogIn,
 } from "lucide-react";
-import { COMPONENTS_CATALOG } from "@/data/componentsCatalog";
+import { CATALOG_TOTAL_COUNT } from "@/lib/catalogTypes";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 
@@ -66,8 +66,8 @@ const SILICON_CATEGORIES: CategoryItem[] = [
   {
     name: "All Electronic Components",
     href: "/catalog",
-    desc: `Browse all ${COMPONENTS_CATALOG.length} hardware SKUs`,
-    count: COMPONENTS_CATALOG.length,
+    desc: `Browse all ${CATALOG_TOTAL_COUNT} hardware SKUs`,
+    count: CATALOG_TOTAL_COUNT,
     icon: Cpu,
   },
   {
@@ -434,7 +434,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     </div>
                   </Link>
 
-                  {/* Catalog - Derived real count from COMPONENTS_CATALOG */}
+                  {/* Catalog - Derived count from CATALOG_TOTAL_COUNT */}
                   <Link
                     href="/catalog"
                     onClick={onClose}
@@ -644,7 +644,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   Electronic Components
                 </h3>
                 <p className="text-[11px] text-[#FF6A00]/85">
-                  {COMPONENTS_CATALOG.length} Verified Hardware SKUs in stock for express dispatch
+                  {CATALOG_TOTAL_COUNT} Verified Hardware SKUs in stock for express dispatch
                 </p>
               </div>
 
