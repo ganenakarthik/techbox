@@ -16,7 +16,6 @@ import {
   ChevronUp,
   ChevronDown,
   Tag,
-  CheckCircle2,
 } from "lucide-react";
 
 export const CartDrawerGlobal: React.FC = () => {
@@ -44,9 +43,6 @@ export const CartDrawerGlobal: React.FC = () => {
   const [isPriceBreakdownOpen, setIsPriceBreakdownOpen] = useState(false);
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const freeShippingThreshold = 1000;
-  const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
-  const progressPercent = Math.min(100, Math.round((subtotal / freeShippingThreshold) * 100));
 
   const handleApplyCoupon = (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,50 +131,6 @@ export const CartDrawerGlobal: React.FC = () => {
         {/* DRAWER ITEMS BODY (Independent Scrolling)                              */}
         {/* ===================================================================== */}
         <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 relative z-10 bg-[#F5F5F5]">
-          {/* Free Shipping Dynamic Progress Indicator */}
-          <div
-            className={`rounded-2xl border p-3 space-y-2 shadow-2xs ${
-              amountNeededForFreeShipping === 0
-                ? "bg-[#171717] border-[#171717] text-white"
-                : "bg-white border-[#FF6A00]/25 text-[#171717]"
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2 text-xs font-heading">
-              <span className="flex items-center gap-1.5 font-bold min-w-0">
-                <Truck className="w-4 h-4 shrink-0 text-[#FF6A00]" />
-                {amountNeededForFreeShipping === 0 ? (
-                  <span className="text-white font-extrabold uppercase tracking-wider text-[11px] flex items-center gap-1 truncate">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
-                    <span className="truncate">Unlocked FREE Express Shipping</span>
-                  </span>
-                ) : (
-                  <span className="truncate text-[11.5px] text-[#171717]">
-                    Add <strong className="text-[#FF6A00] font-mono">₹{amountNeededForFreeShipping.toLocaleString("en-IN")}</strong> for FREE shipping
-                  </span>
-                )}
-              </span>
-              <span
-                className={`text-[11px] font-mono font-bold whitespace-nowrap shrink-0 ${
-                  amountNeededForFreeShipping === 0 ? "text-[#FF8A33]" : "text-[#737373]"
-                }`}
-              >
-                {amountNeededForFreeShipping === 0
-                  ? "₹1,000+ qualified"
-                  : `₹${subtotal.toLocaleString("en-IN")} / ₹1,000`}
-              </span>
-            </div>
-            <div
-              className={`w-full h-1.5 rounded-full overflow-hidden ${
-                amountNeededForFreeShipping === 0 ? "bg-white/15" : "bg-[#171717]/10"
-              }`}
-            >
-              <div
-                className="h-full transition-all duration-300 rounded-full bg-gradient-to-r from-[#FF6A00] via-[#FF8A24] to-[#FFA756]"
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
-
           {/* Cart Items List */}
           {cart.length === 0 ? (
             <div className="py-16 text-center space-y-4">
@@ -389,9 +341,9 @@ export const CartDrawerGlobal: React.FC = () => {
                   </div>
 
                   <div className="flex justify-between text-[#525252]">
-                    <span className="font-sans">Hyderabad Express Delivery</span>
-                    <span className="tabular-nums text-[#FF6A00] font-extrabold">
-                      {shippingFee === 0 ? "FREE" : `₹${shippingFee.toLocaleString("en-IN")}`}
+                    <span className="font-sans">Delivery</span>
+                    <span className="tabular-nums text-[#171717] font-bold">
+                      {shippingFee === 0 ? "Confirmed at checkout" : `₹${shippingFee.toLocaleString("en-IN")}`}
                     </span>
                   </div>
                 </div>

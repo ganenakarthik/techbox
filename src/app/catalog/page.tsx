@@ -491,7 +491,7 @@ function CatalogContent() {
                 </ul>
               </div>
 
-              {/* 3. Availability & Free Shipping */}
+              {/* 3. Availability */}
               <div className="py-4 space-y-3">
                 <div className="space-y-2">
                   <h2 className="text-[13px] font-bold text-[#171717]">
@@ -506,30 +506,6 @@ function CatalogContent() {
                     />
                     <span>In Stock Only (Express Dispatch)</span>
                   </label>
-                </div>
-
-                <div className="space-y-1.5 pt-1">
-                  <h2 className="text-[13px] font-bold text-[#171717]">
-                    Eligible for Free Delivery
-                  </h2>
-                  <label className="flex items-center gap-2.5 cursor-pointer text-[13px] text-[#171717] hover:text-[#FF6A00]">
-                    <input
-                      type="checkbox"
-                      checked={minPrice >= 999}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setMinPrice(999);
-                        } else {
-                          setMinPrice(0);
-                        }
-                      }}
-                      className="w-4 h-4 rounded border-neutral-300 accent-[#171717] cursor-pointer"
-                    />
-                    <span>Free Shipping (₹999+)</span>
-                  </label>
-                  <p className="text-[11px] text-neutral-500 pl-6 leading-snug">
-                    Get FREE Express Shipping on orders ₹999 or above across India
-                  </p>
                 </div>
               </div>
 
@@ -1011,7 +987,7 @@ function CatalogContent() {
                           <p className="text-xs text-[#737373] font-sans line-clamp-1">{decodeHtmlEntities(item.specs || item.description)}</p>
                           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-heading font-extrabold text-emerald-800 border border-emerald-500/20">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>In Stock &bull; Free Express Delivery Available</span>
+                            <span>In Stock &bull; Express Dispatch</span>
                           </div>
                         </div>
                       </div>

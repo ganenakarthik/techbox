@@ -108,7 +108,12 @@ describe("ProductDetailView", () => {
     expect(screen.queryByText(/SMD Bare Module/i)).toBeNull();
     expect(screen.queryByText(/View Pinout/i)).toBeNull();
 
-    const overviewTabBtn = screen.getAllByRole("button", { name: "Product Overview" })[1];
+    expect(screen.queryByText(/Units In Stock/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Print Page/i })).toBeNull();
+    expect(screen.queryByText(/Component Sections:/i)).toBeNull();
+    expect(screen.queryByText(/Tested before dispatch and packed with anti-static protection/i)).toBeNull();
+
+    const overviewTabBtn = screen.getByRole("button", { name: "Product Overview" });
     expect(overviewTabBtn.className).toContain("bg-white");
     expect(overviewTabBtn.className).toContain("text-[#171717]");
     expect(overviewTabBtn.parentElement?.className).toContain("bg-[#171717]");

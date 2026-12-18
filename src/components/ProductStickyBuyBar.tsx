@@ -89,18 +89,15 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
 
         {/* Right: Price + Shipping Note + Quantity Stepper + Add to Cart CTA */}
         <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-          {/* Price & Free Shipping Note */}
+          {/* Price */}
           <div className="text-right">
             <div className="flex items-baseline justify-end gap-1.5">
               <span className="font-sans font-black text-sm sm:text-lg md:text-xl text-[#FF6B35] tabular-nums leading-none">
                 ₹{(product.price * qty).toLocaleString("en-IN")}
               </span>
-              <span className="hidden sm:inline text-[11px] text-neutral-500 font-sans">
-                &bull; {product.price * qty >= 999 ? "Free shipping" : "Free shipping over ₹999"}
-              </span>
             </div>
             <div className="text-[9px] sm:text-[10px] text-[#737373] font-mono mt-0.5">
-              {qty > 1 ? `₹${product.price.toLocaleString("en-IN")} ea` : (product.price * qty >= 999 ? "Free shipping unlocked" : "Free shipping over ₹999")}
+              {qty > 1 ? `₹${product.price.toLocaleString("en-IN")} ea` : "18% GST included"}
             </div>
           </div>
 

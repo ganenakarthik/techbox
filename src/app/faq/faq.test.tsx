@@ -30,14 +30,14 @@ describe("FAQ Knowledge Base Page Component", () => {
 
   it("toggles accordion answers on click", () => {
     render(<FAQPage />);
-    const questionText = "What are the shipping charges and free delivery threshold?";
+    const questionText = "What are the shipping charges for delivery?";
     const questionBtn = screen.getByText(questionText).closest("button")!;
     
     // Initially closed
-    expect(screen.queryByText(/Orders totaling ₹999 or above receive FREE Priority Express Shipping/i)).toBeNull();
+    expect(screen.queryByText(/A standard flat shipping rate of ₹100 applies at checkout/i)).toBeNull();
     
     // Click to open
     fireEvent.click(questionBtn);
-    expect(screen.getByText(/Orders totaling ₹999 or above receive FREE Priority Express Shipping/i)).toBeDefined();
+    expect(screen.getByText(/A standard flat shipping rate of ₹100 applies at checkout/i)).toBeDefined();
   });
 });

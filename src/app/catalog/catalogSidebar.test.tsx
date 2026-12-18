@@ -52,7 +52,7 @@ describe("Catalog Sidebar Faceted Filters", () => {
     expect(screen.getByText("Popular Hardware Ideas")).toBeInTheDocument();
     expect(screen.getByText("Department")).toBeInTheDocument();
     expect(screen.getByText("Availability & Dispatch")).toBeInTheDocument();
-    expect(screen.getByText("Eligible for Free Delivery")).toBeInTheDocument();
+    expect(screen.queryByText("Eligible for Free Delivery")).toBeNull();
     expect(screen.getByText("Price")).toBeInTheDocument();
     expect(screen.getByText("Customer Reviews")).toBeInTheDocument();
     expect(screen.getByText("Brands")).toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("Catalog Sidebar Faceted Filters", () => {
     expect(screen.getByRole("button", { name: /See less/i })).toBeInTheDocument();
   });
 
-  it("triggers /api/products filtering when Popular Hardware Ideas, Free Shipping, In Stock, and Brand checkboxes are toggled", async () => {
+  it("triggers /api/products filtering when Popular Hardware Ideas, In Stock, and Brand checkboxes are toggled", async () => {
     render(<CatalogPage />);
 
     // Click Popular Hardware Idea: ESP32
@@ -84,13 +84,6 @@ describe("Catalog Sidebar Faceted Filters", () => {
     await waitFor(() => {
       const urls = fetchMock.mock.calls.map((c) => String(c[0]));
       expect(urls.some((u) => u.includes("inStockOnly=true"))).toBe(true);
-    });
-
-    // Toggle Free Shipping (₹999+)
-    fireEvent.click(screen.getByLabelText(/Free Shipping/i));
-    await waitFor(() => {
-      const urls = fetchMock.mock.calls.map((c) => String(c[0]));
-      expect(urls.some((u) => u.includes("minPrice=999"))).toBe(true);
     });
 
     // Toggle Brand: 7Semi

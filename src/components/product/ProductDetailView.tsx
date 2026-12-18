@@ -10,7 +10,6 @@ import {
   FileText,
   Info,
   Package,
-  Printer,
   ShoppingCart,
   Star,
   Truck,
@@ -217,7 +216,7 @@ export function ProductDetailView({
   return (
     <div className="bg-[#FAFAFA] min-h-screen pb-16">
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
-        {/* Top Breadcrumb & Action Utility Row */}
+        {/* Top Breadcrumb Navigation */}
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-500 pb-4 border-b border-neutral-200">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5">
             <Link
@@ -238,15 +237,6 @@ export function ProductDetailView({
               {cleanName}
             </span>
           </nav>
-
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="hidden sm:inline-flex items-center gap-1.5 text-neutral-600 hover:text-[#171717] transition-colors cursor-pointer font-medium"
-          >
-            <Printer className="w-3.5 h-3.5" />
-            <span>Print Page</span>
-          </button>
         </div>
 
         {/* Component Title & Manufacturer Header Band */}
@@ -410,7 +400,7 @@ export function ProductDetailView({
                   {inStock ? (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
                       <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>{product.inStockCount} Units In Stock</span>
+                      <span>In Stock</span>
                     </span>
                   ) : (
                     <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700">
@@ -458,10 +448,6 @@ export function ProductDetailView({
                 <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
                 <span>{product.rating.toFixed(1)}</span>
               </div>
-            </div>
-
-            <div className="rounded-lg bg-neutral-50 border border-neutral-200 p-3 text-xs text-neutral-600 leading-relaxed">
-              Tested before dispatch and packed with anti-static protection. 18% GST tax invoice included with every order.
             </div>
 
             {/* Quantity & Unit Pricing Table */}
@@ -556,36 +542,6 @@ export function ProductDetailView({
 
             <PincodeDeliveryEstimator />
           </div>
-        </div>
-
-        {/* Quick Section Anchor Bar */}
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-white border border-neutral-200 rounded-lg text-xs">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono uppercase tracking-wider text-neutral-500 text-[11px]">
-              Component Sections:
-            </span>
-            <button
-              type="button"
-              onClick={() => jumpToSection("overview", overviewRef)}
-              className="px-2.5 py-1 rounded border border-neutral-200 font-semibold text-[#171717] hover:border-[#171717] transition-colors cursor-pointer"
-            >
-              Product Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => jumpToSection("specs", specsRef)}
-              className="px-2.5 py-1 rounded border border-neutral-200 font-semibold text-[#171717] hover:border-[#171717] transition-colors cursor-pointer"
-            >
-              Technical Specifications
-            </button>
-          </div>
-          <Link
-            href={`/datasheets/${product.id}`}
-            className="inline-flex items-center gap-1.5 font-semibold text-[#FF5500] hover:underline"
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Open Full Datasheet</span>
-          </Link>
         </div>
 
         {/* Black & White Component Detail Navigation Bar */}

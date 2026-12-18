@@ -256,7 +256,7 @@ function queryRexAgentWithCatalog(inputMessage: string, catalog: ComponentItem[]
     (query.includes("code") && (query.includes("discount") || query.includes("offer") || query.includes("save") || query.includes("apply")))
   ) {
     return {
-      reply: `Here is your Cart & Discount briefing, Captain!\n\n### Partsly Cart Operations:\n• Active Coupon Code: Use code \`PARTSLY10\` at checkout for an instant 10% discount on your hardware components!\n• Quantity Controls: Adjust component quantities with our rolling odometer counters in the cart.\n• 1-Click Project Bundles: Add entire verified project kits with pre-discounted pack prices directly to your cart.\n• Free Delivery: Orders above ₹999 qualify for complimentary express delivery!\n\nWould you like me to recommend matched hardware kits or check your cart total, Captain?`,
+      reply: `Here is your Cart & Discount briefing, Captain!\n\n### Partsly Cart Operations:\n• Active Coupon Code: Use code \`PARTSLY10\` at checkout for an instant 10% discount on your hardware components!\n• Quantity Controls: Adjust component quantities with our rolling odometer counters in the cart.\n• 1-Click Project Bundles: Add entire verified project kits with pre-discounted pack prices directly to your cart.\n• Express Delivery: Standard flat shipping of ₹100 applies across serviceable Indian pincodes.\n\nWould you like me to recommend matched hardware kits or check your cart total, Captain?`,
       suggestions: [
         "Add Smart Home Kit to Cart",
         "How fast is Campus Delivery?",
@@ -277,7 +277,7 @@ function queryRexAgentWithCatalog(inputMessage: string, catalog: ComponentItem[]
     query.includes("transit")
   ) {
     return {
-      reply: `Delivery telemetry is online, Captain! Partsly offers tracked Hyderabad courier shipping:\n\n### Hyderabad Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across Hyderabad with ESD-shielded packaging.\n• Standard shipping ₹49; FREE delivery automatically applied on orders above ₹1,000.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
+      reply: `Delivery telemetry is online, Captain! Partsly offers tracked Hyderabad courier shipping:\n\n### Hyderabad Express (24 - 48 Hours Dispatch):\n• Tracked doorstep courier delivery across Hyderabad with ESD-shielded packaging.\n• Standard flat shipping of ₹100 applies across all serviceable Indian pincodes.\n\nAll components are dispatched in moisture-sealed, anti-static bags to keep your silicon pristine, Captain!`,
       suggestions: [
         "Track My Order",
         "What payment methods work?",

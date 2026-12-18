@@ -422,7 +422,7 @@ export function HomeClient({
                   Flat 10% Off Hardware Orders with Code PARTSLY10
                 </h3>
                 <p className="text-xs sm:text-sm text-white/90 font-sans max-w-md leading-relaxed">
-                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#C2410C] font-black px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order). Includes free express shipping above ₹1,000.
+                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#C2410C] font-black px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order).
                 </p>
               </div>
 

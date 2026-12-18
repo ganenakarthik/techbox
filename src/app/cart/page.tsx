@@ -29,7 +29,6 @@ import { RollingNumber } from "@/components/ui/RollingNumber";
 import { decodeHtmlEntities } from "@/lib/sanitize";
 
 const WHATSAPP_ORDER_NUMBER = "918247751290";
-const FREE_SHIPPING_THRESHOLD = 1000;
 
 interface SavedAddress {
   id: string;
@@ -146,8 +145,6 @@ export default function CartPage() {
   };
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const amountNeededForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
-  const progressPercent = Math.min(100, Math.round((subtotal / FREE_SHIPPING_THRESHOLD) * 100));
 
   const cleanPin = pincode.trim().replace(/\D/g, "");
   const isValidIndianPin = /^[1-9][0-9]{5}$/.test(cleanPin);
@@ -573,53 +570,6 @@ export default function CartPage() {
             <div className="lg:col-span-7 space-y-6">
               {/* 1. Cart Items Card */}
               <section className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200 shadow-[0_2px_12px_rgba(0,0,0,0.02)] overflow-hidden">
-                {/* Free Shipping Qualification Bar */}
-                <div
-                  className={`px-4 sm:px-6 py-3.5 border-b ${
-                    amountNeededForFreeShipping === 0
-                      ? "bg-[#171717] border-[#171717] text-white"
-                      : "bg-[#FFF9F4] border-[#FF6A00]/15 text-[#171717]"
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2 text-xs font-heading mb-2">
-                    <span className="flex items-center gap-2 font-bold">
-                      <Truck className="w-4 h-4 shrink-0 text-[#FF6A00]" />
-                      {amountNeededForFreeShipping === 0 ? (
-                        <span className="text-white font-extrabold">
-                          Unlocked FREE Express Shipping Qualification
-                        </span>
-                      ) : (
-                        <span>
-                          Add{" "}
-                          <strong className="text-[#FF6A00] font-mono">
-                            ₹{amountNeededForFreeShipping.toLocaleString("en-IN")}
-                          </strong>{" "}
-                          more for free express shipping qualification
-                        </span>
-                      )}
-                    </span>
-                    <span
-                      className={`text-[11px] font-mono font-bold whitespace-nowrap ${
-                        amountNeededForFreeShipping === 0 ? "text-[#FF8A33]" : "text-[#525252]"
-                      }`}
-                    >
-                      {amountNeededForFreeShipping === 0
-                        ? "₹1,000+ qualified"
-                        : `₹${subtotal.toLocaleString("en-IN")} / ₹1,000`}
-                    </span>
-                  </div>
-                  <div
-                    className={`w-full h-1.5 rounded-full overflow-hidden ${
-                      amountNeededForFreeShipping === 0 ? "bg-white/15" : "bg-neutral-200/80"
-                    }`}
-                  >
-                    <div
-                      className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-[#FF6A00] to-[#FFA756]"
-                      style={{ width: `${progressPercent}%` }}
-                    />
-                  </div>
-                </div>
-
                 {/* Items List */}
                 <div className="divide-y divide-neutral-100">
                   {cart.map((item) => {

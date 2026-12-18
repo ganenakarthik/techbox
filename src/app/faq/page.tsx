@@ -43,9 +43,9 @@ const FAQ_DATA: FAQItem[] = [
   {
     id: "shipping-charges",
     category: "ordering",
-    question: "What are the shipping charges and free delivery threshold?",
+    question: "What are the shipping charges for delivery?",
     answer:
-      "Orders totaling ₹999 or above receive FREE Priority Express Shipping nationwide. For orders below ₹999, a nominal flat rate of ₹60 is applied at checkout to cover express courier handing and protective anti-static packaging.",
+      "A standard flat shipping rate of ₹100 applies at checkout for express tracked delivery and protective anti-static packaging across serviceable Indian pincodes.",
   },
   {
     id: "track-consignment",

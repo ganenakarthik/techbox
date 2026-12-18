@@ -156,10 +156,7 @@ export default function ShippingPage() {
         <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)] p-5 space-y-3 text-xs">
           <ul className="list-disc pl-5 space-y-2 text-[var(--muted)]">
             <li>
-              <strong className="text-[var(--text)]">Flat-Rate Express Shipping:</strong> ₹100 across all 19,000+ serviceable Indian pincodes (free above ₹1,000).
-            </li>
-            <li>
-              <strong className="text-[var(--text)]">Free Shipping Threshold:</strong> 100% FREE express shipping on all orders valued at <strong>₹1,000 or above</strong>.
+              <strong className="text-[var(--text)]">Flat-Rate Express Shipping:</strong> ₹100 across serviceable Indian pincodes.
             </li>
             <li>
               <strong className="text-[var(--text)]">ESD Anti-Static Shielding:</strong> All active silicon, ICs, MOSFETs, and microcontrollers are vacuum-sealed in anti-static metallized bags with moisture desiccants before carton dispatch.
