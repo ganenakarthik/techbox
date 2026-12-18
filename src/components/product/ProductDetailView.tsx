@@ -19,7 +19,13 @@ import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { COMPONENTS_CATALOG, ComponentItem } from "@/data/componentsCatalog";
 import { useCart } from "@/context/CartContext";
 
-export function ProductDetailView({ product }: { product: ComponentItem }) {
+export function ProductDetailView({
+  product,
+  relatedProducts: initialRelatedProducts,
+}: {
+  product: ComponentItem;
+  relatedProducts?: ComponentItem[];
+}) {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
 
   const [activeTab, setActiveTab] = useState<"overview" | "specs" | "authenticity" | "pinout" | "datasheet" | "reviews">("overview");
@@ -156,8 +162,16 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
     { id: "reviews", label: product.reviewCount && product.reviewCount > 0 ? `Reviews (${product.reviewCount})` : "Reviews" },
   ];
 
-  // Dynamic intelligent related products prioritizing compatibleWith, then category, deduplicated
+  // Dynamic intelligent related products prioritizing compatibleWith, then server-provided or category items, deduplicated
   const relatedProducts = useMemo(() => {
+    if (
+      initialRelatedProducts &&
+      initialRelatedProducts.length > 0 &&
+      !(product.compatibleWith && product.compatibleWith.length > 0)
+    ) {
+      return initialRelatedProducts.slice(0, 4);
+    }
+
     const list: ComponentItem[] = [];
     const seen = new Set<string>([product.id]);
 
@@ -191,7 +205,7 @@ export function ProductDetailView({ product }: { product: ComponentItem }) {
     }
 
     return list.slice(0, 4);
-  }, [product]);
+  }, [product, initialRelatedProducts]);
 
   return (
     <div className="flex flex-col w-full min-h-screen bg-[#FFFFFF] text-[#101010] antialiased pb-mobile-dock md:pb-20">
