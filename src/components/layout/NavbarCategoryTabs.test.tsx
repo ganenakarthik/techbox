@@ -152,5 +152,12 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
 
     const rail = screen.getByRole("link", { name: "Displays" }).parentElement;
     expect(rail?.className).toContain("xl:overflow-visible");
+
+    // Icon-only header controls (no text labels on desktop action buttons)
+    expect(screen.queryByText("Sign In")).toBeNull();
+    expect(screen.queryByText("Cart")).toBeNull();
+    expect(screen.getByRole("button", { name: "Sign In to Partsly" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Wishlist (Saved Components)" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Shopping Cart with 0 items/i })).toBeInTheDocument();
   });
 });

@@ -32,7 +32,6 @@ import {
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
-import { UserAvatar } from "@/components/ui/UserAvatar";
 import { PartslyLogo } from "@/components/ui/PartslyLogo";
 import dynamic from "next/dynamic";
 import { SearchAutocomplete } from "@/components/SearchAutocomplete";
@@ -344,81 +343,73 @@ export const Navbar: React.FC = () => {
               </Link>
             )}
 
-            {/* Orders Tracker Pill (Shown only for authenticated users) */}
+            {/* Orders Tracker Icon (Shown only for authenticated users) */}
             {user && (
               <Link
                 href="/orders"
-                className="hidden lg:flex items-center gap-1.5 h-10 lg:h-11 px-3 lg:px-3.5 rounded-full hover:bg-[#FFF0E4]/60 border border-transparent hover:border-[#FF6A00]/20 text-[#525252] hover:text-[#171717] text-xs font-heading font-bold transition-all cursor-pointer"
+                aria-label="Orders"
                 title="View & Track Your Orders"
+                className="hidden lg:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/20 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
               >
-                <Truck className="w-4 h-4 text-[#737373]" />
-                <span>Orders</span>
+                <Truck className="w-4 h-4" />
               </Link>
             )}
 
-            {/* User Account / Profile Pill (Desktop only — on mobile, accessible in bottom floating dock) */}
+            {/* User Account / Profile Icon (Desktop only — on mobile, accessible in bottom floating dock) */}
             {user ? (
               <Link
                 href="/account"
-                className="hidden md:flex group items-center gap-1.5 sm:gap-2 h-9 sm:h-11 px-1.5 sm:px-2.5 rounded-full bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00]/50 transition-all cursor-pointer shadow-2xs"
+                aria-label="Account Dashboard & Orders"
                 title="Account Dashboard & Orders"
+                className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
               >
-                <UserAvatar
-                  src={user.avatar}
-                  name={user.name}
-                  size="sm"
-                  ring={true}
-                />
-                <div className="hidden xl:flex flex-col text-left">
-                  <span className="text-[10px] text-[#525252] leading-none">Hello,</span>
-                  <span className="text-xs font-heading font-bold text-[#171717] truncate max-w-[80px]">
-                    {user.name?.split(" ")[0]}
-                  </span>
-                </div>
+                <User className="w-4 h-4" />
               </Link>
             ) : (
               <button
                 onClick={() => openAuthModal("login")}
                 aria-label="Sign In to Partsly"
-                className="hidden md:flex items-center gap-1 sm:gap-1.5 h-9 sm:h-11 px-2.5 sm:px-4 rounded-full border border-[#FF6A00]/30 text-xs font-heading font-bold text-[#171717] hover:border-[#FF6A00] hover:text-[#FF6A00] hover:bg-[#FFF0E4] transition-all cursor-pointer shadow-2xs"
+                title="Sign In to Partsly"
+                className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/30 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
               >
-                <User className="w-4 h-4 text-[#171717]" />
-                <span className="hidden sm:inline">Sign In</span>
+                <User className="w-4 h-4" />
               </button>
             )}
 
-            {/* Wishlist Pill */}
+            {/* Wishlist Icon */}
             <Link
               href="/catalog?wishlist=true"
-              className="hidden xl:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center text-[#525252] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 transition-all cursor-pointer shadow-2xs bg-white group"
+              className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center text-[#171717] hover:text-[#FF6A00] hover:bg-[#FFF0E4] border border-[#FF6A00]/20 hover:border-[#FF6A00] transition-all cursor-pointer shadow-2xs bg-white group"
               title="Wishlist (Saved Components)"
               aria-label="Wishlist (Saved Components)"
             >
-              <Heart className="w-4 h-4 text-[#525252] group-hover:scale-110 transition-transform" />
+              <Heart className="w-4 h-4 group-hover:scale-110 transition-transform" />
               {wishlist.length > 0 && (
                 <span
                   key={wishlist.length}
-                  className="absolute top-1 right-1 w-4 h-4 bg-[#FF6A00] text-white font-heading text-[10px] font-extrabold flex items-center justify-center rounded-full shadow-xs animate-badge-bump"
+                  className="absolute -top-1 -right-1 w-4.5 h-4.5 bg-[#FF6A00] text-white font-heading text-[10px] font-extrabold flex items-center justify-center rounded-full shadow-xs ring-2 ring-white animate-badge-bump"
                 >
                   {wishlist.length}
                 </span>
               )}
             </Link>
 
-            {/* Cart Capsule Pill (Desktop only — on mobile, accessible in bottom floating dock with instant count badge) */}
+            {/* Cart Icon Button (Desktop only — on mobile, accessible in bottom floating dock with instant count badge) */}
             <button
               onClick={() => setIsCartOpen(true)}
               aria-label={`Shopping Cart with ${totalCartCount} items`}
-              className="hidden md:flex items-center gap-1.5 sm:gap-2 h-9 sm:h-11 bg-[#FF6A00] hover:bg-[#E65F00] text-white px-3.5 sm:px-5 rounded-full font-heading text-xs sm:text-sm font-extrabold transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
+              title={`Shopping Cart (${totalCartCount})`}
+              className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-[#FF6A00] hover:bg-[#E65F00] text-white transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
             >
               <ShoppingCart className="w-4 h-4 text-white" />
-              <span className="hidden sm:inline">Cart</span>
-              <span
-                key={totalCartCount}
-                className="bg-white text-[#FF6A00] px-1.5 sm:px-2 py-0.2 sm:py-0.5 rounded-full text-[10px] sm:text-[11px] font-black font-mono shadow-2xs animate-cart-bump"
-              >
-                {totalCartCount}
-              </span>
+              {totalCartCount > 0 && (
+                <span
+                  key={totalCartCount}
+                  className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-[#171717] text-white rounded-full text-[10px] font-black font-mono flex items-center justify-center shadow-2xs ring-2 ring-white animate-cart-bump"
+                >
+                  {totalCartCount > 99 ? "99+" : totalCartCount}
+                </span>
+              )}
             </button>
           </div>
         </div>

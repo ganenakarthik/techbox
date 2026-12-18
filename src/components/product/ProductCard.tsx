@@ -17,14 +17,6 @@ interface ProductCardProps {
   imageSizes?: string;
 }
 
-function getFallbackSku(product: ComponentItem): string {
-  const rawSku = (product.sku || "").trim();
-  if (rawSku) return rawSku.toUpperCase();
-  const prefixMatch = product.id.match(/^[a-z]+-\d+/i);
-  if (prefixMatch) return prefixMatch[0].toUpperCase();
-  return product.id.slice(0, 8).toUpperCase();
-}
-
 function formatTechnicalSubtitle(product: ComponentItem): string {
   const rawSpecs = decodeHtmlEntities(product.specs || "").trim();
   if (rawSpecs) {
@@ -50,13 +42,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   imageSizes = "(max-width: 640px) 180px, (max-width: 1024px) 240px, 280px",
 }) => {
   const cleanTitle = decodeHtmlEntities(product.name);
-  const skuLabel = getFallbackSku(product);
   const techSubtitle = formatTechnicalSubtitle(product);
-
-  const isOutOfStock =
-    product.stock?.toLowerCase().includes("out of stock") ||
-    product.inStockCount === 0;
-  const isInStock = !isOutOfStock;
 
   const imageSrc = product.image
     ? product.image.replace(/\?v=\d+/, "")
@@ -66,27 +52,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({
     <article
       className="group relative h-full flex flex-col bg-white rounded-xl border border-neutral-200 transition-all duration-300 ease-out transform will-change-transform hover:scale-[1.02] hover:-translate-y-0.5 hover:border-[#FF5500] hover:shadow-md hover:z-10 select-none"
     >
-      {/* Top Metadata Row */}
-      <div className="px-4 pt-3.5 pb-2.5 flex items-center justify-between gap-2">
-        <span className="font-mono text-[11px] text-neutral-500 tracking-wider uppercase truncate">
-          {skuLabel}
-        </span>
-
-        {isInStock ? (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-emerald-600 uppercase shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>IN STOCK</span>
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-neutral-400 uppercase shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-neutral-300" />
-            <span>OUT OF STOCK</span>
-          </span>
-        )}
-      </div>
-
       {/* Image Container & Minimal Outline Wishlist Heart */}
-      <div className="px-4">
+      <div className="p-4 pb-0">
         <div className="relative w-full aspect-[4/3] bg-[#F4F5F6] rounded-lg p-5 flex items-center justify-center overflow-hidden">
           {onToggleWishlist && (
             <button

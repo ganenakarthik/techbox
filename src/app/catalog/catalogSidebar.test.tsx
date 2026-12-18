@@ -44,6 +44,11 @@ describe("Catalog Sidebar Faceted Filters", () => {
   it("renders clean Amazon-style faceted filter sections and real catalog brands with See more toggle", async () => {
     render(<CatalogPage />);
 
+    const sidebar = screen.getByTestId("catalog-filter-sidebar");
+    expect(sidebar.className).toContain("overflow-y-auto");
+    expect(sidebar.className).toContain("top-36");
+    expect(sidebar.className).toContain("max-h-[calc(100vh-9.5rem)]");
+
     expect(screen.getByText("Popular Hardware Ideas")).toBeInTheDocument();
     expect(screen.getByText("Department")).toBeInTheDocument();
     expect(screen.getByText("Availability & Dispatch")).toBeInTheDocument();
