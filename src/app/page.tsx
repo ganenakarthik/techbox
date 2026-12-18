@@ -309,156 +309,209 @@ export default function HomePage() {
       {/* ========================================================================= */}
       {/* 3. REDESIGNED HERO SECTION: CLEAN, MINIMAL, 16PX RADIUS, INTER FONT        */}
       {/* ========================================================================= */}
-      <section className="relative w-full bg-white select-none overflow-hidden pt-4 pb-8 sm:pt-6 sm:pb-12 border-b border-[#171717]/6">
+      <section className="relative w-full bg-white select-none overflow-hidden pt-4 pb-8 sm:pt-8 sm:pb-12 border-b border-[#171717]/6">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full min-w-0">
-          <h1 className="sr-only">Partsly — Electronic Components, PCBs, 3D Printing &amp; Robotics</h1>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-4">
-            {/* Row 1, Card 1: Raspberry Pi (Wide 5 cols) */}
-            <Link
-              href="/catalog?search=Raspberry+Pi"
-              className="lg:col-span-5 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[55%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  Raspberry Pi
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
-                </span>
-              </div>
-              <div className="relative w-36 sm:w-48 h-32 sm:h-40 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/raspberry-pi-4-clean.webp"
-                  alt="Raspberry Pi"
-                  width={220}
-                  height={160}
-                  priority
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            </Link>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center w-full min-w-0">
+            {/* Left Column (Platform Value Proposition, Clear Unified CTAs, Trust Guarantees) */}
+            <div className="lg:col-span-6 space-y-4 text-left relative z-10 flex flex-col font-sans w-full min-w-0">
+              {/* Punchy Platform Heading */}
+              <h1 className="font-heading text-2xl sm:text-3xl lg:text-[40px] font-black text-[#171717] tracking-tight leading-[1.12] max-w-lg break-words">
+                Electronic Components.{" "}
+                <span className="text-[#FF6B35] font-extrabold block sm:inline">Engineering, Made On-Demand.</span>
+              </h1>
 
-            {/* Row 1, Card 2: Drones (4 cols) */}
-            <Link
-              href="/catalog?search=drone"
-              className="lg:col-span-4 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[52%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  Drones
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
-                </span>
-              </div>
-              <div className="relative w-32 sm:w-40 h-28 sm:h-36 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/nema17.jpg"
-                  alt="Drones & Motors"
-                  width={180}
-                  height={140}
-                  priority
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            </Link>
+              {/* 1-Line Tagline per Specification */}
+              <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md">
+                All electronic components + PCB + 3D printing in one place.
+              </p>
 
-            {/* Row 1, Card 3: ESP Boards (3 cols) */}
-            <Link
-              href="/catalog?search=ESP32"
-              className="lg:col-span-3 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[55%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  ESP Boards
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
-                </span>
-              </div>
-              <div className="relative w-24 sm:w-28 h-28 sm:h-32 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/esp32-clean.webp"
-                  alt="ESP32 Boards"
-                  width={140}
-                  height={140}
-                  priority
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            </Link>
+              {/* Clear Primary Action & Secondary Action */}
+              <div className="pt-1 flex items-center gap-3 flex-wrap">
+                {/* Primary Action */}
+                <Link
+                  href="/catalog"
+                  className="w-full sm:w-auto h-11 px-6 rounded-xl bg-[#FF6B35] hover:bg-[#E55A27] text-white font-sans font-bold text-sm shadow-[0_4px_14px_rgba(255,107,53,0.28)] active:scale-[0.98] transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ShoppingCart className="w-4 h-4" />
+                  <span>Shop components</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
 
-            {/* Row 2, Card 4: Rovers (3 cols) */}
-            <Link
-              href="/catalog?category=Motors"
-              className="lg:col-span-3 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[55%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  Rovers
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
-                </span>
+                {/* Secondary Action: Quieter */}
+                <Link
+                  href="/pcb"
+                  className="w-full sm:w-auto h-11 px-5 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 text-[#171717] border border-neutral-200 font-sans font-semibold text-xs sm:text-sm active:scale-[0.98] transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Layers className="w-4 h-4 text-[#FF6B35]" />
+                  <span>Rapid PCB &amp; 3D Labs</span>
+                </Link>
               </div>
-              <div className="relative w-24 sm:w-32 h-28 sm:h-32 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/arduino-uno-clean.png"
-                  alt="Rovers & Robotics"
-                  width={140}
-                  height={140}
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            </Link>
 
-            {/* Row 2, Card 5: 3D Printing (Wide 5 cols) */}
-            <Link
-              href="/3d-printing"
-              className="lg:col-span-5 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[52%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  3D Printing
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
-                </span>
+              {/* Compact Bulk Order Strip */}
+              <div className="pt-0.5">
+                <Link
+                  href="/sourcing"
+                  className="group inline-flex items-center gap-2 text-xs font-sans font-medium text-[#525252] hover:text-[#FF6B35] transition-colors"
+                >
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-[#FF6B35] shrink-0" />
+                  <span>Need bulk parts?</span>
+                  <span className="font-bold text-[#171717] group-hover:text-[#FF6B35] underline underline-offset-2">
+                    Upload BOM (Excel/CSV) &rarr;
+                  </span>
+                </Link>
               </div>
-              <div className="relative w-36 sm:w-48 h-32 sm:h-40 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/3d-enclosure-studio.jpg"
-                  alt="3D Printing"
-                  width={220}
-                  height={160}
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
-            </Link>
 
-            {/* Row 2, Card 6: PCB Designing (4 cols) */}
-            <Link
-              href="/pcb"
-              className="lg:col-span-4 group relative rounded-2xl bg-[#F4F5F7] hover:bg-[#ECEEF2] border border-neutral-200/70 p-6 sm:p-7 min-h-[200px] sm:min-h-[220px] flex items-center justify-between overflow-hidden transition-all"
-            >
-              <div className="relative z-10 max-w-[55%]">
-                <h2 className="font-heading text-xl sm:text-2xl font-black text-[#171717] tracking-tight">
-                  PCB Designing
-                </h2>
-                <span className="mt-2 inline-block text-[11px] sm:text-xs font-heading font-extrabold uppercase tracking-wider text-[#171717] border-b-2 border-[#171717] pb-0.5 group-hover:text-[#FF6B35] group-hover:border-[#FF6B35] transition-colors">
-                  VIEW MORE
+              {/* Clean Inline Trust Indicators (No Pill Backgrounds) */}
+              <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-sans text-[#525252]">
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Express Shipping</span>
+                </span>
+                <span className="text-neutral-300" aria-hidden="true">&bull;</span>
+                <span className="inline-flex items-center gap-1.5 font-medium">
+                  <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>GST Invoicing</span>
                 </span>
               </div>
-              <div className="relative w-32 sm:w-40 h-28 sm:h-36 flex items-center justify-center shrink-0">
-                <Image
-                  src="/products/pcb-fab-studio.jpg"
-                  alt="PCB Designing"
-                  width={180}
-                  height={140}
-                  className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform duration-300"
-                />
+            </div>
+
+            {/* Right Column: 4-Pillar Hardware Ecosystem Showcase Bento (Tappable Category Cards with "Browse >" Arrow) */}
+            <div className="lg:col-span-6 relative z-10 w-full min-w-0">
+              <h2 className="sr-only">Featured Prototyping Pillars</h2>
+              <div className="grid grid-cols-2 gap-2 sm:gap-3.5 w-full min-w-0">
+                {/* Pillar 1: Development Boards & MCUs ("28+ Platforms" Category Card) */}
+                <Link
+                  href="/catalog?category=Development+Boards"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
+                      28+ Platforms
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
+                  </div>
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/raspberry-pi-4-clean.webp"
+                      alt="Development Boards and Microcontrollers"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
+                      Dev Boards &amp; MCUs
+                    </h3>
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      ESP32, Pi 4, Arduino, STM32
+                    </p>
+                  </div>
+                </Link>
+
+                {/* Pillar 2: Sensors & IoT Modules ("Precision IoT" Category Card) */}
+                <Link
+                  href="/catalog?category=Sensors"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#171717] truncate">
+                      Precision IoT
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Browse</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
+                  </div>
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/bme688-studio.jpg"
+                      alt="Sensors and telemetry modules"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
+                      Sensors &amp; Telemetry
+                    </h3>
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      IMU, Temp, Gas, Optical
+                    </p>
+                  </div>
+                </Link>
+
+                {/* Pillar 3: Custom PCB Fabrication */}
+                <Link
+                  href="/pcb"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#525252] truncate">
+                      Gerber DRC
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Fabricate</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
+                  </div>
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/pcb-fab-studio.jpg"
+                      alt="Custom PCB Fabrication"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
+                      Custom PCB Fab
+                    </h3>
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      1–6 Layers &bull; 100% E-Test
+                    </p>
+                  </div>
+                </Link>
+
+                {/* Pillar 4: On-Demand 3D Print Farm */}
+                <Link
+                  href="/3d-printing"
+                  className="group relative p-2.5 sm:p-4 rounded-[16px] bg-white hover:bg-[#FFF9F5] border border-neutral-200/80 hover:border-[#FF6B35]/50 transition-all shadow-[0_2px_12px_rgba(0,0,0,0.02)] hover:shadow-[0_8px_24px_rgba(255,107,53,0.12)] flex flex-col justify-between cursor-pointer active:scale-[0.98] min-w-0 overflow-hidden"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="px-2 py-0.5 rounded-[16px] bg-neutral-100 border border-neutral-200 text-[9px] sm:text-[10px] font-sans font-bold text-[#525252] truncate">
+                      Gerber DRC
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#FF6B35] group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5 shrink-0">
+                      <span>Order</span>
+                      <span className="font-mono text-xs">&gt;</span>
+                    </span>
+                  </div>
+                  <div className="w-full h-16 sm:h-24 my-2 flex items-center justify-center p-1">
+                    <Image
+                      src="/products/3d-enclosure-studio.jpg"
+                      alt="On-Demand 3D Printing Enclosures"
+                      width={110}
+                      height={90}
+                      className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-200"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-sans text-xs sm:text-sm font-bold text-[#171717] group-hover:text-[#FF6B35] transition-colors truncate">
+                      3D Print Slicing
+                    </h3>
+                    <p className="text-[9px] sm:text-[11px] text-[#525252] truncate font-sans">
+                      Volume &amp; Cost Estimator
+                    </p>
+                  </div>
+                </Link>
               </div>
-            </Link>
+            </div>
           </div>
         </div>
       </section>
