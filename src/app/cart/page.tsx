@@ -348,13 +348,13 @@ export default function CartPage() {
     return (
       <div className="w-full min-h-[82vh] bg-[#FAFAFA] text-[#171717] py-12 sm:py-16 px-4 flex items-center justify-center selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <div className="max-w-lg w-full bg-white rounded-3xl p-7 sm:p-10 border border-neutral-200 shadow-sm text-center space-y-6">
-          <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center">
+          <div className="w-16 h-16 mx-auto rounded-2xl bg-[#171717] text-[#FF6A00] flex items-center justify-center shadow-sm">
             <MessageCircle className="w-8 h-8" />
           </div>
 
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-heading font-bold uppercase tracking-wider">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#C44D00] text-[11px] font-heading font-bold uppercase tracking-wider">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#FF6A00]" />
               WhatsApp Order Ready
             </span>
             <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
@@ -390,7 +390,7 @@ export default function CartPage() {
               href={whatsappRedirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm font-extrabold transition-colors flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-3.5 px-5 rounded-2xl bg-[#FF6A00] hover:bg-[#171717] text-white font-heading text-sm font-extrabold transition-colors flex items-center justify-center gap-2 shadow-sm"
             >
               <MessageCircle className="w-4 h-4" />
               <span>Open WhatsApp Chat</span>
@@ -403,7 +403,7 @@ export default function CartPage() {
                 onClick={handleCopySummary}
                 className="py-2.5 px-4 rounded-xl bg-white hover:bg-neutral-50 border border-neutral-200 text-[#171717] font-heading text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
-                {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedSummary ? <Check className="w-3.5 h-3.5 text-[#FF6A00]" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copiedSummary ? "Copied!" : "Copy Summary"}</span>
               </button>
               <button
@@ -511,12 +511,12 @@ export default function CartPage() {
               <h1 className="font-heading text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
                 Your Hardware Cart
               </h1>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0E4] text-[#C44D00] border border-[#FF6A00]/25 text-xs font-mono font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-[#171717] text-[#FF8A33] text-xs font-mono font-bold">
                 {totalItems} item{totalItems !== 1 ? "s" : ""}
               </span>
             </div>
             <p className="text-xs text-[#525252] flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00]" />
               <span>Orders placed before 2:00 PM IST dispatch same day &middot; 18% GST invoice included</span>
             </p>
           </div>
@@ -577,19 +577,15 @@ export default function CartPage() {
                 <div
                   className={`px-4 sm:px-6 py-3.5 border-b ${
                     amountNeededForFreeShipping === 0
-                      ? "bg-emerald-50/70 border-emerald-200/80"
-                      : "bg-[#FFF9F4] border-[#FF6A00]/15"
+                      ? "bg-[#171717] border-[#171717] text-white"
+                      : "bg-[#FFF9F4] border-[#FF6A00]/15 text-[#171717]"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs font-heading mb-2">
-                    <span className="flex items-center gap-2 font-bold text-[#171717]">
-                      <Truck
-                        className={`w-4 h-4 shrink-0 ${
-                          amountNeededForFreeShipping === 0 ? "text-emerald-600" : "text-[#FF6A00]"
-                        }`}
-                      />
+                    <span className="flex items-center gap-2 font-bold">
+                      <Truck className="w-4 h-4 shrink-0 text-[#FF6A00]" />
                       {amountNeededForFreeShipping === 0 ? (
-                        <span className="text-emerald-800 font-extrabold">
+                        <span className="text-white font-extrabold">
                           Unlocked FREE Express Shipping Qualification
                         </span>
                       ) : (
@@ -602,19 +598,23 @@ export default function CartPage() {
                         </span>
                       )}
                     </span>
-                    <span className="text-[11px] font-mono font-bold text-[#525252] whitespace-nowrap">
+                    <span
+                      className={`text-[11px] font-mono font-bold whitespace-nowrap ${
+                        amountNeededForFreeShipping === 0 ? "text-[#FF8A33]" : "text-[#525252]"
+                      }`}
+                    >
                       {amountNeededForFreeShipping === 0
                         ? "₹1,000+ qualified"
                         : `₹${subtotal.toLocaleString("en-IN")} / ₹1,000`}
                     </span>
                   </div>
-                  <div className="w-full h-1.5 rounded-full bg-neutral-200/80 overflow-hidden">
+                  <div
+                    className={`w-full h-1.5 rounded-full overflow-hidden ${
+                      amountNeededForFreeShipping === 0 ? "bg-white/15" : "bg-neutral-200/80"
+                    }`}
+                  >
                     <div
-                      className={`h-full rounded-full transition-all duration-300 ${
-                        amountNeededForFreeShipping === 0
-                          ? "bg-emerald-500"
-                          : "bg-gradient-to-r from-[#FF6A00] to-[#FFA756]"
-                      }`}
+                      className="h-full rounded-full transition-all duration-300 bg-gradient-to-r from-[#FF6A00] to-[#FFA756]"
                       style={{ width: `${progressPercent}%` }}
                     />
                   </div>
@@ -790,7 +790,7 @@ export default function CartPage() {
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-neutral-100">
                   <div className="flex items-center gap-2.5">
-                    <span className="w-8 h-8 rounded-xl bg-[#FFF0E4] text-[#FF6A00] flex items-center justify-center shrink-0">
+                    <span className="w-8 h-8 rounded-xl bg-[#171717] text-[#FF6A00] flex items-center justify-center shrink-0">
                       <MapPin className="w-4 h-4" />
                     </span>
                     <div>
@@ -1100,8 +1100,8 @@ export default function CartPage() {
                     </div>
 
                     {pincodeEtaText && (
-                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] font-heading font-bold text-emerald-800">
-                        <Truck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFF8F2] border border-[#FF6A00]/25 text-[11px] font-heading font-bold text-[#171717]">
+                        <Truck className="w-3.5 h-3.5 text-[#FF6A00] shrink-0" />
                         <span>{pincodeEtaText}</span>
                       </div>
                     )}
@@ -1128,21 +1128,22 @@ export default function CartPage() {
             {/* RIGHT COLUMN (5 cols): Sticky Order Summary & WhatsApp Checkout   */}
             {/* ================================================================= */}
             <aside className="lg:col-span-5 lg:sticky lg:top-24 space-y-5">
-              <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-neutral-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-5">
-                <div className="flex items-center justify-between pb-3 border-b border-neutral-100">
+              <div className="bg-white rounded-2xl sm:rounded-3xl border border-neutral-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
+                <div className="flex items-center justify-between px-5 py-4 sm:px-6 bg-[#171717] text-white">
                   <div>
-                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-[#171717]">
+                    <h2 className="font-heading text-base sm:text-lg font-extrabold text-white">
                       Order Summary
                     </h2>
-                    <p className="text-[11px] text-[#737373] font-mono">
+                    <p className="text-[11px] text-neutral-400 font-mono">
                       {totalItems} component{totalItems !== 1 ? "s" : ""} &middot; Ready for dispatch
                     </p>
                   </div>
-                  <span className="text-[10.5px] font-heading font-bold text-[#171717] bg-[#F4F5F6] px-2.5 py-1 rounded-full border border-neutral-200 flex items-center gap-1">
+                  <span className="text-[10.5px] font-heading font-bold text-white bg-white/10 px-2.5 py-1 rounded-full border border-white/15 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-[#FF6A00]" />
                     <span>2 PM Cutoff</span>
                   </span>
                 </div>
+                <div className="p-5 sm:p-6 space-y-5">
 
                 {/* Promo Code Section */}
                 <div className="space-y-2">
@@ -1170,9 +1171,9 @@ export default function CartPage() {
                   </div>
 
                   {promoCode ? (
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
-                      <span className="flex items-center gap-1.5 font-mono font-bold text-emerald-800">
-                        <Tag className="w-3.5 h-3.5 text-emerald-600" />
+                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#171717] text-white text-xs">
+                      <span className="flex items-center gap-1.5 font-mono font-bold">
+                        <Tag className="w-3.5 h-3.5 text-[#FF6A00]" />
                         <span>
                           {promoCode} {discountLabel ? `(${discountLabel})` : "applied"}
                         </span>
@@ -1180,7 +1181,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={handleRemoveCoupon}
-                        className="text-emerald-700 hover:text-rose-600 p-0.5 rounded cursor-pointer flex items-center gap-1 font-heading font-bold text-[11px]"
+                        className="text-[#FF8A33] hover:text-white p-0.5 rounded cursor-pointer flex items-center gap-1 font-heading font-bold text-[11px]"
                         aria-label="Remove promo code"
                       >
                         <X className="w-3.5 h-3.5" />
@@ -1211,7 +1212,7 @@ export default function CartPage() {
                   {couponFeedback && (
                     <p
                       className={`text-[11px] font-heading font-bold pl-0.5 ${
-                        couponFeedback.isError ? "text-rose-600" : "text-emerald-700"
+                        couponFeedback.isError ? "text-rose-600" : "text-[#C44D00]"
                       }`}
                     >
                       {couponFeedback.text}
@@ -1229,7 +1230,7 @@ export default function CartPage() {
                   </div>
 
                   {discountAmount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-bold">
+                    <div className="flex justify-between text-[#FF6A00] font-bold">
                       <span>Promo Discount ({promoCode})</span>
                       <span className="tabular-nums font-mono">
                         -₹{discountAmount.toLocaleString("en-IN")}
@@ -1239,7 +1240,7 @@ export default function CartPage() {
 
                   <div className="flex justify-between text-[#525252]">
                     <span>Delivery</span>
-                    <span className="text-emerald-700 font-bold">
+                    <span className="text-[#171717] font-bold">
                       Confirmed on WhatsApp
                     </span>
                   </div>
@@ -1270,17 +1271,17 @@ export default function CartPage() {
                 </div>
 
                 {/* WhatsApp Desk Info */}
-                <div className="bg-emerald-50/70 p-3.5 rounded-2xl border border-emerald-200 space-y-1.5">
+                <div className="bg-[#171717] text-white p-3.5 rounded-2xl border border-[#171717] space-y-1.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="flex items-center gap-1.5 font-heading font-extrabold text-xs text-[#171717]">
-                      <MessageCircle className="w-4 h-4 text-emerald-600" />
+                    <span className="flex items-center gap-1.5 font-heading font-extrabold text-xs text-white">
+                      <MessageCircle className="w-4 h-4 text-[#FF6A00]" />
                       <span>Direct WhatsApp Order Desk</span>
                     </span>
-                    <span className="text-[10px] font-mono bg-white text-emerald-800 px-2 py-0.5 rounded-full border border-emerald-200 font-bold">
+                    <span className="text-[10px] font-mono bg-[#FF6A00] text-white px-2 py-0.5 rounded-full font-bold">
                       +91 82477 51290
                     </span>
                   </div>
-                  <p className="text-[11px] text-[#525252] leading-relaxed">
+                  <p className="text-[11px] text-neutral-300 leading-relaxed">
                     Send your cart and address directly on WhatsApp to confirm live stock, shipping, and payment without paying ₹100 delivery upfront.
                   </p>
                 </div>
@@ -1298,7 +1299,7 @@ export default function CartPage() {
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-sm font-extrabold shadow-sm active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                    className="w-full py-3.5 px-5 rounded-2xl bg-[#FF6A00] hover:bg-[#171717] text-white font-heading text-sm font-extrabold shadow-[0_4px_16px_rgba(255,106,0,0.28)] active:scale-[0.99] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                   >
                     {isSubmitting ? (
                       <>
@@ -1320,7 +1321,7 @@ export default function CartPage() {
                     className="w-full py-2.5 px-4 rounded-xl bg-[#FAF8F5] hover:bg-neutral-100 border border-neutral-200 text-[#171717] font-heading text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                   >
                     {copiedSummary ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <Check className="w-3.5 h-3.5 text-[#FF6A00]" />
                     ) : (
                       <Copy className="w-3.5 h-3.5 text-[#737373]" />
                     )}
@@ -1339,7 +1340,7 @@ export default function CartPage() {
                     <span>Express Dispatch</span>
                   </div>
                   <div className="flex items-center justify-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    <Check className="w-3.5 h-3.5 text-[#FF6A00]" />
                     <span>GST Invoiced</span>
                   </div>
                 </div>
@@ -1349,6 +1350,7 @@ export default function CartPage() {
                   <strong className="text-[#171717] font-semibold">Partsly Technologies</strong> &bull;
                   Hyderabad, Telangana
                 </p>
+                </div>
               </div>
             </aside>
           </div>
@@ -1369,7 +1371,7 @@ export default function CartPage() {
           type="button"
           onClick={() => handleSubmitOrder()}
           disabled={isSubmitting}
-          className="min-h-[44px] px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-heading text-xs font-extrabold shadow-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
+          className="min-h-[44px] px-5 rounded-2xl bg-[#FF6A00] hover:bg-[#171717] text-white font-heading text-xs font-extrabold shadow-sm active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           <MessageCircle className="w-4 h-4" />
           <span>{isSubmitting ? "Opening..." : "Order on WhatsApp"}</span>
