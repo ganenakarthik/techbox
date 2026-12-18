@@ -27,6 +27,8 @@ interface CartContextType {
   discountPercentage: number;
   applyCoupon: (code: string) => boolean;
   applyPromoCode: (code: string) => boolean;
+  removeCoupon?: () => void;
+  discountLabel?: string | null;
   addToCart: (
     item: {
       id: string;
@@ -60,6 +62,21 @@ interface CartContextType {
 
 export const CartContext = createContext<CartContextType | undefined>(undefined);
 
+function deduplicateCartItems(items: CartItem[]): CartItem[] {
+  const byId = new Map<string, CartItem>();
+  for (const raw of items) {
+    if (!raw || typeof raw !== "object" || !raw.id) continue;
+    const qty = Math.min(99, Math.max(1, Math.floor(Number(raw.quantity) || 1)));
+    const existing = byId.get(raw.id);
+    if (existing) {
+      existing.quantity = Math.min(99, existing.quantity + qty);
+    } else {
+      byId.set(raw.id, { ...raw, quantity: qty });
+    }
+  }
+  return Array.from(byId.values());
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const auth = useContext(AuthContext);
   const user = auth?.user || null;
@@ -76,7 +93,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed)) {
-          setCart(parsed);
+          setCart(deduplicateCartItems(parsed));
         }
       }
     } catch {
@@ -98,16 +115,18 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           const data = await res.json();
           if (data.success && Array.isArray(data.items) && data.items.length > 0) {
             setCart((currentLocal) => {
-              const merged = [...currentLocal];
+              const merged = deduplicateCartItems(currentLocal);
               for (const serverItem of data.items) {
+                if (!serverItem?.id) continue;
+                const serverQty = Math.min(99, Math.max(1, Math.floor(Number(serverItem.quantity) || 1)));
                 const idx = merged.findIndex((i) => i.id === serverItem.id);
                 if (idx >= 0) {
                   merged[idx] = {
                     ...merged[idx],
-                    quantity: Math.max(merged[idx].quantity, serverItem.quantity),
+                    quantity: Math.max(merged[idx].quantity, serverQty),
                   };
                 } else {
-                  merged.push(serverItem);
+                  merged.push({ ...serverItem, quantity: serverQty });
                 }
               }
               return merged;
@@ -168,7 +187,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const applyCoupon = (code: string): boolean => {
     const formatted = code.trim().toUpperCase();
-    if (formatted === "PARTSLY10" || formatted === "WELCOME10") {
+    if (formatted === "PARTSLY10" || formatted === "WELCOME10" || formatted === "MAKER10") {
       setCouponCode(formatted);
       setDiscountPercentage(10);
       setFixedDiscount(0);
@@ -185,6 +204,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return true;
     }
     return false;
+  };
+
+  const removeCoupon = () => {
+    setCouponCode("");
+    setDiscountPercentage(0);
+    setFixedDiscount(0);
   };
 
   const addToCart = (
@@ -261,6 +286,13 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const shippingFee = 0;
   const grandTotal = netItemsAmount;
 
+  const discountLabel =
+    fixedDiscount > 0
+      ? `₹${fixedDiscount} OFF`
+      : discountPercentage > 0
+        ? `${discountPercentage}% OFF`
+        : null;
+
   return (
     <CartContext.Provider
       value={{
@@ -273,6 +305,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         discountPercentage,
         applyCoupon,
         applyPromoCode: applyCoupon,
+        removeCoupon,
+        discountLabel,
         addToCart,
         removeFromCart,
         updateQuantity,
