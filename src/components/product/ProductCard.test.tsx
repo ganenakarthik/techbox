@@ -27,7 +27,7 @@ const sampleBoard: ComponentItem = {
 };
 
 describe("ProductCard Hardware UI design", () => {
-  it("renders rounded-xl border, hover lift/border expansion, top SKU & stock row, bare outline wishlist heart, typography, and rounded-md + ADD footer", () => {
+  it("renders rounded-xl border, hover lift/border expansion, no top SKU/IN STOCK row, bare outline wishlist heart, typography, and rounded-md + ADD footer", () => {
     const onAdd = vi.fn();
     const onWishlist = vi.fn();
     const { container } = render(
@@ -46,8 +46,10 @@ describe("ProductCard Hardware UI design", () => {
     expect(card?.className).toContain("hover:border-[#FF5500]");
     expect(card?.className).toContain("hover:scale-[1.02]");
 
-    expect(screen.getByText("TIFC00460")).toBeInTheDocument();
-    expect(screen.getByText("IN STOCK")).toBeInTheDocument();
+    // Top metadata section removed
+    expect(screen.queryByText("TIFC00460")).toBeNull();
+    expect(screen.queryByText("IN STOCK")).toBeNull();
+
     expect(
       screen.getByRole("heading", { name: /Raspberry Pi Zero V1\.3/i }).className
     ).toContain("text-neutral-900");

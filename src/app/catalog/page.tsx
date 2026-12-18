@@ -410,7 +410,10 @@ function CatalogContent() {
           {/* ========================================================================= */}
           {/* LEFT SIDEBAR: CLEAN AMAZON-STYLE FACETED CATALOG FILTERS                  */}
           {/* ========================================================================= */}
-          <aside className="lg:col-span-3 hidden lg:block sticky top-24 pr-5 border-r border-neutral-200/80">
+          <aside
+            data-testid="catalog-filter-sidebar"
+            className="lg:col-span-3 hidden lg:block sticky top-36 max-h-[calc(100vh-9.5rem)] overflow-y-auto overscroll-contain pr-4 pb-8 border-r border-neutral-200/80"
+          >
             <div className="bg-white divide-y divide-neutral-200 text-xs font-sans">
               {/* Header */}
               <div className="flex items-center justify-between pb-3">
