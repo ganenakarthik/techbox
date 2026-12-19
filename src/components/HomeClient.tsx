@@ -52,9 +52,7 @@ interface HeroShowcaseCard {
   image: string;
   alt: string;
   colSpan: string;
-  imageSizeClass: string;
-  featured?: boolean;
-  warmOutline?: boolean;
+  imagePositionClass: string;
 }
 
 const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
@@ -62,55 +60,64 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     id: "raspberry-pi",
     title: "Raspberry Pi",
     href: "/catalog?search=Raspberry+Pi",
-    image: "/products/raspberry-pi-4-clean.webp",
+    image: "/products/hero-raspberry-pi.jpg",
     alt: "Raspberry Pi Single Board Computers",
     colSpan: "lg:col-span-5",
+<<<<<<< Updated upstream
     imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
+=======
+    imagePositionClass: "object-cover object-right",
+>>>>>>> Stashed changes
   },
   {
     id: "drones",
     title: "Drones",
     href: "/catalog?search=drone",
-    image: "/products/drone-studio.jpg",
+    image: "/products/hero-drones.jpg",
     alt: "Drones, Flight Controllers, BLDC Motors & Propellers",
     colSpan: "lg:col-span-4",
-    imageSizeClass: "w-32 h-24 sm:w-40 sm:h-28",
+    imagePositionClass: "object-cover object-right-bottom",
   },
   {
     id: "esp-boards",
     title: "ESP Boards",
     href: "/catalog?search=ESP",
-    image: "/products/esp32-clean.webp",
+    image: "/products/hero-esp-boards.jpg",
     alt: "ESP32 and ESP8266 Wi-Fi Bluetooth Development Boards",
     colSpan: "lg:col-span-3",
-    imageSizeClass: "w-24 h-24 sm:w-28 sm:h-28",
+    imagePositionClass: "object-cover object-right-bottom",
   },
   {
     id: "sensors-iot",
     title: "Sensors and IoT",
     href: "/catalog?category=Sensors",
-    image: "/products/bme688-studio.jpg",
+    image: "/products/hero-sensors-iot.jpg",
     alt: "Environmental, Motion and Gas Sensors for IoT",
     colSpan: "lg:col-span-3",
-    imageSizeClass: "w-24 h-24 sm:w-28 sm:h-28",
+    imagePositionClass: "object-cover object-bottom",
   },
   {
     id: "3d-printing",
     title: "3D Printing",
     href: "/3d-printing",
-    image: "/products/3d-enclosure-studio.jpg",
+    image: "/products/hero-3d-printing.jpg",
     alt: "Custom 3D Printed Enclosures and Parts",
+<<<<<<< Updated upstream
     colSpan: "lg:col-span-5",
     imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
+=======
+    colSpan: "lg:col-span-6",
+    imagePositionClass: "object-cover object-right",
+>>>>>>> Stashed changes
   },
   {
     id: "pcb-designing",
     title: "PCB Designing",
     href: "/pcb",
-    image: "/products/pcb-fab-studio.jpg",
+    image: "/products/hero-pcb-designing.jpg",
     alt: "Custom 1-6 Layer PCB Fabrication",
-    colSpan: "lg:col-span-4",
-    imageSizeClass: "w-32 h-24 sm:w-40 sm:h-28",
+    colSpan: "lg:col-span-3",
+    imagePositionClass: "object-cover object-right-bottom",
   },
 ];
 
@@ -239,47 +246,24 @@ export function HomeClient({
               <Link
                 key={card.id}
                 href={card.href}
-                className={`group relative rounded-[18px] px-5 py-5 sm:px-7 sm:py-6 border transition-all duration-200 flex items-center justify-between gap-3 min-h-[142px] sm:min-h-[176px] active:scale-[0.99] overflow-hidden ${card.colSpan} ${
-                  card.featured
-                    ? "bg-[#FFF7EE] border-[#F6A05A] hover:bg-[#FFF2E2] hover:border-[#FF6A00] shadow-[0_6px_22px_rgba(255,106,0,0.08)]"
-                    : card.warmOutline
-                      ? "bg-[#FAF8F6] border-[#F2D5BE] hover:bg-[#FFF7EE] hover:border-[#FF6A00]/75 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-[0_6px_22px_rgba(255,106,0,0.08)]"
-                      : "bg-[#F7F7F7] border-[#E6E6E6] hover:bg-[#FFF7EE] hover:border-[#FF6A00]/75 shadow-[0_2px_10px_rgba(0,0,0,0.02)] hover:shadow-[0_6px_22px_rgba(255,106,0,0.08)]"
-                }`}
+                className={`group relative rounded-[18px] p-5 sm:p-7 border border-[#E2E4E9] bg-[#F2F3F5] hover:bg-[#FFF7EE] hover:border-[#FF6A00]/75 transition-all duration-200 flex flex-col items-start justify-start min-h-[172px] sm:min-h-[214px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_28px_rgba(255,106,0,0.1)] active:scale-[0.99] overflow-hidden ${card.colSpan}`}
               >
-                <div className="relative z-10 flex flex-col justify-center items-start gap-2 min-w-0">
-                  <h2
-                    className={`font-heading text-lg sm:text-[22px] font-black tracking-tight leading-snug transition-colors ${
-                      card.featured
-                        ? "text-[#FF6A00]"
-                        : "text-[#171717] group-hover:text-[#FF6A00]"
-                    }`}
-                  >
+                <Image
+                  src={card.image}
+                  alt={card.alt}
+                  fill
+                  priority={idx < 3}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                  className={`${card.imagePositionClass} mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out pointer-events-none select-none`}
+                />
+
+                <div className="relative z-10 flex flex-col items-start gap-2 max-w-[62%]">
+                  <h2 className="font-heading text-xl sm:text-[23px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                     {card.title}
                   </h2>
-                  <span
-                    className={`inline-block text-[11px] font-heading font-extrabold uppercase tracking-wider underline underline-offset-4 decoration-2 transition-colors ${
-                      card.featured
-                        ? "text-[#E05500] decoration-[#FF6A00]"
-                        : "text-[#171717] decoration-[#171717] group-hover:text-[#E05500] group-hover:decoration-[#FF6A00]"
-                    }`}
-                  >
+                  <span className="inline-block text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#171717] underline underline-offset-4 decoration-2 decoration-[#171717] group-hover:text-[#E05500] group-hover:decoration-[#FF6A00] transition-colors">
                     VIEW MORE
                   </span>
-                </div>
-
-                <div
-                  className={`relative shrink-0 flex items-center justify-end ${card.imageSizeClass}`}
-                >
-                  <Image
-                    src={card.image}
-                    alt={card.alt}
-                    width={190}
-                    height={140}
-                    priority={idx < 3}
-                    sizes="(max-width: 640px) 140px, 190px"
-                    className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-106 transition-transform duration-300 ease-out"
-                  />
                 </div>
               </Link>
             ))}
