@@ -16,33 +16,33 @@ const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
     alt: "Arduino Uno R3",
     type: "image",
     src: "/products/hero-stage/arduino-uno-r3.jpg",
-    className: "h-[135px] sm:h-[168px] lg:h-[198px] w-auto",
+    className: "h-[145px] sm:h-[178px] lg:h-[212px] w-auto",
   },
   {
     id: "breadboard",
     alt: "830-Point Solderless Breadboard",
     type: "breadboard",
-    className: "h-[125px] sm:h-[156px] lg:h-[182px] w-auto",
+    className: "h-[132px] sm:h-[164px] lg:h-[192px] w-auto",
   },
   {
     id: "esp32",
     alt: "ESP32-WROOM-32",
     type: "image",
     src: "/products/hero-stage/esp32-wroom-32.jpg",
-    className: "h-[132px] sm:h-[162px] lg:h-[192px] w-auto",
+    className: "h-[140px] sm:h-[172px] lg:h-[206px] w-auto",
   },
   {
     id: "hc-sr04",
     alt: "HC-SR04 Ultrasonic Sensor",
     type: "image",
     src: "/products/hero-stage/hc-sr04.jpg",
-    className: "h-[118px] sm:h-[148px] lg:h-[172px] w-auto",
+    className: "h-[126px] sm:h-[158px] lg:h-[186px] w-auto",
   },
   {
     id: "motor",
     alt: "12V DC Gear Motor",
     type: "motor",
-    className: "h-[120px] sm:h-[150px] lg:h-[176px] w-auto",
+    className: "h-[124px] sm:h-[154px] lg:h-[182px] w-auto",
   },
 ];
 
@@ -50,7 +50,7 @@ function Breadboard3DSvg({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 360 220"
-      className={`${className} drop-shadow-[0_18px_30px_rgba(0,0,0,0.85)] overflow-visible`}
+      className={`${className} drop-shadow-[0_20px_32px_rgba(0,0,0,0.85)] overflow-visible`}
       aria-hidden="true"
     >
       <defs>
@@ -177,7 +177,7 @@ function DCMotor3DSvg({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 240 200"
-      className={`${className} drop-shadow-[0_18px_28px_rgba(0,0,0,0.85)] overflow-visible`}
+      className={`${className} drop-shadow-[0_20px_30px_rgba(0,0,0,0.85)] overflow-visible`}
       aria-hidden="true"
     >
       <defs>
@@ -250,42 +250,48 @@ export function PartslyInteractiveHeroBanner() {
       className="relative w-full bg-white py-5 sm:py-7 overflow-hidden"
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Wide panoramic ratio matching the original Hardware Categories strip */}
-        <div className="relative w-full h-[185px] sm:h-[225px] lg:h-[268px] rounded-[20px] overflow-hidden bg-[#0B0B0D] border border-[#171717]/10 shadow-[0_10px_36px_rgba(0,0,0,0.12)] select-none pointer-events-none">
-          {/* High-Quality Full-Bleed Looping Video */}
-          <video
-            src="/videos/partsly-hero.mp4"
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            disablePictureInPicture
-            className="absolute inset-0 w-full h-full object-cover opacity-90 contrast-[1.08] saturate-[1.08]"
-          />
-
-          {/* Subtle ambient dark tint + radial highlights so scrolling hardware pops cleanly */}
+        {/* Clean deep matte charcoal strip — NO baked-in text video, pure scrolling components */}
+        <div className="relative w-full h-[185px] sm:h-[225px] lg:h-[268px] rounded-[20px] overflow-hidden bg-[#0B0B0D] border border-[#171717]/10 shadow-[0_12px_40px_rgba(0,0,0,0.16)] select-none pointer-events-none">
+          {/* Subtle Radial Ambient Studio Lighting */}
           <div
             className="absolute inset-0"
             style={{
               background:
-                "linear-gradient(180deg, rgba(11,11,13,0.34) 0%, rgba(11,11,13,0.22) 50%, rgba(11,11,13,0.38) 100%), radial-gradient(circle at 30% 50%, rgba(255,107,26,0.16) 0%, transparent 48%), radial-gradient(circle at 75% 50%, rgba(34,211,238,0.14) 0%, transparent 46%)",
+                "radial-gradient(circle at 22% 45%, rgba(255,107,26,0.18) 0%, transparent 46%), radial-gradient(circle at 52% 55%, rgba(34,211,238,0.12) 0%, transparent 48%), radial-gradient(circle at 82% 42%, rgba(255,107,26,0.15) 0%, transparent 44%), linear-gradient(180deg, #0E0E11 0%, #09090B 100%)",
             }}
           />
 
-          {/* Subtle Animated PCB Traces */}
+          {/* Subtle Blurred Depth Echoes drifting slowly in background */}
+          <div className="absolute inset-0 overflow-hidden opacity-[0.18] blur-[4px]" aria-hidden="true">
+            <div className="partsly-echo-track flex items-center gap-24 h-full">
+              {marqueeTrack.map((item, idx) => (
+                <div key={`echo-${item.id}-${idx}`} className="shrink-0">
+                  {item.type === "image" ? (
+                    <img
+                      src={item.src}
+                      alt=""
+                      className="h-[96px] sm:h-[118px] w-auto object-contain mix-blend-screen opacity-75"
+                    />
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Animated PCB Circuit Traces with Traveling Orange & Cyan Signal Pulses */}
           <svg
-            className="absolute inset-0 h-full w-full opacity-45"
+            className="absolute inset-0 h-full w-full opacity-55"
             viewBox="0 0 1360 268"
             preserveAspectRatio="xMidYMid slice"
             aria-hidden="true"
           >
-            <g stroke="#FFFFFF" strokeOpacity="0.08" strokeWidth="1" fill="none">
-              <path d="M 0 42 H 260 L 300 82 H 680 L 720 42 H 1360" />
-              <path d="M 0 226 H 380 L 420 186 H 920 L 960 226 H 1360" />
+            <g stroke="#FFFFFF" strokeOpacity="0.06" strokeWidth="1" fill="none">
+              <path d="M 0 44 H 260 L 300 84 H 680 L 720 44 H 1360" />
+              <path d="M 0 224 H 380 L 420 184 H 920 L 960 224 H 1360" />
+              <path d="M 0 134 H 460 L 500 94 H 880 L 920 134 H 1360" />
             </g>
             <path
-              d="M 0 42 H 260 L 300 82 H 680 L 720 42 H 1360"
+              d="M 0 44 H 260 L 300 84 H 680 L 720 44 H 1360"
               fill="none"
               stroke="#FF6B1A"
               strokeWidth="1.6"
@@ -293,16 +299,24 @@ export function PartslyInteractiveHeroBanner() {
               className="partsly-trace-orange"
             />
             <path
-              d="M 0 226 H 380 L 420 186 H 920 L 960 226 H 1360"
+              d="M 0 224 H 380 L 420 184 H 920 L 960 224 H 1360"
               fill="none"
               stroke="#22D3EE"
               strokeWidth="1.6"
               strokeLinecap="round"
               className="partsly-trace-cyan"
             />
+            <path
+              d="M 0 134 H 460 L 500 94 H 880 L 920 134 H 1360"
+              fill="none"
+              stroke="#FF6B1A"
+              strokeWidth="1.2"
+              strokeLinecap="round"
+              className="partsly-trace-orange-slow"
+            />
           </svg>
 
-          {/* Continuous Infinite Scrolling Hardware Components Strip (Non-Interactive Display Only) */}
+          {/* Continuous Infinite Scrolling Hardware Components Strip (Zero Text, Non-Navigating) */}
           <div className="relative z-10 flex h-full w-full items-center overflow-hidden">
             <div className="partsly-marquee-track flex items-center gap-12 sm:gap-16 lg:gap-24 pr-12 sm:pr-16 lg:pr-24 will-change-transform">
               {marqueeTrack.map((item, idx) => (
@@ -319,7 +333,7 @@ export function PartslyInteractiveHeroBanner() {
                       src={item.src}
                       alt={item.alt}
                       draggable={false}
-                      className={`${item.className} object-contain mix-blend-screen contrast-[1.12] brightness-[1.04] partsly-img-feather`}
+                      className={`${item.className} object-contain mix-blend-screen contrast-[1.16] brightness-[1.06] partsly-img-feather`}
                     />
                   )}
                 </div>
@@ -356,6 +370,11 @@ export function PartslyInteractiveHeroBanner() {
               animation: partslyMarquee 22s linear infinite;
             }
 
+            .partsly-echo-track {
+              width: max-content;
+              animation: partslyMarquee 38s linear infinite reverse;
+            }
+
             .partsly-img-feather {
               -webkit-mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 54%, transparent 96%);
               mask-image: radial-gradient(ellipse 68% 66% at 50% 50%, #000 54%, transparent 96%);
@@ -375,6 +394,10 @@ export function PartslyInteractiveHeroBanner() {
               stroke-dasharray: 130 1200;
               animation: tracePulse 8.5s linear infinite 2.2s;
             }
+            .partsly-trace-orange-slow {
+              stroke-dasharray: 90 1200;
+              animation: tracePulse 10s linear infinite 4s;
+            }
 
             @keyframes ledBlinkGreen {
               0%, 100% { opacity: 1; }
@@ -392,7 +415,8 @@ export function PartslyInteractiveHeroBanner() {
             }
 
             @media (prefers-reduced-motion: reduce) {
-              .partsly-marquee-track {
+              .partsly-marquee-track,
+              .partsly-echo-track {
                 animation: none;
               }
             }
