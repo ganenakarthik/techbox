@@ -9,6 +9,7 @@ interface ScrollingComponentItem {
   width: number;
   height: number;
   sizeClass: string;
+  flipX?: boolean;
 }
 
 const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
@@ -18,23 +19,7 @@ const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
     src: "/products/hero-stage/arduino-uno-hd.png",
     width: 1200,
     height: 965,
-    sizeClass: "h-[132px] sm:h-[166px] lg:h-[196px]",
-  },
-  {
-    id: "drone-mini-4-pro-hd",
-    alt: "DJI Mini 4 Pro Drone",
-    src: "/products/hero-stage/drone-mini-4-pro-hd.png",
-    width: 1200,
-    height: 773,
-    sizeClass: "h-[124px] sm:h-[156px] lg:h-[186px]",
-  },
-  {
-    id: "esp32e-hd",
-    alt: "ESP-32E Wi-Fi & Bluetooth Board",
-    src: "/products/hero-stage/esp32e-hd.png",
-    width: 1200,
-    height: 943,
-    sizeClass: "h-[130px] sm:h-[164px] lg:h-[194px]",
+    sizeClass: "h-[130px] sm:h-[164px] lg:h-[192px]",
   },
   {
     id: "raspberry-pi-4-hd",
@@ -42,7 +27,48 @@ const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
     src: "/products/hero-stage/raspberry-pi-4-hd.png",
     width: 1200,
     height: 839,
+    sizeClass: "h-[126px] sm:h-[160px] lg:h-[188px]",
+  },
+  {
+    id: "esp32e-hd",
+    alt: "ESP-32E Wi-Fi & Bluetooth Board",
+    src: "/products/hero-stage/esp32e-hd.png",
+    width: 1200,
+    height: 943,
     sizeClass: "h-[128px] sm:h-[162px] lg:h-[190px]",
+  },
+  {
+    id: "drone-mini-4-pro-hd",
+    alt: "DJI Mini 4 Pro Drone",
+    src: "/products/hero-stage/drone-mini-4-pro-hd.png",
+    width: 1200,
+    height: 773,
+    sizeClass: "h-[122px] sm:h-[154px] lg:h-[182px]",
+    flipX: true,
+  },
+  {
+    id: "l298n-hd",
+    alt: "L298N Dual H-Bridge Motor Driver",
+    src: "/products/hero-stage/l298n-hd.png",
+    width: 993,
+    height: 947,
+    sizeClass: "h-[128px] sm:h-[160px] lg:h-[188px]",
+  },
+  {
+    id: "mg90-hd",
+    alt: "TowerPro MG90 Micro Servo",
+    src: "/products/hero-stage/mg90-hd.png",
+    width: 968,
+    height: 790,
+    sizeClass: "h-[120px] sm:h-[150px] lg:h-[178px]",
+  },
+  {
+    id: "oled-hd",
+    alt: "0.96 Inch I2C OLED Display",
+    src: "/products/hero-stage/oled-hd.png",
+    width: 997,
+    height: 950,
+    sizeClass: "h-[118px] sm:h-[146px] lg:h-[172px]",
   },
   {
     id: "hc-sr04",
@@ -58,7 +84,7 @@ const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
     src: "/products/hero-stage/bme688-transparent.png",
     width: 1024,
     height: 1024,
-    sizeClass: "h-[116px] sm:h-[144px] lg:h-[168px]",
+    sizeClass: "h-[114px] sm:h-[142px] lg:h-[166px]",
   },
   {
     id: "pcb",
@@ -66,29 +92,43 @@ const SCROLLING_COMPONENTS: ScrollingComponentItem[] = [
     src: "/products/hero-stage/pcb-transparent.png",
     width: 1200,
     height: 700,
-    sizeClass: "h-[120px] sm:h-[148px] lg:h-[174px]",
-  },
-  {
-    id: "enclosure",
-    alt: "3D Printed Enclosure",
-    src: "/products/hero-stage/enclosure-transparent.png",
-    width: 1200,
-    height: 900,
     sizeClass: "h-[118px] sm:h-[146px] lg:h-[172px]",
   },
 ];
 
-export function PartslyInteractiveHeroBanner() {
-  // Duplicate sequence twice for a seamless infinite horizontal marquee
-  const marqueeTrack = [...SCROLLING_COMPONENTS, ...SCROLLING_COMPONENTS];
+function MarqueeItems({ decorative = false }: { decorative?: boolean }) {
+  return (
+    <>
+      {SCROLLING_COMPONENTS.map((item) => (
+        <div
+          key={decorative ? `dup-${item.id}` : item.id}
+          className="shrink-0 flex items-center justify-center px-6 sm:px-8 lg:px-10"
+        >
+          <img
+            src={item.src}
+            alt={decorative ? "" : item.alt}
+            width={item.width}
+            height={item.height}
+            decoding="async"
+            draggable={false}
+            className={`${item.sizeClass} w-auto object-contain drop-shadow-[0_18px_34px_rgba(0,0,0,0.82)] brightness-[1.03] contrast-[1.04] ${
+              item.flipX ? "-scale-x-100" : ""
+            }`}
+          />
+        </div>
+      ))}
+    </>
+  );
+}
 
+export function PartslyInteractiveHeroBanner() {
   return (
     <section
       aria-label="Hardware Components Showcase"
       className="relative w-full bg-white py-5 sm:py-7 overflow-hidden"
     >
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Sleek panoramic dark studio strip — high-res transparent PNGs scrolling continuously, zero text */}
+        {/* Sleek panoramic dark studio strip — dual-track seamless infinite loop, zero text, non-navigating */}
         <div className="relative w-full h-[185px] sm:h-[225px] lg:h-[268px] rounded-[20px] overflow-hidden bg-[#0B0B0D] border border-[#171717]/10 shadow-[0_12px_40px_rgba(0,0,0,0.16)] select-none pointer-events-none">
           {/* Subtle Radial Ambient Studio Lighting */}
           <div
@@ -100,17 +140,38 @@ export function PartslyInteractiveHeroBanner() {
           />
 
           {/* Subtle Blurred Depth Echoes drifting slowly in reverse */}
-          <div className="absolute inset-0 overflow-hidden opacity-[0.14] blur-[4px]" aria-hidden="true">
-            <div className="partsly-echo-track flex items-center gap-24 pr-24 h-full">
-              {marqueeTrack.map((item, idx) => (
-                <div key={`echo-${item.id}-${idx}`} className="shrink-0">
+          <div
+            className="absolute inset-0 flex items-center overflow-hidden opacity-[0.13] blur-[4px]"
+            aria-hidden="true"
+          >
+            <div className="partsly-echo-track flex shrink-0 items-center will-change-transform">
+              {SCROLLING_COMPONENTS.map((item) => (
+                <div key={`echo-a-${item.id}`} className="shrink-0 px-10 sm:px-14">
                   <img
                     src={item.src}
                     alt=""
                     width={item.width}
                     height={item.height}
                     draggable={false}
-                    className="h-[88px] sm:h-[112px] w-auto object-contain opacity-80"
+                    className={`h-[86px] sm:h-[110px] w-auto object-contain opacity-80 ${
+                      item.flipX ? "-scale-x-100" : ""
+                    }`}
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="partsly-echo-track flex shrink-0 items-center will-change-transform">
+              {SCROLLING_COMPONENTS.map((item) => (
+                <div key={`echo-b-${item.id}`} className="shrink-0 px-10 sm:px-14">
+                  <img
+                    src={item.src}
+                    alt=""
+                    width={item.width}
+                    height={item.height}
+                    draggable={false}
+                    className={`h-[86px] sm:h-[110px] w-auto object-contain opacity-80 ${
+                      item.flipX ? "-scale-x-100" : ""
+                    }`}
                   />
                 </div>
               ))}
@@ -155,25 +216,16 @@ export function PartslyInteractiveHeroBanner() {
             />
           </svg>
 
-          {/* Continuous Infinite Scrolling High-Resolution Transparent PNG Components */}
+          {/* True Dual-Track Seamless Infinite Marquee (first item immediately follows last item forever) */}
           <div className="relative z-10 flex h-full w-full items-center overflow-hidden">
-            <div className="partsly-marquee-track flex items-center gap-12 sm:gap-16 lg:gap-20 pr-12 sm:pr-16 lg:pr-20 will-change-transform">
-              {marqueeTrack.map((item, idx) => (
-                <div
-                  key={`${item.id}-${idx}`}
-                  className="shrink-0 flex items-center justify-center px-1"
-                >
-                  <img
-                    src={item.src}
-                    alt={item.alt}
-                    width={item.width}
-                    height={item.height}
-                    decoding="async"
-                    draggable={false}
-                    className={`${item.sizeClass} w-auto object-contain drop-shadow-[0_18px_34px_rgba(0,0,0,0.82)] brightness-[1.03] contrast-[1.04]`}
-                  />
-                </div>
-              ))}
+            <div className="partsly-marquee-track flex shrink-0 items-center will-change-transform">
+              <MarqueeItems />
+            </div>
+            <div
+              className="partsly-marquee-track flex shrink-0 items-center will-change-transform"
+              aria-hidden="true"
+            >
+              <MarqueeItems decorative />
             </div>
           </div>
 
@@ -192,23 +244,21 @@ export function PartslyInteractiveHeroBanner() {
           />
 
           <style jsx>{`
-            @keyframes partslyMarquee {
+            @keyframes partslyScrollLeft {
               0% {
-                transform: translate3d(0, 0, 0);
+                transform: translate3d(0%, 0, 0);
               }
               100% {
-                transform: translate3d(-50%, 0, 0);
+                transform: translate3d(-100%, 0, 0);
               }
             }
 
             .partsly-marquee-track {
-              width: max-content;
-              animation: partslyMarquee 32s linear infinite;
+              animation: partslyScrollLeft 36s linear infinite;
             }
 
             .partsly-echo-track {
-              width: max-content;
-              animation: partslyMarquee 50s linear infinite reverse;
+              animation: partslyScrollLeft 56s linear infinite reverse;
             }
 
             @keyframes tracePulse {
