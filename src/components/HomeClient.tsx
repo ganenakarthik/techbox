@@ -52,7 +52,8 @@ interface HeroShowcaseCard {
   image: string;
   alt: string;
   colSpan: string;
-  imagePositionClass: string;
+  imageClass: string;
+  wrapperClass?: string;
 }
 
 const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
@@ -63,7 +64,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-raspberry-pi.jpg",
     alt: "Raspberry Pi Single Board Computers",
     colSpan: "lg:col-span-5",
-    imagePositionClass: "object-cover object-right",
+    imageClass: "object-cover object-right brightness-[1.11] contrast-[1.05]",
   },
   {
     id: "drones",
@@ -72,7 +73,8 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-drones.jpg",
     alt: "Drones, Flight Controllers, BLDC Motors & Propellers",
     colSpan: "lg:col-span-4",
-    imagePositionClass: "object-cover object-right-bottom",
+    wrapperClass: "inset-y-0 right-0 left-[22%] sm:left-[26%]",
+    imageClass: "object-contain object-right-bottom scale-[1.06] translate-y-2 brightness-[1.12] contrast-[1.05]",
   },
   {
     id: "esp-boards",
@@ -81,7 +83,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-esp-boards.jpg",
     alt: "ESP32 and ESP8266 Wi-Fi Bluetooth Development Boards",
     colSpan: "lg:col-span-3",
-    imagePositionClass: "object-cover object-right-bottom",
+    imageClass: "object-cover object-right-bottom brightness-[1.11] contrast-[1.05]",
   },
   {
     id: "sensors-iot",
@@ -90,7 +92,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-sensors-iot.jpg",
     alt: "Environmental, Motion and Gas Sensors for IoT",
     colSpan: "lg:col-span-3",
-    imagePositionClass: "object-cover object-bottom",
+    imageClass: "object-cover object-bottom scale-[1.14] origin-bottom brightness-[1.12] contrast-[1.05]",
   },
   {
     id: "3d-printing",
@@ -99,7 +101,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-3d-printing.jpg",
     alt: "Custom 3D Printed Enclosures and Parts",
     colSpan: "lg:col-span-6",
-    imagePositionClass: "object-cover object-right",
+    imageClass: "object-cover object-right brightness-[1.11] contrast-[1.05]",
   },
   {
     id: "pcb-designing",
@@ -108,7 +110,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-pcb-designing.jpg",
     alt: "Custom 1-6 Layer PCB Fabrication",
     colSpan: "lg:col-span-3",
-    imagePositionClass: "object-cover object-right-bottom",
+    imageClass: "object-cover object-right-bottom brightness-[1.11] contrast-[1.05]",
   },
 ];
 
@@ -237,19 +239,21 @@ export function HomeClient({
               <Link
                 key={card.id}
                 href={card.href}
-                className={`group relative rounded-[18px] p-5 sm:p-7 border border-[#E2E4E9] bg-[#F2F3F5] hover:bg-[#FFF7EE] hover:border-[#FF6A00]/75 transition-all duration-200 flex flex-col items-start justify-start min-h-[172px] sm:min-h-[214px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:shadow-[0_10px_28px_rgba(255,106,0,0.1)] active:scale-[0.99] overflow-hidden ${card.colSpan}`}
+                className={`group relative rounded-[18px] p-5 sm:p-6 border border-[#E8EAEE] bg-[#FAFAFB] hover:bg-[#FFF8F2] hover:border-[#FF6A00]/75 transition-all duration-200 flex flex-col items-start justify-start min-h-[176px] sm:min-h-[218px] shadow-[0_2px_10px_rgba(0,0,0,0.025)] hover:shadow-[0_10px_28px_rgba(255,106,0,0.1)] active:scale-[0.99] overflow-hidden ${card.colSpan}`}
               >
-                <Image
-                  src={card.image}
-                  alt={card.alt}
-                  fill
-                  priority={idx < 3}
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                  className={`${card.imagePositionClass} mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out pointer-events-none select-none`}
-                />
+                <div className={`absolute ${card.wrapperClass || "inset-0"} pointer-events-none select-none`}>
+                  <Image
+                    src={card.image}
+                    alt={card.alt}
+                    fill
+                    priority={idx < 3}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                    className={`${card.imageClass} mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out`}
+                  />
+                </div>
 
-                <div className="relative z-10 flex flex-col items-start gap-2 max-w-[62%]">
-                  <h2 className="font-heading text-xl sm:text-[23px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                <div className="relative z-10 flex flex-col items-start gap-1.5 max-w-[78%]">
+                  <h2 className="font-heading text-xl sm:text-[22px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                     {card.title}
                   </h2>
                   <span className="inline-block text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#171717] underline underline-offset-4 decoration-2 decoration-[#171717] group-hover:text-[#E05500] group-hover:decoration-[#FF6A00] transition-colors">
