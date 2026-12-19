@@ -63,11 +63,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     image: "/products/hero-raspberry-pi.jpg",
     alt: "Raspberry Pi Single Board Computers",
     colSpan: "lg:col-span-5",
-<<<<<<< Updated upstream
-    imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
-=======
     imagePositionClass: "object-cover object-right",
->>>>>>> Stashed changes
   },
   {
     id: "drones",
@@ -102,13 +98,8 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     href: "/3d-printing",
     image: "/products/hero-3d-printing.jpg",
     alt: "Custom 3D Printed Enclosures and Parts",
-<<<<<<< Updated upstream
-    colSpan: "lg:col-span-5",
-    imageSizeClass: "w-32 h-24 sm:w-44 sm:h-32",
-=======
     colSpan: "lg:col-span-6",
     imagePositionClass: "object-cover object-right",
->>>>>>> Stashed changes
   },
   {
     id: "pcb-designing",
