@@ -5,7 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
-  ArrowUpRight,
   Cpu,
   Tv,
   Network,
@@ -32,6 +31,7 @@ import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { POPULAR_HARDWARE_SEARCHES } from "@/lib/seoKeywords";
 import { PageFaqSection } from "@/components/seo/PageFaqSection";
 import { HOME_FAQS } from "@/lib/faqSchema";
+import { PartslyInteractiveHeroBanner } from "@/components/PartslyInteractiveHeroBanner";
 import dynamic from "next/dynamic";
 const QuickViewModal = dynamic(() => import("@/components/QuickViewModal").then((m) => m.QuickViewModal), { ssr: false });
 
@@ -111,65 +111,6 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     alt: "Custom 1-6 Layer PCB Fabrication",
     colSpan: "lg:col-span-3",
     imageClass: "object-cover object-right-bottom brightness-[1.11] contrast-[1.05]",
-  },
-];
-
-const FEATURED_CATEGORIES = [
-  {
-    id: "raspberry-pi",
-    name: "Raspberry Pi",
-    subtitle: "Pi 4, 5, Zero, Pico",
-    link: "/catalog?search=Raspberry+Pi",
-    image: "/products/raspberry-pi-4-clean.webp",
-  },
-  {
-    id: "arduino",
-    name: "Arduino",
-    subtitle: "Uno, Nano, Mega, Kits",
-    link: "/catalog?search=Arduino",
-    image: "/products/arduino-uno-clean.png",
-  },
-  {
-    id: "esp32",
-    name: "ESP32 & Wireless",
-    subtitle: "Wi-Fi, Bluetooth, LoRa",
-    link: "/catalog?search=ESP32",
-    image: "/products/esp32-clean.webp",
-  },
-  {
-    id: "sensors",
-    name: "Sensors & Modules",
-    subtitle: "Temp, Motion, Gas, IMU",
-    link: "/catalog?category=Sensors",
-    image: "/products/bme280.jpg",
-  },
-  {
-    id: "motors",
-    name: "Motors & Robotics",
-    subtitle: "Stepper, DC, Servo, Drivers",
-    link: "/catalog?category=Motors",
-    image: "/products/nema17.jpg",
-  },
-  {
-    id: "power",
-    name: "Power & Battery",
-    subtitle: "BMS, Buck/Boost, USB-C",
-    link: "/catalog?category=Power",
-    image: "/products/lm2596.jpg",
-  },
-  {
-    id: "pcb",
-    name: "Custom PCB Fab",
-    subtitle: "1–6 Layers • 100% E-Test",
-    link: "/pcb",
-    image: "/products/pcb-fab.jpg",
-  },
-  {
-    id: "3d-printing",
-    name: "3D Printing",
-    subtitle: "FDM & SLA Resin",
-    link: "/3d-printing",
-    image: "/products/petg-filament.jpg",
   },
 ];
 
@@ -267,74 +208,9 @@ export function HomeClient({
       </section>
 
       {/* ========================================================================= */}
-      {/* 2. FEATURED HARDWARE CATEGORIES (IMMEDIATELY BELOW HERO PER UX REVIEW)     */}
+      {/* 2. INTERACTIVE VIDEO & 3D HARDWARE HERO BANNER (1280x500)                 */}
       {/* ========================================================================= */}
-      <section className="py-6 sm:py-10 lg:py-12 bg-white">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
-          {/* Header Row */}
-          <div className="flex items-end justify-between border-b border-[#171717]/8 pb-4">
-            <div>
-              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
-                SHOP BY CATEGORY
-              </span>
-              <h2 className="font-heading text-xl sm:text-3xl font-black text-[#171717] mt-0.5">
-                Explore Our Hardware Categories
-              </h2>
-            </div>
-            <Link
-              href="/catalog"
-              className="text-xs font-heading font-bold text-[#C44D00] hover:text-[#A83D00] flex items-center gap-1 group"
-            >
-              <span>View All Categories</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
-          </div>
-
-          {/* 8-Column Responsive Category Card Grid with Tactile Lift & High Contrast */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4">
-            {FEATURED_CATEGORIES.map((cat) => (
-              <Link
-                key={cat.id}
-                href={cat.link}
-                className="group relative flex flex-col justify-between rounded-[22px] bg-white border border-[#171717]/8 hover:border-[#FF6A00]/50 p-3 sm:p-3.5 shadow-[0_2px_12px_rgba(0,0,0,0.02)] category-card-lift text-left cursor-pointer active:scale-[0.98]"
-              >
-                {/* Top-Right subtle diagonal arrow */}
-                <div className="absolute top-2.5 right-2.5 text-[#525252] group-hover:text-[#FF6A00] transition-colors">
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </div>
-
-                {/* Large, Clean Centered Product Image */}
-                <div className="w-full h-24 sm:h-28 rounded-xl flex items-center justify-center p-2 mb-2">
-                  <Image
-                    src={cat.image.replace(/\?v=\d+/, "")}
-                    alt={cat.name}
-                    width={120}
-                    height={112}
-                    sizes="(max-width: 640px) 140px, 120px"
-                    loading="lazy"
-                    className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-108 transition-transform duration-300 ease-out"
-                  />
-                </div>
-
-                {/* Bottom Row: Name + Subtitle + Orange Arrow Pill */}
-                <div className="flex items-end justify-between gap-1 pt-1.5 border-t border-[#171717]/5">
-                  <div className="min-w-0 flex-1">
-                    <h3 className="font-heading font-black text-xs sm:text-[13px] text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
-                      {cat.name}
-                    </h3>
-                    <p className="text-[10px] text-[#525252] font-medium truncate leading-tight mt-0.5">
-                      {cat.subtitle}
-                    </p>
-                  </div>
-                  <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-[#FFF0E4] group-hover:bg-[#FF6A00] text-[#FF6A00] group-hover:text-white flex items-center justify-center transition-colors flex-shrink-0 shadow-2xs">
-                    <ArrowRight className="w-3 h-3" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      <PartslyInteractiveHeroBanner />
 
       {/* ========================================================================= */}
       {/* 3. ON-DEMAND ENGINEERING SERVICES (CLEAR FABRICATION & SOURCING DESKS)    */}
