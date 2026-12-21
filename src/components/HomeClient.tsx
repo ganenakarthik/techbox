@@ -221,35 +221,6 @@ export function HomeClient({
       {/* ========================================================================= */}
       <section className="py-6 sm:py-10 lg:py-12 bg-[#F8F9FA] border-y border-[#FF6A00]/10">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-[#FF6A00]/25 shadow-xs">
-            <div className="flex items-center gap-2.5 sm:gap-3.5">
-              {/* Precision Semiconductor Hardware Icon */}
-              <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#FF6A00] flex items-center justify-center shadow-xs flex-shrink-0">
-                <Cpu className="w-5 h-5 sm:w-6 sm:h-6 text-[#FF6A00]" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2.5 flex-wrap">
-                  <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
-                    Trending Components &amp; Deals
-                  </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFF0E4] border border-[#FF6A00]/30 text-[#C2410C] text-[10px] font-heading font-extrabold uppercase tracking-wider flex items-center gap-1.5 shadow-2xs">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FF6A00] animate-pulse" />
-                    <span>Active In-Stock Lots</span>
-                  </span>
-                </div>
-                <p className="text-[11px] sm:text-xs text-[#525252] font-medium mt-0.5">
-                  Pre-dispatch electrical testing and verified lot inspection
-                </p>
-              </div>
-            </div>
-
-            {/* Dispatch Hub Badge */}
-            <div className="flex items-center gap-2 bg-[#F8F9FA] px-3.5 py-2 rounded-2xl border border-[#171717]/8 text-xs font-heading font-bold text-[#171717] shadow-2xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Fast Hyderabad Dispatch</span>
-            </div>
-          </div>
-
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {dealProducts.slice(0, 4).map(renderProductCard)}
           </div>
