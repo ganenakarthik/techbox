@@ -72,6 +72,14 @@ describe("Money & Currency Engine (Rule A4: Integer Paise Arithmetic)", () => {
     expect(breakdown.grandTotalRupees).toBe(949);
   });
 
+  it("should cap PARTSLY10 discount at ₹500 on an ₹8,345 cart", () => {
+    const breakdown = computeOrderPricing([{ priceRupees: 8345, quantity: 1 }], "PARTSLY10");
+
+    expect(breakdown.subtotalPaise).toBe(834500);
+    expect(breakdown.discountPaise).toBe(50000);
+    expect(breakdown.discountRupees).toBe(500);
+  });
+
   it("should apply VIP200 flat ₹200 voucher accurately when subtotal meets threshold", () => {
     // Subtotal = ₹600 (60,000 paise) >= ₹499
     // Voucher: VIP200 -> ₹200 off (20,000 paise)

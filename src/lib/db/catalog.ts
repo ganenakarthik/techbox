@@ -30,7 +30,10 @@ export function invalidateCatalogCache(): void {
   catalogQueryCache.clear();
 }
 
-function buildCatalogWhereClause(options: CatalogQueryOptions): {
+function buildCatalogWhereClause(
+  options: CatalogQueryOptions,
+  clauseOptions: { excludeBrand?: boolean } = {}
+): {
   whereSql: string;
   params: D1BindValue[];
 } {
@@ -54,7 +57,7 @@ function buildCatalogWhereClause(options: CatalogQueryOptions): {
     }
   }
 
-  const cleanBrand = (options.brand || "").trim();
+  const cleanBrand = clauseOptions.excludeBrand ? "" : (options.brand || "").trim();
   if (cleanBrand) {
     const brands = cleanBrand
       .split(",")
@@ -145,9 +148,12 @@ export async function queryCatalogProductsFromDB(
   const db = await getD1();
   if (db) {
     const { whereSql, params } = buildCatalogWhereClause(options);
+    const { whereSql: whereNoBrandSql, params: noBrandParams } = buildCatalogWhereClause(options, {
+      excludeBrand: true,
+    });
     const orderSql = buildOrderByClause(options.sort, options.query);
 
-    const [countRow, rows] = await Promise.all([
+    const [countRow, rows, brandRows, totalActiveRow] = await Promise.all([
       d1First<{ total: number }>(
         `SELECT COUNT(*) AS total FROM products WHERE ${whereSql}`,
         params
@@ -156,7 +162,22 @@ export async function queryCatalogProductsFromDB(
         `SELECT ${PRODUCT_LIST_COLUMNS} FROM products WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
         [...params, limit, offset]
       ),
+      d1All<{ manufacturer: string; count: number }>(
+        `SELECT manufacturer, COUNT(*) AS count FROM products WHERE ${whereNoBrandSql} AND manufacturer IS NOT NULL GROUP BY manufacturer`,
+        noBrandParams
+      ),
+      d1First<{ total: number }>(
+        `SELECT COUNT(*) AS total FROM products WHERE status = 'ACTIVE'`
+      ),
     ]);
+
+    const brandCounts: Record<string, number> = {};
+    for (const row of brandRows) {
+      const brandName = String(row.manufacturer || "").trim();
+      if (brandName) {
+        brandCounts[brandName] = (brandCounts[brandName] || 0) + Number(row.count || 0);
+      }
+    }
 
     const totalCount = Number(countRow?.total ?? 0);
     const result: PaginatedCatalogResult = {
@@ -165,6 +186,8 @@ export async function queryCatalogProductsFromDB(
       page,
       limit,
       totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+      brandCounts,
+      totalCatalogCount: Number(totalActiveRow?.total ?? totalCount),
     };
     catalogQueryCache.set(cacheKey, { data: result, expiresAt: Date.now() + CATALOG_CACHE_TTL_MS });
     return result;
@@ -182,6 +205,22 @@ export async function queryCatalogProductsFromDB(
     options.minRating ?? 0,
     options.sort || "popular"
   );
+  if (options.stockFilter === "OUT") {
+    filtered = filtered.filter((p) => (p.inStockCount ?? 0) <= 0);
+  } else if (options.stockFilter === "LOW") {
+    filtered = filtered.filter((p) => (p.inStockCount ?? 0) > 0 && (p.inStockCount ?? 0) <= 5);
+  } else if (options.stockFilter === "IN") {
+    filtered = filtered.filter((p) => (p.inStockCount ?? 0) > 5);
+  }
+
+  const brandCounts: Record<string, number> = {};
+  for (const p of filtered) {
+    const brandName = String(p.manufacturer || "").trim();
+    if (brandName) {
+      brandCounts[brandName] = (brandCounts[brandName] || 0) + 1;
+    }
+  }
+
   if (options.brand) {
     const brands = options.brand
       .split(",")
@@ -191,13 +230,6 @@ export async function queryCatalogProductsFromDB(
       filtered = filtered.filter((p) => brands.includes((p.manufacturer || "").toLowerCase()));
     }
   }
-  if (options.stockFilter === "OUT") {
-    filtered = filtered.filter((p) => (p.inStockCount ?? 0) <= 0);
-  } else if (options.stockFilter === "LOW") {
-    filtered = filtered.filter((p) => (p.inStockCount ?? 0) > 0 && (p.inStockCount ?? 0) <= 5);
-  } else if (options.stockFilter === "IN") {
-    filtered = filtered.filter((p) => (p.inStockCount ?? 0) > 5);
-  }
 
   const totalCount = filtered.length;
   const result: PaginatedCatalogResult = {
@@ -206,6 +238,8 @@ export async function queryCatalogProductsFromDB(
     page,
     limit,
     totalPages: Math.max(1, Math.ceil(totalCount / limit)),
+    brandCounts,
+    totalCatalogCount: COMPONENTS_CATALOG.length,
   };
   return result;
 }

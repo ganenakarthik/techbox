@@ -200,6 +200,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [couponCode, setCouponCode] = useState("");
   const [discountPercentage, setDiscountPercentage] = useState(0);
   const [fixedDiscount, setFixedDiscount] = useState(0);
+  const [maxDiscountCap, setMaxDiscountCap] = useState<number | null>(null);
+  const [minCouponOrderAmount, setMinCouponOrderAmount] = useState(0);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   const applyCoupon = (code: string): boolean => {
@@ -208,16 +210,22 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setCouponCode(formatted);
       setDiscountPercentage(10);
       setFixedDiscount(0);
+      setMaxDiscountCap(500);
+      setMinCouponOrderAmount(499);
       return true;
     } else if (formatted === "PARTSLY20") {
       setCouponCode(formatted);
       setDiscountPercentage(20);
       setFixedDiscount(0);
+      setMaxDiscountCap(null);
+      setMinCouponOrderAmount(0);
       return true;
     } else if (formatted === "VIP200" || formatted === "WELCOME200" || formatted === "LAUNCH200") {
       setCouponCode(formatted);
       setFixedDiscount(200);
       setDiscountPercentage(0);
+      setMaxDiscountCap(null);
+      setMinCouponOrderAmount(499);
       return true;
     }
     return false;
@@ -227,6 +235,8 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCouponCode("");
     setDiscountPercentage(0);
     setFixedDiscount(0);
+    setMaxDiscountCap(null);
+    setMinCouponOrderAmount(0);
   };
 
   const addToCart = (
@@ -299,10 +309,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const discountAmount =
-    fixedDiscount > 0
+  const meetsCouponMin = subtotal >= minCouponOrderAmount;
+  const rawDiscountAmount = !meetsCouponMin
+    ? 0
+    : fixedDiscount > 0
       ? Math.min(subtotal, fixedDiscount)
       : Math.round((subtotal * discountPercentage) / 100);
+  const discountAmount =
+    maxDiscountCap !== null ? Math.min(rawDiscountAmount, maxDiscountCap) : rawDiscountAmount;
   const netItemsAmount = Math.max(0, subtotal - discountAmount);
   // Catalog prices are GST-inclusive: Extract 18% GST rather than double-charging
   const taxableAmount = Math.round((netItemsAmount / 1.18) * 100) / 100;

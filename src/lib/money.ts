@@ -63,9 +63,14 @@ export function computeOrderPricing(
   // 2. Coupon Validation & Discount in Paise
   let discountPercentage = 0;
   let fixedDiscountPaise = 0;
+  let maxDiscountPaise: number | null = null;
   const cleanCoupon = (couponCode || "").trim().toUpperCase();
-  if (cleanCoupon === "PARTSLY10" || cleanCoupon === "WELCOME10") {
-    discountPercentage = 10;
+  if (cleanCoupon === "PARTSLY10" || cleanCoupon === "WELCOME10" || cleanCoupon === "MAKER10") {
+    // 10% off on orders >= ₹499 (49,900 paise), capped at ₹500 (50,000 paise)
+    if (subtotalPaise >= 49900) {
+      discountPercentage = 10;
+      maxDiscountPaise = 50000;
+    }
   } else if (cleanCoupon === "PARTSLY20") {
     discountPercentage = 20;
   } else if (cleanCoupon === "VIP200" || cleanCoupon === "WELCOME200" || cleanCoupon === "LAUNCH200") {
@@ -75,10 +80,12 @@ export function computeOrderPricing(
     }
   }
 
-  const discountPaise =
+  const rawDiscountPaise =
     fixedDiscountPaise > 0
       ? Math.min(subtotalPaise, fixedDiscountPaise)
       : Math.round((subtotalPaise * discountPercentage) / 100);
+  const discountPaise =
+    maxDiscountPaise !== null ? Math.min(rawDiscountPaise, maxDiscountPaise) : rawDiscountPaise;
   const netItemsPaise = Math.max(0, subtotalPaise - discountPaise);
 
   // 3. GST Calculation (18% inclusive in catalog MRP prices)

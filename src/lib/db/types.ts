@@ -331,6 +331,8 @@ export interface PaginatedCatalogResult {
   page: number;
   limit: number;
   totalPages: number;
+  brandCounts?: Record<string, number>;
+  totalCatalogCount?: number;
 }
 
 export const VALID_ORDER_STATUSES: ReadonlySet<DBOrder["status"]> = new Set<DBOrder["status"]>([

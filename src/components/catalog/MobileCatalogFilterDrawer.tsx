@@ -20,6 +20,8 @@ interface MobileCatalogFilterDrawerProps {
   appliedFilters: MobileCatalogFilterValues;
   onApply: (newFilters: MobileCatalogFilterValues) => void;
   allProducts: ComponentItem[];
+  totalCatalogCount?: number;
+  brandCounts?: Record<string, number>;
   searchQuery?: string;
   categoriesList: string[];
   brandsList: string[];
@@ -47,6 +49,8 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
   appliedFilters,
   onApply,
   allProducts,
+  totalCatalogCount,
+  brandCounts,
   searchQuery = "",
   categoriesList,
   brandsList,
@@ -177,7 +181,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
                 )}
               </div>
               <p className="text-[11px] text-[#737373]">
-                {allProducts.length} verified electronic components
+                {totalCatalogCount ?? allProducts.length} verified electronic components
               </p>
             </div>
           </div>
@@ -376,7 +380,11 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
             <div className="grid grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
               {brandsList.map((brand) => {
                 const isChecked = draft.selectedBrands.includes(brand);
-                const count = allProducts.filter((p) => p.manufacturer === brand).length;
+                const count = brandCounts
+                  ? Object.entries(brandCounts).reduce((sum, [k, v]) => {
+                      return k.toLowerCase() === brand.toLowerCase() ? sum + Number(v || 0) : sum;
+                    }, 0)
+                  : allProducts.filter((p) => p.manufacturer?.toLowerCase() === brand.toLowerCase()).length;
                 return (
                   <button
                     key={brand}

@@ -3,14 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { Print3DCalculator } from "@/components/Print3DCalculator";
-import { useCart } from "@/context/CartContext";
-import { Box, ShieldCheck, Truck, Layers, Wrench } from "lucide-react";
+import { Box, ShieldCheck, Layers, Wrench } from "lucide-react";
 import { PageFaqSection } from "@/components/seo/PageFaqSection";
 import { PRINT3D_FAQS } from "@/lib/faqSchema";
 
 export default function Print3DPage() {
-  const { addToCart } = useCart();
-
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-8">

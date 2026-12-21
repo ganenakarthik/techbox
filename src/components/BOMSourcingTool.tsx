@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useCart } from "@/context/CartContext";
 import type { ComponentItem } from "@/lib/catalogTypes";
+import { matchCatalogItemBaseline } from "@/lib/bomMatcher";
 import {
   FileSpreadsheet,
   Plus,
@@ -311,57 +312,115 @@ export const HARDWARE_PROJECT_TEMPLATES: ProjectPreset[] = [
 export const BOMSourcingTool: React.FC = () => {
   const { addToCart, clearCart, cart, setIsCartOpen } = useCart();
 
-  // Helper function to match part numbers & descriptions against lightweight alias index
+  // Helper function to match part numbers & descriptions against lightweight baseline index
   const matchCatalogItem = (query: string, desc: string = ""): ComponentItem | undefined => {
-    if (!query && !desc) return undefined;
-    const combined = `${query} ${desc}`.trim();
-    if (/\b(wheel|chassis|linear.*actuator|spray|nozzle|pump|fastener|standoff)\b/i.test(combined)) {
-      return undefined;
-    }
-    return undefined;
+    return matchCatalogItemBaseline(query, desc);
   };
 
-  // Pre-seed sample BOM items
+  const resolveStockAndLead = (
+    matched: ComponentItem | undefined,
+    qty: number
+  ): { stockStatus: "IN_STOCK" | "SOURCING_REQUIRED"; leadTime: string } => {
+    const inWarehouse = Boolean(matched && (matched.inStockCount ?? 0) >= qty);
+    return {
+      stockStatus: inWarehouse ? "IN_STOCK" : "SOURCING_REQUIRED",
+      leadTime: inWarehouse ? "Same-Day Dispatch (Sub-24h)" : "Procured in 3–5 Business Days",
+    };
+  };
+
+  // Pre-seed sample BOM items using real warehouse catalog matches
+  const esp32Match = matchCatalogItem("ESP32");
+  const bme280Match = matchCatalogItem("BME280");
+  const l298nMatch = matchCatalogItem("L298N");
+  const tb6600Match = matchCatalogItem("TB6600");
+
   const sampleBom: BOMItem[] = [
     {
       id: "bom-sample-1",
       partNumber: "ESP32",
       description: "ESP32 DevKit CP2102 Dual-Core Wi-Fi + BLE Microcontroller",
       quantity: 5,
-      unitPrice: 380,
-      catalogMatch: matchCatalogItem("ESP32"),
-      stockStatus: "IN_STOCK",
-      leadTime: "Same-Day Dispatch (Sub-24h)",
+      unitPrice: esp32Match?.price ?? 440,
+      catalogMatch: esp32Match,
+      ...resolveStockAndLead(esp32Match, 5),
     },
     {
       id: "bom-sample-2",
       partNumber: "BME280",
       description: "Digital Barometric Pressure, Temperature & Humidity I2C Sensor",
       quantity: 10,
-      unitPrice: 224,
-      catalogMatch: matchCatalogItem("BME280"),
-      stockStatus: "IN_STOCK",
-      leadTime: "Same-Day Dispatch (Sub-24h)",
+      unitPrice: Math.round((bme280Match?.price ?? 500) * 0.95),
+      catalogMatch: bme280Match,
+      ...resolveStockAndLead(bme280Match, 10),
     },
     {
       id: "bom-sample-3",
       partNumber: "L298N",
       description: "Dual H-Bridge DC Stepper Motor Driver Module",
       quantity: 4,
-      unitPrice: 152,
-      catalogMatch: matchCatalogItem("L298N"),
-      stockStatus: "IN_STOCK",
-      leadTime: "Same-Day Dispatch (Sub-24h)",
+      unitPrice: l298nMatch?.price ?? 130,
+      catalogMatch: l298nMatch,
+      ...resolveStockAndLead(l298nMatch, 4),
       alternative: {
-        name: "TB6600 Stepper Driver",
+        name: tb6600Match?.name || "TB6600 Stepper Driver",
         reason: "Higher current (4A vs 2A) and optoisolated inputs for industrial reliability.",
-        sku: "PRT-130",
-        price: 385,
+        sku: tb6600Match?.sku || "TIFMC0094",
+        price: tb6600Match?.price ?? 429,
       },
     },
   ];
 
   const [bomList, setBomList] = useState<BOMItem[]>(sampleBom);
+
+  const enrichBomWithLiveCatalog = useCallback(async (itemsToMatch: BOMItem[]) => {
+    if (itemsToMatch.length === 0) return;
+    try {
+      const res = await fetch("/api/sourcing/match", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: itemsToMatch.map((it) => ({
+            partNumber: it.partNumber,
+            description: it.description,
+            quantity: it.quantity,
+          })),
+        }),
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data?.success || !Array.isArray(data.matches)) return;
+
+      const matchById = new Map<string, ComponentItem | null>();
+      itemsToMatch.forEach((it, idx) => {
+        matchById.set(it.id, data.matches[idx] || null);
+      });
+
+      setBomList((prev) =>
+        prev.map((item) => {
+          if (!matchById.has(item.id)) return item;
+          const liveMatch = matchById.get(item.id) || undefined;
+          const resolved = resolveStockAndLead(liveMatch, item.quantity);
+          const nextUnitPrice = liveMatch
+            ? calculateVolumeDiscount(liveMatch.price, item.quantity)
+            : item.unitPrice;
+          return {
+            ...item,
+            catalogMatch: liveMatch,
+            unitPrice: nextUnitPrice,
+            stockStatus: resolved.stockStatus,
+            leadTime: resolved.leadTime,
+          };
+        })
+      );
+    } catch {
+      // Keep instant baseline matches if live enrichment is unavailable
+    }
+  }, []);
+
+  useEffect(() => {
+    void enrichBomWithLiveCatalog(sampleBom);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [newPartNumber, setNewPartNumber] = useState("");
   const [newDescription, setNewDescription] = useState("");
   const [newQuantity, setNewQuantity] = useState(1);
@@ -437,6 +496,7 @@ export const BOMSourcingTool: React.FC = () => {
     setActiveViewMode("ALL");
     setUploadedFileName(`${preset.name.replace(/\s+/g, "_")}_BOM.csv`);
     setRfqName(`${preset.name} Build`);
+    void enrichBomWithLiveCatalog(items);
   };
 
   // 1-Click Complete Verified Agrirover Hardware BOM Loader (Backward compatible)
@@ -459,6 +519,7 @@ export const BOMSourcingTool: React.FC = () => {
     const totalQty = matching.reduce((sum, it) => sum + it.quantity, 0);
     const primary = matching[0];
     const discountedPrice = calculateVolumeDiscount(primary.catalogMatch?.price || primary.unitPrice, totalQty);
+    const resolved = resolveStockAndLead(primary.catalogMatch, totalQty);
 
     setBomList([
       ...nonMatching,
@@ -466,6 +527,8 @@ export const BOMSourcingTool: React.FC = () => {
         ...primary,
         quantity: totalQty,
         unitPrice: discountedPrice,
+        stockStatus: resolved.stockStatus,
+        leadTime: resolved.leadTime,
       },
     ]);
   };
@@ -500,6 +563,7 @@ export const BOMSourcingTool: React.FC = () => {
     setNewDescription("");
     setNewQuantity(1);
     setNewTargetPrice(0);
+    void enrichBomWithLiveCatalog([newItem]);
   };
 
   const handleRemovePart = (id: string) => {
@@ -741,6 +805,7 @@ export const BOMSourcingTool: React.FC = () => {
         setBomList(parsedItems);
         setActivePresetId(null);
         setActiveViewMode("ALL");
+        void enrichBomWithLiveCatalog(parsedItems);
       } catch (err: any) {
         setParseError(`Failed to process CSV file: ${err.message || "Unknown parsing error"}`);
       }

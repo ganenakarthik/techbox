@@ -315,7 +315,7 @@ export function HomeClient({
                   href="/pcb"
                   className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] hover:from-[#E65F00] hover:to-[#FF6A00] text-white font-heading text-xs sm:text-sm font-bold shadow-orange-button active:scale-95 transition-all flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Configure &amp; Order PCB</span>
+                  <span>Preview PCB Estimator</span>
                   <Upload className="w-4 h-4" />
                 </Link>
                 <span className="text-[11px] font-heading text-[#737373] font-medium">

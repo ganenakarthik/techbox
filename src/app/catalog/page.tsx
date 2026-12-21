@@ -84,7 +84,7 @@ function CatalogContent() {
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
   const [productsList, setProductsList] = useState<ComponentItem[]>([]);
   const [totalCount, setTotalCount] = useState<number>(0);
-  const [totalCatalogCount, setTotalCatalogCount] = useState<number>(0);
+  const [brandCounts, setBrandCounts] = useState<Record<string, number>>({});
   const [totalPages, setTotalPages] = useState<number>(1);
   const [page, setPage] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -228,17 +228,8 @@ function CatalogContent() {
           const resolvedTotal = Number(data.totalCount ?? incoming.length);
           setTotalCount(resolvedTotal);
           setTotalPages(Number(data.totalPages ?? 1));
-          if (
-            !isWishlistOnly &&
-            selectedCategory === "All Categories" &&
-            !searchQuery.trim() &&
-            selectedBrands.length === 0 &&
-            minPrice === 0 &&
-            maxPrice === 200000 &&
-            !inStockOnly &&
-            minRating === 0
-          ) {
-            setTotalCatalogCount(resolvedTotal);
+          if (data.brandCounts && typeof data.brandCounts === "object") {
+            setBrandCounts(data.brandCounts);
           }
         }
       })
@@ -605,9 +596,9 @@ function CatalogContent() {
                 <div className="space-y-1.5">
                   {(showAllBrands ? BRANDS_LIST : BRANDS_LIST.slice(0, 7)).map((brand) => {
                     const isChecked = selectedBrands.includes(brand);
-                    const brandCount = productsList.filter(
-                      (p) => p.manufacturer?.toLowerCase() === brand.toLowerCase()
-                    ).length;
+                    const brandCount = Object.entries(brandCounts).reduce((sum, [k, v]) => {
+                      return k.toLowerCase() === brand.toLowerCase() ? sum + Number(v || 0) : sum;
+                    }, 0);
                     return (
                       <label
                         key={brand}
@@ -624,11 +615,9 @@ function CatalogContent() {
                             {brand}
                           </span>
                         </span>
-                        {brandCount > 0 && (
-                          <span className="text-[11px] font-mono text-neutral-400 shrink-0">
-                            {brandCount}
-                          </span>
-                        )}
+                        <span className="text-[11px] font-mono text-neutral-400 shrink-0">
+                          {brandCount}
+                        </span>
                       </label>
                     );
                   })}
@@ -666,10 +655,14 @@ function CatalogContent() {
                   Showing <strong className="text-[#171717] font-extrabold">{filtered.length}</strong> of{" "}
                   <strong className="text-[#171717] font-extrabold">{totalCount}</strong>
                   <span className="hidden xs:inline"> components</span>
-                  {totalCatalogCount > totalCount && (
+                  {selectedCategory !== "All Categories" && (
                     <span className="text-[#737373] ml-1 hidden sm:inline">
-                      ({totalCatalogCount - totalCount} {totalCatalogCount - totalCount === 1 ? "part" : "parts"} hidden
-                      {maxPrice < 200000 ? ` · price ≤ ₹${maxPrice.toLocaleString("en-IN")}` : ""})
+                      in <strong className="text-[#171717]">{selectedCategory}</strong>
+                    </span>
+                  )}
+                  {maxPrice < 200000 && (
+                    <span className="text-[#737373] ml-1 hidden sm:inline">
+                      &middot; price &le; ₹{maxPrice.toLocaleString("en-IN")}
                     </span>
                   )}
                   {searchQuery && (
@@ -852,6 +845,8 @@ function CatalogContent() {
                 setSortBy(newFilters.sortBy);
               }}
               allProducts={productsList}
+              totalCatalogCount={totalCount}
+              brandCounts={brandCounts}
               searchQuery={searchQuery}
               categoriesList={CATEGORIES_LIST}
               brandsList={BRANDS_LIST}

@@ -56,17 +56,36 @@ describe("Industrial Manufacturing & Sourcing Calculators", () => {
       expect(screen.getByText(/Invalid archive format/i)).toBeDefined();
     });
 
-    it("triggers early access registration with configured estimation specs", () => {
+    it("renders Estimator Preview / Request Early Access in preview mode without contradictory checkout copy", () => {
+      render(<PCBQuoteCalculator />);
+
+      expect(screen.queryByText(/Direct cart checkout and GST invoicing active/i)).toBeNull();
+      const earlyBtn = screen.getByRole("button", { name: /Request Early Access/i });
+      fireEvent.click(earlyBtn);
+      expect(screen.getByText(/Join Early Access Pilot/i)).toBeDefined();
+    });
+
+    it("blocks adding unvalidated PCB job without a Gerber file and succeeds once Gerber is uploaded", () => {
       const onAddToCartMock = vi.fn();
       render(<PCBQuoteCalculator onAddToCart={onAddToCartMock} />);
 
-      const addBtn = screen.getByRole("button", { name: /Request Early Access|Add PCB Job/i });
+      const addBtn = screen.getByRole("button", { name: /Add PCB Job/i });
       fireEvent.click(addBtn);
 
+      expect(onAddToCartMock).not.toHaveBeenCalled();
+      expect(screen.getByText(/Please upload and validate a Gerber archive/i)).toBeDefined();
+
+      const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement;
+      const fakeGerberZip = new File(["PK\x03\x04fake_gerber_data"], "board_v1.zip", {
+        type: "application/zip",
+      });
+      fireEvent.change(fileInput, { target: { files: [fakeGerberZip] } });
+
+      fireEvent.click(addBtn);
       expect(onAddToCartMock).toHaveBeenCalledTimes(1);
       const callArg = onAddToCartMock.mock.calls[0][0];
       expect(callArg.name).toContain("Custom 2-Layer FR-4 PCB");
-      expect(callArg.specs).toMatch(/Prototyping Estimator|Flying Probe E-Test/i);
+      expect(callArg.uploadFileName).toBe("board_v1.zip");
     });
   });
 

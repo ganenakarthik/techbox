@@ -1,0 +1,4 @@
+# Cloudflare Workers Static Assets headers
+# Ensure immutable Next.js static chunks are cached consistently across edge POPs
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable

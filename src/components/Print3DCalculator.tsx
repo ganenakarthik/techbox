@@ -226,47 +226,76 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
     }
   };
 
+  const isPreviewMode = !onAddToCart;
+
   const handleAddToCart = () => {
-    if (onAddToCart) {
-      onAddToCart({
-        id: `3dprint-${Date.now()}`,
-        name: `3D Print Job (${material}, ${infill}% Infill, ${estimatedWeight}g)`,
-        price: totalPrice,
-        specs: `${material} (${selectedSpec.type}), Accuracy: ${selectedSpec.dimensionalAccuracy}, Finish: ${finish}${heatInserts > 0 ? `, ${heatInserts}x Brass Inserts` : ""}, Qty: ${quantity}`,
-        image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80",
-        type: "3D_PRINT",
-        params: {
-          material,
-          infillPercent: infill,
-          estimatedWeightGrams: estimatedWeight,
-          quantity,
-          finish,
-        },
-        uploadFileId: uploadFileId || undefined,
-        uploadFileName: uploadFileName || undefined,
-      });
+    if (isPreviewMode) {
+      setIsEarlyAccessModalOpen(true);
+      return;
     }
+
+    if (!cadFile || !slicingReport) {
+      setUploadError(
+        "Please upload a 3D CAD model (.stl, .step, .stp, .3mf, .obj) before adding this print job to cart."
+      );
+      return;
+    }
+
+    onAddToCart({
+      id: `3dprint-${Date.now()}`,
+      name: `3D Print Job (${material}, ${infill}% Infill, ${estimatedWeight}g)`,
+      price: totalPrice,
+      specs: `${material} (${selectedSpec.type}), Accuracy: ${selectedSpec.dimensionalAccuracy}, Finish: ${finish}${heatInserts > 0 ? `, ${heatInserts}x Brass Inserts` : ""}, Qty: ${quantity}`,
+      image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=600&q=80",
+      type: "3D_PRINT",
+      params: {
+        material,
+        infillPercent: infill,
+        estimatedWeightGrams: estimatedWeight,
+        quantity,
+        finish,
+      },
+      uploadFileId: uploadFileId || undefined,
+      uploadFileName: uploadFileName || cadFile.name,
+    });
     setIsAdded(true);
     setTimeout(() => setIsAdded(false), 4000);
   };
 
   return (
     <div className="space-y-6 sm:space-y-8 font-sans">
-      {/* Additive Manufacturing Quality Guarantee Banner */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-emerald-900 bg-emerald-200/70 px-2.5 py-0.5 rounded-full border border-emerald-300">
-              Calibrated Precision &bull; FDM &amp; SLA Resin
-            </span>
-            <span className="text-xs text-emerald-800 font-semibold">Standard 2–3 Day Turnaround</span>
+      {/* Additive Manufacturing Preview / Quality Banner */}
+      {isPreviewMode ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full border border-amber-300">
+                Estimator Preview &bull; Coming Soon
+              </span>
+              <span className="text-xs text-amber-800 font-semibold">Online Ordering Not Yet Active</span>
+            </div>
+            <p className="text-xs text-amber-900/80 leading-relaxed font-sans">
+              Upload an STL or CAD model to preview slicing geometry and prototyping cost estimates. Direct cart checkout is not active yet and will launch in an upcoming phase.
+            </p>
           </div>
-          <p className="text-xs text-emerald-900/80 leading-relaxed font-sans">
-            Automated geometry volume measurement, high-density infill, and optional threaded brass heat-set inserts. Functional project enclosures and mechanical prototypes with direct cart checkout.
-          </p>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-emerald-900 bg-emerald-200/70 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                Calibrated Precision &bull; FDM &amp; SLA Resin
+              </span>
+              <span className="text-xs text-emerald-800 font-semibold">Standard 2–3 Day Turnaround</span>
+            </div>
+            <p className="text-xs text-emerald-900/80 leading-relaxed font-sans">
+              Automated geometry volume measurement, high-density infill, and optional threaded brass heat-set inserts. Upload a CAD model to add your print job to cart.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-3xl border border-[#171717]/8 bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
         {/* Header Summary */}
@@ -292,7 +321,10 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
             </div>
             <div className="text-[10px] text-[#737373] flex items-center justify-end gap-1.5 pt-0.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              <span>{selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull; Instant Production Quote</span>
+              <span>
+                {selectedSpec.type === "SLA" ? "SLA Accuracy ±0.1mm" : "FDM Accuracy ±0.3mm"} &bull;{" "}
+                {isPreviewMode ? "Estimated Prototyping Budget" : "Instant Production Quote"}
+              </span>
             </div>
           </div>
         </div>
@@ -553,14 +585,18 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
           </div>
         </div>
 
-        {/* Action Button & Direct Cart Ordering */}
+        {/* Action Button & Preview / Direct Cart Ordering */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Active Production &bull; Slicing Telemetry &bull; Post-Processed &amp; Deburred</span>
+            <span className={`w-2 h-2 rounded-full ${isPreviewMode ? "bg-amber-500" : "bg-emerald-500"} animate-pulse`} />
+            <span>
+              {isPreviewMode
+                ? "Estimator Preview Only • Online Ordering Not Yet Active"
+                : "Active Production • Slicing Telemetry • CAD Model Required"}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            {isAdded && (
+            {!isPreviewMode && isAdded && (
               <Link
                 href="/cart"
                 className="w-full sm:w-auto min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-xs sm:text-sm font-heading font-extrabold text-white shadow-xs transition-all flex items-center justify-center gap-2"
@@ -570,10 +606,16 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
               </Link>
             )}
             <button
+              type="button"
               onClick={handleAddToCart}
               className="w-full sm:w-auto btn-electric-sweep min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs sm:text-sm font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
             >
-              {isAdded ? (
+              {isPreviewMode ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  <span>Request Early Access (Est. ₹{totalPrice.toLocaleString("en-IN")})</span>
+                </>
+              ) : isAdded ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-white" />
                   <span>Added to Cart! (₹{totalPrice.toLocaleString("en-IN")})</span>
@@ -587,6 +629,14 @@ export const Print3DCalculator: React.FC<Print3DCalculatorProps> = ({ onAddToCar
             </button>
           </div>
         </div>
+
+        <EarlyAccessModal
+          isOpen={isEarlyAccessModalOpen}
+          onClose={() => setIsEarlyAccessModalOpen(false)}
+          serviceTitle="Precision 3D Printing"
+          specsSummary={`${material} (${selectedSpec.type}), ${infill}% Infill, ${estimatedWeight}g, ${finish}, Qty: ${quantity}`}
+          estimatedPrice={totalPrice}
+        />
       </div>
 
       {/* Material Specifications & Farm Capacity Matrix */}

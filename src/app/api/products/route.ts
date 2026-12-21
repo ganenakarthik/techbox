@@ -62,10 +62,12 @@ export async function GET(request: Request) {
       {
         success: true,
         totalCount: result.totalCount,
+        totalCatalogCount: result.totalCatalogCount ?? result.totalCount,
         page: result.page,
         limit: result.limit,
         totalPages: result.totalPages,
         count: result.products.length,
+        brandCounts: result.brandCounts || {},
         products: result.products,
       },
       {

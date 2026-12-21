@@ -119,6 +119,30 @@ describe("CartContext State & Financial Ledger", () => {
     expect(result.current.grandTotal).toBe(949);
   });
 
+  it("should cap PARTSLY10 discount at ₹500 on an ₹8,345 cart", () => {
+    const { result } = renderHook(() => useCart(), { wrapper });
+
+    act(() => {
+      result.current.clearCart();
+      result.current.addToCart({
+        id: "high-value-kit",
+        name: "Robotics Workstation Kit",
+        price: 8345,
+        specs: "Kit",
+        image: "/kit.jpg",
+        quantity: 1,
+      });
+    });
+
+    act(() => {
+      result.current.applyCoupon("PARTSLY10");
+    });
+
+    expect(result.current.subtotal).toBe(8345);
+    expect(result.current.discountAmount).toBe(500);
+    expect(result.current.grandTotal).toBe(7845);
+  });
+
   it("should apply VIP200 voucher and deduct flat ₹200", () => {
     const { result } = renderHook(() => useCart(), { wrapper });
 

@@ -191,26 +191,38 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
     };
   }, []);
 
+  const isPreviewMode = !onAddToCart;
+
   const handleAddToCart = () => {
-    if (onAddToCart) {
-      onAddToCart({
-        id: `pcb-custom-${Date.now()}`,
-        name: `Custom ${layers}-Layer FR-4 PCB (${width}×${height}mm, ${quantity}pcs)`,
-        price: estimatedPrice,
-        specs: `FR-4 ${thickness}, ${copperWeight}, ${solderMask} Mask, ${surfaceFinish}, Flying Probe E-Test`,
-        image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
-        type: "PCB",
-        params: {
-          layers,
-          widthMm: width,
-          heightMm: height,
-          quantity,
-          surfaceFinish,
-        },
-        uploadFileId: uploadFileId || undefined,
-        uploadFileName: uploadFileName || undefined,
-      });
+    if (isPreviewMode) {
+      setIsEarlyAccessModalOpen(true);
+      return;
     }
+
+    if (!gerberFile || !drcReport || drcReport.drcStatus === "FAILED") {
+      setUploadError(
+        "Please upload and validate a Gerber archive (.zip, .rar, .tar) before adding this PCB job to cart."
+      );
+      return;
+    }
+
+    onAddToCart({
+      id: `pcb-custom-${Date.now()}`,
+      name: `Custom ${layers}-Layer FR-4 PCB (${width}×${height}mm, ${quantity}pcs)`,
+      price: estimatedPrice,
+      specs: `FR-4 ${thickness}, ${copperWeight}, ${solderMask} Mask, ${surfaceFinish}, Flying Probe E-Test`,
+      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80",
+      type: "PCB",
+      params: {
+        layers,
+        widthMm: width,
+        heightMm: height,
+        quantity,
+        surfaceFinish,
+      },
+      uploadFileId: uploadFileId || undefined,
+      uploadFileName: uploadFileName || gerberFile.name,
+    });
     setIsAdded(true);
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
     timeoutRef.current = setTimeout(() => {
@@ -222,21 +234,38 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
 
   return (
     <div className="space-y-6 sm:space-y-8 font-sans">
-      {/* Industrial Manufacturing Quality Guarantee Banner */}
-      <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
-        <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-emerald-900 bg-emerald-200/70 px-2.5 py-0.5 rounded-full border border-emerald-300">
-              IPC-A-600 Class 2 Standard &bull; 100% E-Tested
-            </span>
-            <span className="text-xs text-emerald-800 font-semibold">Standard 4–6 Day Turnaround</span>
+      {/* Manufacturing Standard / Preview Notice Banner */}
+      {isPreviewMode ? (
+        <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-amber-900 bg-amber-200/70 px-2.5 py-0.5 rounded-full border border-amber-300">
+                Estimator Preview &bull; Coming Soon
+              </span>
+              <span className="text-xs text-amber-800 font-semibold">Online Ordering Not Yet Active</span>
+            </div>
+            <p className="text-xs text-amber-900/80 leading-relaxed font-sans">
+              Preview board pricing and run instant Gerber DRC checks below. Direct cart checkout and GST invoicing for custom PCB runs are not active yet and will open in an upcoming phase.
+            </p>
           </div>
-          <p className="text-xs text-emerald-900/80 leading-relaxed font-sans">
-            Every custom board is fabricated with automated flying-probe netlist continuity verification, AOI optical inspection, and vacuum sealed moisture barrier packaging. Direct cart checkout and GST invoicing active.
-          </p>
         </div>
-      </div>
+      ) : (
+        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/80 p-4 sm:p-5 flex items-start gap-3.5 shadow-xs">
+          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-heading font-extrabold text-[10px] uppercase tracking-wider text-emerald-900 bg-emerald-200/70 px-2.5 py-0.5 rounded-full border border-emerald-300">
+                IPC-A-600 Class 2 Standard &bull; 100% E-Tested
+              </span>
+              <span className="text-xs text-emerald-800 font-semibold">Standard 4–6 Day Turnaround</span>
+            </div>
+            <p className="text-xs text-emerald-900/80 leading-relaxed font-sans">
+              Every custom board is fabricated with automated flying-probe netlist continuity verification, AOI optical inspection, and vacuum sealed moisture barrier packaging. Upload a verified Gerber archive to add your job to cart.
+            </p>
+          </div>
+        </div>
+      )}
 
       <div className="rounded-3xl border border-[#171717]/8 bg-white p-4 sm:p-8 shadow-[0_8px_30px_rgba(0,0,0,0.03)]">
         {/* Header Summary */}
@@ -537,14 +566,18 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
           </div>
         </div>
 
-        {/* Action Button & Direct Cart Ordering */}
+        {/* Action Button & Preview / Direct Cart Ordering */}
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 pt-5 border-t border-[#171717]/8">
           <div className="text-xs text-[#525252] flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Active Production &bull; 100% Flying Probe E-Test &bull; Fast Turnaround</span>
+            <span className={`w-2 h-2 rounded-full ${isPreviewMode ? "bg-amber-500" : "bg-emerald-500"} animate-pulse`} />
+            <span>
+              {isPreviewMode
+                ? "Estimator Preview Only • Online Ordering Not Yet Active"
+                : "Active Production • 100% Flying Probe E-Test • Gerber Required"}
+            </span>
           </div>
           <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
-            {isAdded && (
+            {!isPreviewMode && isAdded && (
               <Link
                 href="/cart"
                 className="w-full sm:w-auto min-h-[48px] rounded-2xl bg-emerald-600 hover:bg-emerald-700 px-5 py-3 text-xs sm:text-sm font-heading font-extrabold text-white shadow-xs transition-all flex items-center justify-center gap-2"
@@ -554,10 +587,16 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
               </Link>
             )}
             <button
+              type="button"
               onClick={handleAddToCart}
               className="w-full sm:w-auto btn-electric-sweep min-h-[48px] rounded-2xl bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] px-6 py-3.5 text-xs sm:text-sm font-heading font-extrabold text-white shadow-[0_4px_20px_rgba(255,106,0,0.3)] transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-2"
             >
-              {isAdded ? (
+              {isPreviewMode ? (
+                <>
+                  <Clock className="w-4 h-4" />
+                  <span>Request Early Access (Est. ₹{estimatedPrice.toLocaleString("en-IN")})</span>
+                </>
+              ) : isAdded ? (
                 <>
                   <CheckCircle2 className="w-4 h-4 text-white" />
                   <span>Added to Cart! (₹{estimatedPrice.toLocaleString("en-IN")})</span>
@@ -571,6 +610,14 @@ export const PCBQuoteCalculator: React.FC<PCBQuoteCalculatorProps> = ({ onAddToC
             </button>
           </div>
         </div>
+
+        <EarlyAccessModal
+          isOpen={isEarlyAccessModalOpen}
+          onClose={() => setIsEarlyAccessModalOpen(false)}
+          serviceTitle="Custom PCB Fabrication"
+          specsSummary={`${layers}-Layer FR-4 (${width}×${height}mm, ${quantity}pcs), ${thickness}, ${copperWeight}, ${solderMask} Mask, ${surfaceFinish}`}
+          estimatedPrice={estimatedPrice}
+        />
       </div>
 
       {/* Layer Stackup Visualizer & Technical Constraints */}

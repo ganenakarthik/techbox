@@ -50,7 +50,26 @@ export const CartDrawerGlobal: React.FC = () => {
     if (!code) return;
     const ok = applyPromoCode(code);
     if (ok) {
-      setCouponFeedback({ text: `Code "${code}" applied to your cart.`, isError: false });
+      const requiresMin499 =
+        code === "PARTSLY10" ||
+        code === "WELCOME10" ||
+        code === "MAKER10" ||
+        code === "VIP200" ||
+        code === "WELCOME200" ||
+        code === "LAUNCH200";
+      if (requiresMin499 && subtotal < 499) {
+        setCouponFeedback({
+          text: `Code "${code}" saved. Add ₹${(499 - subtotal).toLocaleString("en-IN")} more (min ₹499) to unlock discount.`,
+          isError: false,
+        });
+      } else if (code === "PARTSLY10" || code === "WELCOME10" || code === "MAKER10") {
+        setCouponFeedback({
+          text: `Code "${code}" applied (10% off, max discount ₹500).`,
+          isError: false,
+        });
+      } else {
+        setCouponFeedback({ text: `Code "${code}" applied to your cart.`, isError: false });
+      }
       setInputCoupon("");
     } else {
       setCouponFeedback({ text: "Invalid code. Try 'PARTSLY10' or 'MAKER10'.", isError: true });

@@ -21,6 +21,22 @@ const DEFAULT_COUPONS: Record<string, CouponRule> = {
     maxDiscountAmount: 500,
     isActive: true,
   },
+  MAKER10: {
+    code: "MAKER10",
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    minOrderAmount: 499,
+    maxDiscountAmount: 500,
+    isActive: true,
+  },
+  WELCOME10: {
+    code: "WELCOME10",
+    discountType: "PERCENTAGE",
+    discountValue: 10,
+    minOrderAmount: 499,
+    maxDiscountAmount: 500,
+    isActive: true,
+  },
   CAMPUS50: {
     code: "CAMPUS50",
     discountType: "FIXED",
@@ -87,6 +103,8 @@ export async function POST(req: Request) {
 
     if (!coupon && DEFAULT_COUPONS[code]) {
       coupon = DEFAULT_COUPONS[code];
+    } else if (coupon && !coupon.maxDiscountAmount && DEFAULT_COUPONS[code]?.maxDiscountAmount) {
+      coupon = { ...coupon, maxDiscountAmount: DEFAULT_COUPONS[code].maxDiscountAmount };
     }
 
     if (!coupon || !coupon.isActive) {

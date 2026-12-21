@@ -3,14 +3,11 @@
 import React from "react";
 import Link from "next/link";
 import { PCBQuoteCalculator } from "@/components/PCBQuoteCalculator";
-import { useCart } from "@/context/CartContext";
-import { Layers, Cpu, ShieldCheck, Zap, Truck, CheckCircle2 } from "lucide-react";
+import { Layers, Cpu, ShieldCheck, Truck } from "lucide-react";
 import { PageFaqSection } from "@/components/seo/PageFaqSection";
 import { PCB_FAQS } from "@/lib/faqSchema";
 
 export default function PCBPage() {
-  const { addToCart } = useCart();
-
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen pt-6 pb-mobile-dock md:py-10 px-4 sm:px-6 lg:px-8 font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
       <div className="max-w-[1360px] mx-auto space-y-10">
