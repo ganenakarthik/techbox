@@ -1,30 +1,49 @@
 import type { ComponentItem } from "@/lib/catalogTypes";
 
 /**
- * High-intent, non-model-specific search keywords for broad organic discovery
- * across India (hobbyists, engineering students, robotics teams, and R&D labs).
+ * High-intent SEO search keywords organized by user search intent
+ * (transactional, commercial investigation, informational/project, local & B2B)
+ * for broad organic discovery across India.
  */
 export const SITE_SEO_KEYWORDS: string[] = [
+  // Transactional ("buy / price / order online")
   "buy electronic components online India",
-  "electronics components store Hyderabad",
-  "robotics parts online India",
-  "IoT sensors and modules India",
-  "microcontrollers and development boards",
-  "Wi-Fi Bluetooth IoT boards",
-  "Arduino compatible boards and sensors",
-  "Raspberry Pi boards and accessories India",
-  "college engineering project components",
-  "final year engineering project kits",
-  "temperature humidity gas motion sensors",
-  "DC motor stepper servo motor driver",
+  "order electronic parts online with GST invoice",
+  "buy Arduino Uno R3 online India",
+  "Raspberry Pi 4 price in India",
+  "buy ESP32 WROOM development board India",
+  "buy L298N motor driver module India",
+  "TowerPro MG90 servo motor price India",
+  "0.96 inch I2C OLED display module India",
+  "buy HC-SR04 ultrasonic sensor India",
+  "BME688 environmental sensor module India",
   "drone brushless motor ESC flight controller",
   "LiPo battery BMS buck boost power supply",
-  "OLED LCD TFT display modules",
-  "breadboard jumper wires soldering tools",
-  "custom PCB fabrication India",
-  "online 3D printing service India",
+  "breadboard jumper wires soldering tools online",
+  "genuine IC MOSFET relay supplier India",
+  // Commercial investigation ("best / store / distributor / instant quote")
+  "best website to buy electronic components in India",
+  "authentic semiconductors store with GST billing",
+  "fast delivery robotics parts store India",
+  "custom PCB fabrication cost calculator India",
+  "instant online 3D printing quote India",
+  "reliable Arduino ESP32 supplier India",
+  // Informational / project & use-case intent
+  "college engineering project components",
+  "final year IoT and robotics project kits",
+  "smart home automation sensors and relays",
+  "line follower obstacle avoiding robot parts",
+  "Wi-Fi Bluetooth IoT development boards",
+  "temperature humidity gas motion sensors",
+  "microcontrollers and development boards India",
+  "electronic component datasheets and pinouts",
+  // Local & B2B / procurement intent
+  "electronics components store Hyderabad",
+  "electronic spare parts Telangana",
+  "B2B electronics procurement desk India",
   "BOM sourcing and bulk electronics RFQ",
-  "genuine semiconductors with GST invoice",
+  "college lab electronics supplier Hyderabad",
+  "ESD safe semiconductor shipping India",
 ];
 
 export interface PopularSearchTopic {
@@ -259,8 +278,11 @@ export function getProductSeoKeywords(product: Pick<ComponentItem, "name" | "cat
     product.sku,
     product.category,
     product.manufacturer,
-    `buy ${product.name} India`,
-    `${product.category} online India`,
+    `buy ${product.name} online India`,
+    `${product.name} price in India`,
+    `${product.name} specifications datasheet`,
+    `${product.name} GST invoice`,
+    `buy ${product.category} online India`,
     ...getProductUseCaseTags(product),
   ];
   return Array.from(new Set(base.map((s) => (s || "").trim()).filter(Boolean)));
@@ -291,6 +313,13 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   switch: ["relay", "mosfet", "button", "tact", "toggle"],
   wire: ["jumper", "dupont", "cable", "connector", "jst"],
   wires: ["jumper", "dupont", "cable", "connector"],
+  oled: ["display", "ssd1306", "i2c", "screen"],
+  servo: ["sg90", "mg90", "mg995", "motor", "actuator"],
+  driver: ["l298n", "l293d", "a4988", "tb6612", "motor driver"],
+  sensor: ["dht", "bme", "ultrasonic", "hc-sr04", "pir", "mq", "mpu6050"],
+  iot: ["esp32", "esp8266", "nodemcu", "wifi", "mqtt", "ble"],
+  motor: ["dc", "stepper", "nema", "servo", "bldc", "gearmotor"],
+  project: ["kit", "arduino", "esp32", "sensor", "breadboard", "jumper"],
 };
 
 export function expandSearchToken(token: string): string[] {

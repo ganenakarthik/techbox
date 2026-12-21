@@ -7,12 +7,13 @@ export const metadata: Metadata = {
     "Industrial 2 to 4-layer FR4 PCB manufacturing desk with automated Gerber archive validation, design rule check (DRC), and rapid 48–72 hour fabrication across India.",
   keywords: [
     "custom PCB fabrication India",
-    "online PCB printing service",
-    "2 layer 4 layer 6 layer PCB prototype",
-    "instant PCB quote India",
-    "Gerber DRC check",
+    "order custom PCB online India",
+    "online PCB printing service Hyderabad",
+    "2 layer 4 layer 6 layer PCB prototype price",
+    "instant PCB quote calculator India",
+    "automated Gerber DRC check online",
     "FR4 HASL ENIG circuit board manufacturing",
-    "college project PCB manufacturing",
+    "low cost college project PCB manufacturing",
   ],
   alternates: {
     canonical: "https://partsly.in/pcb",
