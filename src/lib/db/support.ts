@@ -510,16 +510,18 @@ export async function updateSupportTicketStatusInDB(data: {
 }
 
 export async function retryTicketNotificationInDB(
-  idOrCode: string
+  idOrCode: string,
+  options?: { emailProvider?: any }
 ): Promise<{ success: boolean; reason?: string; ticket?: DBSupportTicket; error?: string }> {
   const ticket = await getSupportTicketByIdFromDB(idOrCode);
   if (!ticket) return { success: false, reason: "NOT_FOUND", error: "Ticket not found." };
 
-  const hasResend = Boolean(
-    process.env.RESEND_API_KEY &&
-      !process.env.RESEND_API_KEY.includes("placeholder") &&
-      process.env.NODE_ENV !== "test"
-  );
+  const hasResend =
+    Boolean(
+      process.env.RESEND_API_KEY &&
+        !process.env.RESEND_API_KEY.includes("placeholder") &&
+        process.env.NODE_ENV !== "test"
+    ) || Boolean(options?.emailProvider);
   if (!hasResend) {
     return {
       success: false,

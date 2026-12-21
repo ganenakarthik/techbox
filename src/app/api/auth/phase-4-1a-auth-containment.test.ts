@@ -345,7 +345,7 @@ describe("Phase 4.1A: Authentication Security Containment", () => {
     const origFetch = global.fetch;
     try {
       (process.env as any).NODE_ENV = "production";
-      delete process.env.SESSION_SECRET;
+      delete (process.env as Record<string, string | undefined>).SESSION_SECRET;
       process.env.GOOGLE_CLIENT_ID = "test-google-client-id.apps.googleusercontent.com";
       process.env.GOOGLE_CLIENT_SECRET = "GOCSPX-test-google-client-secret-2026";
       process.env.NEXT_PUBLIC_APP_URL = "https://partsly.in/";
