@@ -1,4 +1,4 @@
-export const CATALOG_TOTAL_COUNT = 4513;
+export const CATALOG_TOTAL_COUNT = 4597;
 
 export interface VolumeTier {
   minQty: number;
