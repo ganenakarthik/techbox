@@ -79,6 +79,63 @@ const SORT_OPTIONS = [
   { value: "rating", label: "Highest Customer Rating" },
 ];
 
+const CATALOG_STATE_PREFIX = "partsly:catalog-state:";
+const CATALOG_STATE_TTL_MS = 30 * 60 * 1000;
+
+interface CatalogSnapshot {
+  scrollY: number;
+  page: number;
+  productsList: ComponentItem[];
+  totalCount: number;
+  totalPages: number;
+  brandCounts: Record<string, number>;
+  selectedBrands: string[];
+  minPrice: number;
+  maxPrice: number;
+  inStockOnly: boolean;
+  minRating: number;
+  sortBy: string;
+  viewMode: "grid" | "list";
+  restoreOnReturn: boolean;
+  savedAt: number;
+}
+
+function getCatalogStorageKey(searchParamsString: string): string {
+  return `${CATALOG_STATE_PREFIX}${searchParamsString || "__all__"}`;
+}
+
+function readCatalogSnapshot(storageKey: string): CatalogSnapshot | null {
+  try {
+    const raw = window.sessionStorage.getItem(storageKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CatalogSnapshot;
+    if (!parsed || typeof parsed.savedAt !== "number") return null;
+    if (Date.now() - parsed.savedAt > CATALOG_STATE_TTL_MS) {
+      window.sessionStorage.removeItem(storageKey);
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function writeCatalogSnapshot(storageKey: string, snapshot: CatalogSnapshot): void {
+  try {
+    window.sessionStorage.setItem(storageKey, JSON.stringify(snapshot));
+  } catch {
+    // Fallback without cached productsList if sessionStorage quota is tight
+    try {
+      window.sessionStorage.setItem(
+        storageKey,
+        JSON.stringify({ ...snapshot, productsList: [] })
+      );
+    } catch {
+      // ignore storage failures
+    }
+  }
+}
+
 function CatalogContent() {
   const searchParams = useSearchParams();
   const { addToCart, wishlist, toggleWishlist, setIsCartOpen } = useCart();
@@ -117,7 +174,206 @@ function CatalogContent() {
   const [addedCardId, setAddedCardId] = useState<string | null>(null);
   const [quickViewProduct, setQuickViewProduct] = useState<ComponentItem | null>(null);
 
+  const searchParamsKey = searchParams.toString();
+  const storageKey = getCatalogStorageKey(searchParamsKey);
+  const wishlistKey = isWishlistOnly ? wishlist.join(",") : "";
+
+  const skipNextPageResetRef = useRef(false);
+  const isWaitingForRestoreFlushRef = useRef(false);
+  const restoredSignatureRef = useRef<string | null>(null);
+  const hasRestoredForKeyRef = useRef<string | null>(null);
+  const pendingScrollYRef = useRef<number | null>(null);
+
+  const currentFilterSignature = JSON.stringify({
+    page,
+    searchQuery,
+    selectedCategory,
+    selectedBrands,
+    minPrice,
+    maxPrice,
+    inStockOnly,
+    minRating,
+    sortBy,
+    isWishlistOnly,
+    wishlistKey,
+  });
+  const catalogStateRef = useRef<{
+    storageKey: string;
+    page: number;
+    productsList: ComponentItem[];
+    totalCount: number;
+    totalPages: number;
+    brandCounts: Record<string, number>;
+    selectedBrands: string[];
+    minPrice: number;
+    maxPrice: number;
+    inStockOnly: boolean;
+    minRating: number;
+    sortBy: string;
+    viewMode: "grid" | "list";
+  }>({
+    storageKey,
+    page: 1,
+    productsList: [],
+    totalCount: 0,
+    totalPages: 1,
+    brandCounts: {},
+    selectedBrands: [],
+    minPrice: 0,
+    maxPrice: 200000,
+    inStockOnly: false,
+    minRating: 0,
+    sortBy: "popular",
+    viewMode: "grid",
+  });
+
+  // Keep latest catalog snapshot data in a ref for capture-phase navigation saving
   useEffect(() => {
+    catalogStateRef.current = {
+      storageKey,
+      page,
+      productsList,
+      totalCount,
+      totalPages,
+      brandCounts,
+      selectedBrands,
+      minPrice,
+      maxPrice,
+      inStockOnly,
+      minRating,
+      sortBy,
+      viewMode,
+    };
+  }, [
+    storageKey,
+    page,
+    productsList,
+    totalCount,
+    totalPages,
+    brandCounts,
+    selectedBrands,
+    minPrice,
+    maxPrice,
+    inStockOnly,
+    minRating,
+    sortBy,
+    viewMode,
+  ]);
+
+  // Restore saved catalog state & exact scroll position when returning from a product page
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (hasRestoredForKeyRef.current === storageKey) return;
+    hasRestoredForKeyRef.current = storageKey;
+
+    const saved = readCatalogSnapshot(storageKey);
+    if (!saved || !saved.restoreOnReturn) return;
+
+    // Clear flag so intentional fresh reloads start cleanly at the top
+    writeCatalogSnapshot(storageKey, { ...saved, restoreOnReturn: false });
+
+    skipNextPageResetRef.current = true;
+    setSelectedBrands(Array.isArray(saved.selectedBrands) ? saved.selectedBrands : []);
+    setMinPrice(typeof saved.minPrice === "number" ? saved.minPrice : 0);
+    setMaxPrice(typeof saved.maxPrice === "number" ? saved.maxPrice : 200000);
+    setInStockOnly(Boolean(saved.inStockOnly));
+    setMinRating(typeof saved.minRating === "number" ? saved.minRating : 0);
+    setSortBy(saved.sortBy || "popular");
+    setViewMode(saved.viewMode === "list" ? "list" : "grid");
+    setPage(saved.page > 0 ? saved.page : 1);
+
+    if (Array.isArray(saved.productsList) && saved.productsList.length > 0) {
+      const restoredPage = saved.page > 0 ? saved.page : 1;
+      const restoredBrands = Array.isArray(saved.selectedBrands) ? saved.selectedBrands : [];
+      const restoredMinPrice = typeof saved.minPrice === "number" ? saved.minPrice : 0;
+      const restoredMaxPrice = typeof saved.maxPrice === "number" ? saved.maxPrice : 200000;
+      const restoredInStock = Boolean(saved.inStockOnly);
+      const restoredMinRating = typeof saved.minRating === "number" ? saved.minRating : 0;
+      const restoredSort = saved.sortBy || "popular";
+
+      restoredSignatureRef.current = JSON.stringify({
+        page: restoredPage,
+        searchQuery,
+        selectedCategory,
+        selectedBrands: restoredBrands,
+        minPrice: restoredMinPrice,
+        maxPrice: restoredMaxPrice,
+        inStockOnly: restoredInStock,
+        minRating: restoredMinRating,
+        sortBy: restoredSort,
+        isWishlistOnly,
+        wishlistKey,
+      });
+      isWaitingForRestoreFlushRef.current = true;
+
+      setProductsList(saved.productsList);
+      setTotalCount(saved.totalCount ?? saved.productsList.length);
+      setTotalPages(saved.totalPages ?? 1);
+      if (saved.brandCounts && typeof saved.brandCounts === "object") {
+        setBrandCounts(saved.brandCounts);
+      }
+      setIsLoading(false);
+    }
+
+    pendingScrollYRef.current = typeof saved.scrollY === "number" ? saved.scrollY : 0;
+  }, [storageKey]);
+
+  // Execute exact scroll restoration once restored/fetched items are rendered
+  useEffect(() => {
+    if (isLoading || pendingScrollYRef.current === null) return;
+    const targetY = pendingScrollYRef.current;
+    pendingScrollYRef.current = null;
+
+    const raf1 = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
+      window.requestAnimationFrame(() => {
+        window.scrollTo({ top: targetY, behavior: "instant" as ScrollBehavior });
+      });
+    });
+
+    return () => window.cancelAnimationFrame(raf1);
+  }, [isLoading, productsList.length]);
+
+  // Save catalog scroll position & loaded items before navigating into a product detail view
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleProductLinkClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!anchor) return;
+      const href = anchor.getAttribute("href") || "";
+      if (!href.startsWith("/product/") && !href.startsWith("/datasheets/")) return;
+
+      const s = catalogStateRef.current;
+      writeCatalogSnapshot(s.storageKey, {
+        scrollY: window.scrollY,
+        page: s.page,
+        productsList: s.productsList,
+        totalCount: s.totalCount,
+        totalPages: s.totalPages,
+        brandCounts: s.brandCounts,
+        selectedBrands: s.selectedBrands,
+        minPrice: s.minPrice,
+        maxPrice: s.maxPrice,
+        inStockOnly: s.inStockOnly,
+        minRating: s.minRating,
+        sortBy: s.sortBy,
+        viewMode: s.viewMode,
+        restoreOnReturn: true,
+        savedAt: Date.now(),
+      });
+    };
+
+    document.addEventListener("click", handleProductLinkClick, true);
+    return () => document.removeEventListener("click", handleProductLinkClick, true);
+  }, []);
+
+  useEffect(() => {
+    if (skipNextPageResetRef.current) {
+      skipNextPageResetRef.current = false;
+      return;
+    }
     setPage(1);
   }, [searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly]);
 
@@ -159,6 +415,18 @@ function CatalogContent() {
 
   // Fetch server-filtered, SQL-sorted, paginated products from D1 via /api/products
   useEffect(() => {
+    if (restoredSignatureRef.current !== null) {
+      if (restoredSignatureRef.current === currentFilterSignature) {
+        isWaitingForRestoreFlushRef.current = false;
+        return;
+      }
+      if (isWaitingForRestoreFlushRef.current) {
+        return;
+      }
+      // User changed a filter/search/sort or clicked Load More: clear restored snapshot guard
+      restoredSignatureRef.current = null;
+    }
+
     const controller = new AbortController();
     const isAppend = page > 1;
     if (isAppend) {
@@ -246,7 +514,7 @@ function CatalogContent() {
       });
 
     return () => controller.abort();
-  }, [page, searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly, wishlist]);
+  }, [page, searchQuery, selectedCategory, selectedBrands, minPrice, maxPrice, inStockOnly, minRating, sortBy, isWishlistOnly, wishlistKey, currentFilterSignature]);
 
   const syncCatalogUrlParams = (updates: {
     category?: string | null;
