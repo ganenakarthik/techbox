@@ -70,7 +70,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ linkClassName }) => {
           {item.outlinePaths ? (
             <svg
               aria-hidden="true"
-              className="w-3.5 h-3.5"
+              className="w-4 h-4"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -82,10 +82,11 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ linkClassName }) => {
               ))}
             </svg>
           ) : (
-            <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+            <svg aria-hidden="true" className="w-4 h-4 fill-current" viewBox="0 0 24 24">
               <path d={item.path} />
             </svg>
           )}
+          <span className="sr-only">{item.title}</span>
         </a>
       ))}
     </>

@@ -190,7 +190,7 @@ export function HomeClient({
             </div>
             <Link
               href="/catalog"
-              className="text-xs font-heading font-bold text-[#C44D00] hover:underline shrink-0"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline shrink-0"
             >
               Shop 4,590+ Verified Parts &rarr;
             </Link>
@@ -339,11 +339,11 @@ export function HomeClient({
       {/* ========================================================================= */}
       {/* 7. EXPLORE MORE PRODUCTS (CONSISTENT SHELVES: DEV BOARDS & SENSORS)       */}
       {/* ========================================================================= */}
-      <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/50 border-b border-[#FF6A00]/10 overflow-hidden">
+      <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/50 border-b border-[#FF6A00]/10 overflow-hidden [content-visibility:auto] [contain-intrinsic-size:1px_520px]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+              <span className="text-xs font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
                 Edge Compute &amp; IoT
               </span>
               <h2 className="font-heading text-lg sm:text-3xl font-black text-[#171717]">
@@ -352,7 +352,7 @@ export function HomeClient({
             </div>
             <Link
               href="/catalog?category=Development+Boards"
-              className="text-xs font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
             >
               See all Dev Boards &rarr;
             </Link>
@@ -364,11 +364,11 @@ export function HomeClient({
         </div>
       </section>
 
-      <section className="py-8 sm:py-12 lg:py-14 bg-white border-b border-[#FF6A00]/10 overflow-hidden">
+      <section className="py-8 sm:py-12 lg:py-14 bg-white border-b border-[#FF6A00]/10 overflow-hidden [content-visibility:auto] [contain-intrinsic-size:1px_520px]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+              <span className="text-xs font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
                 Instrumentation
               </span>
               <h2 className="font-heading text-lg sm:text-3xl font-black text-[#171717]">
@@ -377,7 +377,7 @@ export function HomeClient({
             </div>
             <Link
               href="/catalog?category=Sensors"
-              className="text-xs font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
             >
               See all Sensors &rarr;
             </Link>
@@ -392,11 +392,11 @@ export function HomeClient({
 
 
       {essentialProducts.length > 0 && (
-        <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/60 border-b border-[#FF6A00]/10 overflow-hidden">
+        <section className="py-8 sm:py-12 lg:py-14 bg-[#FFFBF8]/60 border-b border-[#FF6A00]/10 overflow-hidden [content-visibility:auto] [contain-intrinsic-size:1px_520px]">
           <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+                <span className="text-xs font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
                   High-Demand Lab Essentials
                 </span>
                 <h2 className="font-heading text-lg sm:text-3xl font-black text-[#171717]">
@@ -405,7 +405,7 @@ export function HomeClient({
               </div>
               <Link
                 href="/catalog?category=Power"
-                className="text-xs font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
+                className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
               >
                 Shop Power &amp; Batteries &rarr;
               </Link>
@@ -421,11 +421,11 @@ export function HomeClient({
       {/* ========================================================================= */}
       {/* 8. POPULAR SEARCHES & ENGINEERING APPLICATIONS (BROAD SEO DISCOVERY)     */}
       {/* ========================================================================= */}
-      <section className="py-8 sm:py-12 bg-[#FAF8F5] border-b border-[#171717]/8">
+      <section className="py-8 sm:py-12 bg-[#FAF8F5] border-b border-[#171717]/8 [content-visibility:auto] [contain-intrinsic-size:1px_440px]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+              <span className="text-xs font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
                 Browse By Use Case
               </span>
               <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
@@ -434,7 +434,7 @@ export function HomeClient({
             </div>
             <Link
               href="/catalog"
-              className="text-xs font-heading font-bold text-[#C44D00] hover:underline shrink-0"
+              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline shrink-0"
             >
               Explore full catalog &rarr;
             </Link>
@@ -445,13 +445,13 @@ export function HomeClient({
               <Link
                 key={topic.label}
                 href={topic.href}
-                className="group p-3.5 rounded-2xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/40 shadow-2xs transition-all flex items-center justify-between gap-2"
+                className="group min-h-[56px] p-3.5 rounded-2xl bg-white border border-[#171717]/8 hover:border-[#FF6A00]/40 shadow-2xs transition-all flex items-center justify-between gap-2"
               >
                 <div className="min-w-0">
-                  <div className="font-heading text-xs font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
+                  <div className="font-heading text-xs sm:text-[13px] font-extrabold text-[#171717] group-hover:text-[#FF6A00] transition-colors truncate">
                     {topic.label}
                   </div>
-                  <div className="text-[10.5px] text-[#525252] truncate mt-0.5">
+                  <div className="text-xs text-[#525252] truncate mt-0.5">
                     {topic.intent}
                   </div>
                 </div>
@@ -465,7 +465,7 @@ export function HomeClient({
       {/* ========================================================================= */}
       {/* 8A. ENGINEERING HARDWARE & PROCUREMENT GUIDE (500+ WORD SEO DEPTH)        */}
       {/* ========================================================================= */}
-      <section className="py-8 sm:py-10 bg-white border-b border-[#171717]/8">
+      <section className="py-8 sm:py-10 bg-white border-b border-[#171717]/8 [content-visibility:auto] [contain-intrinsic-size:1px_360px]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <div className="space-y-1.5">
             <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
@@ -508,7 +508,7 @@ export function HomeClient({
       {/* ========================================================================= */}
       {/* 8B. FREQUENTLY ASKED QUESTIONS (AEO QUESTION & ANSWER COVERAGE)          */}
       {/* ========================================================================= */}
-      <div className="bg-white border-b border-[#171717]/8">
+      <div className="bg-white border-b border-[#171717]/8 [content-visibility:auto] [contain-intrinsic-size:1px_400px]">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
           <PageFaqSection
             title="Questions Engineers & Makers Ask About Partsly?"

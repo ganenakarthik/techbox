@@ -50,7 +50,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
   return (
     <article
-      className="group relative h-full flex flex-col bg-white rounded-xl border border-neutral-200 transition-all duration-300 ease-out transform will-change-transform hover:scale-[1.02] hover:-translate-y-0.5 hover:border-[#FF5500] hover:shadow-md hover:z-10 select-none"
+      className="group relative h-full flex flex-col bg-white rounded-xl border border-neutral-200 transition-all duration-300 ease-out transform hover:scale-[1.02] hover:-translate-y-0.5 hover:border-[#FF5500] hover:shadow-md hover:z-10 select-none"
     >
       {/* Image Container & Minimal Outline Wishlist Heart */}
       <div className="p-4 pb-0">
@@ -69,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   : `Save ${cleanTitle} to wishlist`
               }
               aria-pressed={isWishlisted}
-              className="absolute top-3 right-3 z-10 p-0 bg-transparent border-0 cursor-pointer transition-colors"
+              className="absolute top-1 right-1 z-10 w-11 h-11 flex items-center justify-center bg-transparent border-0 cursor-pointer transition-colors"
             >
               <Heart
                 strokeWidth={1.6}
@@ -137,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   ? `Added to cart: ${cleanTitle}`
                   : `Add to cart: ${cleanTitle}`
               }
-              className={`rounded-md text-white font-mono text-xs font-semibold px-3.5 py-2 uppercase tracking-wider shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`min-h-[40px] rounded-md text-white font-mono text-xs font-semibold px-3.5 py-2 uppercase tracking-wider shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
                 isAdded
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : "bg-[#FF5500] hover:bg-[#E54D00]"

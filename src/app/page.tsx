@@ -4,6 +4,8 @@ import { buildFaqPageJsonLd, HOME_FAQS } from "@/lib/faqSchema";
 import { HOMEPAGE_SEO } from "@/lib/productSeo";
 import { findCatalogProductById, loadCatalogData } from "@/lib/catalogLoader";
 
+export const revalidate = 3600;
+
 const homeFaqJsonLd = buildFaqPageJsonLd("https://partsly.in", HOME_FAQS);
 
 const ESSENTIAL_INTERNAL_LINK_IDS = [

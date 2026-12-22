@@ -11,8 +11,15 @@ export const CookieBanner: React.FC = () => {
     try {
       const consent = localStorage.getItem("partsly_cookie_consent");
       if (!consent) {
-        // Small delay so it smoothly appears
-        const timer = setTimeout(() => setIsVisible(true), 800);
+        const w = window as Window & {
+          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+          cancelIdleCallback?: (id: number) => void;
+        };
+        if (typeof w.requestIdleCallback === "function") {
+          const id = w.requestIdleCallback(() => setIsVisible(true), { timeout: 2200 });
+          return () => w.cancelIdleCallback?.(id);
+        }
+        const timer = setTimeout(() => setIsVisible(true), 1800);
         return () => clearTimeout(timer);
       }
     } catch {

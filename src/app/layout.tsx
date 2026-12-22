@@ -19,18 +19,21 @@ const inter = Inter({
 const manrope = Manrope({
   subsets: ["latin"],
   display: "swap",
+  preload: false,
   variable: "--font-manrope",
 });
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
   display: "swap",
+  preload: false,
   variable: "--font-space-grotesk",
 });
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   display: "swap",
+  preload: false,
   variable: "--font-jetbrains-mono",
 });
 

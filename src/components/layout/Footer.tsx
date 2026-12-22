@@ -79,8 +79,8 @@ export const Footer: React.FC = () => {
             </div>
 
             {/* Social Links Row (Official Verified Profiles) */}
-            <div className="flex items-center gap-2.5 pt-1">
-              <SocialLinks linkClassName="w-8 h-8 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs" />
+            <div className="flex items-center gap-3 pt-1">
+              <SocialLinks linkClassName="w-11 h-11 rounded-full bg-white border border-[#171717]/10 hover:border-[#FF6A00] hover:text-[#FF6A00] flex items-center justify-center text-black transition-colors shadow-2xs" />
             </div>
 
             <div className="flex flex-wrap gap-2 pt-1">
@@ -99,34 +99,34 @@ export const Footer: React.FC = () => {
             <h2 className="text-xs font-heading font-extrabold uppercase tracking-wider text-black">
               Components &amp; Sensors
             </h2>
-            <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
+            <ul className="space-y-1 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
-                <Link href="/catalog?category=Development+Boards" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/catalog?category=Development+Boards" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   ESP32 &amp; NodeMCU
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Microcontrollers" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/catalog?category=Microcontrollers" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Raspberry Pi &amp; Pico
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Sensors" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/catalog?category=Sensors" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Environmental Sensors
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Motors" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/catalog?category=Motors" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Stepper Motors &amp; Drivers
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Displays" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/catalog?category=Displays" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   OLED &amp; TFT Displays
                 </Link>
               </li>
               <li>
-                <Link href="/catalog" className="text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
+                <Link href="/catalog" className="inline-flex items-center py-1.5 text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
                   Browse 4,590+ Electronic Components &rarr;
                 </Link>
               </li>
@@ -135,33 +135,33 @@ export const Footer: React.FC = () => {
 
           {/* 3. Manufacturing & Desks (Col 2) */}
           <details open className="lg:col-span-2 space-y-3 group">
-            <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-black cursor-pointer list-none flex items-center justify-between sm:cursor-default">
+            <summary className="text-xs font-heading font-extrabold uppercase tracking-wider text-black cursor-pointer list-none flex items-center justify-between sm:cursor-default py-1">
               <span>Manufacturing</span>
-              <span className="sm:hidden text-black text-[10px]">▾</span>
+              <span className="sm:hidden text-black text-xs">▾</span>
             </summary>
-            <ul className="space-y-2 text-xs sm:text-sm text-black font-medium font-sans">
+            <ul className="space-y-1 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
-                <Link href="/pcb" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
+                <Link href="/pcb" className="py-1.5 hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>Custom PCB Fabrication</span>
                 </Link>
               </li>
               <li>
-                <Link href="/3d-printing" className="hover:text-[#FF6A00] transition-colors flex items-center gap-1">
+                <Link href="/3d-printing" className="py-1.5 hover:text-[#FF6A00] transition-colors flex items-center gap-1">
                   <span>3D Print Prototyping</span>
                 </Link>
               </li>
               <li>
-                <Link href="/sourcing" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/sourcing" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   BOM Excel Procurement RFQ
                 </Link>
               </li>
               <li>
-                <Link href="/projects" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/projects" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Hardware Project Recipes
                 </Link>
               </li>
               <li>
-                <Link href="/orders" className="hover:text-[#FF6A00] transition-colors">
+                <Link href="/orders" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Live Dispatch Tracking
                 </Link>
               </li>
@@ -253,32 +253,32 @@ export const Footer: React.FC = () => {
 
         {/* Bottom Divider & Legal Links */}
         <div className="pt-4 border-t border-[#E5E7EB] flex items-center justify-center text-xs text-black font-heading font-bold text-center">
-          <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 font-bold text-black">
-            <Link href="/about" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+          <div className="flex flex-wrap items-center justify-center gap-x-5 sm:gap-x-6 gap-y-2 font-bold text-black">
+            <Link href="/about" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               About Us
             </Link>
-            <Link href="/contact" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/contact" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Contact Us
             </Link>
-            <Link href="/faq" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/faq" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               FAQ
             </Link>
-            <Link href="/build" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/build" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Build Studio
             </Link>
-            <Link href="/shipping" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/shipping" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Shipping Policy
             </Link>
-            <Link href="/returns" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/returns" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Return Policy
             </Link>
-            <Link href="/privacy" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/privacy" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/terms" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Terms of Service
             </Link>
-            <Link href="/sitemap.xml" className="hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
+            <Link href="/sitemap.xml" className="inline-flex items-center min-h-[40px] sm:min-h-0 py-1 hover:text-[#FF6A00] transition-colors font-bold text-black whitespace-nowrap">
               Sitemap
             </Link>
           </div>

@@ -109,6 +109,7 @@ function MarqueeItems({ decorative = false }: { decorative?: boolean }) {
             alt={decorative ? "" : item.alt}
             width={item.width}
             height={item.height}
+            loading="lazy"
             decoding="async"
             draggable={false}
             className={`${item.sizeClass} w-auto object-contain drop-shadow-[0_18px_34px_rgba(0,0,0,0.82)] brightness-[1.03] contrast-[1.04] ${
@@ -139,44 +140,15 @@ export function PartslyInteractiveHeroBanner() {
             }}
           />
 
-          {/* Subtle Blurred Depth Echoes drifting slowly in reverse */}
+          {/* Subtle Ambient Glow Backdrop (zero duplicate image nodes for minimal DOM size) */}
           <div
-            className="absolute inset-0 flex items-center overflow-hidden opacity-[0.13] blur-[4px]"
+            className="absolute inset-0 opacity-20 pointer-events-none"
             aria-hidden="true"
-          >
-            <div className="partsly-echo-track flex shrink-0 items-center will-change-transform">
-              {SCROLLING_COMPONENTS.map((item) => (
-                <div key={`echo-a-${item.id}`} className="shrink-0 px-10 sm:px-14">
-                  <img
-                    src={item.src}
-                    alt=""
-                    width={item.width}
-                    height={item.height}
-                    draggable={false}
-                    className={`h-[86px] sm:h-[110px] w-auto object-contain opacity-80 ${
-                      item.flipX ? "-scale-x-100" : ""
-                    }`}
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="partsly-echo-track flex shrink-0 items-center will-change-transform">
-              {SCROLLING_COMPONENTS.map((item) => (
-                <div key={`echo-b-${item.id}`} className="shrink-0 px-10 sm:px-14">
-                  <img
-                    src={item.src}
-                    alt=""
-                    width={item.width}
-                    height={item.height}
-                    draggable={false}
-                    className={`h-[86px] sm:h-[110px] w-auto object-contain opacity-80 ${
-                      item.flipX ? "-scale-x-100" : ""
-                    }`}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
+            style={{
+              background:
+                "radial-gradient(ellipse at 30% 50%, rgba(255,106,0,0.28) 0%, transparent 55%), radial-gradient(ellipse at 70% 50%, rgba(34,211,238,0.22) 0%, transparent 55%)",
+            }}
+          />
 
           {/* Animated PCB Circuit Traces with Traveling Orange & Cyan Signal Pulses */}
           <svg
@@ -257,10 +229,6 @@ export function PartslyInteractiveHeroBanner() {
               animation: partslyScrollLeft 36s linear infinite;
             }
 
-            .partsly-echo-track {
-              animation: partslyScrollLeft 56s linear infinite reverse;
-            }
-
             @keyframes tracePulse {
               0% { stroke-dashoffset: 1200; opacity: 0; }
               15% { opacity: 0.9; }
@@ -281,8 +249,7 @@ export function PartslyInteractiveHeroBanner() {
             }
 
             @media (prefers-reduced-motion: reduce) {
-              .partsly-marquee-track,
-              .partsly-echo-track {
+              .partsly-marquee-track {
                 animation: none;
               }
             }
