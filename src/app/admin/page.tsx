@@ -213,6 +213,7 @@ export default function AdminPage() {
       const mappedEnquiries: DBSupportTicket[] = Array.isArray(enquiriesData?.enquiries)
         ? enquiriesData.enquiries.map((enq: any) => ({
             id: enq.id,
+            ticketCode: enq.ticket_id,
             ticketNumber: enq.ticket_id,
             userId: null,
             name: enq.name,
@@ -224,6 +225,8 @@ export default function AdminPage() {
             message: enq.message,
             status: enq.status || "OPEN",
             priority: "NORMAL",
+            notificationStatus: "SENT",
+            statusNotes: enq.admin_notes || "",
             createdAt: enq.created_at,
             updatedAt: enq.created_at,
           }))
@@ -1548,7 +1551,7 @@ export default function AdminPage() {
                                   : "bg-neutral-100 text-neutral-700"
                               }`}
                             >
-                              {t.status.replace("_", " ")}
+                              {(t.status || "OPEN").replace("_", " ")}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -1577,7 +1580,7 @@ export default function AdminPage() {
                               }`}
                               title={t.notificationError || undefined}
                             >
-                              {t.notificationStatus.replace("_", " ")}
+                              {(t.notificationStatus || "PENDING").replace("_", " ")}
                             </span>
                           </td>
                           <td className="py-3.5 px-4 text-[#737373] text-[11px] whitespace-nowrap">
