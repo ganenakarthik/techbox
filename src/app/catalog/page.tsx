@@ -43,24 +43,24 @@ const CATEGORIES_LIST = [
 
 const BRANDS_LIST = [
   "Partsly",
-  "Core Raspberry Pi",
-  "Raspberry Pi",
-  "Arduino",
-  "Waveshare",
   "7Semi",
   "SmartElex",
-  "DF Robot",
+  "Mornsun",
+  "Waveshare",
+  "Witty Fox",
+  "Pludo",
   "Seeed Studio",
+  "Core Raspberry Pi",
+  "Arduino",
+  "DF Robot",
+  "eSun",
+  "Raspberry Pi",
   "Elecrow",
   "Cytron",
   "M5 Stack",
   "ACEBOTT",
-  "eSun",
-  "Radiolink",
   "Soldron",
-  "Mornsun",
-  "Witty Fox",
-  "Pludo",
+  "Radiolink",
 ];
 
 const POPULAR_IDEAS = [
@@ -72,11 +72,8 @@ const POPULAR_IDEAS = [
   "OLED Display",
 ];
 
-const MAX_CATALOG_PRICE = 1000000;
-
 const SORT_OPTIONS = [
   { value: "popular", label: "Featured / Most Popular" },
-  { value: "newest", label: "Newest Arrivals" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
   { value: "rating", label: "Highest Customer Rating" },
@@ -161,12 +158,9 @@ function CatalogContent() {
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
-  const [selectedBrands, setSelectedBrands] = useState<string[]>(() => {
-    const b = searchParams.get("brand");
-    return b ? b.split(",").map((v) => v.trim()).filter(Boolean) : [];
-  });
+  const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
   const [minPrice, setMinPrice] = useState(0);
-  const [maxPrice, setMaxPrice] = useState(MAX_CATALOG_PRICE);
+  const [maxPrice, setMaxPrice] = useState(200000);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [minRating, setMinRating] = useState(0);
   const [sortBy, setSortBy] = useState("popular");
@@ -226,7 +220,7 @@ function CatalogContent() {
     brandCounts: {},
     selectedBrands: [],
     minPrice: 0,
-    maxPrice: MAX_CATALOG_PRICE,
+    maxPrice: 200000,
     inStockOnly: false,
     minRating: 0,
     sortBy: "popular",
@@ -281,7 +275,7 @@ function CatalogContent() {
     skipNextPageResetRef.current = true;
     setSelectedBrands(Array.isArray(saved.selectedBrands) ? saved.selectedBrands : []);
     setMinPrice(typeof saved.minPrice === "number" ? saved.minPrice : 0);
-    setMaxPrice(typeof saved.maxPrice === "number" ? saved.maxPrice : MAX_CATALOG_PRICE);
+    setMaxPrice(typeof saved.maxPrice === "number" ? saved.maxPrice : 200000);
     setInStockOnly(Boolean(saved.inStockOnly));
     setMinRating(typeof saved.minRating === "number" ? saved.minRating : 0);
     setSortBy(saved.sortBy || "popular");
@@ -292,7 +286,7 @@ function CatalogContent() {
       const restoredPage = saved.page > 0 ? saved.page : 1;
       const restoredBrands = Array.isArray(saved.selectedBrands) ? saved.selectedBrands : [];
       const restoredMinPrice = typeof saved.minPrice === "number" ? saved.minPrice : 0;
-      const restoredMaxPrice = typeof saved.maxPrice === "number" ? saved.maxPrice : MAX_CATALOG_PRICE;
+      const restoredMaxPrice = typeof saved.maxPrice === "number" ? saved.maxPrice : 200000;
       const restoredInStock = Boolean(saved.inStockOnly);
       const restoredMinRating = typeof saved.minRating === "number" ? saved.minRating : 0;
       const restoredSort = saved.sortBy || "popular";
@@ -417,10 +411,6 @@ function CatalogContent() {
       searchParams.get("q") ??
       searchParams.get("query");
     setSearchQuery(q ? q.trim() : "");
-    const brandParam = searchParams.get("brand");
-    setSelectedBrands(
-      brandParam ? brandParam.split(",").map((v) => v.trim()).filter(Boolean) : []
-    );
   }, [searchParams]);
 
   // Fetch server-filtered, SQL-sorted, paginated products from D1 via /api/products
@@ -472,7 +462,7 @@ function CatalogContent() {
       if (minPrice > 0) {
         params.set("minPrice", String(minPrice));
       }
-      if (maxPrice < MAX_CATALOG_PRICE) {
+      if (maxPrice < 200000) {
         params.set("maxPrice", String(maxPrice));
       }
       if (inStockOnly) {
@@ -529,7 +519,6 @@ function CatalogContent() {
   const syncCatalogUrlParams = (updates: {
     category?: string | null;
     query?: string | null;
-    brand?: string[] | null;
     clearSearch?: boolean;
   }) => {
     try {
@@ -539,13 +528,6 @@ function CatalogContent() {
           url.searchParams.set("category", updates.category);
         } else {
           url.searchParams.delete("category");
-        }
-      }
-      if (updates.brand !== undefined) {
-        if (updates.brand && updates.brand.length > 0) {
-          url.searchParams.set("brand", updates.brand.join(","));
-        } else {
-          url.searchParams.delete("brand");
         }
       }
       if (updates.clearSearch) {
@@ -590,18 +572,16 @@ function CatalogContent() {
     setSearchQuery("");
     setSelectedBrands([]);
     setMinPrice(0);
-    setMaxPrice(MAX_CATALOG_PRICE);
+    setMaxPrice(200000);
     setInStockOnly(false);
     setMinRating(0);
-    syncCatalogUrlParams({ category: "All Categories", brand: [], clearSearch: true });
+    syncCatalogUrlParams({ category: "All Categories", clearSearch: true });
   };
 
   const toggleBrand = (brand: string) => {
-    const next = selectedBrands.includes(brand)
-      ? selectedBrands.filter((b) => b !== brand)
-      : [...selectedBrands, brand];
-    setSelectedBrands(next);
-    syncCatalogUrlParams({ brand: next });
+    setSelectedBrands((prev) =>
+      prev.includes(brand) ? prev.filter((b) => b !== brand) : [...prev, brand]
+    );
   };
 
   const formatShortSpec = (specs?: string) => {
@@ -643,63 +623,10 @@ function CatalogContent() {
   const activeFiltersCount =
     (selectedCategory !== "All Categories" ? 1 : 0) +
     (inStockOnly ? 1 : 0) +
-    (minPrice > 0 || maxPrice < MAX_CATALOG_PRICE ? 1 : 0) +
+    (minPrice > 0 || maxPrice < 200000 ? 1 : 0) +
     selectedBrands.length +
     (minRating > 0 ? 1 : 0) +
     (sortBy !== "popular" ? 1 : 0);
-
-  const hasFacetContext =
-    Boolean(searchQuery.trim()) ||
-    selectedCategory !== "All Categories" ||
-    inStockOnly ||
-    minPrice > 0 ||
-    maxPrice < MAX_CATALOG_PRICE ||
-    minRating > 0;
-
-  const brandFacetRows = (() => {
-    const countMap = new Map<string, { label: string; count: number }>();
-    for (const brand of BRANDS_LIST) {
-      countMap.set(brand.toLowerCase(), { label: brand, count: 0 });
-    }
-    for (const [rawBrand, rawCount] of Object.entries(brandCounts)) {
-      const label = rawBrand.trim();
-      if (!label) continue;
-      const key = label.toLowerCase();
-      const existing = countMap.get(key);
-      if (existing) {
-        existing.count += Number(rawCount || 0);
-      } else {
-        countMap.set(key, { label, count: Number(rawCount || 0) });
-      }
-    }
-    for (const checkedBrand of selectedBrands) {
-      const key = checkedBrand.toLowerCase();
-      if (!countMap.has(key)) {
-        countMap.set(key, { label: checkedBrand, count: 0 });
-      }
-    }
-
-    const sorted = Array.from(countMap.values()).sort((a, b) => {
-      const aChecked = selectedBrands.some((s) => s.toLowerCase() === a.label.toLowerCase()) ? 1 : 0;
-      const bChecked = selectedBrands.some((s) => s.toLowerCase() === b.label.toLowerCase()) ? 1 : 0;
-      if (aChecked !== bChecked) return bChecked - aChecked;
-      if (b.count !== a.count) return b.count - a.count;
-      return a.label.localeCompare(b.label);
-    });
-
-    const filteredByContext =
-      hasFacetContext && Object.keys(brandCounts).length > 0
-        ? sorted.filter(
-            (entry) =>
-              entry.count > 0 ||
-              selectedBrands.some((s) => s.toLowerCase() === entry.label.toLowerCase())
-          )
-        : sorted;
-
-    return filteredByContext.length > 0 ? filteredByContext : sorted;
-  })();
-
-  const mergedBrandNames = brandFacetRows.map((row) => row.label);
 
   return (
     <div className="w-full bg-[#FFFFFF] min-h-screen text-[#171717] antialiased pb-mobile-dock md:pb-16 font-sans selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
@@ -734,13 +661,13 @@ function CatalogContent() {
       </div>
 
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 w-full">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* ========================================================================= */}
           {/* LEFT SIDEBAR: CLEAN AMAZON-STYLE FACETED CATALOG FILTERS                  */}
           {/* ========================================================================= */}
           <aside
             data-testid="catalog-filter-sidebar"
-            className="md:col-span-4 lg:col-span-3 hidden md:block sticky top-36 max-h-[calc(100vh-9.5rem)] overflow-y-auto overscroll-contain bg-white border border-neutral-200/90 rounded-2xl p-4 shadow-2xs"
+            className="lg:col-span-3 hidden lg:block sticky top-36 max-h-[calc(100vh-9.5rem)] overflow-y-auto overscroll-contain pr-4 pb-8 border-r border-neutral-200/80"
           >
             <div className="bg-white divide-y divide-neutral-200 text-xs font-sans">
               {/* Header */}
@@ -750,7 +677,7 @@ function CatalogContent() {
                 </span>
                 {(selectedCategory !== "All Categories" ||
                   selectedBrands.length > 0 ||
-                  maxPrice < MAX_CATALOG_PRICE ||
+                  maxPrice < 200000 ||
                   minPrice > 0 ||
                   inStockOnly ||
                   minRating > 0 ||
@@ -851,13 +778,12 @@ function CatalogContent() {
                 </div>
                 <ul className="space-y-1.5 text-[13px]">
                   {[
-                    { label: "Any Price", min: 0, max: MAX_CATALOG_PRICE },
+                    { label: "Any Price", min: 0, max: 200000 },
                     { label: "Under ₹200", min: 0, max: 200 },
                     { label: "₹200 – ₹500", min: 200, max: 500 },
                     { label: "₹500 – ₹2,000", min: 500, max: 2000 },
                     { label: "₹2,000 – ₹10,000", min: 2000, max: 10000 },
-                    { label: "₹10,000 – ₹1,00,000", min: 10000, max: 100000 },
-                    { label: "Over ₹1,00,000", min: 100000, max: MAX_CATALOG_PRICE },
+                    { label: "Over ₹10,000", min: 10000, max: 200000 },
                   ].map((range) => {
                     const isRangeActive = minPrice === range.min && maxPrice === range.max;
                     return (
@@ -883,8 +809,8 @@ function CatalogContent() {
                 <input
                   type="range"
                   min="0"
-                  max={MAX_CATALOG_PRICE}
-                  step="1000"
+                  max="200000"
+                  step="250"
                   value={maxPrice}
                   aria-label="Maximum price ceiling"
                   onChange={(e) => setMaxPrice(Number(e.target.value))}
@@ -936,10 +862,11 @@ function CatalogContent() {
                   )}
                 </div>
                 <div className="space-y-1.5">
-                  {(showAllBrands ? brandFacetRows : brandFacetRows.slice(0, 8)).map(({ label: brand, count: brandCount }) => {
-                    const isChecked = selectedBrands.some(
-                      (b) => b.toLowerCase() === brand.toLowerCase()
-                    );
+                  {(showAllBrands ? BRANDS_LIST : BRANDS_LIST.slice(0, 7)).map((brand) => {
+                    const isChecked = selectedBrands.includes(brand);
+                    const brandCount = Object.entries(brandCounts).reduce((sum, [k, v]) => {
+                      return k.toLowerCase() === brand.toLowerCase() ? sum + Number(v || 0) : sum;
+                    }, 0);
                     return (
                       <label
                         key={brand}
@@ -963,13 +890,13 @@ function CatalogContent() {
                     );
                   })}
                 </div>
-                {brandFacetRows.length > 8 && (
+                {BRANDS_LIST.length > 7 && (
                   <button
                     type="button"
                     onClick={() => setShowAllBrands((prev) => !prev)}
                     className="text-xs font-semibold text-[#007185] hover:text-[#FF6A00] hover:underline pt-1 cursor-pointer"
                   >
-                    {showAllBrands ? "See less" : `See more (${brandFacetRows.length - 8})`}
+                    {showAllBrands ? "See less" : `See more (${BRANDS_LIST.length - 7})`}
                   </button>
                 )}
               </div>
@@ -979,74 +906,19 @@ function CatalogContent() {
           {/* ========================================================================= */}
           {/* MAIN RESULTS AREA (ELEVATED PRODUCT GRID & TOOLBAR)                       */}
           {/* ========================================================================= */}
-          <section aria-label="Component catalog results" className="md:col-span-8 lg:col-span-9 w-full">
-            {/* Always-Visible Quick Filter Bar (Accessible Across Every Screen Size) */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-3 mb-3 scrollbar-none">
-              <button
-                type="button"
-                onClick={() => setShowMobileFilters(true)}
-                data-testid="mobile-filters-trigger"
-                className="md:hidden px-3.5 py-2 border border-[#FF6A00]/30 rounded-full text-xs font-heading font-extrabold flex items-center gap-1.5 bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] shadow-2xs active:scale-95 transition-all cursor-pointer flex-shrink-0"
-                title="Open all catalog filters & sorting"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" />
-                <span>All Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ""}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSortBy((prev) => (prev === "newest" ? "popular" : "newest"))}
-                className={`px-3 py-1.5 rounded-full text-xs font-heading font-bold border transition-all cursor-pointer flex-shrink-0 ${
-                  sortBy === "newest"
-                    ? "bg-[#171717] text-white border-[#171717]"
-                    : "bg-white text-[#171717] border-[#171717]/15 hover:border-[#FF6A00]/50 hover:text-[#FF6A00]"
-                }`}
-              >
-                Newest Arrivals
-              </button>
-              <button
-                type="button"
-                onClick={() => setInStockOnly((prev) => !prev)}
-                className={`px-3 py-1.5 rounded-full text-xs font-heading font-bold border transition-all cursor-pointer flex-shrink-0 ${
-                  inStockOnly
-                    ? "bg-emerald-600 text-white border-emerald-600"
-                    : "bg-white text-[#171717] border-[#171717]/15 hover:border-emerald-500/50 hover:text-emerald-700"
-                }`}
-              >
-                In Stock Only
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelectPopularIdea("Raspberry Pi")}
-                className={`px-3 py-1.5 rounded-full text-xs font-heading font-bold border transition-all cursor-pointer flex-shrink-0 ${
-                  searchQuery.trim().toLowerCase() === "raspberry pi"
-                    ? "bg-[#FF6A00] text-white border-[#FF6A00]"
-                    : "bg-white text-[#171717] border-[#171717]/15 hover:border-[#FF6A00]/50 hover:text-[#FF6A00]"
-                }`}
-              >
-                Raspberry Pi
-              </button>
-              {["Development Boards", "Displays", "Sensors", "Motors"].map((cat) => {
-                const isCatActive = selectedCategory.toLowerCase() === cat.toLowerCase();
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => handleSelectCategory(isCatActive ? "All Categories" : cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs font-heading font-bold border transition-all cursor-pointer flex-shrink-0 ${
-                      isCatActive
-                        ? "bg-[#FF6A00] text-white border-[#FF6A00]"
-                        : "bg-white text-[#171717] border-[#171717]/15 hover:border-[#FF6A00]/50 hover:text-[#FF6A00]"
-                    }`}
-                  >
-                    {cat === "Motors" ? "Motors & Drones" : cat}
-                  </button>
-                );
-              })}
-            </div>
-
+          <section aria-label="Component catalog results" className="lg:col-span-9 w-full">
             {/* Top Toolbar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 mb-4 border-b border-[#171717]/8">
               <div className="flex items-center gap-3">
+                <button
+                  onClick={() => setShowMobileFilters(true)}
+                  data-testid="mobile-filters-trigger"
+                  className="lg:hidden px-3.5 py-2 border border-[#FF6A00]/30 rounded-xl text-xs font-heading font-extrabold flex items-center gap-1.5 bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#FF6A00] shadow-2xs active:scale-95 transition-all cursor-pointer flex-shrink-0"
+                  title="Open mobile filters & sorting"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" />
+                  <span>Filters {activeFiltersCount > 0 ? `(${activeFiltersCount})` : ""}</span>
+                </button>
                 <div className="text-[11px] sm:text-xs font-heading text-[#525252] min-w-0 truncate">
                   Showing <strong className="text-[#171717] font-extrabold">{filtered.length}</strong> of{" "}
                   <strong className="text-[#171717] font-extrabold">{totalCount}</strong>
@@ -1056,7 +928,7 @@ function CatalogContent() {
                       in <strong className="text-[#171717]">{selectedCategory}</strong>
                     </span>
                   )}
-                  {maxPrice < MAX_CATALOG_PRICE && (
+                  {maxPrice < 200000 && (
                     <span className="text-[#737373] ml-1 hidden sm:inline">
                       &middot; price &le; ₹{maxPrice.toLocaleString("en-IN")}
                     </span>
@@ -1157,7 +1029,7 @@ function CatalogContent() {
             {/* Active Applied-Filter Chips Bar */}
             {(selectedCategory !== "All Categories" ||
               selectedBrands.length > 0 ||
-              maxPrice < MAX_CATALOG_PRICE ||
+              maxPrice < 200000 ||
               minPrice > 0 ||
               inStockOnly ||
               minRating > 0 ||
@@ -1188,10 +1060,10 @@ function CatalogContent() {
                   </span>
                 ))}
 
-                {(minPrice > 0 || maxPrice < MAX_CATALOG_PRICE) && (
+                {(minPrice > 0 || maxPrice < 200000) && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-[#171717] text-xs font-heading font-bold border border-[#171717]/10 shadow-2xs">
-                    <span>₹{minPrice.toLocaleString("en-IN")} - ₹{maxPrice.toLocaleString("en-IN")}</span>
-                    <button onClick={() => { setMinPrice(0); setMaxPrice(MAX_CATALOG_PRICE); }} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
+                    <span>₹{minPrice} - ₹{maxPrice}</span>
+                    <button onClick={() => { setMinPrice(0); setMaxPrice(200000); }} className="hover:text-[#FF6A00] ml-0.5">&times;</button>
                   </span>
                 )}
 
@@ -1237,17 +1109,15 @@ function CatalogContent() {
                 setMaxPrice(newFilters.maxPrice);
                 setInStockOnly(newFilters.inStockOnly);
                 setSelectedBrands(newFilters.selectedBrands);
-                syncCatalogUrlParams({ brand: newFilters.selectedBrands });
                 setMinRating(newFilters.minRating);
                 setSortBy(newFilters.sortBy);
               }}
               allProducts={productsList}
               totalCatalogCount={totalCount}
               brandCounts={brandCounts}
-              maxPriceCeiling={MAX_CATALOG_PRICE}
               searchQuery={searchQuery}
               categoriesList={CATEGORIES_LIST}
-              brandsList={mergedBrandNames}
+              brandsList={BRANDS_LIST}
             />
 
             {/* Results Grid / List */}

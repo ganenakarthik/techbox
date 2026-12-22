@@ -22,7 +22,6 @@ interface MobileCatalogFilterDrawerProps {
   allProducts: ComponentItem[];
   totalCatalogCount?: number;
   brandCounts?: Record<string, number>;
-  maxPriceCeiling?: number;
   searchQuery?: string;
   categoriesList: string[];
   brandsList: string[];
@@ -30,24 +29,18 @@ interface MobileCatalogFilterDrawerProps {
 
 const SORT_OPTIONS = [
   { value: "popular", label: "Featured / Popular" },
-  { value: "newest", label: "Newest Arrivals" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
   { value: "rating", label: "Highest Rated" },
 ];
 
-const getPriceBrackets = (maxPriceCeiling: number) => [
-  { label: "All Prices", min: 0, max: maxPriceCeiling },
+const PRICE_BRACKETS = [
+  { label: "All Prices", min: 0, max: 30000 },
   { label: "Under ₹200", min: 0, max: 200 },
   { label: "₹200 - ₹500", min: 200, max: 500 },
   { label: "₹500 - ₹2k", min: 500, max: 2000 },
   { label: "₹2k - ₹10k", min: 2000, max: 10000 },
-  maxPriceCeiling > 30000
-    ? { label: "₹10k - ₹1L", min: 10000, max: 100000 }
-    : { label: "High-End & AI", min: 10000, max: maxPriceCeiling },
-  ...(maxPriceCeiling > 100000
-    ? [{ label: "Over ₹1L", min: 100000, max: maxPriceCeiling }]
-    : []),
+  { label: "High-End & AI", min: 10000, max: 30000 },
 ];
 
 export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps> = ({
@@ -58,12 +51,10 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
   allProducts,
   totalCatalogCount,
   brandCounts,
-  maxPriceCeiling = 30000,
   searchQuery = "",
   categoriesList,
   brandsList,
 }) => {
-  const priceBrackets = getPriceBrackets(maxPriceCeiling);
   const [draft, setDraft] = useState<MobileCatalogFilterValues>(appliedFilters);
 
   // Sync draft with applied filters whenever drawer opens or appliedFilters changes
@@ -118,7 +109,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
   const draftActiveCount =
     (draft.category !== "All Categories" ? 1 : 0) +
     (draft.inStockOnly ? 1 : 0) +
-    (draft.minPrice > 0 || draft.maxPrice < maxPriceCeiling ? 1 : 0) +
+    (draft.minPrice > 0 || draft.maxPrice < 30000 ? 1 : 0) +
     draft.selectedBrands.length +
     (draft.minRating > 0 ? 1 : 0) +
     (draft.sortBy !== "popular" ? 1 : 0);
@@ -136,7 +127,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
     setDraft({
       category: "All Categories",
       minPrice: 0,
-      maxPrice: maxPriceCeiling,
+      maxPrice: 30000,
       inStockOnly: false,
       selectedBrands: [],
       minRating: 0,
@@ -330,8 +321,8 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
             <input
               type="range"
               min="0"
-              max={maxPriceCeiling}
-              step={maxPriceCeiling > 30000 ? 1000 : 250}
+              max="30000"
+              step="250"
               value={draft.maxPrice}
               onChange={(e) =>
                 setDraft((prev) => ({ ...prev, maxPrice: Number(e.target.value) }))
@@ -341,7 +332,7 @@ export const MobileCatalogFilterDrawer: React.FC<MobileCatalogFilterDrawerProps>
             />
 
             <div className="flex flex-wrap gap-1.5 pt-0.5">
-              {priceBrackets.map((bracket) => {
+              {PRICE_BRACKETS.map((bracket) => {
                 const isSelected =
                   draft.minPrice === bracket.min && draft.maxPrice === bracket.max;
                 return (
