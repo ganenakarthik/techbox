@@ -455,65 +455,6 @@ export default function AccountPage() {
                   )}
                 </div>
 
-                {/* Avatar Selection Grid */}
-                <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-[#171717]/8 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="text-xs font-heading font-bold text-[#171717] block">
-                        Choose Maker Character Avatar
-                      </span>
-                      <p className="text-[11px] text-[#737373]">
-                        Select from 5 custom avatars. No generic letters—represented across your navbar and orders.
-                      </p>
-                    </div>
-                    <span className="text-[10px] font-heading font-extrabold px-2 py-0.5 rounded-full bg-[#FFF0E4] text-[#FF6A00] border border-[#FF6A00]/25">
-                      5 Avatars
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
-                    {USER_AVATARS.map((av) => {
-                      const isSelected = (user?.avatar || DEFAULT_AVATAR_SRC) === av.src;
-                      return (
-                        <button
-                          key={av.id}
-                          type="button"
-                          onClick={() => handleSelectAvatar(av.src)}
-                          className={`group relative rounded-2xl p-2.5 text-center transition-all cursor-pointer flex flex-col items-center border ${
-                            isSelected
-                              ? "border-[#FF6A00] bg-white ring-2 ring-[#FF6A00]/30 shadow-xs"
-                              : "border-[#171717]/10 hover:border-[#FF6A00]/40 bg-white/70 hover:bg-white"
-                          }`}
-                        >
-                          <span className="relative mb-2 inline-block">
-                            <UserAvatar src={av.src} name={av.name} size="md" ring={isSelected} />
-                            {isSelected && (
-                              <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#FF6A00] text-white flex items-center justify-center shadow-xs">
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
-                              </span>
-                            )}
-                          </span>
-                          <span className="text-[11px] font-heading font-black text-[#171717] line-clamp-1">
-                            {av.name}
-                          </span>
-                          <span className="text-[9px] font-mono text-[#737373] line-clamp-1">
-                            {av.role}
-                          </span>
-                          <span
-                            className={`mt-1.5 text-[8px] font-heading font-extrabold px-1.5 py-0.5 rounded-full border ${
-                              isSelected
-                                ? "bg-[#FFF0E4] text-[#FF6A00] border-[#FF6A00]/30"
-                                : "bg-neutral-100 text-neutral-500 border-neutral-200"
-                            }`}
-                          >
-                            {av.badge}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
                 <div>
                   <label className="block text-xs font-heading font-bold text-[#737373] mb-1">Full Name</label>
                   <input

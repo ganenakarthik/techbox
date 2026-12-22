@@ -25,7 +25,7 @@ function mapRowToDBUser(u: any): DBUser {
     phone: u.phone ? String(u.phone) : undefined,
     role: u.role === "admin" ? "admin" : "customer",
     passwordHash: String(u.password_hash || u.passwordHash || ""),
-    avatar: u.avatar || "/avatars/avatar-maker-default.jpg",
+    avatar: u.avatar && !u.avatar.startsWith("/avatars/") ? u.avatar : "",
     isVerified:
       u.is_verified !== undefined
         ? Boolean(Number(u.is_verified))

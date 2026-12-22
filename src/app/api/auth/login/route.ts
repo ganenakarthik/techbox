@@ -134,7 +134,7 @@ export async function POST(req: Request) {
         email: user.email,
         phone: user.phone,
         role: verifiedRole,
-        avatar: user.avatar || "/avatars/avatar-maker-default.jpg",
+        avatar: user.avatar && !user.avatar.startsWith("/avatars/") ? user.avatar : "",
       },
       token,
     });

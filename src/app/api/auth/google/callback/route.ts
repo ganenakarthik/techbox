@@ -119,6 +119,7 @@ export async function GET(req: NextRequest) {
     const googleUser = await userRes.json();
     const email = (googleUser.email || "").toLowerCase().trim();
     const name = googleUser.name || "Partsly Maker";
+    const picture = typeof googleUser.picture === "string" ? googleUser.picture : "";
 
     if (!email) {
       throw new Error("No email provided by Google account");
@@ -138,6 +139,7 @@ export async function GET(req: NextRequest) {
         role: isDesignatedAdmin ? "admin" : "customer",
         passwordHash: "GOOGLE_OAUTH_ACCOUNT",
         isVerified: true,
+        avatar: picture || "",
       });
       await recordSecurityEvent({
         eventType: "AUTH_SIGNUP",

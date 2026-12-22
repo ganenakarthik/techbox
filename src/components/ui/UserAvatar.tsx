@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { DEFAULT_AVATAR_SRC } from "@/data/avatars";
 
 interface UserAvatarProps {
   src?: string | null;
@@ -30,28 +29,36 @@ export function UserAvatar({
 }: UserAvatarProps) {
   const [imageFailed, setImageFailed] = useState(false);
   const sizeConfig = SIZE_MAP[size] || SIZE_MAP.sm;
-  const avatarSrc = src || DEFAULT_AVATAR_SRC;
-  const initial = name?.trim()?.[0]?.toUpperCase() || "M";
+
+  const isRealProfilePhoto =
+    typeof src === "string" &&
+    src.trim().length > 0 &&
+    !src.startsWith("/avatars/");
+
+  const initial = name?.trim()?.[0]?.toUpperCase() || "U";
 
   return (
     <div
-      className={`relative rounded-full overflow-hidden flex-shrink-0 select-none bg-gradient-to-tr from-[#FF6A00]/10 to-[#FF8A24]/20 transition-all duration-300 ${
-        ring ? "ring-2 ring-[#FF6A00]/40 shadow-xs group-hover:ring-[#FF6A00]" : ""
+      className={`relative rounded-full overflow-hidden flex-shrink-0 select-none bg-neutral-100 transition-all duration-300 ${
+        ring ? "ring-2 ring-[#FF6A00]/30 shadow-xs" : ""
       } ${sizeConfig.box} ${className}`}
     >
-      {!imageFailed ? (
+      {isRealProfilePhoto && !imageFailed ? (
         <img
-          src={avatarSrc}
-          alt={name ? `${name}'s profile avatar` : "Partsly Maker Avatar"}
+          src={src}
+          alt={name ? `${name}'s profile photo` : "Account profile photo"}
           width={sizeConfig.px}
           height={sizeConfig.px}
+          referrerPolicy="no-referrer"
           onError={() => setImageFailed(true)}
-          className="w-full h-full object-cover rounded-full transition-all duration-300 group-hover:scale-105 block"
+          className="w-full h-full object-cover rounded-full block"
           loading="lazy"
           decoding="async"
         />
       ) : (
-        <div className={`w-full h-full flex items-center justify-center font-heading font-black text-white bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] ${sizeConfig.text}`}>
+        <div
+          className={`w-full h-full flex items-center justify-center font-heading font-black text-white bg-gradient-to-br from-[#FF6A00] to-[#FF8A24] ${sizeConfig.text}`}
+        >
           {initial}
         </div>
       )}

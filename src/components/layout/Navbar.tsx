@@ -4,6 +4,7 @@ import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { CartLogoIcon } from "@/components/ui/CartLogoIcon";
+import { UserAvatar } from "@/components/ui/UserAvatar";
 import {
   Search,
   Truck,
@@ -704,14 +705,12 @@ export const Navbar: React.FC = () => {
                       : "ring-1.5 ring-neutral-300 hover:ring-neutral-400"
                   }`}
                 >
-                  <img
-                    src={user?.avatar || "/avatars/avatar-maker-default.jpg"}
-                    alt={user?.name || "Profile"}
-                    className="w-full h-full object-cover block"
-                    width={25}
-                    height={25}
-                    loading="lazy"
-                    decoding="async"
+                  <UserAvatar
+                    src={user?.avatar}
+                    name={user?.name}
+                    size="xs"
+                    ring={false}
+                    className="w-full h-full"
                   />
                 </span>
               </button>

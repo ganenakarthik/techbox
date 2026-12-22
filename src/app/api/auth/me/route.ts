@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
         email: session.user.email,
         phone: session.user.phone,
         role: session.user.role,
-        avatar: session.user.avatar || "/avatars/avatar-maker-default.jpg",
+        avatar: session.user.avatar && !session.user.avatar.startsWith("/avatars/") ? session.user.avatar : "",
       },
       isAdmin: session.isAdmin,
     });
