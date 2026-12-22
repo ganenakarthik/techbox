@@ -28,6 +28,11 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: "https://partsly.in/catalog",
+    languages: {
+      "en-IN": "https://partsly.in/catalog",
+      en: "https://partsly.in/catalog",
+      "x-default": "https://partsly.in/catalog",
+    },
   },
   openGraph: {
     title: "Buy Electronic Components, Sensors & Drones Online | Partsly",

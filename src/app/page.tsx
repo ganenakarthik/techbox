@@ -22,6 +22,11 @@ export const metadata: Metadata = {
   description: HOMEPAGE_SEO.description,
   alternates: {
     canonical: "https://partsly.in",
+    languages: {
+      "en-IN": "https://partsly.in",
+      en: "https://partsly.in",
+      "x-default": "https://partsly.in",
+    },
   },
   openGraph: {
     title: HOMEPAGE_SEO.ogTitle,

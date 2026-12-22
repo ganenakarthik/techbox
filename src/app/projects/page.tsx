@@ -774,9 +774,9 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-[#2563EB] bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
                   Scenario 01 &bull; Bus Collision
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h3 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
                   SPI Chip-Select (CS) Pin Arbitration
-                </h4>
+                </h3>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Resolving SPI bus collisions when cascading multiple MCP2515 CAN transceivers and SD card modules on an ESP32 by isolating CS pins to distinct GPIOs and calculating required MISO pull-up resistances.
                 </p>
@@ -792,9 +792,9 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                   Scenario 02 &bull; Power Optimization
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h3 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
                   FreeRTOS Deep-Sleep Transition
-                </h4>
+                </h3>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Refactoring polling sensor loops into FreeRTOS timer-driven task interrupts with ULP (Ultra-Low-Power) coprocessor wakeups, reducing idle current draw for solar remote nodes from 65mA to sub-15&micro;A.
                 </p>
@@ -810,9 +810,9 @@ export default function ProjectsPage() {
                 <div className="inline-block text-[10px] font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                   Scenario 03 &bull; Voltage Safety
                 </div>
-                <h4 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
+                <h3 className="text-xs font-['Space_Grotesk'] font-bold text-[#161c27]">
                   5V-to-3.3V Logic Level Translation
-                </h4>
+                </h3>
                 <p className="text-xs text-[#5a4136] leading-relaxed">
                   Safely interfacing 5V legacy Arduino shields with 3.3V modern microcontrollers (ESP32 / RP2040) using bidirectional MOSFET level shifters to prevent overvoltage gate breakdown on 3.3V silicon inputs.
                 </p>

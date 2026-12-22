@@ -48,6 +48,7 @@ const SPEC_ICONS: Record<string, React.ElementType> = {
 interface HeroShowcaseCard {
   id: string;
   title: string;
+  ctaLabel: string;
   href: string;
   image: string;
   alt: string;
@@ -60,6 +61,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "raspberry-pi",
     title: "Raspberry Pi",
+    ctaLabel: "Explore Raspberry Pi",
     href: "/catalog?search=Raspberry+Pi",
     image: "/products/hero-raspberry-pi.jpg",
     alt: "Raspberry Pi Single Board Computers",
@@ -69,6 +71,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "drones",
     title: "Drones",
+    ctaLabel: "Shop Drones & Parts",
     href: "/catalog?search=drone",
     image: "/products/hero-drones.jpg",
     alt: "Drones, Flight Controllers, BLDC Motors & Propellers",
@@ -79,6 +82,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "esp-boards",
     title: "ESP Boards",
+    ctaLabel: "Browse ESP Boards",
     href: "/catalog?search=ESP",
     image: "/products/hero-esp-boards.jpg",
     alt: "ESP32 and ESP8266 Wi-Fi Bluetooth Development Boards",
@@ -88,6 +92,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "sensors-iot",
     title: "Sensors and IoT",
+    ctaLabel: "Shop Sensors & IoT",
     href: "/catalog?category=Sensors",
     image: "/products/hero-sensors-iot.jpg",
     alt: "Environmental, Motion and Gas Sensors for IoT",
@@ -97,6 +102,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "3d-printing",
     title: "3D Printing",
+    ctaLabel: "Upload 3D Print",
     href: "/3d-printing",
     image: "/products/hero-3d-printing.jpg",
     alt: "Custom 3D Printed Enclosures and Parts",
@@ -106,6 +112,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
   {
     id: "pcb-designing",
     title: "PCB Designing",
+    ctaLabel: "Quote Custom PCBs",
     href: "/pcb",
     image: "/products/hero-pcb-designing.jpg",
     alt: "Custom 1-6 Layer PCB Fabrication",
@@ -172,9 +179,22 @@ export function HomeClient({
       {/* ========================================================================= */}
       <section className="relative w-full bg-white select-none overflow-hidden pt-5 pb-8 sm:pt-7 sm:pb-11 border-b border-[#171717]/6">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full min-w-0">
-          <h1 className="sr-only">
-            Partsly — Electronic Components, Raspberry Pi, Drones, ESP32, Sensors, 3D Printing &amp; Custom PCB Fabrication in India
-          </h1>
+          <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h1 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#171717]">
+                Electronic Components, Drones &amp; PCB Prototyping India
+              </h1>
+              <p className="text-xs sm:text-sm text-[#525252] mt-0.5 font-sans">
+                4,590+ genuine Raspberry Pi, ESP32, Arduino, sensors &amp; rapid fabrication with 18% GST invoices and fast Hyderabad dispatch.
+              </p>
+            </div>
+            <Link
+              href="/catalog"
+              className="text-xs font-heading font-bold text-[#C44D00] hover:underline shrink-0"
+            >
+              Shop 4,590+ Verified Parts &rarr;
+            </Link>
+          </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-5 w-full min-w-0">
             {HERO_SHOWCASE_CARDS.map((card, idx) => (
               <Link
@@ -188,6 +208,7 @@ export function HomeClient({
                     alt={card.alt}
                     fill
                     priority={idx < 3}
+                    fetchPriority={idx === 0 ? "high" : undefined}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
                     className={`${card.imageClass} mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out`}
                   />
@@ -198,7 +219,7 @@ export function HomeClient({
                     {card.title}
                   </h2>
                   <span className="inline-block text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#171717] underline underline-offset-4 decoration-2 decoration-[#171717] group-hover:text-[#E05500] group-hover:decoration-[#FF6A00] transition-colors">
-                    VIEW MORE
+                    {card.ctaLabel}
                   </span>
                 </div>
               </Link>
@@ -221,6 +242,22 @@ export function HomeClient({
       {/* ========================================================================= */}
       <section className="py-6 sm:py-10 lg:py-12 bg-[#F8F9FA] border-y border-[#FF6A00]/10">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-4 sm:space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+                Fast-Moving Inventory
+              </span>
+              <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
+                Featured Electronic Components &amp; Deals
+              </h2>
+            </div>
+            <Link
+              href="/catalog?sort=newest"
+              className="text-xs font-heading font-bold text-[#C44D00] hover:underline flex-shrink-0"
+            >
+              View newest drops &rarr;
+            </Link>
+          </div>
           <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {dealProducts.slice(0, 4).map(renderProductCard)}
           </div>
@@ -242,9 +279,9 @@ export function HomeClient({
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-[11px] font-heading font-extrabold uppercase tracking-wider text-amber-800">
                   <span>✦ Development Preview &bull; Prototyping Estimator</span>
                 </div>
-                <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#171717]">
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight text-[#171717]">
                   Custom PCB Prototyping Estimator
-                </h3>
+                </h2>
                 <p className="text-xs sm:text-sm text-[#525252] font-sans max-w-md leading-relaxed">
                   Upload your Gerber files for automated DRC verification, layer options, and instant prototyping quotes with 4–6 day express turnaround.
                 </p>
@@ -421,6 +458,49 @@ export function HomeClient({
                 <ArrowRight className="w-3.5 h-3.5 text-[#FF6A00] shrink-0 group-hover:translate-x-0.5 transition-transform" />
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ========================================================================= */}
+      {/* 8A. ENGINEERING HARDWARE & PROCUREMENT GUIDE (500+ WORD SEO DEPTH)        */}
+      {/* ========================================================================= */}
+      <section className="py-8 sm:py-10 bg-white border-b border-[#171717]/8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
+          <div className="space-y-1.5">
+            <span className="text-[10px] sm:text-[11px] font-heading uppercase font-bold text-[#C44D00] tracking-wider block">
+              Built For Indian Engineers, Students &amp; R&amp;D Teams
+            </span>
+            <h2 className="font-heading text-lg sm:text-2xl font-black text-[#171717]">
+              Why Hardware Builders Source Components, Drones &amp; PCBs From Partsly
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 text-xs sm:text-[13px] text-[#525252] leading-relaxed font-sans">
+            <div className="space-y-2">
+              <h3 className="font-heading text-sm font-extrabold text-[#171717]">
+                Genuine Microcontrollers, Sensors &amp; HMI Displays
+              </h3>
+              <p>
+                Partsly stocks over 4,590 authentic electronic components in India—ranging from official Raspberry Pi 5, Pi 4, Zero, and Pico boards to ESP32 Wi-Fi modules, Arduino microcontrollers, environmental gas and ultrasonic sensors, DWIN UART HMI capacitive touchscreens, SPI e-paper panels, and regulated buck-boost power supplies. Every semiconductor lot is ESD-inspected prior to shipping.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-heading text-sm font-extrabold text-[#171717]">
+                Agricultural Drones, Robotics &amp; Rapid Fabrication
+              </h3>
+              <p>
+                Whether you are assembling autonomous agricultural spray drones, carbon fiber UAV frames, ROS2 rovers, or IoT energy monitors, Partsly brings together robotics actuators and rapid fabrication under one roof. Use our online Gerber DRC estimator for 1–6 layer FR4 circuit boards or upload STL and STEP files for dimensional SLA and FDM 3D printed enclosures.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-heading text-sm font-extrabold text-[#171717]">
+                18% GST Invoices, Bulk BOM RFQ &amp; Fast India Delivery
+              </h3>
+              <p>
+                No minimum order quantity is required for student college projects or startup prototypes. Hardware teams and institutions can upload Excel or CSV Bills of Materials to our sourcing desk for batch pricing, claim 18% GST Input Tax Credit on commercial orders, and track express courier dispatches from Hyderabad across Bengaluru, Delhi NCR, Mumbai, Pune, and Chennai.
+              </p>
+            </div>
           </div>
         </div>
       </section>

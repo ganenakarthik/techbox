@@ -51,9 +51,9 @@ export function PageFaqSection({
               key={item.question}
               className="rounded-2xl bg-white border border-[#171717]/8 p-5 shadow-2xs space-y-2"
             >
-              <h2 className="font-heading text-sm sm:text-[15px] font-extrabold text-[#171717] leading-snug">
+              <h3 className="font-heading text-sm sm:text-[15px] font-extrabold text-[#171717] leading-snug">
                 {item.question}
-              </h2>
+              </h3>
               <p className="text-xs sm:text-[13px] text-[#525252] font-sans leading-relaxed">
                 {item.answer}
               </p>

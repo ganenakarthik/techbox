@@ -107,16 +107,19 @@ const businessProfileJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["LocalBusiness", "Store"],
+      "@type": "Store",
       "@id": "https://partsly.in/#business",
       "name": "Partsly Technologies",
       "alternateName": "Partsly",
       "url": "https://partsly.in",
       "logo": "https://partsly.in/brand/partsly-logo.png?v=2",
       "image": "https://partsly.in/og-image.png",
-      "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, custom PCB fabrication, and 3D printing.",
+      "description": "India's premier engineering hardware procurement desk and on-demand rapid prototyping lab. Sourcing authentic microcontrollers, sensors, drones, HMI displays, custom PCB fabrication, and 3D printing.",
       "email": "karthik@partsly.in",
-      "priceRange": "₹₹",
+      "telephone": "+91-8247751290",
+      "priceRange": "₹15 - ₹8,50,000",
+      "currenciesAccepted": "INR",
+      "paymentAccepted": "UPI, Credit Card, Debit Card, NetBanking",
       "address": {
         "@type": "PostalAddress",
         "addressLocality": "Hyderabad",
@@ -141,8 +144,8 @@ const businessProfileJsonLd = {
         "name": "India"
       },
       "sameAs": [
-        "https://www.linkedin.com/company/partsly-in",
-        "https://x.com/partsly_in",
+        "https://x.com/partsly_",
+        "https://www.linkedin.com/in/partsly-in-9b26a3446",
         "https://www.instagram.com/partsly.in"
       ]
     },
@@ -171,15 +174,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${manrope.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable}`}>
-      <head>
+      <body className="bg-[#FFFFFF] text-[#171717] font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(businessProfileJsonLd),
           }}
         />
-      </head>
-      <body className="bg-[#FFFFFF] text-[#171717] font-sans antialiased selection:bg-[#FF6A00]/20 selection:text-[#FF6A00]">
         <ThemeProvider>
           <AuthProvider>
             <CartProvider>

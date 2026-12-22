@@ -127,7 +127,7 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link href="/catalog" className="text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
-                  Browse All 4,460+ Components &rarr;
+                  Browse 4,590+ Electronic Components &rarr;
                 </Link>
               </li>
             </ul>
