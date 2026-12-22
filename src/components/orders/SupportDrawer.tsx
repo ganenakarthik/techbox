@@ -52,19 +52,30 @@ interface SupportDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   orderIds?: string[];
+  defaultName?: string;
+  defaultEmail?: string;
+  defaultPhone?: string;
 }
 
 export const SupportDrawer: React.FC<SupportDrawerProps> = ({
   isOpen,
   onClose,
   orderIds = [],
+  defaultName = "",
+  defaultEmail = "",
+  defaultPhone = "",
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>(
     ISSUE_CATEGORIES[0].id
   );
+  const [name, setName] = useState<string>(defaultName);
+  const [email, setEmail] = useState<string>(defaultEmail);
+  const [phone, setPhone] = useState<string>(defaultPhone);
   const [selectedOrderId, setSelectedOrderId] = useState<string>("");
   const [manualOrderId, setManualOrderId] = useState<string>("");
   const [message, setMessage] = useState<string>("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [tickets, setTickets] = useState<SupportTicketItem[]>([]);
   const [submittedTicket, setSubmittedTicket] =
     useState<SupportTicketItem | null>(null);
@@ -72,33 +83,64 @@ export const SupportDrawer: React.FC<SupportDrawerProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!message.trim()) return;
+    setSubmitError(null);
+    const resolvedName = (name || defaultName || "").trim();
+    const resolvedEmail = (email || defaultEmail || "").trim();
+    if (!resolvedName || !resolvedEmail || !message.trim()) {
+      setSubmitError("Please enter your name, email, and issue description.");
+      return;
+    }
 
-    const ticketNum = Math.floor(1000 + Math.random() * 9000);
     const resolvedOrderId =
       orderIds.length > 0 && selectedOrderId !== "MANUAL"
         ? selectedOrderId
         : manualOrderId.trim();
 
-    const newTicket: SupportTicketItem = {
-      id: `#SUP-${ticketNum}`,
-      category: selectedCategory,
-      orderId: resolvedOrderId || "General Inquiry",
-      message: message.trim(),
-      status: "Open • Under Review",
-      createdAt: new Date().toLocaleDateString("en-IN", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    };
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/support-enquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: resolvedName,
+          email: resolvedEmail,
+          phone: (phone || defaultPhone || "").trim() || null,
+          order_id: resolvedOrderId || null,
+          category: selectedCategory,
+          subject: selectedCategory,
+          message: message.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setSubmitError(data.message || "Could not submit your support ticket.");
+        return;
+      }
 
-    setTickets((prev) => [newTicket, ...prev]);
-    setSubmittedTicket(newTicket);
-    setMessage("");
-    setShowMyTickets(false);
+      const newTicket: SupportTicketItem = {
+        id: data.ticket_id ? `#${data.ticket_id}` : `#SUP-${Math.floor(1000 + Math.random() * 9000)}`,
+        category: selectedCategory,
+        orderId: resolvedOrderId || "General Inquiry",
+        message: message.trim(),
+        status: "Open • Under Review",
+        createdAt: new Date().toLocaleDateString("en-IN", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        }),
+      };
+
+      setTickets((prev) => [newTicket, ...prev]);
+      setSubmittedTicket(newTicket);
+      setMessage("");
+      setShowMyTickets(false);
+    } catch {
+      setSubmitError("Network error while submitting support ticket.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleResetAndClose = () => {
@@ -289,6 +331,49 @@ export const SupportDrawer: React.FC<SupportDrawerProps> = ({
                 </div>
               </div>
 
+              {/* Contact Details */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div className="space-y-1">
+                  <label className="block text-xs font-heading font-bold text-neutral-800">
+                    Your Name
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name || defaultName}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Full name"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white text-xs text-neutral-800 focus:outline-none focus:border-orange-400"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-heading font-bold text-neutral-800">
+                    Email
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={email || defaultEmail}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white text-xs text-neutral-800 focus:outline-none focus:border-orange-400"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-heading font-bold text-neutral-800">
+                  Phone <span className="font-normal text-neutral-400">(optional)</span>
+                </label>
+                <input
+                  type="tel"
+                  value={phone || defaultPhone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="10-digit mobile number"
+                  className="w-full px-3 py-2 rounded-xl border border-neutral-200 bg-white text-xs text-neutral-800 focus:outline-none focus:border-orange-400"
+                />
+              </div>
+
               {/* Order Reference Input */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-heading font-bold text-neutral-800">
@@ -346,12 +431,19 @@ export const SupportDrawer: React.FC<SupportDrawerProps> = ({
                 />
               </div>
 
+              {submitError && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 font-medium">
+                  {submitError}
+                </div>
+              )}
+
               {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-[#FF6A00] hover:bg-[#E65F00] text-white text-xs font-heading font-extrabold transition-colors cursor-pointer"
+                disabled={submitting}
+                className="w-full h-11 rounded-xl bg-[#FF6A00] hover:bg-[#E65F00] disabled:opacity-60 text-white text-xs font-heading font-extrabold transition-colors cursor-pointer"
               >
-                Raise Support Ticket
+                {submitting ? "Submitting..." : "Raise Support Ticket"}
               </button>
 
               {tickets.length > 0 && (

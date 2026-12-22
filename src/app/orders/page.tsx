@@ -773,6 +773,9 @@ function OrdersContent() {
         isOpen={isSupportDrawerOpen}
         onClose={() => setIsSupportDrawerOpen(false)}
         orderIds={orders.map((o) => o.id)}
+        defaultName={user?.name || ""}
+        defaultEmail={user?.email || ""}
+        defaultPhone={user?.phone || ""}
       />
 
       {/* Customer Order Cancellation Modal */}

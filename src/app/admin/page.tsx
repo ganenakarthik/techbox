@@ -203,14 +203,43 @@ export default function AdminPage() {
       if (status !== "ALL") params.set("status", status);
       if (search.trim()) params.set("search", search.trim());
 
-      const res = await fetch(`/api/contact?${params.toString()}`);
-      const data = await res.json();
-      if (data.success && data.tickets) {
-        setTickets(data.tickets);
-        setTicketsTotal(data.total !== undefined ? data.total : data.tickets.length);
-        setTicketsPage(data.page || 1);
-        setTicketsTotalPages(data.totalPages || 1);
-      }
+      const [contactRes, enquiriesRes] = await Promise.all([
+        fetch(`/api/contact?${params.toString()}`),
+        fetch("/api/admin/support-enquiries"),
+      ]);
+      const data = await contactRes.json();
+      const enquiriesData = await enquiriesRes.json().catch(() => ({ success: false, enquiries: [] }));
+
+      const mappedEnquiries: DBSupportTicket[] = Array.isArray(enquiriesData?.enquiries)
+        ? enquiriesData.enquiries.map((enq: any) => ({
+            id: enq.id,
+            ticketNumber: enq.ticket_id,
+            userId: null,
+            name: enq.name,
+            email: enq.email,
+            phone: enq.phone || "",
+            orderId: enq.order_id || undefined,
+            category: enq.category || "ORDER_SUPPORT",
+            subject: enq.subject || enq.category || "Order Support",
+            message: enq.message,
+            status: enq.status || "OPEN",
+            priority: "NORMAL",
+            createdAt: enq.created_at,
+            updatedAt: enq.created_at,
+          }))
+        : [];
+
+      const contactTickets: DBSupportTicket[] =
+        data.success && Array.isArray(data.tickets) ? data.tickets : [];
+      const merged = [...mappedEnquiries, ...contactTickets];
+      const totalMerged =
+        (data.total !== undefined ? data.total : contactTickets.length) +
+        mappedEnquiries.length;
+
+      setTickets(merged);
+      setTicketsTotal(totalMerged);
+      setTicketsPage(data.page || 1);
+      setTicketsTotalPages(data.totalPages || 1);
     } catch (err) {
       console.error("Failed to fetch tickets:", err);
     }
@@ -222,19 +251,36 @@ export default function AdminPage() {
     setTicketActionMsg("");
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          ticketId: selectedTicket.id,
-          status: ticketStatusUpdate,
-          priority: ticketPriorityUpdate,
-          notes: ticketNotesUpdate,
-        }),
-      });
+      const isEnquiry = selectedTicket.id.startsWith("ENQ-");
+      const res = isEnquiry
+        ? await fetch(`/api/admin/support-enquiries/${encodeURIComponent(selectedTicket.id)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              status: ticketStatusUpdate,
+              admin_notes: ticketNotesUpdate,
+            }),
+          })
+        : await fetch("/api/contact", {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              ticketId: selectedTicket.id,
+              status: ticketStatusUpdate,
+              priority: ticketPriorityUpdate,
+              notes: ticketNotesUpdate,
+            }),
+          });
       const data = await res.json();
-      if (data.success && data.ticket) {
-        setSelectedTicket(data.ticket);
+      if (data.success && (data.ticket || data.enquiry)) {
+        if (data.ticket) {
+          setSelectedTicket(data.ticket);
+        } else if (data.enquiry) {
+          setSelectedTicket({
+            ...selectedTicket,
+            status: data.enquiry.status,
+          });
+        }
         setTicketActionMsg("Ticket updated successfully!");
         await fetchTickets();
       } else {
