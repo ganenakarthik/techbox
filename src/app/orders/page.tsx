@@ -7,6 +7,7 @@ import { DBOrder } from "@/lib/neon";
 import { useAuth } from "@/context/AuthContext";
 import { GSTInvoiceModal } from "@/components/GSTInvoiceModal";
 import { CancelOrderModal } from "@/components/CancelOrderModal";
+import { SupportDrawer } from "@/components/orders/SupportDrawer";
 import HardwareLoader from "@/components/ui/HardwareLoader";
 import {
   ShoppingBag,
@@ -26,6 +27,7 @@ import {
   ArrowUpRight,
   LogIn,
   RotateCcw,
+  Headphones,
 } from "lucide-react";
 
 function getCourierTrackingUrl(courierPartner: string = "", trackingNumber: string): string {
@@ -47,6 +49,7 @@ function OrdersContent() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedInvoiceOrder, setSelectedInvoiceOrder] = useState<DBOrder | null>(null);
   const [selectedCancelOrder, setSelectedCancelOrder] = useState<DBOrder | null>(null);
+  const [isSupportDrawerOpen, setIsSupportDrawerOpen] = useState(false);
 
   // Guest lookup state
   const [guestOrderId, setGuestOrderId] = useState("");
@@ -143,7 +146,7 @@ function OrdersContent() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {!user && (
               <Link
                 href="/login?redirect=/orders"
@@ -153,6 +156,14 @@ function OrdersContent() {
                 <span>Sign In for History</span>
               </Link>
             )}
+            <button
+              type="button"
+              onClick={() => setIsSupportDrawerOpen(true)}
+              className="px-4 py-2.5 bg-white border border-neutral-200 text-neutral-700 hover:bg-orange-50 hover:border-orange-300 hover:text-orange-600 text-xs font-heading font-bold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <Headphones className="w-4 h-4" />
+              <span>Need Help?</span>
+            </button>
             <Link
               href="/catalog"
               className="btn-electric-sweep px-5 py-2.5 bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] text-white text-xs font-heading font-extrabold rounded-xl shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
@@ -756,6 +767,13 @@ function OrdersContent() {
           onClose={() => setSelectedInvoiceOrder(null)}
         />
       )}
+
+      {/* In-Website Customer Support Drawer */}
+      <SupportDrawer
+        isOpen={isSupportDrawerOpen}
+        onClose={() => setIsSupportDrawerOpen(false)}
+        orderIds={orders.map((o) => o.id)}
+      />
 
       {/* Customer Order Cancellation Modal */}
       {selectedCancelOrder && (

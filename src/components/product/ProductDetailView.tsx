@@ -11,7 +11,6 @@ import {
   Info,
   Package,
   ShoppingCart,
-  Star,
   Truck,
   Cpu,
 } from "lucide-react";
@@ -156,7 +155,6 @@ export function ProductDetailView({
   const productFaqs = useMemo(() => buildProductFaqs(product), [product]);
 
   const handleAddToCart = () => {
-    if (!inStock) return;
     addToCart(
       {
         id: product.id,
@@ -417,17 +415,11 @@ export function ProductDetailView({
             <div className="flex items-center justify-between gap-2">
               <div className="space-y-0.5">
                 <h2 className="text-lg font-extrabold text-[#171717]">
-                  {inStock ? "Available to Order" : "Out of Stock"}
+                  Available to Order
                 </h2>
                 <p className="text-xs text-neutral-500">
-                  {inStock
-                    ? "Fast dispatch from Hyderabad"
-                    : "Currently unavailable for immediate dispatch"}
+                  Fast dispatch from Hyderabad
                 </p>
-              </div>
-              <div className="flex items-center gap-1 text-xs font-semibold text-[#171717] bg-neutral-100 px-2.5 py-1 rounded-md">
-                <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                <span>{product.rating.toFixed(1)}</span>
               </div>
             </div>
 
@@ -466,7 +458,7 @@ export function ProductDetailView({
                 <button
                   type="button"
                   onClick={() => setQty((prev) => Math.max(1, prev - 1))}
-                  disabled={!inStock || qty <= 1}
+                  disabled={qty <= 1}
                   className="w-9 h-10 flex items-center justify-center text-sm font-bold text-[#171717] hover:bg-neutral-100 disabled:opacity-40 cursor-pointer"
                   aria-label="Decrease quantity"
                 >
@@ -478,7 +470,7 @@ export function ProductDetailView({
                 <button
                   type="button"
                   onClick={() => setQty((prev) => Math.min(maxQty, prev + 1))}
-                  disabled={!inStock || qty >= maxQty}
+                  disabled={qty >= maxQty}
                   className="w-9 h-10 flex items-center justify-center text-sm font-bold text-[#171717] hover:bg-neutral-100 disabled:opacity-40 cursor-pointer"
                   aria-label="Increase quantity"
                 >
@@ -486,39 +478,29 @@ export function ProductDetailView({
                 </button>
               </div>
 
-              {inStock ? (
-                <button
-                  type="button"
-                  onClick={handleAddToCart}
-                  className={`flex-1 h-10 px-4 rounded-lg font-mono text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                    isAdded
-                      ? "bg-emerald-600 hover:bg-emerald-700"
-                      : "bg-[#FF5500] hover:bg-[#E04B00]"
-                  }`}
-                >
-                  {isAdded ? (
-                    <>
-                      <Check className="w-4 h-4" />
-                      <span>Added to Cart</span>
-                    </>
-                  ) : (
-                    <>
-                      <ShoppingCart className="w-4 h-4" />
-                      <span>
-                        Add to Cart • ₹{totalPrice.toLocaleString("en-IN")}
-                      </span>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  className="flex-1 h-10 px-4 rounded-lg font-mono text-xs sm:text-sm font-bold bg-neutral-200 text-neutral-500 cursor-not-allowed"
-                >
-                  Out of Stock
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className={`flex-1 h-10 px-4 rounded-lg font-mono text-xs sm:text-sm font-bold text-white flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+                  isAdded
+                    ? "bg-emerald-600 hover:bg-emerald-700"
+                    : "bg-[#FF5500] hover:bg-[#E04B00]"
+                }`}
+              >
+                {isAdded ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Added to Cart</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingCart className="w-4 h-4" />
+                    <span>
+                      Add to Cart • ₹{totalPrice.toLocaleString("en-IN")}
+                    </span>
+                  </>
+                )}
+              </button>
             </div>
 
             <PincodeDeliveryEstimator />
@@ -576,18 +558,6 @@ export function ProductDetailView({
               Pinout
             </button>
           )}
-
-          <button
-            type="button"
-            onClick={() => setActiveTab("reviews")}
-            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
-              activeTab === "reviews"
-                ? "bg-white text-[#171717]"
-                : "text-neutral-300 hover:text-white"
-            }`}
-          >
-            Customer Reviews ({product.reviewCount})
-          </button>
         </div>
 
         {/* Interactive Tab Panel (Ordering / Pinout / Reviews when selected) */}
@@ -650,25 +620,6 @@ export function ProductDetailView({
                 Technical Datasheet
               </Link>{" "}
               for complete signal mapping and interface references.
-            </p>
-          </section>
-        )}
-
-        {activeTab === "reviews" && (
-          <section className="mt-4 bg-white border border-neutral-200 rounded-xl p-5 sm:p-6 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h3 className="text-base sm:text-lg font-bold text-[#171717]">
-                Customer Reviews
-              </h3>
-              <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#171717]">
-                <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                <span>
-                  {product.rating.toFixed(1)} / 5 ({product.reviewCount} verified ratings)
-                </span>
-              </div>
-            </div>
-            <p className="text-xs sm:text-sm text-neutral-600">
-              Hardware scores reflect verified feedback from robotics labs, prototyping engineers, and academic project builds across India.
             </p>
           </section>
         )}
