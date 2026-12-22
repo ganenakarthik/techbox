@@ -392,25 +392,6 @@ export function ProductDetailView({
                 </dd>
               </div>
 
-              <div className="grid grid-cols-12 gap-2 px-4 py-3">
-                <dt className="col-span-5 text-neutral-500 font-medium">
-                  Availability
-                </dt>
-                <dd className="col-span-7">
-                  {inStock ? (
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                      <span>In Stock</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-rose-700">
-                      <span className="w-2 h-2 rounded-full bg-rose-500" />
-                      <span>Out of Stock</span>
-                    </span>
-                  )}
-                </dd>
-              </div>
-
               {specBadgeList.length > 0 && (
                 <div className="px-4 py-3 space-y-2 bg-[#FAFAFA]">
                   <div className="text-[11px] font-mono uppercase tracking-wider text-neutral-500">

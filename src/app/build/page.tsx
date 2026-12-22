@@ -909,7 +909,7 @@ export default function BuildPage() {
             </div>
 
             {/* RIGHT COLUMN: Live Calculated Quote Card & Cart Action (4 cols) */}
-            <div className="lg:col-span-4 sticky top-24 space-y-6">
+            <div className="lg:col-span-4 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto space-y-6 pr-1">
               <div className="bg-white rounded-3xl p-6 sm:p-7 border border-[#171717]/8 shadow-lg shadow-black/[0.03] space-y-6">
                 
                 <div className="border-b border-[#171717]/8 pb-4">

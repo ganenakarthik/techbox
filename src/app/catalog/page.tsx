@@ -1248,10 +1248,6 @@ function CatalogContent() {
                             </h2>
                           </Link>
                           <p className="text-xs text-[#737373] font-sans line-clamp-1">{decodeHtmlEntities(item.specs || item.description)}</p>
-                          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-[10px] font-heading font-extrabold text-emerald-800 border border-emerald-500/20">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                            <span>In Stock &bull; Express Dispatch</span>
-                          </div>
                         </div>
                       </div>
 

@@ -73,17 +73,6 @@ export const ProductStickyBuyBar: React.FC<ProductStickyBuyBarProps> = ({
             <h3 className="text-xs sm:text-sm font-sans font-bold text-[#171717] truncate leading-tight">
               {product.name}
             </h3>
-
-            <div className="flex items-center gap-2 text-[10px] font-sans font-bold mt-0.5">
-              {isInStock ? (
-                <span className="text-emerald-700 flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block animate-pulse" />
-                  <span>In Stock</span>
-                </span>
-              ) : (
-                <span className="text-amber-600 font-bold">Backorder</span>
-              )}
-            </div>
           </div>
         </div>
 

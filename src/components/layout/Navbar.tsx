@@ -3,6 +3,7 @@
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CartLogoIcon } from "@/components/ui/CartLogoIcon";
 import {
   Search,
   Truck,
@@ -444,9 +445,9 @@ export const Navbar: React.FC = () => {
               onClick={() => setIsCartOpen(true)}
               aria-label={`Shopping Cart with ${totalCartCount} items`}
               title="Shopping Cart"
-              className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-[#FF6A00] hover:bg-[#E65F00] text-white transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
+              className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF5EC] border border-neutral-200 hover:border-[#FF6A00] transition-all shadow-xs hover:shadow active:scale-95 cursor-pointer"
             >
-              <ShoppingCart className="w-4 h-4 text-white" />
+              <CartLogoIcon className="w-5 h-5" />
             </button>
           </div>
         </div>

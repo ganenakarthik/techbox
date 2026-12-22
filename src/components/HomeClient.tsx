@@ -232,39 +232,8 @@ export function HomeClient({
       {/* ========================================================================= */}
       <section className="py-8 sm:py-12 bg-white border-b border-[#FF6A00]/10 overflow-hidden">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Promo Card 1: Vibrant Electric Orange Gradient Banner */}
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#FF6A00] via-[#FF8A24] to-[#FFA24C] p-5 sm:p-9 text-white shadow-[0_12px_36px_rgba(255,106,0,0.28)] flex flex-col justify-between group">
-              <CircuitTraceAccent className="bottom-2 right-4 text-white opacity-35" variant="horizontal" />
-              <div className="pointer-events-none absolute -right-12 -bottom-12 w-64 h-64 rounded-full bg-white/10 blur-2xl group-hover:scale-125 transition-transform duration-700" />
-
-              <div className="space-y-3.5 relative z-10">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 backdrop-blur-md border border-white/30 text-[11px] font-heading font-extrabold uppercase tracking-wider text-white">
-                  <span>Special Maker Drop</span>
-                </div>
-                <h3 className="font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-tight">
-                  Flat 10% Off Hardware Orders with Code PARTSLY10
-                </h3>
-                <p className="text-xs sm:text-sm text-white/90 font-sans max-w-md leading-relaxed">
-                  Use coupon code <CopyChip textToCopy="PARTSLY10" className="bg-white text-[#C2410C] font-black px-2 py-0.5 rounded-lg text-xs" /> at checkout. Valid on orders above ₹499 (max discount ₹500, single coupon per order).
-                </p>
-              </div>
-
-              <div className="pt-6 relative z-10 flex items-center justify-between flex-wrap gap-3">
-                <Link
-                  href="/catalog?category=Development+Boards"
-                  className="px-6 py-3 rounded-2xl bg-white text-[#C2410C] font-heading text-xs sm:text-sm font-black shadow-md hover:bg-[#FFF0E4] active:scale-95 transition-all flex items-center gap-2 group-hover:shadow-lg cursor-pointer"
-                >
-                  <span>Shop Hardware</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <span className="text-[11px] font-heading text-white/80 font-medium">
-                  Min Order ₹499 &bull; Max Discount ₹500
-                </span>
-              </div>
-            </div>
-
-            {/* Promo Card 2: Engineered Premium White & Warm Amber Studio Card */}
+          <div className="grid grid-cols-1 gap-6">
+            {/* Rapid Fabrication Studio Card */}
             <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-white via-[#FFFBF8] to-[#FFF5EC] p-5 sm:p-9 text-[#171717] shadow-[0_12px_36px_rgba(255,106,0,0.12)] border border-[#FF6A00]/30 flex flex-col justify-between group signature-surface">
               <CircuitTraceAccent className="top-3 right-5 text-[#FF6A00] opacity-40" variant="corner" />
               <div className="pointer-events-none absolute top-0 right-0 w-60 h-60 rounded-full bg-[#FF6A00]/15 blur-3xl group-hover:bg-[#FF6A00]/25 transition-all duration-700" />

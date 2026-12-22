@@ -1124,98 +1124,14 @@ export default function CartPage() {
                 </div>
                 <div className="p-5 sm:p-6 space-y-5">
 
-                {/* Promo Code Section */}
-                <div className="space-y-2">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={couponInput}
-                      onChange={(e) => setCouponInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") {
-                          e.preventDefault();
-                          handleApplyCoupon(e);
-                        }
-                      }}
-                      placeholder="Promo code (e.g. PARTSLY10)"
-                      className="flex-1 bg-[#FAF8F5] border border-neutral-200 px-3.5 py-2.5 rounded-xl text-xs text-[#171717] uppercase placeholder:normal-case placeholder:text-[#94A3B8] focus:outline-none focus:border-[#FF6A00] focus:bg-white font-mono"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleApplyCoupon}
-                      className="px-4 py-2.5 bg-[#171717] hover:bg-[#FF6A00] text-white rounded-xl text-xs font-heading font-extrabold transition-colors cursor-pointer active:scale-95"
-                    >
-                      Apply
-                    </button>
-                  </div>
-
-                  {promoCode ? (
-                    <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-[#171717] text-white text-xs">
-                      <span className="flex items-center gap-1.5 font-mono font-bold">
-                        <Tag className="w-3.5 h-3.5 text-[#FF6A00]" />
-                        <span>
-                          {promoCode} {discountLabel ? `(${discountLabel})` : "applied"}
-                        </span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleRemoveCoupon}
-                        className="text-[#FF8A33] hover:text-white p-0.5 rounded cursor-pointer flex items-center gap-1 font-heading font-bold text-[11px]"
-                        aria-label="Remove promo code"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                        <span>Remove</span>
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="flex items-center flex-wrap gap-1.5 text-xs">
-                      <span className="text-[10.5px] text-[#737373] font-medium">Available:</span>
-                      <button
-                        type="button"
-                        onClick={() => handleApplyQuickCoupon("PARTSLY10")}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#C44D00] border border-[#FF6A00]/25 text-[10.5px] font-mono font-bold transition-colors cursor-pointer"
-                      >
-                        <Tag className="w-3 h-3" />
-                        <span>PARTSLY10 (10% OFF)</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleApplyQuickCoupon("MAKER10")}
-                        className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#FAF8F5] hover:bg-[#FFF0E4] text-[#525252] hover:text-[#C44D00] border border-neutral-200 text-[10.5px] font-mono font-bold transition-colors cursor-pointer"
-                      >
-                        <span>MAKER10</span>
-                      </button>
-                    </div>
-                  )}
-
-                  {couponFeedback && (
-                    <p
-                      className={`text-[11px] font-heading font-bold pl-0.5 ${
-                        couponFeedback.isError ? "text-rose-600" : "text-[#C44D00]"
-                      }`}
-                    >
-                      {couponFeedback.text}
-                    </p>
-                  )}
-                </div>
-
                 {/* Price Breakdown */}
-                <div className="space-y-2.5 pt-3 border-t border-neutral-100 text-xs font-heading">
+                <div className="space-y-2.5 text-xs font-heading">
                   <div className="flex justify-between text-[#525252]">
                     <span>Items Subtotal ({totalItems} items)</span>
                     <span className="tabular-nums font-mono font-bold text-[#171717]">
                       ₹{subtotal.toLocaleString("en-IN")}
                     </span>
                   </div>
-
-                  {discountAmount > 0 && (
-                    <div className="flex justify-between text-[#FF6A00] font-bold">
-                      <span>Promo Discount ({promoCode})</span>
-                      <span className="tabular-nums font-mono">
-                        -₹{discountAmount.toLocaleString("en-IN")}
-                      </span>
-                    </div>
-                  )}
 
                   <div className="flex justify-between text-[#525252]">
                     <span>Delivery</span>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { decodeHtmlEntities } from "@/lib/sanitize";
+import { CartLogoIcon } from "@/components/ui/CartLogoIcon";
 import {
   ShoppingCart,
   X,
@@ -109,8 +110,8 @@ export const CartDrawerGlobal: React.FC = () => {
         {/* ===================================================================== */}
         <div className="flex items-center justify-between gap-2 px-4 py-3.5 sm:px-5 sm:py-4 bg-[#171717] text-white border-b border-neutral-800 relative z-10 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-[#FF6A00] text-white flex items-center justify-center shadow-[0_4px_14px_rgba(255,106,0,0.35)] shrink-0">
-              <ShoppingCart className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm border border-neutral-200 shrink-0">
+              <CartLogoIcon className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <h3 className="font-heading text-base sm:text-lg font-extrabold text-white tracking-tight truncate">
@@ -285,52 +286,6 @@ export const CartDrawerGlobal: React.FC = () => {
             {/* Expandable Breakdown Drawer (Toggled by user or visible on detail) */}
             {isPriceBreakdownOpen && (
               <div className="p-4 sm:p-5 border-b border-[#171717]/8 bg-[#FFFDFB] space-y-3 animate-in slide-in-from-bottom-2 duration-200">
-                {/* Promo Code Input */}
-                <form onSubmit={handleApplyCoupon} className="space-y-1.5">
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={inputCoupon}
-                      onChange={(e) => setInputCoupon(e.target.value)}
-                      placeholder="Promo code (e.g. PARTSLY10)"
-                      className="flex-1 bg-white border border-[#171717]/15 px-3 py-2 rounded-xl text-xs text-[#171717] uppercase placeholder:normal-case placeholder:text-[#94A3B8] focus:outline-none focus:border-[#FF6A00] focus:ring-2 focus:ring-[#FF6A00]/20 font-mono shadow-2xs"
-                    />
-                    <button
-                      type="submit"
-                      className="px-4 py-2 bg-[#FF6A00] hover:bg-[#E65F00] text-white rounded-xl text-xs font-heading font-extrabold transition-all cursor-pointer active:scale-95 shadow-xs"
-                    >
-                      Apply
-                    </button>
-                  </div>
-                  {promoCode && removeCoupon && (
-                    <div className="flex items-center justify-between text-[11px] font-mono bg-[#171717] text-white px-2.5 py-1.5 rounded-lg border border-[#171717]">
-                      <span className="flex items-center gap-1 font-bold">
-                        <Tag className="w-3 h-3 text-[#FF6A00]" />
-                        <span>{promoCode} applied</span>
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          removeCoupon();
-                          setCouponFeedback(null);
-                        }}
-                        className="text-[#FF8A33] hover:text-white font-bold underline cursor-pointer"
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  )}
-                  {couponFeedback && (
-                    <p
-                      className={`text-[11px] font-heading font-bold pl-1 ${
-                        couponFeedback.isError ? "text-rose-600" : "text-[#C44D00]"
-                      }`}
-                    >
-                      {couponFeedback.text}
-                    </p>
-                  )}
-                </form>
-
                 {/* Transparent Detailed Price Calculations */}
                 <div className="space-y-2 pt-1 text-xs font-heading">
                   <div className="flex justify-between text-[#525252]">
@@ -339,13 +294,6 @@ export const CartDrawerGlobal: React.FC = () => {
                       ₹{subtotal.toLocaleString("en-IN")}
                     </span>
                   </div>
-
-                  {discountAmount > 0 && (
-                    <div className="flex justify-between text-[#FF6A00] font-bold">
-                      <span className="font-sans">Maker Promo Discount ({promoCode || "Applied"})</span>
-                      <span className="tabular-nums">-₹{discountAmount.toLocaleString("en-IN")}</span>
-                    </div>
-                  )}
 
                   <div className="flex justify-between text-[#737373] text-[11px]">
                     <span className="font-sans flex items-center gap-1.5">
