@@ -170,6 +170,10 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
       "href",
       "https://www.instagram.com/partsly.in"
     );
+    expect(screen.getByRole("link", { name: "Partsly on WhatsApp" })).toHaveAttribute(
+      "href",
+      "https://wa.me/918247751290"
+    );
     const launchTicker = screen.getByTestId("launch-ticker");
     expect(launchTicker.className).toContain("border-l");
     expect(launchTicker.className).toContain("border-r");

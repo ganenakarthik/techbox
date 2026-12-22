@@ -28,6 +28,11 @@ describe("Footer Component", () => {
     expect(instagramLink).toHaveAttribute("target", "_blank");
     expect(instagramLink).toHaveAttribute("rel", "noopener noreferrer");
 
+    const whatsappLink = screen.getByRole("link", { name: "Partsly on WhatsApp" });
+    expect(whatsappLink).toHaveAttribute("href", "https://wa.me/918247751290");
+    expect(whatsappLink).toHaveAttribute("target", "_blank");
+    expect(whatsappLink).toHaveAttribute("rel", "noopener noreferrer");
+
     expect(screen.getAllByRole("link", { name: "karthik@partsly.in" }).length).toBeGreaterThanOrEqual(2);
     expect(screen.getByRole("link", { name: "+91 8247751290" })).toHaveAttribute(
       "href",
