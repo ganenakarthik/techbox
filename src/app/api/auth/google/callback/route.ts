@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
-import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, markUserVerifiedInDB } from "@/lib/db";
+import { getUserByEmailFromDB, createUserInDB, setUserRoleInDB, markUserVerifiedInDB, updateUserProfileInDB } from "@/lib/db";
 import { createSessionToken, resolveOAuthAppUrl, getOAuthStateSecret } from "@/lib/auth";
 import { getClientIp } from "@/lib/rateLimit";
 import { recordSecurityEvent } from "@/lib/security";
@@ -153,6 +153,14 @@ export async function GET(req: NextRequest) {
       if (isDesignatedAdmin && user.role !== "admin") {
         await setUserRoleInDB(email, "admin").catch(() => {});
         user.role = "admin";
+      }
+      if (picture && user.avatar !== picture) {
+        await updateUserProfileInDB({
+          userId: user.id,
+          userEmail: email,
+          avatar: picture,
+        }).catch(() => {});
+        user.avatar = picture;
       }
       await recordSecurityEvent({
         eventType: "AUTH_LOGIN_SUCCESS",

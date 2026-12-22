@@ -381,10 +381,16 @@ export const Navbar: React.FC = () => {
               <Link
                 href="/account"
                 aria-label="Account Dashboard & Orders"
-                title="Account Dashboard & Orders"
-                className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] transition-all cursor-pointer shadow-2xs"
+                title={user.name || "Account Dashboard & Orders"}
+                className="hidden md:flex relative h-10 lg:h-11 w-10 lg:w-11 rounded-full items-center justify-center bg-white hover:bg-[#FFF0E4] border border-[#FF6A00]/25 hover:border-[#FF6A00] overflow-hidden transition-all cursor-pointer shadow-2xs"
               >
-                <User className="w-4 h-4" />
+                <UserAvatar
+                  src={user.avatar}
+                  name={user.name}
+                  size="md"
+                  ring={false}
+                  className="w-full h-full"
+                />
               </Link>
             ) : (
               <button
