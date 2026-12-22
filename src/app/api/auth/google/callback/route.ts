@@ -126,7 +126,7 @@ export async function GET(req: NextRequest) {
     }
 
     // 3. Find or Create User in Neon DB with Admin Role Verification
-    const configuredAdminEmails = (process.env.ADMIN_EMAILS || "admin@partsly.in,ganenakartiks7@gmail.com")
+    const configuredAdminEmails = (process.env.ADMIN_EMAILS || "admin@partsly.in,ganenakartiks7@gmail.com,reddybhanuprakash71@gmail.com")
       .split(",")
       .map((e) => e.trim().toLowerCase());
     const isDesignatedAdmin = configuredAdminEmails.includes(email);
