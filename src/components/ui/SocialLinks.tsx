@@ -7,7 +7,8 @@ interface SocialLinkItem {
   href: string;
   label: string;
   title: string;
-  path: string;
+  path?: string;
+  outlinePaths?: { d: string; strokeWidth: number }[];
 }
 
 const SOCIAL_LINKS: SocialLinkItem[] = [
@@ -33,7 +34,16 @@ const SOCIAL_LINKS: SocialLinkItem[] = [
     href: `https://wa.me/${WHATSAPP_NUMBER}`,
     label: "Partsly on WhatsApp",
     title: `WhatsApp (${WHATSAPP_DISPLAY_NUMBER})`,
-    path: "M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.531.078-1.188.109-1.922-.125-.453-.141-1.031-.328-1.766-.641-3.109-1.344-5.141-4.484-5.297-4.688-.156-.203-1.266-1.688-1.266-3.219 0-1.531.797-2.281 1.078-2.594.281-.313.609-.391.813-.391.203 0 .406.016.578.016.188 0 .438-.078.688.531.25.609.859 2.094.938 2.25.078.156.125.344.031.547-.094.203-.141.328-.297.516-.156.188-.328.406-.469.547-.156.156-.328.328-.141.641.188.313.844 1.391 1.813 2.25 1.25 1.109 2.297 1.453 2.609 1.609.313.156.5.125.688-.078.188-.203.781-.906.984-1.219.203-.313.406-.266.688-.156.281.109 1.797.844 2.109 1 .313.156.516.234.594.359.078.125.078.734-.172 1.438z",
+    outlinePaths: [
+      {
+        d: "M3.7 16.5A9.8 9.8 0 1 1 7.3 20.1L1.8 22.0Z",
+        strokeWidth: 1.7,
+      },
+      {
+        d: "M7.9 6.4H9.3L10.7 9.2L9.7 10.3Q11.1 12.7 13.5 14.1L14.6 13.1L17.4 14.5V15.9Q16.9 17.3 15.5 17.3C10.8 17.3 6.5 13.0 6.5 8.3Q6.5 6.8 7.9 6.4Z",
+        strokeWidth: 1.4,
+      },
+    ],
   },
 ];
 
@@ -57,9 +67,25 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({ linkClassName }) => {
           title={item.title}
           className={linkClassName}
         >
-          <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-            <path d={item.path} />
-          </svg>
+          {item.outlinePaths ? (
+            <svg
+              aria-hidden="true"
+              className="w-3.5 h-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              {item.outlinePaths.map((p, idx) => (
+                <path key={idx} d={p.d} strokeWidth={p.strokeWidth} />
+              ))}
+            </svg>
+          ) : (
+            <svg aria-hidden="true" className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+              <path d={item.path} />
+            </svg>
+          )}
         </a>
       ))}
     </>
