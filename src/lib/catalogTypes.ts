@@ -64,6 +64,8 @@ export function filterProducts(
   const cleanQ = (query || "").trim().toLowerCase();
   const cleanCat = (category || "All Categories").trim().toLowerCase();
   const rawTokens = cleanQ.split(/\s+/).filter(Boolean);
+  const isRaspberryPiQuery =
+    cleanQ === "raspberry pi" || cleanQ === "raspberry" || cleanQ === "raspberrypi";
 
   const result = (catalog || []).filter((item) => {
     if (!item) return false;
@@ -75,9 +77,23 @@ export function filterProducts(
     const desc = (item.description || "").toLowerCase();
     const combined = `${name} ${mfr} ${sku} ${specs} ${desc}`;
 
-    const matchesQuery =
-      rawTokens.length === 0 ||
-      rawTokens.every((token) => combined.includes(token));
+    const matchesQuery = isRaspberryPiQuery
+      ? mfr === "raspberry pi" ||
+        mfr === "core raspberry pi" ||
+        ((name.includes("raspberry pi") || name.includes("raspberry-pi")) &&
+          mfr !== "workshop" &&
+          !name.includes("for arduino") &&
+          !name.includes("arduino,") &&
+          !name.includes("esp32 & raspberry") &&
+          !name.includes("& arduino") &&
+          !name.includes("without raspberry pi") &&
+          !name.includes("windows/raspberry") &&
+          !name.includes("workshop")) ||
+        (specs.includes("boards raspberry pi") &&
+          mfr !== "workshop" &&
+          !name.includes("for arduino") &&
+          !name.includes("without raspberry pi"))
+      : rawTokens.length === 0 || rawTokens.every((token) => combined.includes(token));
 
     const itemCat = (item.category || (item as any).category_name || "").toLowerCase().trim();
     const normCleanCat = cleanCat.replace(/\+/g, " ").replace(/%26/g, "&").trim();
@@ -114,19 +130,66 @@ export function filterProducts(
     result.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
   } else if (sortBy === "rating") {
     result.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+  } else if (sortBy === "newest") {
+    result.sort((a, b) => {
+      const aNew = (a.id || "") >= "rc-4852" ? 0 : 1;
+      const bNew = (b.id || "") >= "rc-4852" ? 0 : 1;
+      if (aNew !== bNew) return aNew - bNew;
+      return (b.id || "").localeCompare(a.id || "");
+    });
   } else if (cleanQ !== "") {
     result.sort((a, b) => {
       const aName = (a.name || "").toLowerCase();
       const bName = (b.name || "").toLowerCase();
+      const aMfr = (a.manufacturer || "").toLowerCase();
+      const bMfr = (b.manufacturer || "").toLowerCase();
+
+      if (isRaspberryPiQuery) {
+        const aRank =
+          aMfr === "raspberry pi" || aMfr === "core raspberry pi"
+            ? 0
+            : aName.startsWith("raspberry pi")
+              ? 1
+              : aName.includes("raspberry pi")
+                ? 2
+                : 3;
+        const bRank =
+          bMfr === "raspberry pi" || bMfr === "core raspberry pi"
+            ? 0
+            : bName.startsWith("raspberry pi")
+              ? 1
+              : bName.includes("raspberry pi")
+                ? 2
+                : 3;
+        if (aRank !== bRank) return aRank - bRank;
+      }
 
       const aExact = aName === cleanQ ? 100 : aName.startsWith(cleanQ) ? 60 : aName.includes(cleanQ) ? 30 : 0;
       const bExact = bName === cleanQ ? 100 : bName.startsWith(cleanQ) ? 60 : bName.includes(cleanQ) ? 30 : 0;
 
       if (aExact !== bExact) return bExact - aExact;
+      const aInStock = (Number(a.inStockCount) || 0) > 0 ? 0 : 1;
+      const bInStock = (Number(b.inStockCount) || 0) > 0 ? 0 : 1;
+      if (aInStock !== bInStock) return aInStock - bInStock;
+      const aNew = (a.id || "") >= "rc-4852" ? 0 : 1;
+      const bNew = (b.id || "") >= "rc-4852" ? 0 : 1;
+      if (aNew !== bNew) return aNew - bNew;
       return (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0);
     });
   } else if (sortBy === "popular") {
-    result.sort((a, b) => (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0));
+    result.sort((a, b) => {
+      const aInStock = (Number(a.inStockCount) || 0) > 0 ? 0 : 1;
+      const bInStock = (Number(b.inStockCount) || 0) > 0 ? 0 : 1;
+      if (aInStock !== bInStock) return aInStock - bInStock;
+      const aNew = (a.id || "") >= "rc-4852" ? 0 : 1;
+      const bNew = (b.id || "") >= "rc-4852" ? 0 : 1;
+      if (aNew !== bNew) return aNew - bNew;
+      const ratingDiff = (Number(b.rating) || 0) - (Number(a.rating) || 0);
+      if (ratingDiff !== 0) return ratingDiff;
+      const revDiff = (Number(b.reviewCount) || 0) - (Number(a.reviewCount) || 0);
+      if (revDiff !== 0) return revDiff;
+      return (a.id || "").localeCompare(b.id || "");
+    });
   }
 
   return result;
