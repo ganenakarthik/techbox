@@ -1,13 +1,13 @@
 import type { ComponentItem } from "@/lib/catalogTypes";
-import { getProductUseCaseTags } from "@/lib/seoKeywords";
+import { getProductSeoKeywords, getProductUseCaseTags } from "@/lib/seoKeywords";
 
 export const HOMEPAGE_SEO = {
   title: "Buy Electronic Components Online India | GST Invoice — Partsly",
   description:
-    "Shop 4,460+ ESP32, Arduino, Raspberry Pi, sensors, batteries & custom PCBs in India. Fast Hyderabad dispatch, GST invoices & bulk quotes. Order now!",
+    "Shop 4,590+ Raspberry Pi, ESP32, Arduino, sensors, drones, HMI displays & custom PCBs in India. Fast Hyderabad dispatch & GST invoices. Order now!",
   ogTitle: "Buy Electronic Components Online India | Partsly",
   ogDescription:
-    "Shop 4,460+ genuine ESP32, Arduino, Raspberry Pi, sensors, batteries & custom PCBs in India. Same-day dispatch & GST invoice included.",
+    "Shop 4,590+ genuine Raspberry Pi, ESP32, Arduino, sensors, drones, HMI displays & custom PCBs in India. Express dispatch & GST invoice.",
 } as const;
 
 export function isCatalogProductInStock(product: Pick<ComponentItem, "inStockCount" | "stock">): boolean {
@@ -85,6 +85,15 @@ function getCompatibilitySummary(product: ComponentItem): string {
   }
   if (/(raspberry pi|rp2040|pico)/.test(text)) {
     return "Linux edge compute, Python, AI vision & automation";
+  }
+  if (/(hmi|dwin|dmg|uart|ips|e-paper|epaper)/.test(text)) {
+    return "industrial HMI panels, embedded UIs & MCU displays";
+  }
+  if (/(agricultural|heavy lift|vtol|carbon fiber|multispectral|drone)/.test(text)) {
+    return "commercial UAVs, agricultural spraying & drone engineering";
+  }
+  if (/(lorawan|energy monitor|ct clamp|home automation|home assistant)/.test(text)) {
+    return "smart home servers, energy metering & Industrial IoT";
   }
 
   const tags = getProductUseCaseTags(product);
@@ -217,6 +226,7 @@ export function buildProductJsonLd(product: ComponentItem) {
     url: `https://partsly.in/product/${product.id}`,
     image: [imageUrl],
     description: fullDescription,
+    keywords: getProductSeoKeywords(product).slice(0, 8).join(", "),
     sku: product.sku,
     mpn: product.sku,
     category: product.category,

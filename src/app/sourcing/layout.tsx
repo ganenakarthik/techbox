@@ -13,6 +13,8 @@ export const metadata: Metadata = {
     "authorized electronic parts distributor India",
     "B2B GST bulk semiconductor orders Hyderabad",
     "electronics bill of materials cost estimator",
+    "electronic component kitting service India",
+    "hardware startup procurement desk GST invoice",
   ],
   alternates: {
     canonical: "https://partsly.in/sourcing",

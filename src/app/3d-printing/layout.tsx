@@ -13,6 +13,8 @@ export const metadata: Metadata = {
     "PLA PETG ABS tough resin 3D printing cost",
     "robotics chassis and case 3D printing",
     "rapid prototyping CAD manufacturing India",
+    "FDM SLA 3D printing online price per gram India",
+    "engineering prototype 3D printing with GST bill",
   ],
   alternates: {
     canonical: "https://partsly.in/3d-printing",

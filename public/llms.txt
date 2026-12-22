@@ -3,7 +3,7 @@
 > Partsly is an Indian electronics components marketplace, BOM sourcing desk, custom PCB fabrication service, and on-demand 3D printing platform based in Hyderabad, Telangana, India. Built for students, hobbyists, robotics teams, startups, and R&D hardware engineers.
 
 ## What Customers Source on Partsly
-- **Electronic Components & Robotics Parts (4,460+ Verified SKUs):** Buy electronic components online in India including Wi-Fi & Bluetooth IoT boards (ESP32, ESP8266, NodeMCU), Arduino-compatible boards, Raspberry Pi & Pico, STM32 microcontrollers, temperature/humidity/gas/ultrasonic/motion sensors, robot DC/stepper/servo motors and motor drivers, drone brushless motors & ESCs, OLED/LCD/TFT displays, LiPo/18650 batteries, BMS & buck/boost voltage regulators, relays, breadboards, jumper wires, and soldering tools.
+- **Electronic Components, Robotics & Industrial Hardware (4,590+ Verified SKUs):** Buy electronic components online in India including Raspberry Pi (Pi 5, Pi 4, Zero, Pico, CM4/CM5), Wi-Fi & Bluetooth IoT boards (ESP32, ESP8266, NodeMCU, energy monitors, LoRaWAN concentrators), Arduino & STM32 microcontrollers, temperature/humidity/gas/ultrasonic/motion sensors, robot DC/stepper/servo motors and drivers, agricultural spray & heavy-lift drones, carbon fiber sheets & UAV hardware, DWIN UART HMI capacitive/resistive touch displays, e-paper & OLED/LCD/TFT modules, LiPo/18650 batteries, BMS & buck/boost regulators, 3D printers & filaments, relays, breadboards, jumper wires, and soldering tools.
 - **Custom PCB Fabrication:** Instant online FR4 1–6 layer PCB prototyping quotes and Gerber DRC checks at https://partsly.in/pcb.
 - **On-Demand 3D Printing:** Instant STL/STEP volumetric slicing and FDM/SLA 3D printing (PLA, PETG, ABS, Tough Resin) for enclosures and robotics brackets at https://partsly.in/3d-printing.
 - **BOM Excel/CSV Sourcing & Bulk RFQ:** Upload Bills of Materials at https://partsly.in/sourcing for automated part matching, volume pricing, and GST-compliant invoicing.
@@ -11,12 +11,13 @@
 
 ## Popular Category & Use-Case Hubs
 - [All Electronic Components](https://partsly.in/catalog): Search by part name, application, or category
+- [Raspberry Pi Boards, HATs & Servers](https://partsly.in/catalog?search=Raspberry+Pi): Pi 5, Pi 4, Zero, Pico, DSI screens & accessories
 - [Development Boards & Wi-Fi IoT MCUs](https://partsly.in/catalog?category=Development+Boards): ESP32, Arduino, Raspberry Pi, STM32
 - [IoT, Environmental & Obstacle Sensors](https://partsly.in/catalog?category=Sensors): Temperature, humidity, gas, ultrasonic, IMU, IR
-- [Robotics Motors, Servos & Drone Parts](https://partsly.in/catalog?category=Motors): Stepper, servo, DC gear motors, BLDC, ESCs
-- [OLED, LCD & TFT Displays](https://partsly.in/catalog?category=Displays): I2C OLED, 16x2 LCD, SPI TFT screens
+- [Robotics Motors, Servos & Agricultural Drones](https://partsly.in/catalog?category=Motors): Stepper, servo, DC gear motors, BLDC, ESCs, heavy-lift & sprayer drones
+- [Industrial HMI, E-Paper, OLED, LCD & TFT Displays](https://partsly.in/catalog?category=Displays): DWIN UART touchscreens, SPI e-paper, I2C OLED, TFT LCDs
 - [Batteries, BMS & Power Converters](https://partsly.in/catalog?category=Power): LiPo, 18650, TP4056, buck/boost converters
-- [Prototyping Tools & Connectors](https://partsly.in/catalog?category=Tools+%26+Accessories): Breadboards, jumper wires, JST/XT60 connectors
+- [Prototyping Tools, Carbon Fiber & Connectors](https://partsly.in/catalog?category=Tools+%26+Accessories): Breadboards, jumper wires, carbon fiber sheets, JST/XT60 connectors
 - [BOM Sourcing Desk](https://partsly.in/sourcing): Bulk Excel/CSV RFQ quotes
 - [Custom PCB Fabrication](https://partsly.in/pcb): Instant Gerber quotes
 - [On-Demand 3D Printing](https://partsly.in/3d-printing): Instant STL/STEP quotes

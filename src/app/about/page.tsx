@@ -8,7 +8,7 @@ import { ABOUT_FAQS } from "@/lib/faqSchema";
 export const metadata = {
   title: "About Us | Partsly — Electronic Components, PCB & 3D Printing",
   description:
-    "Partsly is an Indian hardware procurement platform offering 4,460+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
+    "Partsly is an Indian hardware procurement platform offering 4,590+ electronic components, custom PCB fabrication, on-demand 3D printing, and BOM sourcing with transparent INR pricing and GST invoicing.",
   keywords: SITE_SEO_KEYWORDS,
   alternates: {
     canonical: "https://partsly.in/about",

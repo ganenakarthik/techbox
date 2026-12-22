@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { buildFaqPageJsonLd, CATALOG_FAQS } from "@/lib/faqSchema";
 
 export const metadata: Metadata = {
-  title: "Electronic Components & Sensors Catalog | Partsly",
+  title: "Buy Electronic Components, Sensors & Drones Online | Partsly",
   description:
-    "Explore 4,460+ electronic components, microcontrollers, sensors, motors, and displays in India with transparent INR pricing and GST invoicing.",
+    "Explore 4,590+ genuine electronic components, Raspberry Pi, ESP32, Arduino, HMI displays, sensors & drones in India with INR pricing and GST invoicing.",
   keywords: [
     "buy electronic components online India",
     "best website to buy electronic components India",
@@ -13,13 +13,16 @@ export const metadata: Metadata = {
     "IoT sensors and modules price India",
     "buy Wi-Fi Bluetooth microcontroller boards",
     "Arduino Uno R3 price India",
+    "buy Raspberry Pi 5 online India",
     "Raspberry Pi 4 online India",
     "buy ESP32 WROOM development board",
     "L298N motor driver and MG90 servo India",
     "temperature humidity gas ultrasonic sensors",
     "DC stepper servo drone motors",
-    "LiPo battery BMS buck boost converter",
+    "agricultural spray drone heavy lift drone India",
+    "DWIN UART HMI touch display e-paper India",
     "0.96 inch OLED LCD TFT displays India",
+    "LiPo battery BMS buck boost converter",
     "breadboard jumper wires soldering tools",
     "college engineering project parts GST invoice",
   ],
@@ -27,9 +30,9 @@ export const metadata: Metadata = {
     canonical: "https://partsly.in/catalog",
   },
   openGraph: {
-    title: "Electronic Components & Sensors Catalog | Partsly",
+    title: "Buy Electronic Components, Sensors & Drones Online | Partsly",
     description:
-      "4,460+ verified microcontrollers, IoT sensors, robotics parts & displays in-stock for fast courier dispatch across India.",
+      "4,590+ verified microcontrollers, Raspberry Pi, IoT sensors, HMI displays, drones & robotics parts in-stock for fast courier dispatch across India.",
     url: "https://partsly.in/catalog",
     type: "website",
     images: [{ url: "/og-image.png" }],

@@ -5,6 +5,13 @@ export const metadata: Metadata = {
   title: "Engineering Hardware & Order FAQ | Partsly",
   description:
     "Answers to common questions about ordering electronic components, ESD packaging, custom PCB fabrication, 3D printing, GST invoicing, and India-wide dispatch.",
+  keywords: [
+    "Partsly electronic components FAQ",
+    "GST tax invoice electronic components India",
+    "ESD safe semiconductor delivery Hyderabad India",
+    "7 day DOA electronic parts return policy",
+    "custom PCB Gerber check and 3D printing FAQ",
+  ],
   alternates: {
     canonical: "https://partsly.in/faq",
   },

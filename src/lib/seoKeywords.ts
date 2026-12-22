@@ -10,20 +10,31 @@ export const SITE_SEO_KEYWORDS: string[] = [
   "buy electronic components online India",
   "order electronic parts online with GST invoice",
   "buy Arduino Uno R3 online India",
+  "buy Raspberry Pi 5 online India",
   "Raspberry Pi 4 price in India",
   "buy ESP32 WROOM development board India",
+  "buy STM32 microcontroller board India",
   "buy L298N motor driver module India",
   "TowerPro MG90 servo motor price India",
   "0.96 inch I2C OLED display module India",
+  "DWIN UART HMI touch LCD display India",
+  "e-paper e-ink display module India",
   "buy HC-SR04 ultrasonic sensor India",
   "BME688 environmental sensor module India",
+  "agricultural spray drone India price",
   "drone brushless motor ESC flight controller",
+  "carbon fiber sheet 3mm drone frame India",
   "LiPo battery BMS buck boost power supply",
+  "buy Bambu Lab 3D printer online India",
   "breadboard jumper wires soldering tools online",
   "genuine IC MOSFET relay supplier India",
   // Commercial investigation ("best / store / distributor / instant quote")
   "best website to buy electronic components in India",
+  "online electronics components store India low shipping",
+  "same day dispatch electronic components Hyderabad",
+  "no minimum order electronic components India",
   "authentic semiconductors store with GST billing",
+  "B2B electronics parts supplier with GST input tax credit",
   "fast delivery robotics parts store India",
   "custom PCB fabrication cost calculator India",
   "instant online 3D printing quote India",
@@ -32,6 +43,9 @@ export const SITE_SEO_KEYWORDS: string[] = [
   "college engineering project components",
   "final year IoT and robotics project kits",
   "smart home automation sensors and relays",
+  "Raspberry Pi Home Assistant local server India",
+  "ESP32 energy monitor CT clamp project",
+  "LoRaWAN GPS gateway concentrator India",
   "line follower obstacle avoiding robot parts",
   "Wi-Fi Bluetooth IoT development boards",
   "temperature humidity gas motion sensors",
@@ -39,10 +53,12 @@ export const SITE_SEO_KEYWORDS: string[] = [
   "electronic component datasheets and pinouts",
   // Local & B2B / procurement intent
   "electronics components store Hyderabad",
+  "electronic components shop Hyderabad Koti",
   "electronic spare parts Telangana",
   "B2B electronics procurement desk India",
   "BOM sourcing and bulk electronics RFQ",
   "college lab electronics supplier Hyderabad",
+  "IIT NIT engineering college lab electronics vendor",
   "ESD safe semiconductor shipping India",
 ];
 
@@ -112,6 +128,26 @@ export const POPULAR_HARDWARE_SEARCHES: PopularSearchTopic[] = [
     label: "3D Printing Enclosures (PLA / PETG / SLA)",
     href: "/3d-printing",
     intent: "STL/STEP CAD brackets & cases",
+  },
+  {
+    label: "Raspberry Pi 5, 4 & Zero Boards",
+    href: "/catalog?search=Raspberry+Pi",
+    intent: "Official SBCs, HATs, cameras & kits",
+  },
+  {
+    label: "Industrial HMI & Touch LCD Screens",
+    href: "/catalog?q=HMI",
+    intent: "DWIN UART, capacitive & resistive displays",
+  },
+  {
+    label: "Agricultural & Heavy-Lift Drones",
+    href: "/catalog?q=agricultural",
+    intent: "VTOL, sprayer UAVs & carbon fiber parts",
+  },
+  {
+    label: "E-Paper, OLED & DSI Displays",
+    href: "/catalog?q=e-paper",
+    intent: "Ultra-low-power e-ink & embedded UIs",
   },
 ];
 
@@ -242,6 +278,26 @@ const PRODUCT_INTENT_RULES: KeywordRule[] = [
     pattern: /\b(breadboard|jumper|dupont|connector|jst|xt60|terminal|solder|perfboard)\b/i,
     tags: ["Solderless Circuit Prototyping", "Wiring & Harness Assembly", "Electronics Lab Kit"],
   },
+  {
+    pattern: /\b(hmi|dwin|dmg|uart lcd|ips|capacitive touch|resistive touch)\b/i,
+    tags: ["Industrial HMI Touch Display", "UART Smart TFT Screen", "Embedded Control Panel"],
+  },
+  {
+    pattern: /\b(e-paper|epaper|e-ink|eink)\b/i,
+    tags: ["Low-Power E-Paper Display", "Digital Shelf & Sensor Tag", "SPI E-Ink Screen"],
+  },
+  {
+    pattern: /\b(agricultural|heavy lift|vtol|flying wing|carbon fiber|multispectral|sprayer)\b/i,
+    tags: ["Agricultural & Industrial Drone", "Carbon Fiber UAV Hardware", "Commercial Survey Drone"],
+  },
+  {
+    pattern: /\b(lorawan|energy monitor|ct clamp|home automation|home assistant|node-red)\b/i,
+    tags: ["Industrial IoT Automation", "Smart Energy Telemetry", "LoRaWAN Gateway Hardware"],
+  },
+  {
+    pattern: /\b(3d printer|bambu|creality|pla|petg|extruder|ams)\b/i,
+    tags: ["Desktop 3D Printer & Parts", "Rapid CAD Prototyping", "Multi-Material FDM Printing"],
+  },
 ];
 
 /**
@@ -320,6 +376,19 @@ const SEARCH_SYNONYMS: Record<string, string[]> = {
   iot: ["esp32", "esp8266", "nodemcu", "wifi", "mqtt", "ble"],
   motor: ["dc", "stepper", "nema", "servo", "bldc", "gearmotor"],
   project: ["kit", "arduino", "esp32", "sensor", "breadboard", "jumper"],
+  hmi: ["uart", "tft", "lcd", "touch", "dwin", "display"],
+  uart: ["hmi", "serial", "rs232", "rs485", "ttl", "display"],
+  touch: ["capacitive", "resistive", "ips", "hmi", "lcd", "tft"],
+  epaper: ["e-paper", "eink", "e-ink", "display"],
+  "e-paper": ["epaper", "eink", "e-ink", "display"],
+  agricultural: ["spray", "sprayer", "drone", "multispectral", "uav"],
+  uav: ["drone", "vtol", "bldc", "esc", "flight"],
+  carbon: ["carbon fiber", "sheet", "canopy", "moulding", "drone"],
+  lorawan: ["lora", "sx1278", "gateway", "concentrator", "iot"],
+  energy: ["ct clamp", "monitor", "power", "watt", "current"],
+  automation: ["home assistant", "relay", "server", "esp32", "smart home"],
+  printer: ["3d printer", "bambu", "creality", "extruder", "filament"],
+  filament: ["pla", "petg", "abs", "3d printer", "spool"],
 };
 
 export function expandSearchToken(token: string): string[] {

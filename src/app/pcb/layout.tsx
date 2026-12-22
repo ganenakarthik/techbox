@@ -14,6 +14,8 @@ export const metadata: Metadata = {
     "automated Gerber DRC check online",
     "FR4 HASL ENIG circuit board manufacturing",
     "low cost college project PCB manufacturing",
+    "PCB prototype manufacturer with GST invoice India",
+    "JLCPCB alternative India custom PCB fast delivery",
   ],
   alternates: {
     canonical: "https://partsly.in/pcb",

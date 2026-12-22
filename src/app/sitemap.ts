@@ -4,7 +4,7 @@ import { loadCatalogSync } from "@/lib/catalogLoader";
 export default function sitemap(): MetadataRoute.Sitemap {
   const COMPONENTS_CATALOG = loadCatalogSync();
   const baseUrl = "https://partsly.in";
-  const stableReleaseDate = new Date("2026-11-28T00:00:00.000Z");
+  const stableReleaseDate = new Date("2026-12-22T00:00:00.000Z");
 
   // Core public landing and utility routes
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -111,7 +111,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Dynamic catalog product entries (228 verified canonical product routes)
+  // Dynamic catalog product entries (4,590+ verified canonical product routes)
   const productRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
     lastModified: stableReleaseDate,
