@@ -243,7 +243,7 @@ export const Footer: React.FC = () => {
         <div className="pt-6 pb-2 border-t border-[#E5E7EB] text-xs text-black font-sans space-y-3">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
             <div>
-              <strong className="text-black font-heading font-bold">Partsly Technologies</strong> &bull; Hyderabad, Telangana, India
+              <strong className="text-black font-heading font-bold">Partsly Private Limited</strong> &bull; Hyderabad, Telangana, India
             </div>
             <div>
               <strong className="text-black font-heading font-bold">Grievance Officer:</strong> Ganena Karthik (<a href="mailto:karthik@partsly.in" className="text-black underline font-bold hover:text-[#FF6A00]">karthik@partsly.in</a>)
