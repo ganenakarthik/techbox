@@ -119,3 +119,30 @@ export const ProductFilterSchema = z.object({
 });
 
 export type ProductFilterInput = z.infer<typeof ProductFilterSchema>;
+
+/**
+ * Customer Product Review Schemas
+ */
+export const ReviewCreateSchema = z.object({
+  rating: z
+    .number({ message: "Please select a star rating between 1 and 5" })
+    .int("Rating must be a whole number between 1 and 5")
+    .min(1, "Please select a rating of at least 1 star")
+    .max(5, "Rating cannot exceed 5 stars"),
+  title: z
+    .string()
+    .trim()
+    .max(120, "Review headline cannot exceed 120 characters")
+    .optional()
+    .default(""),
+  comment: z
+    .string()
+    .trim()
+    .min(10, "Please write at least 10 characters in your review")
+    .max(2000, "Review cannot exceed 2000 characters"),
+});
+
+export const ReviewUpdateSchema = ReviewCreateSchema;
+
+export type ReviewCreateInput = z.infer<typeof ReviewCreateSchema>;
+export type ReviewUpdateInput = z.infer<typeof ReviewUpdateSchema>;

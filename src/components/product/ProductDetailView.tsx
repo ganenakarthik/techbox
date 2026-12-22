@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect, useMemo } from "react";
+import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -11,6 +11,7 @@ import {
   Info,
   Package,
   ShoppingCart,
+  Star,
   Truck,
   Cpu,
 } from "lucide-react";
@@ -19,7 +20,9 @@ import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
 import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { ProductCard } from "@/components/product/ProductCard";
+import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
 import { PageFaqSection } from "@/components/seo/PageFaqSection";
+import type { ProductReviewSummary } from "@/lib/db/types";
 import type { ComponentItem } from "@/lib/catalogTypes";
 import { calculateTierPrice } from "@/lib/catalogTypes";
 import { useCart } from "@/context/CartContext";
@@ -104,10 +107,18 @@ export function ProductDetailView({
   const [activeTab, setActiveTab] = useState<DetailTab>("overview");
   const [imgError, setImgError] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
+  const [liveRating, setLiveRating] = useState<number>(product.rating);
+  const [liveReviewCount, setLiveReviewCount] = useState<number>(product.reviewCount);
 
   const heroBuyRef = useRef<HTMLDivElement | null>(null);
   const overviewRef = useRef<HTMLElement | null>(null);
   const specsRef = useRef<HTMLElement | null>(null);
+  const reviewsRef = useRef<HTMLElement | null>(null);
+
+  const handleReviewSummaryChange = useCallback((nextSummary: ProductReviewSummary) => {
+    setLiveReviewCount(nextSummary.totalReviews);
+    setLiveRating(nextSummary.totalReviews > 0 ? nextSummary.averageRating : 0);
+  }, []);
 
   useEffect(() => {
     const el = heroBuyRef.current;
@@ -421,6 +432,18 @@ export function ProductDetailView({
                   Fast dispatch from Hyderabad
                 </p>
               </div>
+              {liveReviewCount > 0 && (
+                <button
+                  type="button"
+                  onClick={() => jumpToSection("reviews", reviewsRef)}
+                  className="flex items-center gap-1 text-xs font-semibold text-[#171717] bg-neutral-100 hover:bg-neutral-200/80 px-2.5 py-1 rounded-md transition-colors cursor-pointer"
+                  title="Jump to customer reviews"
+                >
+                  <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                  <span>{liveRating.toFixed(1)}</span>
+                  <span className="text-neutral-500 font-normal">({liveReviewCount})</span>
+                </button>
+              )}
             </div>
 
             {/* Quantity & Unit Pricing Table */}
@@ -558,6 +581,18 @@ export function ProductDetailView({
               Pinout
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => jumpToSection("reviews", reviewsRef)}
+            className={`px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-colors cursor-pointer ${
+              activeTab === "reviews"
+                ? "bg-white text-[#171717]"
+                : "text-neutral-300 hover:text-white"
+            }`}
+          >
+            Customer Reviews ({liveReviewCount})
+          </button>
         </div>
 
         {/* Interactive Tab Panel (Ordering / Pinout / Reviews when selected) */}
@@ -741,6 +776,16 @@ export function ProductDetailView({
             </div>
           </div>
         </section>
+
+        {/* Always-Visible Bottom Section 3: Customer Reviews */}
+        <ProductReviewsSection
+          productId={product.id}
+          productName={cleanName}
+          initialRating={product.rating}
+          initialReviewCount={product.reviewCount}
+          sectionRef={reviewsRef}
+          onSummaryChange={handleReviewSummaryChange}
+        />
 
         {/* Product FAQs */}
         <PageFaqSection

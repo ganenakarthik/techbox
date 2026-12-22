@@ -8,6 +8,7 @@ import type {
   DBRefund,
   DBSupportTicket,
   DBNewsletterSubscriber,
+  DBProductReview,
   DBRFQ,
   UserAddress,
   SecurityLogRow,
@@ -67,6 +68,7 @@ export const inMemoryOrders: DBOrder[] = [
 export const inMemoryRFQs: DBRFQ[] = [];
 export const inMemorySupportTickets: DBSupportTicket[] = [];
 export const inMemoryNewsletterSubscribers: DBNewsletterSubscriber[] = [];
+export const inMemoryProductReviews: DBProductReview[] = [];
 export const inMemoryWaitlistSubscribers: Array<{ id: string; contact: string; createdAt: string }> = [];
 
 export const inMemoryAddresses: UserAddress[] = [

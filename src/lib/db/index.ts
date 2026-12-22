@@ -8,6 +8,7 @@ export * from "./users";
 export * from "./orders";
 export * from "./audit";
 export * from "./support";
+export * from "./reviews";
 export { __setD1DatabaseForTesting, getD1, isD1Available };
 
 export let sql: any = null;

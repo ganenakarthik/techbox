@@ -106,6 +106,50 @@ export interface DBNewsletterSubscriber {
   createdAt: string;
 }
 
+export interface DBProductReview {
+  id: string;
+  productId: string;
+  userId: string;
+  authorName: string;
+  authorAvatar?: string | null;
+  rating: number;
+  title: string;
+  comment: string;
+  verifiedPurchase: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PublicProductReview {
+  id: string;
+  productId: string;
+  authorName: string;
+  authorAvatar?: string | null;
+  rating: number;
+  title: string;
+  comment: string;
+  verifiedPurchase: boolean;
+  isOwner: boolean;
+  isEdited: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProductReviewSummary {
+  averageRating: number;
+  totalReviews: number;
+  verifiedCount: number;
+  distribution: {
+    1: number;
+    2: number;
+    3: number;
+    4: number;
+    5: number;
+  };
+}
+
+export type ReviewSortOption = "newest" | "oldest" | "highest" | "lowest";
+
 export interface DBRFQ {
   id: string;
   bomItems: Array<{ partNumber: string; description: string; quantity: number; targetPrice: number }>;
