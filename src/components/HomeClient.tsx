@@ -182,7 +182,7 @@ export function HomeClient({
           <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <h1 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#171717]">
-                Electronic Components, Drones &amp; PCB Prototyping India
+                Electronic Components, PCB Fabrication &amp; 3D Printing in India
               </h1>
               <p className="text-xs sm:text-sm text-[#525252] mt-0.5 font-sans">
                 4,300+ genuine Raspberry Pi, ESP32, Arduino, sensors &amp; rapid fabrication with 18% GST invoices and fast Hyderabad dispatch.
