@@ -22,11 +22,19 @@ import {
   Box,
   Plus,
   X,
+  Loader2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { RollingNumber } from "@/components/ui/RollingNumber";
 import { decodeHtmlEntities } from "@/lib/sanitize";
+import {
+  fetchPincodeAddress,
+  isValidIndianPincode,
+  PincodeRequestError,
+  sanitizePincodeInput,
+  type PostOfficeArea,
+} from "@/lib/pincode";
 
 const WHATSAPP_ORDER_NUMBER = "918247751290";
 
@@ -81,6 +89,33 @@ export default function CartPage() {
   const [city, setCity] = useState("Hyderabad");
   const [stateName, setStateName] = useState("Telangana");
   const [pincode, setPincode] = useState("500001");
+  const [selectedArea, setSelectedArea] = useState("");
+  const [areaOptions, setAreaOptions] = useState<PostOfficeArea[]>([]);
+  const [isPincodeLoading, setIsPincodeLoading] = useState(false);
+  const [pincodeError, setPincodeError] = useState<string | null>(null);
+  const [pincodeVerifiedPin, setPincodeVerifiedPin] = useState<string | null>(null);
+  const pincodeDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pincodeAbortRef = useRef<AbortController | null>(null);
+  const pincodeSeqRef = useRef(0);
+
+  const cancelPendingPincodeLookup = () => {
+    if (pincodeDebounceRef.current) {
+      clearTimeout(pincodeDebounceRef.current);
+      pincodeDebounceRef.current = null;
+    }
+    if (pincodeAbortRef.current) {
+      pincodeAbortRef.current.abort();
+      pincodeAbortRef.current = null;
+    }
+    pincodeSeqRef.current += 1;
+    setIsPincodeLoading(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      cancelPendingPincodeLookup();
+    };
+  }, []);
 
   // Saved addresses
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
@@ -132,12 +167,17 @@ export default function CartPage() {
   }, [user]);
 
   const applySelectedAddress = (addr: SavedAddress) => {
+    cancelPendingPincodeLookup();
     setSelectedAddressId(addr.id);
     setIsAddingNewAddress(false);
     setAddress(addr.addressLine1 + (addr.addressLine2 ? `, ${addr.addressLine2}` : ""));
     setCity(addr.city || "");
     setStateName(addr.state || "");
     setPincode(addr.pincode || "");
+    setSelectedArea("");
+    setAreaOptions([]);
+    setPincodeError(null);
+    setPincodeVerifiedPin(null);
     if (addr.phone) setPhone(addr.phone);
     if (addr.name) setFullName(addr.name);
     setFieldErrors({});
@@ -146,13 +186,98 @@ export default function CartPage() {
 
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  const cleanPin = pincode.trim().replace(/\D/g, "");
-  const isValidIndianPin = /^[1-9][0-9]{5}$/.test(cleanPin);
-  const pincodeEtaText = isValidIndianPin
-    ? cleanPin.startsWith("500")
-      ? `Hyderabad (${cleanPin}) • Same / Next-Day Dispatch`
-      : `Pincode ${cleanPin} • 2–4 Business Days Express`
-    : null;
+  const cleanPin = sanitizePincodeInput(pincode);
+  const isValidIndianPin = isValidIndianPincode(cleanPin);
+  const pincodeEtaText =
+    isValidIndianPin && !pincodeError && !isPincodeLoading
+      ? cleanPin.startsWith("500")
+        ? `Hyderabad (${cleanPin}) • Same / Next-Day Dispatch`
+        : `Pincode ${cleanPin} • 2–4 Business Days Express`
+      : null;
+
+  const handlePincodeChange = (rawValue: string) => {
+    const nextPin = sanitizePincodeInput(rawValue);
+    setPincode(nextPin);
+    setFieldErrors((p) => ({ ...p, pincode: undefined }));
+    setPincodeError(null);
+
+    cancelPendingPincodeLookup();
+
+    // Clear stale location data whenever pincode changes or is cleared
+    if (nextPin !== pincodeVerifiedPin) {
+      setSelectedArea("");
+      setAreaOptions([]);
+      setPincodeVerifiedPin(null);
+      setCity("");
+      setStateName("");
+      setFieldErrors((p) => ({ ...p, city: undefined }));
+    }
+
+    if (nextPin.length < 6) {
+      return;
+    }
+
+    if (!isValidIndianPincode(nextPin)) {
+      setPincodeError("Enter a valid 6-digit Indian pincode.");
+      return;
+    }
+
+    const seq = ++pincodeSeqRef.current;
+    setIsPincodeLoading(true);
+
+    pincodeDebounceRef.current = setTimeout(async () => {
+      const controller = new AbortController();
+      pincodeAbortRef.current = controller;
+
+      try {
+        const result = await fetchPincodeAddress(nextPin, controller.signal);
+        if (controller.signal.aborted || seq !== pincodeSeqRef.current) return;
+
+        setAreaOptions(result.areas);
+        setCity(result.city);
+        setStateName(result.state);
+        setPincodeVerifiedPin(result.pincode);
+        setSelectedArea(result.areas.length === 1 ? result.areas[0].name : "");
+        setFieldErrors((p) => ({ ...p, city: undefined, pincode: undefined }));
+      } catch (err) {
+        if (
+          controller.signal.aborted ||
+          seq !== pincodeSeqRef.current ||
+          (err instanceof DOMException && err.name === "AbortError")
+        ) {
+          return;
+        }
+        setCity("");
+        setStateName("");
+        setAreaOptions([]);
+        setSelectedArea("");
+        setPincodeVerifiedPin(null);
+        if (err instanceof PincodeRequestError) {
+          setPincodeError(err.message);
+        } else {
+          setPincodeError(
+            "Unable to fetch address for this pincode. Please enter city and state manually."
+          );
+        }
+      } finally {
+        if (seq === pincodeSeqRef.current) {
+          setIsPincodeLoading(false);
+          if (pincodeAbortRef.current === controller) {
+            pincodeAbortRef.current = null;
+          }
+        }
+      }
+    }, 400);
+  };
+
+  const handleAreaSelect = (areaName: string) => {
+    setSelectedArea(areaName);
+    const chosen = areaOptions.find((a) => a.name === areaName);
+    if (!chosen) return;
+    if (chosen.district) setCity(chosen.district);
+    if (chosen.state) setStateName(chosen.state);
+    setFieldErrors((p) => ({ ...p, city: undefined }));
+  };
 
   const handleRemoveItem = (id: string) => {
     setRemovingId(id);
@@ -260,7 +385,12 @@ export default function CartPage() {
     const customerName = fullName.trim() || user?.name || "Partsly Customer";
     const customerPhone = phone.trim() || user?.phone || "Not provided";
     const customerEmail = email.trim() || user?.email || "Not provided";
-    const fullAddress = `${address.trim()}, ${city.trim()}, ${stateName.trim()} - ${cleanPin || pincode.trim()}`;
+    const normalizedArea = selectedArea.trim();
+    const streetAddress = address.trim();
+    const includeArea =
+      normalizedArea &&
+      !streetAddress.toLowerCase().includes(normalizedArea.toLowerCase());
+    const fullAddress = `${streetAddress}${includeArea ? `, ${normalizedArea}` : ""}, ${city.trim()}, ${stateName.trim()} - ${cleanPin || pincode.trim()}`;
 
     const itemLines = cart.map(
       (item, idx) =>
@@ -336,6 +466,10 @@ export default function CartPage() {
             name: customerName,
             phone: phone.trim(),
             addressLine1: address.trim(),
+            ...(selectedArea.trim() &&
+            !address.trim().toLowerCase().includes(selectedArea.trim().toLowerCase())
+              ? { addressLine2: selectedArea.trim() }
+              : {}),
             city: city.trim(),
             state: stateName.trim(),
             pincode: cleanPin || pincode.trim(),
@@ -881,9 +1015,17 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => {
+                          cancelPendingPincodeLookup();
                           setIsAddingNewAddress(true);
                           setAddress("");
-                          setPincode("500001");
+                          setCity("");
+                          setStateName("");
+                          setPincode("");
+                          setSelectedArea("");
+                          setAreaOptions([]);
+                          setPincodeError(null);
+                          setPincodeVerifiedPin(null);
+                          setFieldErrors({});
                           setSelectedAddressId(null);
                         }}
                         className="text-xs font-heading font-extrabold text-[#FF6A00] hover:underline flex items-center gap-1 cursor-pointer"
@@ -1054,29 +1196,81 @@ export default function CartPage() {
                         <label className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block">
                           Pincode *
                         </label>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={6}
-                          value={pincode}
-                          onChange={(e) => {
-                            setPincode(e.target.value.replace(/\D/g, ""));
-                            if (fieldErrors.pincode) {
-                              setFieldErrors((p) => ({ ...p, pincode: undefined }));
-                            }
-                          }}
-                          placeholder="e.g. 500001"
-                          className={`w-full min-h-[42px] bg-[#FAF8F5] focus:bg-white px-3 py-2 rounded-xl text-xs sm:text-sm text-[#171717] border ${
-                            fieldErrors.pincode ? "border-rose-500 bg-rose-50/30" : "border-neutral-200"
-                          } focus:outline-none focus:border-[#FF6A00] font-mono`}
-                        />
-                        {fieldErrors.pincode && (
-                          <p className="text-[11px] font-heading font-semibold text-rose-600 mt-1">
-                            {fieldErrors.pincode}
+                        <div className="relative">
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            maxLength={6}
+                            value={pincode}
+                            onChange={(e) => handlePincodeChange(e.target.value)}
+                            placeholder="e.g. 500001"
+                            className={`w-full min-h-[42px] bg-[#FAF8F5] focus:bg-white px-3 pr-9 py-2 rounded-xl text-xs sm:text-sm text-[#171717] border ${
+                              fieldErrors.pincode || pincodeError
+                                ? "border-rose-500 bg-rose-50/30"
+                                : "border-neutral-200"
+                            } focus:outline-none focus:border-[#FF6A00] font-mono`}
+                          />
+                          {isPincodeLoading && (
+                            <Loader2
+                              aria-label="Looking up pincode"
+                              className="w-4 h-4 text-[#FF6A00] animate-spin absolute right-3 top-1/2 -translate-y-1/2"
+                            />
+                          )}
+                        </div>
+                        {isPincodeLoading && (
+                          <p className="text-[11px] font-heading font-medium text-[#737373] mt-1">
+                            Looking up area, city &amp; state…
+                          </p>
+                        )}
+                        {!isPincodeLoading && (fieldErrors.pincode || pincodeError) && (
+                          <p
+                            role="alert"
+                            className="text-[11px] font-heading font-semibold text-rose-600 mt-1"
+                          >
+                            {fieldErrors.pincode || pincodeError}
                           </p>
                         )}
                       </div>
                     </div>
+
+                    {areaOptions.length > 1 && (
+                      <div>
+                        <label
+                          htmlFor="checkout-area-select"
+                          className="text-[11px] font-heading font-bold text-[#525252] uppercase mb-1 block"
+                        >
+                          Area / Locality ({areaOptions.length} found)
+                        </label>
+                        <select
+                          id="checkout-area-select"
+                          value={selectedArea}
+                          onChange={(e) => handleAreaSelect(e.target.value)}
+                          className="w-full min-h-[42px] bg-[#FAF8F5] focus:bg-white px-3 py-2 rounded-xl text-xs sm:text-sm text-[#171717] border border-neutral-200 focus:outline-none focus:border-[#FF6A00]"
+                        >
+                          <option value="">Select your area / post office…</option>
+                          {areaOptions.map((po) => (
+                            <option
+                              key={`${po.name}-${po.district}-${po.state}`}
+                              value={po.name}
+                            >
+                              {po.name}
+                              {po.district ? ` — ${po.district}` : ""}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
+                    {areaOptions.length === 1 && selectedArea && !pincodeError && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-emerald-50/70 border border-emerald-200 text-[11px] font-heading font-semibold text-emerald-800">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>
+                          Detected locality: <strong>{selectedArea}</strong>
+                          {city ? `, ${city}` : ""}
+                          {stateName ? `, ${stateName}` : ""}
+                        </span>
+                      </div>
+                    )}
 
                     {pincodeEtaText && (
                       <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-[#FFF8F2] border border-[#FF6A00]/25 text-[11px] font-heading font-bold text-[#171717]">
