@@ -17,7 +17,6 @@ import {
 } from "lucide-react";
 import { FavoriteHeartButton } from "@/components/ui/FavoriteHeartButton";
 import { ProductStickyBuyBar } from "@/components/ProductStickyBuyBar";
-import { PincodeDeliveryEstimator } from "@/components/PincodeDeliveryEstimator";
 import { AddToCartToast } from "@/components/ui/AddToCartToast";
 import { ProductCard } from "@/components/product/ProductCard";
 import { ProductReviewsSection } from "@/components/product/ProductReviewsSection";
@@ -525,8 +524,6 @@ export function ProductDetailView({
                 )}
               </button>
             </div>
-
-            <PincodeDeliveryEstimator />
 
             <div className="pt-3 border-t border-neutral-100 flex flex-col gap-2 text-xs">
               <div className="text-neutral-600 font-medium">
