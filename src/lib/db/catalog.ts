@@ -26,8 +26,126 @@ interface CatalogCacheEntry {
 const catalogQueryCache = new Map<string, CatalogCacheEntry>();
 const CATALOG_CACHE_TTL_MS = 30 * 1000;
 
+let catalogSyncedInIsolate = false;
+let catalogSyncPromise: Promise<void> | null = null;
+
 export function invalidateCatalogCache(): void {
   catalogQueryCache.clear();
+  catalogSyncedInIsolate = false;
+}
+
+const STEM_KIT_SQL_EXCLUSION = `(
+  lower(coalesce(manufacturer, '')) NOT IN ('pludo', 'banbao', 'makerzoid', 'matatastudio')
+  AND lower(coalesce(specs, '')) NOT IN ('pludo educational kits', 'school kits', 'science kits')
+  AND lower(name) NOT LIKE '%stem kit%'
+  AND lower(name) NOT LIKE '%stem %'
+  AND lower(name) NOT LIKE '% stem%'
+  AND lower(name) NOT LIKE '%steam %'
+  AND lower(name) NOT LIKE '% steam%'
+  AND lower(name) NOT LIKE '%for kids%'
+  AND lower(name) NOT LIKE '%for children%'
+  AND lower(name) NOT LIKE '%educational toy%'
+)`;
+
+function isBroadRaspberryPiQuery(cleanQ: string): boolean {
+  return cleanQ === "raspberry pi" || cleanQ === "raspberry" || cleanQ === "raspberrypi";
+}
+
+/**
+ * Ensures new catalog additions (rc-4852..rc-4955) are present and legacy STEM / kids
+ * educational kits are deactivated in D1 once per isolate, even before manual migrations run.
+ */
+async function ensureCatalogSyncedInD1(): Promise<void> {
+  if (catalogSyncedInIsolate) return;
+  if (catalogSyncPromise) return catalogSyncPromise;
+
+  catalogSyncPromise = (async () => {
+    try {
+      const [newCountRow, stemCountRow] = await Promise.all([
+        d1First<{ total: number }>(
+          `SELECT COUNT(*) AS total FROM products WHERE id >= 'rc-4852'`
+        ),
+        d1First<{ total: number }>(
+          `SELECT COUNT(*) AS total FROM products WHERE status = 'ACTIVE' AND NOT ${STEM_KIT_SQL_EXCLUSION}`
+        ),
+      ]);
+
+      let mutated = false;
+
+      if (Number(stemCountRow?.total ?? 0) > 0) {
+        await d1Run(
+          `UPDATE products SET status = 'INACTIVE', updated_at = CURRENT_TIMESTAMP WHERE status = 'ACTIVE' AND NOT ${STEM_KIT_SQL_EXCLUSION}`
+        );
+        mutated = true;
+      }
+
+      if (Number(newCountRow?.total ?? 0) < 104) {
+        const catalog = await loadCatalogData();
+        const newItems = catalog.filter((item) => item.id >= "rc-4852");
+        if (newItems.length > 0) {
+          const insertSql = `
+            INSERT INTO products (
+              id, slug, name, category_name, manufacturer, sku, hsn_code,
+              price, original_price, badge, stock_status, stock_quantity,
+              min_stock_alert, specs, tech_specs, whats_included, compatible_with,
+              description, image, images, datasheet_url, rating, review_count, status
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'ACTIVE')
+            ON CONFLICT (id) DO NOTHING
+          `;
+
+          for (let i = 0; i < newItems.length; i += 50) {
+            const slice = newItems.slice(i, i + 50);
+            await d1Batch(
+              slice.map((prod) => {
+                const stockQty = prod.inStockCount ?? 10;
+                const stockStatus = prod.stock || (stockQty > 0 ? "In Stock" : "Out of Stock");
+                return {
+                  sql: insertSql,
+                  params: [
+                    prod.id,
+                    prod.id,
+                    prod.name,
+                    prod.category,
+                    prod.manufacturer,
+                    prod.sku,
+                    "85423100",
+                    prod.price,
+                    prod.originalPrice || prod.price,
+                    prod.badge || null,
+                    stockStatus,
+                    stockQty,
+                    10,
+                    prod.specs,
+                    JSON.stringify(prod.techSpecs || {}),
+                    JSON.stringify(prod.whatsIncluded || []),
+                    JSON.stringify(prod.compatibleWith || []),
+                    prod.description,
+                    prod.image,
+                    JSON.stringify([prod.image]),
+                    prod.datasheetUrl || null,
+                    prod.rating || 4.9,
+                    prod.reviewCount || 0,
+                  ],
+                };
+              })
+            );
+          }
+          mutated = true;
+        }
+      }
+
+      if (mutated) {
+        catalogQueryCache.clear();
+      }
+      catalogSyncedInIsolate = true;
+    } catch (err) {
+      console.warn("Catalog D1 auto-sync skipped:", err);
+    } finally {
+      catalogSyncPromise = null;
+    }
+  })();
+
+  return catalogSyncPromise;
 }
 
 function buildCatalogWhereClause(
@@ -37,7 +155,7 @@ function buildCatalogWhereClause(
   whereSql: string;
   params: D1BindValue[];
 } {
-  const conditions: string[] = ["status = 'ACTIVE'"];
+  const conditions: string[] = ["status = 'ACTIVE'", STEM_KIT_SQL_EXCLUSION];
   const params: D1BindValue[] = [];
 
   const cleanCat = (options.category || "").replace(/\+/g, " ").replace(/%26/g, "&").trim();
@@ -72,18 +190,41 @@ function buildCatalogWhereClause(
 
   const cleanQ = (options.query || "").trim().toLowerCase();
   if (cleanQ) {
-    const tokens = cleanQ.split(/\s+/).filter(Boolean).slice(0, 6);
-    for (const token of tokens) {
-      const variants = expandSearchToken(token).slice(0, 6);
-      const orClauses: string[] = [];
-      for (const variant of variants) {
-        const like = `%${variant}%`;
-        orClauses.push(
-          "(lower(name) LIKE ? OR lower(sku) LIKE ? OR lower(manufacturer) LIKE ? OR lower(specs) LIKE ? OR lower(category_name) LIKE ?)"
-        );
-        params.push(like, like, like, like, like);
+    if (isBroadRaspberryPiQuery(cleanQ)) {
+      conditions.push(`(
+        lower(manufacturer) IN ('raspberry pi', 'core raspberry pi')
+        OR (
+          (lower(name) LIKE '%raspberry pi%' OR lower(name) LIKE '%raspberry-pi%')
+          AND lower(manufacturer) != 'workshop'
+          AND lower(name) NOT LIKE '%for arduino%'
+          AND lower(name) NOT LIKE '%arduino,%'
+          AND lower(name) NOT LIKE '%esp32 & raspberry%'
+          AND lower(name) NOT LIKE '%& arduino%'
+          AND lower(name) NOT LIKE '%without raspberry pi%'
+          AND lower(name) NOT LIKE '%windows/raspberry%'
+          AND lower(name) NOT LIKE '%workshop%'
+        )
+        OR (
+          lower(specs) LIKE '%boards raspberry pi%'
+          AND lower(manufacturer) != 'workshop'
+          AND lower(name) NOT LIKE '%for arduino%'
+          AND lower(name) NOT LIKE '%without raspberry pi%'
+        )
+      )`);
+    } else {
+      const tokens = cleanQ.split(/\s+/).filter(Boolean).slice(0, 6);
+      for (const token of tokens) {
+        const variants = expandSearchToken(token).slice(0, 6);
+        const orClauses: string[] = [];
+        for (const variant of variants) {
+          const like = `%${variant}%`;
+          orClauses.push(
+            "(lower(name) LIKE ? OR lower(sku) LIKE ? OR lower(manufacturer) LIKE ? OR lower(specs) LIKE ? OR lower(category_name) LIKE ?)"
+          );
+          params.push(like, like, like, like, like);
+        }
+        conditions.push(`(${orClauses.join(" OR ")})`);
       }
-      conditions.push(`(${orClauses.join(" OR ")})`);
     }
   }
 
@@ -116,13 +257,41 @@ function buildCatalogWhereClause(
   };
 }
 
-function buildOrderByClause(sort?: CatalogQueryOptions["sort"], query?: string): string {
-  if (sort === "price_asc") return "price ASC, id ASC";
-  if (sort === "price_desc") return "price DESC, id ASC";
-  if (sort === "rating") return "rating DESC, review_count DESC, id ASC";
-  if (sort === "newest") return "created_at DESC, id ASC";
-  if (query && query.trim()) return "rating DESC, review_count DESC, id ASC";
-  return "rating DESC, review_count DESC, id ASC";
+function buildOrderByClause(
+  sort?: CatalogQueryOptions["sort"],
+  query?: string
+): { orderSql: string; orderParams: D1BindValue[] } {
+  if (sort === "price_asc") return { orderSql: "price ASC, id ASC", orderParams: [] };
+  if (sort === "price_desc") return { orderSql: "price DESC, id ASC", orderParams: [] };
+  if (sort === "rating") return { orderSql: "rating DESC, review_count DESC, id ASC", orderParams: [] };
+  if (sort === "newest") {
+    return {
+      orderSql: "(CASE WHEN id >= 'rc-4852' THEN 0 ELSE 1 END) ASC, created_at DESC, id DESC",
+      orderParams: [],
+    };
+  }
+
+  const cleanQ = (query || "").trim().toLowerCase();
+  if (cleanQ) {
+    if (isBroadRaspberryPiQuery(cleanQ)) {
+      return {
+        orderSql:
+          "(CASE WHEN lower(manufacturer) IN ('raspberry pi', 'core raspberry pi') THEN 0 WHEN lower(name) LIKE 'raspberry pi%' THEN 1 WHEN lower(name) LIKE '%raspberry pi%' THEN 2 ELSE 3 END) ASC, (CASE WHEN stock_quantity > 0 THEN 0 ELSE 1 END) ASC, (CASE WHEN id >= 'rc-4852' THEN 0 ELSE 1 END) ASC, rating DESC, review_count DESC, id ASC",
+        orderParams: [],
+      };
+    }
+    return {
+      orderSql:
+        "(CASE WHEN lower(name) LIKE ? THEN 0 WHEN lower(manufacturer) LIKE ? THEN 1 WHEN lower(name) LIKE ? THEN 2 ELSE 3 END) ASC, (CASE WHEN stock_quantity > 0 THEN 0 ELSE 1 END) ASC, rating DESC, review_count DESC, id ASC",
+      orderParams: [`${cleanQ}%`, `%${cleanQ}%`, `%${cleanQ}%`],
+    };
+  }
+
+  return {
+    orderSql:
+      "(CASE WHEN stock_quantity > 0 THEN 0 ELSE 1 END) ASC, (CASE WHEN id >= 'rc-4852' THEN 0 ELSE 1 END) ASC, rating DESC, review_count DESC, id ASC",
+    orderParams: [],
+  };
 }
 
 /**
@@ -147,11 +316,12 @@ export async function queryCatalogProductsFromDB(
 
   const db = await getD1();
   if (db) {
+    await ensureCatalogSyncedInD1();
     const { whereSql, params } = buildCatalogWhereClause(options);
     const { whereSql: whereNoBrandSql, params: noBrandParams } = buildCatalogWhereClause(options, {
       excludeBrand: true,
     });
-    const orderSql = buildOrderByClause(options.sort, options.query);
+    const { orderSql, orderParams } = buildOrderByClause(options.sort, options.query);
 
     const [countRow, rows, brandRows, totalActiveRow] = await Promise.all([
       d1First<{ total: number }>(
@@ -160,14 +330,14 @@ export async function queryCatalogProductsFromDB(
       ),
       d1All<Record<string, unknown>>(
         `SELECT ${PRODUCT_LIST_COLUMNS} FROM products WHERE ${whereSql} ORDER BY ${orderSql} LIMIT ? OFFSET ?`,
-        [...params, limit, offset]
+        [...params, ...orderParams, limit, offset]
       ),
       d1All<{ manufacturer: string; count: number }>(
         `SELECT manufacturer, COUNT(*) AS count FROM products WHERE ${whereNoBrandSql} AND manufacturer IS NOT NULL GROUP BY manufacturer`,
         noBrandParams
       ),
       d1First<{ total: number }>(
-        `SELECT COUNT(*) AS total FROM products WHERE status = 'ACTIVE'`
+        `SELECT COUNT(*) AS total FROM products WHERE status = 'ACTIVE' AND ${STEM_KIT_SQL_EXCLUSION}`
       ),
     ]);
 

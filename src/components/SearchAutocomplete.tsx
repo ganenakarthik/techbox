@@ -166,8 +166,11 @@ export const SearchAutocomplete: React.FC<SearchAutocompleteProps> = ({
     saveRecentSearch(term);
     setIsOpen(false);
     if (onCloseMobile) onCloseMobile();
-    const catParam = selectedCategory === "all" ? "All Categories" : selectedCategory;
-    router.push(`/catalog?q=${encodeURIComponent(term)}&category=${encodeURIComponent(catParam)}`);
+    if (selectedCategory && selectedCategory !== "all" && selectedCategory !== "All Categories") {
+      router.push(`/catalog?q=${encodeURIComponent(term)}&category=${encodeURIComponent(selectedCategory)}`);
+    } else {
+      router.push(`/catalog?q=${encodeURIComponent(term)}`);
+    }
   };
 
   // Navigate to product detail page

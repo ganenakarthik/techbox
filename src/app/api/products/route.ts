@@ -24,7 +24,7 @@ export async function GET(request: Request) {
       });
     }
 
-    const parsedParams = ProductFilterSchema.safeParse({
+    const rawInput = {
       category: searchParams.get("category") || undefined,
       brand: searchParams.get("brand") || searchParams.get("brands") || undefined,
       query: searchParams.get("query") || searchParams.get("search") || searchParams.get("q") || undefined,
@@ -35,9 +35,39 @@ export async function GET(request: Request) {
       sort: searchParams.get("sort") || undefined,
       page: searchParams.get("page") || undefined,
       limit: searchParams.get("limit") || undefined,
-    });
+    };
 
-    const filter: Partial<ProductFilterInput> = parsedParams.success ? parsedParams.data : {};
+    const parsedParams = ProductFilterSchema.safeParse(rawInput);
+
+    // Defensive field-by-field fallback so an invalid optional parameter never wipes out active search/filters
+    const filter: Partial<ProductFilterInput> = parsedParams.success
+      ? parsedParams.data
+      : {
+          category: rawInput.category?.trim() || undefined,
+          brand: rawInput.brand?.trim().slice(0, 1000) || undefined,
+          query: rawInput.query?.trim().slice(0, 200) || undefined,
+          minPrice:
+            rawInput.minPrice && Number.isFinite(Number(rawInput.minPrice))
+              ? Math.max(0, Number(rawInput.minPrice))
+              : undefined,
+          maxPrice:
+            rawInput.maxPrice && Number.isFinite(Number(rawInput.maxPrice))
+              ? Math.max(0, Number(rawInput.maxPrice))
+              : undefined,
+          inStockOnly:
+            rawInput.inStockOnly === "true" || rawInput.inStockOnly === "1"
+              ? true
+              : rawInput.inStockOnly === "false" || rawInput.inStockOnly === "0"
+                ? false
+                : undefined,
+          minRating:
+            rawInput.minRating && Number.isFinite(Number(rawInput.minRating))
+              ? Math.min(5, Math.max(0, Number(rawInput.minRating)))
+              : undefined,
+          sort: ProductFilterSchema.shape.sort.catch("popular").parse(rawInput.sort),
+          page: Math.max(1, Math.floor(Number(rawInput.page) || 1)),
+          limit: Math.min(100, Math.max(1, Math.floor(Number(rawInput.limit) || 48))),
+        };
     const normalizedSort =
       filter.sort === "price-asc"
         ? "price_asc"

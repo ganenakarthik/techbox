@@ -102,16 +102,22 @@ export const OrderCreateSchema = z.object({
 
 export type OrderCreateInput = z.infer<typeof OrderCreateSchema>;
 
+const booleanQueryParam = z.preprocess((val) => {
+  if (val === true || val === "true" || val === "1") return true;
+  if (val === false || val === "false" || val === "0") return false;
+  return undefined;
+}, z.boolean().optional());
+
 /**
  * Product Query Filter Schema
  */
 export const ProductFilterSchema = z.object({
-  category: z.string().trim().optional(),
-  brand: z.string().trim().max(200).optional(),
-  query: z.string().trim().max(100).optional(),
+  category: z.string().trim().max(120).optional(),
+  brand: z.string().trim().max(1000).optional(),
+  query: z.string().trim().max(200).optional(),
   minPrice: z.coerce.number().min(0).optional(),
   maxPrice: z.coerce.number().min(0).optional(),
-  inStockOnly: z.coerce.boolean().optional(),
+  inStockOnly: booleanQueryParam,
   minRating: z.coerce.number().min(0).max(5).optional(),
   sort: z.enum(["price_asc", "price_desc", "price-asc", "price-desc", "rating", "newest", "popular"]).optional().default("popular"),
   page: z.coerce.number().int().min(1).optional().default(1),
