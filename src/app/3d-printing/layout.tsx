@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { buildFaqPageJsonLd, PRINT3D_FAQS } from "@/lib/faqSchema";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "On-Demand 3D Printing & STL Slicing Desk | Partsly",
@@ -26,6 +27,12 @@ const print3dFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/3d-printing", PR
 export default function Print3DLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", item: "https://partsly.in/" },
+          { name: "3D Printing", item: "https://partsly.in/3d-printing" },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(print3dFaqJsonLd) }}

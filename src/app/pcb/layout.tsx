@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { buildFaqPageJsonLd, PCB_FAQS } from "@/lib/faqSchema";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Custom PCB Fabrication Desk | Instant Gerber DRC & Quote | Partsly",
@@ -27,6 +28,12 @@ const pcbFaqJsonLd = buildFaqPageJsonLd("https://partsly.in/pcb", PCB_FAQS);
 export default function PCBLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", item: "https://partsly.in/" },
+          { name: "PCB Fabrication", item: "https://partsly.in/pcb" },
+        ]}
+      />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(pcbFaqJsonLd) }}

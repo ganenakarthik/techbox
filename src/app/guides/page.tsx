@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 
 export const metadata: Metadata = {
   title: "Engineering Guides: ESP32, Arduino, Sensors & PCB | Partsly",
@@ -71,6 +72,12 @@ const GUIDES = [
 export default function GuidesPage() {
   return (
     <div className="min-h-screen bg-white text-[#171717] py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", item: "https://partsly.in/" },
+          { name: "Engineering Guides", item: "https://partsly.in/guides" },
+        ]}
+      />
       <div className="max-w-5xl mx-auto space-y-10">
         <header className="space-y-3 border-b border-neutral-200 pb-6">
           <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#FF6A00] font-bold">
