@@ -527,6 +527,28 @@ export function ProductDetailView({
             </div>
 
             <PincodeDeliveryEstimator />
+
+            <div className="pt-3 border-t border-neutral-100 flex flex-col gap-2 text-xs">
+              <div className="text-neutral-600 font-medium">
+                Ordering 10+ units for a college lab or startup?
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link
+                  href="/sourcing"
+                  className="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-[#FFF0E4] hover:bg-[#FFE2CE] text-[#C44D00] font-bold transition-colors"
+                >
+                  Request Bulk BOM Quote
+                </Link>
+                <a
+                  href={`https://wa.me/918247751290?text=${encodeURIComponent(`Hi Partsly, I need pricing & stock for ${cleanName} (${product.sku}).`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-neutral-200 hover:border-[#FF6A00] text-[#171717] hover:text-[#FF6A00] font-bold transition-colors"
+                >
+                  WhatsApp Enquiry
+                </a>
+              </div>
+            </div>
           </div>
         </div>
 

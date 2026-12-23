@@ -4,6 +4,7 @@ const PUBLIC_ALLOW_PATHS = [
   "/",
   "/catalog",
   "/catalog/*",
+  "/hub/*",
   "/product/*",
   "/datasheets/*",
   "/pcb",

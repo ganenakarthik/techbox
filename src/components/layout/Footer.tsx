@@ -101,33 +101,38 @@ export const Footer: React.FC = () => {
             </h2>
             <ul className="space-y-1 text-xs sm:text-sm text-black font-medium font-sans">
               <li>
-                <Link href="/catalog?category=Development+Boards" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
-                  ESP32 &amp; NodeMCU
+                <Link href="/hub/esp32-wifi-bluetooth-iot-boards-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                  ESP32 &amp; Wi-Fi IoT
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Microcontrollers" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                <Link href="/hub/buy-raspberry-pi-online-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Raspberry Pi &amp; Pico
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Sensors" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
-                  Environmental Sensors
+                <Link href="/hub/iot-sensors-modules-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                  IoT &amp; Industrial Sensors
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Motors" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                <Link href="/hub/robotics-motors-servos-drivers-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
                   Stepper Motors &amp; Drivers
                 </Link>
               </li>
               <li>
-                <Link href="/catalog?category=Displays" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
-                  OLED &amp; TFT Displays
+                <Link href="/hub/hmi-uart-tft-oled-displays-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                  HMI, E-Paper &amp; OLED
+                </Link>
+              </li>
+              <li>
+                <Link href="/hub/agricultural-drones-uav-parts-india" className="inline-flex items-center py-1.5 hover:text-[#FF6A00] transition-colors">
+                  Drones &amp; Carbon Fiber
                 </Link>
               </li>
               <li>
                 <Link href="/catalog" className="inline-flex items-center py-1.5 text-black font-heading font-bold hover:text-[#FF6A00] hover:underline transition-all">
-                  Browse 4,400+ Electronic Components &rarr;
+                  Browse 4,390+ Electronic Components &rarr;
                 </Link>
               </li>
             </ul>

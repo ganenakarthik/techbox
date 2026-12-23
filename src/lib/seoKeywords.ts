@@ -70,54 +70,54 @@ export interface PopularSearchTopic {
 
 export const POPULAR_HARDWARE_SEARCHES: PopularSearchTopic[] = [
   {
-    label: "Wi-Fi & Bluetooth IoT Boards",
-    href: "/catalog?q=wifi",
+    label: "ESP32, Wi-Fi & Bluetooth IoT Boards",
+    href: "/hub/esp32-wifi-bluetooth-iot-boards-india",
     intent: "Smart home, telemetry & wireless nodes",
   },
   {
-    label: "Temperature, Humidity & Gas Sensors",
-    href: "/catalog?category=Sensors",
+    label: "Temperature, Ultrasonic & Gas Sensors",
+    href: "/hub/iot-sensors-modules-india",
     intent: "Weather, air quality & automation",
   },
   {
     label: "Robot Motors, Servos & Drivers",
-    href: "/catalog?category=Motors",
+    href: "/hub/robotics-motors-servos-drivers-india",
     intent: "Rover wheels, robotic arms & CNC",
   },
   {
-    label: "Drone Motors, ESCs & Propellers",
-    href: "/catalog?q=drone",
-    intent: "Quadcopter & UAV builds",
+    label: "Agricultural Drones & Carbon Fiber",
+    href: "/hub/agricultural-drones-uav-parts-india",
+    intent: "Sprayer UAVs, VTOL & survey builds",
   },
   {
     label: "LiPo Batteries, BMS & Chargers",
-    href: "/catalog?q=battery",
+    href: "/hub/lipo-batteries-bms-buck-converters-india",
     intent: "Portable power & charging circuits",
   },
   {
-    label: "Voltage Regulators & Buck Converters",
-    href: "/catalog?q=buck",
-    intent: "5V, 3.3V & 12V DC-DC power rails",
+    label: "Arduino Uno, Nano & Shields",
+    href: "/hub/arduino-boards-shields-india",
+    intent: "Microcontrollers & lab robotics",
   },
   {
-    label: "OLED, LCD & TFT Displays",
-    href: "/catalog?category=Displays",
-    intent: "Dashboards, meters & touch UIs",
+    label: "Industrial HMI, E-Paper & OLED Screens",
+    href: "/hub/hmi-uart-tft-oled-displays-india",
+    intent: "DWIN UART, touch panels & dashboards",
   },
   {
-    label: "Ultrasonic & Obstacle Sensors",
-    href: "/catalog?q=ultrasonic",
-    intent: "Distance & line-following robots",
+    label: "Raspberry Pi 5, 4, Zero & HATs",
+    href: "/hub/buy-raspberry-pi-online-india",
+    intent: "Official SBCs, cameras & DSI displays",
   },
   {
-    label: "Relays & Smart Home Switches",
-    href: "/catalog?q=relay",
-    intent: "AC/DC load switching & IoT control",
+    label: "Bambu Lab & Creality 3D Printers",
+    href: "/hub/3d-printers-filaments-india",
+    intent: "Printers, PLA/PETG filaments & hotends",
   },
   {
-    label: "Breadboards, Jumpers & Prototyping",
-    href: "/catalog?category=Tools+%26+Accessories",
-    intent: "Lab cables, headers & soldering",
+    label: "B2B & College Lab Bulk Procurement",
+    href: "/hub/b2b-college-lab-bulk-electronics-india",
+    intent: "Excel BOM quotes & 18% GST invoices",
   },
   {
     label: "Custom PCB Prototyping (1–6 Layers)",
@@ -128,26 +128,6 @@ export const POPULAR_HARDWARE_SEARCHES: PopularSearchTopic[] = [
     label: "3D Printing Enclosures (PLA / PETG / SLA)",
     href: "/3d-printing",
     intent: "STL/STEP CAD brackets & cases",
-  },
-  {
-    label: "Raspberry Pi 5, 4 & Zero Boards",
-    href: "/catalog?search=Raspberry+Pi",
-    intent: "Official SBCs, HATs, cameras & kits",
-  },
-  {
-    label: "Industrial HMI & Touch LCD Screens",
-    href: "/catalog?q=HMI",
-    intent: "DWIN UART, capacitive & resistive displays",
-  },
-  {
-    label: "Agricultural & Heavy-Lift Drones",
-    href: "/catalog?q=agricultural",
-    intent: "VTOL, sprayer UAVs & carbon fiber parts",
-  },
-  {
-    label: "E-Paper, OLED & DSI Displays",
-    href: "/catalog?q=e-paper",
-    intent: "Ultra-low-power e-ink & embedded UIs",
   },
 ];
 

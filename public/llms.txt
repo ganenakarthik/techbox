@@ -10,14 +10,17 @@
 - **Hardware Studio & Project Recipes:** Interactive pinouts, circuit guides, and starter BOM kits at https://partsly.in/projects.
 
 ## Popular Category & Use-Case Hubs
-- [All Electronic Components](https://partsly.in/catalog): Search by part name, application, or category
-- [Raspberry Pi Boards, HATs & Servers](https://partsly.in/catalog?search=Raspberry+Pi): Pi 5, Pi 4, Zero, Pico, DSI screens & accessories
-- [Development Boards & Wi-Fi IoT MCUs](https://partsly.in/catalog?category=Development+Boards): ESP32, Arduino, Raspberry Pi, STM32
-- [IoT, Environmental & Obstacle Sensors](https://partsly.in/catalog?category=Sensors): Temperature, humidity, gas, ultrasonic, IMU, IR
-- [Robotics Motors, Servos & Agricultural Drones](https://partsly.in/catalog?category=Motors): Stepper, servo, DC gear motors, BLDC, ESCs, heavy-lift & sprayer drones
-- [Industrial HMI, E-Paper, OLED, LCD & TFT Displays](https://partsly.in/catalog?category=Displays): DWIN UART touchscreens, SPI e-paper, I2C OLED, TFT LCDs
-- [Batteries, BMS & Power Converters](https://partsly.in/catalog?category=Power): LiPo, 18650, TP4056, buck/boost converters
-- [Prototyping Tools, Carbon Fiber & Connectors](https://partsly.in/catalog?category=Tools+%26+Accessories): Breadboards, jumper wires, carbon fiber sheets, JST/XT60 connectors
+- [All Electronic Components](https://partsly.in/catalog): Search 4,390+ genuine components by part name, application, or category
+- [Raspberry Pi Boards, HATs & Servers](https://partsly.in/hub/buy-raspberry-pi-online-india): Pi 5, Pi 4, Zero, Pico, DSI screens & accessories
+- [ESP32 & Wi-Fi IoT Development Boards](https://partsly.in/hub/esp32-wifi-bluetooth-iot-boards-india): ESP32 WROOM, S3, C3, NodeMCU & energy monitors
+- [Arduino Boards & Shields](https://partsly.in/hub/arduino-boards-shields-india): Arduino Uno R3, Nano, Mega & motor/CNC shields
+- [IoT, Environmental & Obstacle Sensors](https://partsly.in/hub/iot-sensors-modules-india): Temperature, humidity, gas, ultrasonic, IMU, IR
+- [Robotics Motors, Servos & Drivers](https://partsly.in/hub/robotics-motors-servos-drivers-india): Stepper, servo, DC gear motors, ESCs & drivers
+- [Agricultural Drones & Carbon Fiber](https://partsly.in/hub/agricultural-drones-uav-parts-india): 10L sprayer UAVs, VTOL, carbon fiber sheets & survey drones
+- [Industrial HMI, E-Paper & OLED Displays](https://partsly.in/hub/hmi-uart-tft-oled-displays-india): DWIN UART touchscreens, SPI e-paper, I2C OLED, TFT LCDs
+- [Batteries, BMS & Power Converters](https://partsly.in/hub/lipo-batteries-bms-buck-converters-india): LiPo, 18650, TP4056, buck/boost converters
+- [3D Printers & Filaments](https://partsly.in/hub/3d-printers-filaments-india): Bambu Lab, Creality, eSun PLA+/PETG & spares
+- [B2B & College Lab Bulk Procurement](https://partsly.in/hub/b2b-college-lab-bulk-electronics-india): Consolidated RFQ & 18% GST Input Tax Credit
 - [BOM Sourcing Desk](https://partsly.in/sourcing): Bulk Excel/CSV RFQ quotes
 - [Custom PCB Fabrication](https://partsly.in/pcb): Instant Gerber quotes
 - [On-Demand 3D Printing](https://partsly.in/3d-printing): Instant STL/STEP quotes

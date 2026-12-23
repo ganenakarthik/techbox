@@ -42,6 +42,7 @@ const STEM_KIT_SQL_EXCLUSION = `(
   AND lower(name) NOT LIKE '% stem%'
   AND lower(name) NOT LIKE '%steam %'
   AND lower(name) NOT LIKE '% steam%'
+  AND lower(name) NOT LIKE '%pludo%'
   AND lower(name) NOT LIKE '%for kids%'
   AND lower(name) NOT LIKE '%for children%'
   AND lower(name) NOT LIKE '%educational toy%'

@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { loadCatalogSync } from "@/lib/catalogLoader";
+import { SEO_HUBS } from "@/lib/seoHubs";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const COMPONENTS_CATALOG = loadCatalogSync();
@@ -94,6 +95,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
+  // Clean high-intent static SEO hub landing pages
+  const hubRoutes: MetadataRoute.Sitemap = SEO_HUBS.map((hub) => ({
+    url: `${baseUrl}/hub/${hub.slug}`,
+    lastModified: stableReleaseDate,
+    changeFrequency: "daily",
+    priority: 0.9,
+  }));
+
   // High-authority category crawl clusters
   const categoryRoutes: MetadataRoute.Sitemap = [
     "Development Boards",
@@ -111,7 +120,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  // Dynamic catalog product entries (4,590+ verified canonical product routes)
+  // Dynamic catalog product entries (4,390+ verified canonical product routes)
   const productRoutes: MetadataRoute.Sitemap = COMPONENTS_CATALOG.map((product) => ({
     url: `${baseUrl}/product/${product.id}`,
     lastModified: stableReleaseDate,
@@ -127,5 +136,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...categoryRoutes, ...productRoutes, ...datasheetRoutes];
+  return [...staticRoutes, ...hubRoutes, ...categoryRoutes, ...productRoutes, ...datasheetRoutes];
 }
