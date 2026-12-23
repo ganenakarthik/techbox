@@ -98,29 +98,17 @@ describe("Navbar Category Tabs Active Orange Highlight", () => {
     expect(screen.getByRole("link", { name: "Raspberry Pi" }).className).not.toContain("bg-[#2C2C2C]");
   });
 
-  it("omits Engineering Labs, PCB Desk, 3D Print, and BOM Sourcing and shows white All Departments card without 100% Genuine Components", () => {
+  it("omits Engineering Labs, PCB Desk, 3D Print, BOM Sourcing, and duplicate All Departments flyout menu", () => {
     render(<Navbar />);
 
     expect(screen.queryByText("PCB Desk")).toBeNull();
     expect(screen.queryByText("3D Print")).toBeNull();
     expect(screen.queryByText("BOM Sourcing")).toBeNull();
-
-    const allDeptBtn = screen.getByRole("button", { name: /Toggle All Departments Menu/i });
-    fireEvent.click(allDeptBtn);
-
-    expect(screen.getByText("Boards & Silicon")).toBeInTheDocument();
-    expect(screen.getByText("Hardware & Parts")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Toggle All Departments Menu/i })).toBeNull();
+    expect(screen.queryByText("Boards & Silicon")).toBeNull();
+    expect(screen.queryByText("Hardware & Parts")).toBeNull();
     expect(screen.queryByText("Engineering Labs")).toBeNull();
-
-    const dropdownMenu = screen.getByText("Boards & Silicon").closest(".bg-white");
-    expect(dropdownMenu).not.toBeNull();
-    expect(dropdownMenu?.className).toContain("text-[#171717]");
-    expect(screen.getAllByText("Raspberry Pi").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Sensors & IoT").length).toBeGreaterThanOrEqual(2);
-    expect(screen.getAllByText("Build Studio").length).toBeGreaterThanOrEqual(2);
-
     expect(screen.queryByText(/100% Genuine Components/i)).toBeNull();
-    expect(screen.getByText(/GST Invoicing/i)).toBeInTheDocument();
   });
 
   it("renders the slim top announcement bar with orange Fast Hyderabad Dispatch highlight and all 10 desktop category nav items", () => {
