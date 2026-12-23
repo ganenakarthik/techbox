@@ -36,7 +36,7 @@ export function NotFoundClient() {
   const CORE_HUBS = [
     {
       title: "Silicon & Sensor Catalog",
-      desc: "Browse 4,460+ maker microcontrollers, ICs, modules, and power boards.",
+      desc: "Browse 4,300+ maker microcontrollers, ICs, modules, and power boards.",
       href: "/catalog",
       icon: Cpu,
       color: "text-amber-600 bg-amber-50 border-amber-200/60",

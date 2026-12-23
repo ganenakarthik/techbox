@@ -40,7 +40,7 @@ export const HOME_FAQS: FaqSchemaItem[] = [
   {
     question: "Can I order BOM quotes, custom PCBs, or 3D printed parts together with components?",
     answer:
-      "Yes. Partsly combines a 4,400+ SKU electronic components store with an Excel/CSV BOM sourcing RFQ desk, custom FR4 PCB estimator, and STL/STEP 3D printing quote calculator in one platform.",
+      "Yes. Partsly combines a 4,300+ SKU electronic components store with an Excel/CSV BOM sourcing RFQ desk, custom FR4 PCB estimator, and STL/STEP 3D printing quote calculator in one platform.",
   },
 ];
 
@@ -105,7 +105,7 @@ export const ABOUT_FAQS: FaqSchemaItem[] = [
   {
     question: "What does Partsly supply for engineers, students, and hardware teams?",
     answer:
-      "Partsly supplies 4,460+ electronic components, microcontrollers, sensors, motors, power modules, and prototyping tools alongside BOM Excel sourcing, custom PCB fabrication quotes, and 3D printing.",
+      "Partsly supplies 4,300+ electronic components, microcontrollers, sensors, motors, power modules, and prototyping tools alongside BOM Excel sourcing, custom PCB fabrication quotes, and 3D printing.",
   },
   {
     question: "Where does Partsly ship from and how are payments handled?",

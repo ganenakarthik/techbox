@@ -607,7 +607,7 @@ export default function CartPage() {
               Your Hardware Cart is Empty
             </h1>
             <p className="text-xs sm:text-sm text-[#525252] max-w-md mx-auto font-sans leading-relaxed">
-              Browse 4,400+ tested microcontrollers, sensors, motor drivers, and custom PCB &amp; 3D print prototyping services.
+              Browse 4,300+ tested microcontrollers, sensors, motor drivers, and custom PCB &amp; 3D print prototyping services.
             </p>
           </div>
 

@@ -473,7 +473,7 @@ export const SEO_HUBS: SeoHubConfig[] = [
     catalogHref: "/sourcing",
     eyebrow: "Institutional RFQ Desk & Commercial Billing",
     intro:
-      "Built for R&D startups, IIT/NIT/engineering university labs, and EMS teams across India: upload Excel/CSV Bills of Materials, verify stock across 4,390+ SKUs, consolidate custom PCBs & 3D enclosures, and claim 18% GST Input Tax Credit.",
+      "Built for R&D startups, IIT/NIT/engineering university labs, and EMS teams across India: upload Excel/CSV Bills of Materials, verify stock across 4,300+ SKUs, consolidate custom PCBs & 3D enclosures, and claim 18% GST Input Tax Credit.",
     guideHeading: "End-to-End Hardware Procurement Workflow for Teams",
     guideSections: [
       {

@@ -4,7 +4,7 @@ import { buildFaqPageJsonLd, CATALOG_FAQS } from "@/lib/faqSchema";
 export const metadata: Metadata = {
   title: "Buy Electronic Components, Sensors & Drones Online | Partsly",
   description:
-    "Explore 4,400+ genuine electronic components, Raspberry Pi, ESP32, Arduino, HMI displays, sensors & drones in India with INR pricing and GST invoicing.",
+    "Explore 4,300+ genuine electronic components, Raspberry Pi, ESP32, Arduino, HMI displays, sensors & drones in India with INR pricing and GST invoicing.",
   keywords: [
     "buy electronic components online India",
     "best website to buy electronic components India",
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Buy Electronic Components, Sensors & Drones Online | Partsly",
     description:
-      "4,400+ verified microcontrollers, Raspberry Pi, IoT sensors, HMI displays, drones & robotics parts in-stock for fast courier dispatch across India.",
+      "4,300+ verified microcontrollers, Raspberry Pi, IoT sensors, HMI displays, drones & robotics parts in-stock for fast courier dispatch across India.",
     url: "https://partsly.in/catalog",
     type: "website",
     images: [{ url: "/og-image.png" }],

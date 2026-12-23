@@ -1018,7 +1018,7 @@ export const BOMSourcingTool: React.FC = () => {
               Bill of Materials (BOM) Sourcing Desk
             </h2>
             <p className="mt-1 text-xs text-[#525252] max-w-xl font-sans">
-              Live manufacturer part number matching across 4,460+ verified SKUs, automated volume price breaks, and consolidated GST invoicing.
+              Live manufacturer part number matching across 4,300+ verified SKUs, automated volume price breaks, and consolidated GST invoicing.
             </p>
           </div>
 

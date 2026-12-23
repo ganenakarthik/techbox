@@ -16,7 +16,7 @@ const ESSENTIAL_INTERNAL_LINK_IDS = [
   "rc-0479-9v-battery-snap-connector-pack-of-5",
   "rc-0801-bambu-lab-a1-series-extruder-motor-for-a1-mini-a1",
   "rc-0338-7semi-esp32-devkit-e-n16-wifi-ble-development-board",
-  "rc-0042-arduino-uno-smd-r3-development-board-with-atmega328pb-ft232-",
+  "rc-0042-arduino-uno-smd-r3-development-board-with-atmega328pb-ft232",
 ];
 
 export const metadata: Metadata = {

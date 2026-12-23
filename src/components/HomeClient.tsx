@@ -185,14 +185,14 @@ export function HomeClient({
                 Electronic Components, Drones &amp; PCB Prototyping India
               </h1>
               <p className="text-xs sm:text-sm text-[#525252] mt-0.5 font-sans">
-                4,400+ genuine Raspberry Pi, ESP32, Arduino, sensors &amp; rapid fabrication with 18% GST invoices and fast Hyderabad dispatch.
+                4,300+ genuine Raspberry Pi, ESP32, Arduino, sensors &amp; rapid fabrication with 18% GST invoices and fast Hyderabad dispatch.
               </p>
             </div>
             <Link
               href="/catalog"
               className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline shrink-0"
             >
-              Shop 4,400+ Verified Parts &rarr;
+              Shop 4,300+ Verified Parts &rarr;
             </Link>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-5 w-full min-w-0">
@@ -482,7 +482,7 @@ export function HomeClient({
                 Genuine Microcontrollers, Sensors &amp; HMI Displays
               </h3>
               <p>
-                Partsly stocks over 4,400 authentic electronic components in India—ranging from official Raspberry Pi 5, Pi 4, Zero, and Pico boards to ESP32 Wi-Fi modules, Arduino microcontrollers, environmental gas and ultrasonic sensors, DWIN UART HMI capacitive touchscreens, SPI e-paper panels, and regulated buck-boost power supplies. Every semiconductor lot is ESD-inspected prior to shipping.
+                Partsly stocks over 4,300 authentic electronic components in India—ranging from official Raspberry Pi 5, Pi 4, Zero, and Pico boards to ESP32 Wi-Fi modules, Arduino microcontrollers, environmental gas and ultrasonic sensors, DWIN UART HMI capacitive touchscreens, SPI e-paper panels, and regulated buck-boost power supplies. Every semiconductor lot is ESD-inspected prior to shipping.
               </p>
             </div>
             <div className="space-y-2">

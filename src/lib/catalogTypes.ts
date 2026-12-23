@@ -1,5 +1,30 @@
 export const CATALOG_TOTAL_COUNT = 4359;
 
+/**
+ * Shared rounding rule for public catalog count display across all pages.
+ * Floors to the nearest 100 and formats with en-IN grouping (e.g., 4359 -> "4,300+").
+ */
+export function formatCatalogCountLabel(count: number = CATALOG_TOTAL_COUNT): string {
+  if (!Number.isFinite(count) || count <= 0) return "";
+  const floored = Math.floor(count / 100) * 100;
+  return `${floored.toLocaleString("en-IN")}+`;
+}
+
+export const CATALOG_COUNT_LABEL = formatCatalogCountLabel(CATALOG_TOTAL_COUNT);
+
+/**
+ * Canonical product slug normalizer:
+ * lowercase, spaces/symbols -> hyphens, collapse repeated hyphens, strip leading/trailing hyphens.
+ */
+export function normalizeProductSlug(input: string): string {
+  return String(input || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export interface VolumeTier {
   minQty: number;
   maxQty: number | null;

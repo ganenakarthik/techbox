@@ -165,7 +165,23 @@ export async function middleware(req: NextRequest) {
   }
   if (pathname.startsWith("/products/") && !/\.(jpg|jpeg|png|webp|avif|svg|gif)$/i.test(pathname)) {
     const slug = pathname.replace(/^\/products\//, "");
-    return applyCsp(NextResponse.redirect(new URL(`/product/${slug}`, req.url), 301));
+    const cleanSlug = slug.trim().toLowerCase().replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+    return applyCsp(NextResponse.redirect(new URL(`/product/${cleanSlug || slug}`, req.url), 301));
+  }
+
+  // 1.7 Canonical trailing/leading/repeated hyphen 301 redirect for product and datasheet URLs
+  if (pathname.startsWith("/product/") || pathname.startsWith("/datasheets/")) {
+    const isDatasheet = pathname.startsWith("/datasheets/");
+    const prefix = isDatasheet ? "/datasheets/" : "/product/";
+    const rawSlug = pathname.slice(prefix.length);
+    if (rawSlug && (rawSlug.startsWith("-") || rawSlug.endsWith("-") || rawSlug.includes("--"))) {
+      const cleanSlug = rawSlug.replace(/-+/g, "-").replace(/^-+|-+$/g, "");
+      if (cleanSlug && cleanSlug !== rawSlug) {
+        const redirectUrl = req.nextUrl.clone();
+        redirectUrl.pathname = `${prefix}${cleanSlug}`;
+        return applyCsp(NextResponse.redirect(redirectUrl, 301));
+      }
+    }
   }
 
   // 2. Technical System Assets & Webhooks that must always pass through
