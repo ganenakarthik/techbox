@@ -4,10 +4,10 @@ import { getProductSeoKeywords, getProductUseCaseTags } from "@/lib/seoKeywords"
 export const HOMEPAGE_SEO = {
   title: "Buy Electronic Components Online in India | Partsly",
   description:
-    "Shop 4,300+ Raspberry Pi, ESP32, Arduino, sensors, drones, HMI displays & custom PCBs in India. Fast Hyderabad dispatch & GST invoices. Order now!",
+    "Buy electronic components online in India: 4,300+ Arduino, ESP32, Raspberry Pi, IoT sensors, robotics parts, PCB fabrication & 3D printing services with GST invoices.",
   ogTitle: "Buy Electronic Components Online in India | Partsly",
   ogDescription:
-    "Shop 4,300+ genuine Raspberry Pi, ESP32, Arduino, sensors, drones, HMI displays & custom PCBs in India. Express dispatch & GST invoice.",
+    "Electronic components store in India: 4,300+ IoT & robotics components, Arduino, ESP32, Raspberry Pi, PCB fabrication & 3D printing services.",
 } as const;
 
 export function isCatalogProductInStock(product: Pick<ComponentItem, "inStockCount" | "stock">): boolean {

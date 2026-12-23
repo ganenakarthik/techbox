@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/3d-printing`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${baseUrl}/sourcing`, changeFrequency: "weekly", priority: 0.85 },
     { url: `${baseUrl}/projects`, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${baseUrl}/guides`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${baseUrl}/about`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/contact`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${baseUrl}/faq`, changeFrequency: "monthly", priority: 0.6 },

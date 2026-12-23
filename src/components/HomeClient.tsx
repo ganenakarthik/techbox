@@ -482,7 +482,7 @@ export function HomeClient({
                 Genuine Microcontrollers, Sensors &amp; HMI Displays
               </h3>
               <p>
-                Partsly stocks over 4,300 authentic electronic components in India—ranging from official Raspberry Pi 5, Pi 4, Zero, and Pico boards to ESP32 Wi-Fi modules, Arduino microcontrollers, environmental gas and ultrasonic sensors, DWIN UART HMI capacitive touchscreens, SPI e-paper panels, and regulated buck-boost power supplies. Every semiconductor lot is ESD-inspected prior to shipping.
+                Partsly is an electronic components store in India stocking over 4,300+ parts—ranging from Raspberry Pi boards and accessories to ESP32 development boards, Arduino boards online, IoT sensors (temperature, ultrasonic, and IR), HMI displays, and regulated power modules. Every semiconductor lot is ESD-inspected prior to shipping.
               </p>
             </div>
             <div className="space-y-2">
@@ -490,7 +490,7 @@ export function HomeClient({
                 Agricultural Drones, Robotics &amp; Rapid Fabrication
               </h3>
               <p>
-                Whether you are assembling autonomous agricultural spray drones, carbon fiber UAV frames, ROS2 rovers, or IoT energy monitors, Partsly brings together robotics actuators and rapid fabrication under one roof. Use our online Gerber DRC estimator for 1–6 layer FR4 circuit boards or upload STL and STEP files for dimensional SLA and FDM 3D printed enclosures.
+                Whether you are buying robotics components online, IoT components online, drones, servo and stepper motors, or motor drivers, Partsly brings hardware and rapid prototyping together. Use our PCB fabrication services in India for 1–6 layer FR4 circuit boards or upload STL and STEP files for custom 3D printing services in India.
               </p>
             </div>
             <div className="space-y-2">
@@ -498,7 +498,7 @@ export function HomeClient({
                 18% GST Invoices, Bulk BOM RFQ &amp; Fast India Delivery
               </h3>
               <p>
-                No minimum order quantity is required for student college projects or startup prototypes. Hardware teams and institutions can upload Excel or CSV Bills of Materials to our sourcing desk for batch pricing, claim 18% GST Input Tax Credit on commercial orders, and track express courier dispatches from Hyderabad across Bengaluru, Delhi NCR, Mumbai, Pune, and Chennai.
+                As an electronics components supplier in India, Partsly serves student college projects, startups, and wholesale R&amp;D teams with no minimum order quantity. Upload Excel or CSV Bills of Materials to our sourcing desk for batch pricing, claim 18% GST Input Tax Credit, and track express courier dispatches from Hyderabad nationwide.
               </p>
             </div>
           </div>
