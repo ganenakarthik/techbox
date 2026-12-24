@@ -54,6 +54,7 @@ interface HeroShowcaseCard {
   alt: string;
   colSpan: string;
   imageClass: string;
+  hoverScaleClass?: string;
   wrapperClass?: string;
 }
 
@@ -78,6 +79,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     colSpan: "lg:col-span-4",
     wrapperClass: "inset-y-0 right-0 left-[22%] sm:left-[26%]",
     imageClass: "object-contain object-right-bottom scale-[1.06] translate-y-2 brightness-[1.12] contrast-[1.05]",
+    hoverScaleClass: "group-hover:scale-[1.15]",
   },
   {
     id: "esp-boards",
@@ -98,6 +100,7 @@ const HERO_SHOWCASE_CARDS: HeroShowcaseCard[] = [
     alt: "Environmental, Motion and Gas Sensors for IoT",
     colSpan: "lg:col-span-3",
     imageClass: "object-cover object-bottom scale-[1.14] origin-bottom brightness-[1.12] contrast-[1.05]",
+    hoverScaleClass: "group-hover:scale-[1.20]",
   },
   {
     id: "3d-printing",
@@ -210,7 +213,7 @@ export function HomeClient({
                     priority={idx < 3}
                     fetchPriority={idx === 0 ? "high" : undefined}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
-                    className={`${card.imageClass} mix-blend-multiply group-hover:scale-105 transition-transform duration-300 ease-out`}
+                    className={`${card.imageClass} ${card.hoverScaleClass || "group-hover:scale-105"} mix-blend-multiply transition-transform duration-300 ease-out`}
                   />
                 </div>
 
