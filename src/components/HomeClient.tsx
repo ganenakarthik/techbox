@@ -182,22 +182,9 @@ export function HomeClient({
       {/* ========================================================================= */}
       <section className="relative w-full bg-white select-none overflow-hidden pt-5 pb-8 sm:pt-7 sm:pb-11 border-b border-[#171717]/6">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 w-full min-w-0">
-          <div className="mb-4 sm:mb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-            <div>
-              <h1 className="font-heading text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-[#171717]">
-                Electronic Components, PCB Fabrication &amp; 3D Printing in India
-              </h1>
-              <p className="text-xs sm:text-sm text-[#525252] mt-0.5 font-sans">
-                4,300+ genuine Raspberry Pi, ESP32, Arduino, sensors &amp; rapid fabrication with 18% GST invoices and fast Hyderabad dispatch.
-              </p>
-            </div>
-            <Link
-              href="/catalog"
-              className="inline-flex items-center min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-heading font-bold text-[#C44D00] hover:underline shrink-0"
-            >
-              Shop 4,300+ Verified Parts &rarr;
-            </Link>
-          </div>
+          <h1 className="sr-only">
+            Electronic Components, PCB Fabrication &amp; 3D Printing in India
+          </h1>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-5 w-full min-w-0">
             {HERO_SHOWCASE_CARDS.map((card, idx) => (
               <Link
