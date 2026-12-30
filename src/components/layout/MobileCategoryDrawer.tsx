@@ -330,7 +330,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/cart")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -355,7 +355,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       pathname.includes("wishlist=true")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -383,7 +383,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/orders")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -400,7 +400,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/account")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -425,7 +425,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -441,14 +441,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/catalog") && !pathname.includes("wishlist=true")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <Cpu className={`w-4.5 h-4.5 ${isRouteActive("/catalog") && !pathname.includes("wishlist=true") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
                       <span className="text-xs font-heading font-bold">Browse All 4,457 Components</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-black border border-white/25">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[10px] font-heading font-black border border-white/25">
                       4,457 Parts
                     </span>
                   </Link>
@@ -460,14 +460,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/pcb")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <Layers className={`w-4.5 h-4.5 ${isRouteActive("/pcb") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
                       <span className="text-xs font-heading font-bold">Custom PCB Fabrication</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[9.5px] font-heading font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[9.5px] font-heading font-bold">
                       Live DRC
                     </span>
                   </Link>
@@ -479,14 +479,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/3d-printing")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <Box className={`w-4.5 h-4.5 ${isRouteActive("/3d-printing") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
                       <span className="text-xs font-heading font-bold">Rapid 3D Printing</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[9.5px] font-heading font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[9.5px] font-heading font-bold">
                       Rapid
                     </span>
                   </Link>
@@ -498,14 +498,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/sourcing")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <FileSpreadsheet className={`w-4.5 h-4.5 ${isRouteActive("/sourcing") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
                       <span className="text-xs font-heading font-bold">BOM Sourcing &amp; Procurement</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[9.5px] font-heading font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[9.5px] font-heading font-bold">
                       Volume
                     </span>
                   </Link>
@@ -517,14 +517,14 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     className={`flex items-center justify-between px-3 py-2.5 rounded-xl transition-all cursor-pointer ${
                       isRouteActive("/projects")
                         ? "bg-white text-[#FF5B00] font-black shadow-md"
-                        : "text-[#FF6A00] hover:bg-[#FFF0E4] active:scale-[0.99]"
+                        : "text-[#171717] hover:bg-neutral-100 active:scale-[0.99]"
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <Sparkles className={`w-4.5 h-4.5 ${isRouteActive("/projects") ? "text-[#FF5B00]" : "text-[#FF6A00]"}`} />
                       <span className="text-xs font-heading font-bold">Hardware Project Recipes</span>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[9.5px] font-heading font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[9.5px] font-heading font-bold">
                       Guides
                     </span>
                   </Link>
@@ -549,7 +549,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <Cpu className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-heading font-extrabold text-xs text-[#FF6A00] group-hover:text-[#FF6A00] transition-colors">
+                      <h4 className="font-heading font-extrabold text-xs text-[#171717] group-hover:text-[#171717] transition-colors">
                         Electronic Components
                       </h4>
                       <p className="text-[10.5px] text-[#525252] truncate">
@@ -558,7 +558,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-white/30">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[10px] font-heading font-extrabold border border-white/30">
                       4,457 SKUs
                     </span>
                     <ChevronRight className="w-4 h-4 text-[#525252] group-hover:translate-x-0.5 transition-transform" />
@@ -577,7 +577,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                       <Layers className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-heading font-extrabold text-xs text-[#FF6A00] group-hover:text-[#FF6A00] transition-colors">
+                      <h4 className="font-heading font-extrabold text-xs text-[#171717] group-hover:text-[#171717] transition-colors">
                         Engineering Services
                       </h4>
                       <p className="text-[10.5px] text-[#525252] truncate">
@@ -586,7 +586,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-extrabold border border-white/30">
+                    <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[10px] font-heading font-extrabold border border-white/30">
                       4 Services
                     </span>
                     <ChevronRight className="w-4 h-4 text-[#525252] group-hover:translate-x-0.5 transition-transform" />
@@ -623,7 +623,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                   <Link
                     href="/account"
                     onClick={onClose}
-                    className="text-center py-2 px-2.5 rounded-xl bg-[#FFF0E4] border border-white/30 hover:bg-white/25 text-[11px] font-heading font-extrabold text-[#FF6A00] shadow-xs active:scale-95 transition-all"
+                    className="text-center py-2 px-2.5 rounded-xl bg-neutral-100 border border-neutral-200 hover:bg-neutral-200 text-[11px] font-heading font-extrabold text-[#171717] shadow-xs active:scale-95 transition-all"
                   >
                     GSTIN Profile
                   </Link>
@@ -671,7 +671,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           </p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[10px] font-heading font-bold transition-colors shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[10px] font-heading font-bold transition-colors shrink-0">
                         {cat.count}
                       </span>
                     </Link>
@@ -719,7 +719,7 @@ export const MobileCategoryDrawer: React.FC<MobileCategoryDrawerProps> = ({
                           </p>
                         </div>
                       </div>
-                      <span className="px-2 py-0.5 rounded-full bg-[#FFE4D0] text-[#FF6A00] text-[9px] font-heading font-extrabold border border-white/30 shrink-0">
+                      <span className="px-2 py-0.5 rounded-full bg-neutral-100 text-[#171717] text-[9px] font-heading font-extrabold border border-white/30 shrink-0">
                         {lab.badge}
                       </span>
                     </Link>
