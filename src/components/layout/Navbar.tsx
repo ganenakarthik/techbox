@@ -310,7 +310,7 @@ export const Navbar: React.FC = () => {
             >
               <span className="animate-launch-ticker whitespace-nowrap inline-block text-[10.5px] sm:text-xs font-heading font-bold tracking-wide text-white">
                 <span className="text-[#FF6A00]">Official Launch</span> on January &bull;{" "}
-                <span className="text-[#FF6A00]">Pre-Order Now</span> for Discounted Prices
+                <span className="text-[#FF6A00]">Pre-Order Now</span>
               </span>
             </div>
           </div>

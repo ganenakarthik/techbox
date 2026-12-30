@@ -208,9 +208,6 @@ export function HomeClient({
                   <h2 className="font-heading text-xl sm:text-[22px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                     {card.title}
                   </h2>
-                  <span className="inline-block text-[11px] font-heading font-extrabold uppercase tracking-wider text-[#171717] underline underline-offset-4 decoration-2 decoration-[#171717] group-hover:text-[#E05500] group-hover:decoration-[#FF6A00] transition-colors">
-                    {card.ctaLabel}
-                  </span>
                 </div>
               </Link>
             ))}
