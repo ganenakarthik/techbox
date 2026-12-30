@@ -185,12 +185,12 @@ export function HomeClient({
           <h1 className="sr-only">
             Electronic Components, PCB Fabrication &amp; 3D Printing in India
           </h1>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5 sm:gap-5 w-full min-w-0">
+          <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-5 w-full min-w-0">
             {HERO_SHOWCASE_CARDS.map((card, idx) => (
               <Link
                 key={card.id}
                 href={card.href}
-                className={`group relative rounded-[18px] p-5 sm:p-6 border border-[#E8EAEE] bg-[#FAFAFB] hover:bg-[#FFF8F2] hover:border-[#FF6A00]/75 transition-all duration-200 flex flex-col items-start justify-start min-h-[176px] sm:min-h-[218px] shadow-[0_2px_10px_rgba(0,0,0,0.025)] hover:shadow-[0_10px_28px_rgba(255,106,0,0.1)] active:scale-[0.99] overflow-hidden ${card.colSpan}`}
+                className={`group relative rounded-[14px] sm:rounded-[18px] p-3 sm:p-6 border border-[#E8EAEE] bg-[#FAFAFB] hover:bg-[#FFF8F2] hover:border-[#FF6A00]/75 transition-all duration-200 flex flex-col items-start justify-start min-h-[108px] sm:min-h-[218px] shadow-[0_2px_10px_rgba(0,0,0,0.025)] hover:shadow-[0_10px_28px_rgba(255,106,0,0.1)] active:scale-[0.99] overflow-hidden ${card.colSpan}`}
               >
                 <div className={`absolute ${card.wrapperClass || "inset-0"} pointer-events-none select-none`}>
                   <Image
@@ -199,13 +199,13 @@ export function HomeClient({
                     fill
                     priority={idx < 3}
                     fetchPriority={idx === 0 ? "high" : undefined}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 45vw"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 45vw"
                     className={`${card.imageClass} ${card.hoverScaleClass || "group-hover:scale-105"} mix-blend-multiply transition-transform duration-300 ease-out`}
                   />
                 </div>
 
-                <div className="relative z-10 flex flex-col items-start gap-1.5 max-w-[78%]">
-                  <h2 className="font-heading text-xl sm:text-[22px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
+                <div className="relative z-10 flex flex-col items-start gap-1 max-w-[70%] sm:max-w-[78%]">
+                  <h2 className="font-heading text-xs sm:text-[22px] font-black tracking-tight leading-tight text-[#171717] group-hover:text-[#FF6A00] transition-colors">
                     {card.title}
                   </h2>
                 </div>
