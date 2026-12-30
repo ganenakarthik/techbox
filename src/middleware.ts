@@ -199,6 +199,7 @@ export async function middleware(req: NextRequest) {
     pathname === "/hero-team.jpg" ||
     pathname === "/robots.txt" ||
     pathname === "/sitemap.xml" ||
+    pathname === "/llms.txt" ||
     pathname === "/api/health" ||
     pathname.startsWith("/api/bypass") ||
     pathname.startsWith("/api/webhooks") ||

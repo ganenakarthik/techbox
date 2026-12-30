@@ -3,14 +3,15 @@
 > Partsly is an Indian electronics components marketplace, BOM sourcing desk, custom PCB fabrication service, and on-demand 3D printing platform based in Hyderabad, Telangana, India. Built for students, hobbyists, robotics teams, startups, and R&D hardware engineers.
 
 ## What Customers Source on Partsly
-- **Electronic Components, Robotics & Industrial Hardware (4,400+ Verified SKUs):** Buy electronic components online in India including Raspberry Pi (Pi 5, Pi 4, Zero, Pico, CM4/CM5), Wi-Fi & Bluetooth IoT boards (ESP32, ESP8266, NodeMCU, energy monitors, LoRaWAN concentrators), Arduino & STM32 microcontrollers, temperature/humidity/gas/ultrasonic/motion sensors, robot DC/stepper/servo motors and drivers, agricultural spray & heavy-lift drones, carbon fiber sheets & UAV hardware, DWIN UART HMI capacitive/resistive touch displays, e-paper & OLED/LCD/TFT modules, LiPo/18650 batteries, BMS & buck/boost regulators, 3D printers & filaments, relays, breadboards, jumper wires, and soldering tools.
+- **Electronic Components, Robotics & Industrial Hardware (4,300+ Verified SKUs):** Buy electronic components online in India including Raspberry Pi (Pi 5, Pi 4, Zero, Pico, CM4/CM5), Wi-Fi & Bluetooth IoT boards (ESP32, ESP8266, NodeMCU, energy monitors, LoRaWAN concentrators), Arduino & STM32 microcontrollers, temperature/humidity/gas/ultrasonic/motion sensors, robot DC/stepper/servo motors and drivers, agricultural spray & heavy-lift drones, carbon fiber sheets & UAV hardware, DWIN UART HMI capacitive/resistive touch displays, e-paper & OLED/LCD/TFT modules, LiPo/18650 batteries, BMS & buck/boost regulators, 3D printers & filaments, relays, breadboards, jumper wires, and soldering tools.
 - **Custom PCB Fabrication:** Instant online FR4 1–6 layer PCB prototyping quotes and Gerber DRC checks at https://partsly.in/pcb.
 - **On-Demand 3D Printing:** Instant STL/STEP volumetric slicing and FDM/SLA 3D printing (PLA, PETG, ABS, Tough Resin) for enclosures and robotics brackets at https://partsly.in/3d-printing.
 - **BOM Excel/CSV Sourcing & Bulk RFQ:** Upload Bills of Materials at https://partsly.in/sourcing for automated part matching, volume pricing, and GST-compliant invoicing.
 - **Hardware Studio & Project Recipes:** Interactive pinouts, circuit guides, and starter BOM kits at https://partsly.in/projects.
 
 ## Popular Category & Use-Case Hubs
-- [All Electronic Components](https://partsly.in/catalog): Search 4,390+ genuine components by part name, application, or category
+- [All Electronic Components](https://partsly.in/catalog): Search 4,300+ components by part name, application, or category
+- [Engineering Guides](https://partsly.in/guides): Practical guides on ESP32, Arduino vs ESP32, IoT sensors, motor drivers, robotics components, and PCB fabrication
 - [Raspberry Pi Boards, HATs & Servers](https://partsly.in/hub/buy-raspberry-pi-online-india): Pi 5, Pi 4, Zero, Pico, DSI screens & accessories
 - [ESP32 & Wi-Fi IoT Development Boards](https://partsly.in/hub/esp32-wifi-bluetooth-iot-boards-india): ESP32 WROOM, S3, C3, NodeMCU & energy monitors
 - [Arduino Boards & Shields](https://partsly.in/hub/arduino-boards-shields-india): Arduino Uno R3, Nano, Mega & motor/CNC shields
@@ -25,7 +26,7 @@
 - [Custom PCB Fabrication](https://partsly.in/pcb): Instant Gerber quotes
 - [On-Demand 3D Printing](https://partsly.in/3d-printing): Instant STL/STEP quotes
 - [About Partsly](https://partsly.in/about): Company overview & popular engineering searches
-- [FAQ](https://partsly.in/faq): Dispatch times, ESD protection, GST invoicing, and 7-day DOA returns
+- [FAQ](https://partsly.in/faq): Dispatch, ESD protection, GST invoicing, and order policies
 - [Contact & Support](https://partsly.in/contact): karthik@partsly.in
 
 ## Shipping, Pricing & Payments
@@ -33,4 +34,4 @@
 - **Pricing & Tax:** Transparent INR pricing with 18% GST-compliant tax invoices
 - **Shipping Rate:** Flat ₹100 express courier shipping
 - **Payments:** Razorpay (UPI, Cards, NetBanking)
-- **Returns:** 7-Day Defective on Arrival (DOA) replacement or full refund policy (https://partsly.in/returns)
+- **Returns:** Partsly does not accept returns (https://partsly.in/returns)
