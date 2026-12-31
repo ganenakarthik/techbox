@@ -37,7 +37,7 @@ export const inMemoryUsers: DBUser[] = [
     phone: "9876543210",
     role: "customer",
     passwordHash: ADMIN_INIT_HASH,
-    avatar: "/avatars/avatar-maker-default.jpg",
+    avatar: "",
     isVerified: true,
     createdAt: new Date().toISOString(),
   },

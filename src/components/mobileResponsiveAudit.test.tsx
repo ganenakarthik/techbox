@@ -24,7 +24,7 @@ vi.mock("@/context/CartContext", () => ({
 
 vi.mock("@/context/AuthContext", () => ({
   useAuth: () => ({
-    user: { name: "Ganen Karthik", email: "ganen@example.com", avatar: "/avatars/avatar-maker-default.jpg" },
+    user: { name: "Ganen Karthik", email: "ganen@example.com", avatar: "" },
     isAuthenticated: true,
   }),
 }));

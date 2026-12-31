@@ -15,7 +15,7 @@ export async function GET(req: Request) {
       email: session.user.email,
       phone: session.user.phone,
       role: session.user.role,
-      avatar: (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
+      avatar: (session.user as any).avatar && !(session.user as any).avatar.startsWith("/avatars/") ? (session.user as any).avatar : "",
     },
   });
 }
@@ -53,7 +53,7 @@ export async function PATCH(req: Request) {
         email: session.user.email,
         phone: phone || session.user.phone,
         role: session.user.role,
-        avatar: avatar || (session.user as any).avatar || "/avatars/avatar-maker-default.jpg",
+        avatar: (avatar || (session.user as any).avatar || "").startsWith("/avatars/") ? "" : (avatar || (session.user as any).avatar || ""),
         gstin,
       },
     });

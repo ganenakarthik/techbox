@@ -80,7 +80,7 @@ function OrdersContent() {
           setOrders(data.orders);
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => setLoading(false));
   }, [user]);
 
@@ -382,8 +382,8 @@ function OrdersContent() {
                     {searchQuery
                       ? "Double check your Order ID (ORD-) or keyword and try again."
                       : user
-                      ? "When you order genuine development boards, ICs, sensors, or custom PCBs, your tracking timeline and tax invoices will appear here."
-                      : "Use the guest lookup box above with your Order ID and billing email to pull up your tracking milestones."}
+                        ? "When you order genuine development boards, ICs, sensors, or custom PCBs, your tracking timeline and tax invoices will appear here."
+                        : "Use the guest lookup box above with your Order ID and billing email to pull up your tracking milestones."}
                   </p>
                 </div>
 
@@ -608,9 +608,8 @@ function OrdersContent() {
                             </div>
                             <div className="space-y-1">
                               <div
-                                className={`h-2 rounded-full ${
-                                  isPaymentConfirmed ? "bg-emerald-500" : isUtrPending ? "bg-amber-400 animate-pulse" : "bg-neutral-200"
-                                }`}
+                                className={`h-2 rounded-full ${isPaymentConfirmed ? "bg-emerald-500" : isUtrPending ? "bg-amber-400 animate-pulse" : "bg-neutral-200"
+                                  }`}
                               />
                               <span className={isPaymentConfirmed ? "text-emerald-700" : isUtrPending ? "text-amber-700 font-extrabold" : "text-[#94A3B8]"}>
                                 2. Payment Verified
@@ -618,9 +617,8 @@ function OrdersContent() {
                             </div>
                             <div className="space-y-1">
                               <div
-                                className={`h-2 rounded-full ${
-                                  isProcessing ? (isDispatched ? "bg-emerald-500" : "bg-indigo-500 animate-pulse") : "bg-neutral-200"
-                                }`}
+                                className={`h-2 rounded-full ${isProcessing ? (isDispatched ? "bg-emerald-500" : "bg-indigo-500 animate-pulse") : "bg-neutral-200"
+                                  }`}
                               />
                               <span className={isDispatched ? "text-emerald-700" : isProcessing ? "text-indigo-700 font-extrabold" : "text-[#94A3B8]"}>
                                 3. Packed
@@ -628,13 +626,12 @@ function OrdersContent() {
                             </div>
                             <div className="space-y-1">
                               <div
-                                className={`h-2 rounded-full ${
-                                  isDelivered
+                                className={`h-2 rounded-full ${isDelivered
                                     ? "bg-emerald-500"
                                     : isDispatched
-                                    ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] animate-pulse"
-                                    : "bg-neutral-200"
-                                }`}
+                                      ? "bg-gradient-to-r from-[#FF6A00] to-[#FF8A24] animate-pulse"
+                                      : "bg-neutral-200"
+                                  }`}
                               />
                               <span className={isDelivered ? "text-emerald-700" : isDispatched ? "text-[#FF6A00] font-extrabold" : "text-[#94A3B8]"}>
                                 4. {isDelivered ? "Delivered" : "Shipped"}
