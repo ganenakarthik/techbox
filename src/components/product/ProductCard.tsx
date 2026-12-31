@@ -101,29 +101,29 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         </div>
       </div>
 
-      {/* Typography, Specs & Single-Row Footer */}
-      <div className="px-4 pt-4 pb-4 flex-1 flex flex-col">
+      {/* Typography, Specs & Responsive Footer */}
+      <div className="px-3 sm:px-4 pt-3 sm:pt-4 pb-3 sm:pb-4 flex-1 flex flex-col">
         <Link href={`/product/${product.id}`} className="block">
-          <h3 className="font-semibold text-neutral-900 text-[15px] leading-snug line-clamp-2 min-h-[42px]">
+          <h3 className="font-semibold text-neutral-900 text-xs sm:text-[15px] leading-snug line-clamp-2 min-h-[34px] sm:min-h-[42px]">
             {cleanTitle}
           </h3>
         </Link>
 
         <p
-          className="font-mono text-xs text-neutral-500 mt-1.5 truncate"
+          className="font-mono text-[10.5px] sm:text-xs text-neutral-500 mt-1 sm:mt-1.5 truncate"
           title={techSubtitle}
         >
           {techSubtitle}
         </p>
 
-        <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-neutral-100">
-            <div className="flex items-baseline flex-wrap min-w-0 font-mono tabular-nums">
-              <span className="text-base font-bold text-neutral-900">
+        <div className="mt-auto pt-3 sm:pt-4">
+          <div className="flex flex-col items-stretch sm:flex-row sm:items-center sm:justify-between gap-2 pt-2.5 sm:pt-3 border-t border-neutral-100">
+            <div className="flex items-baseline flex-wrap gap-x-1.5 min-w-0 font-mono tabular-nums">
+              <span className="text-sm sm:text-base font-bold text-neutral-900">
                 ₹{product.price.toLocaleString("en-IN")}
               </span>
               {product.originalPrice && product.originalPrice > product.price && (
-                <span className="text-xs text-neutral-400 line-through ml-2">
+                <span className="text-[11px] sm:text-xs text-neutral-400 line-through">
                   ₹{product.originalPrice.toLocaleString("en-IN")}
                 </span>
               )}
@@ -137,7 +137,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                   ? `Added to cart: ${cleanTitle}`
                   : `Add to cart: ${cleanTitle}`
               }
-              className={`min-h-[40px] rounded-md text-white font-mono text-xs font-semibold px-3.5 py-2 uppercase tracking-wider shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
+              className={`w-full sm:w-auto min-h-[36px] sm:min-h-[40px] rounded-md text-white font-mono text-[11px] sm:text-xs font-semibold px-3 sm:px-3.5 py-1.5 sm:py-2 uppercase tracking-wider shrink-0 cursor-pointer transition-colors whitespace-nowrap ${
                 isAdded
                   ? "bg-emerald-600 hover:bg-emerald-700"
                   : "bg-[#FF5500] hover:bg-[#E54D00]"
